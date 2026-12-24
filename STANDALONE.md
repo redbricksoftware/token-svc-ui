@@ -8,22 +8,43 @@
 
 | Import | Contents |
 | --- | --- |
-| `@redbricksoftware/token-svc-ui` | Full UI components (`AdminConsole`, `OrgUsageHistory`, `CostEstimator`, `ModelCatalogBrowser`, `TokenSvcProvider`, etc.) + hooks + types |
+| `@redbricksoftware/token-svc-ui` | Full UI components (`AdminConsole`, `OrgCreditBalanceCard`, `OrgUsageHistory`, `CostEstimator`, `ModelCatalogBrowser`, `TokenSvcProvider`, etc.) + hooks + types |
 | `@redbricksoftware/token-svc-ui/hooks` | Headless TanStack Query hooks & provider only (no component tree or CSS required) |
 | `@redbricksoftware/token-svc-ui/styles.css` | Optional precompiled, **preflight-free** Tailwind theme + utility CSS |
 
 ---
 
-## 2. Styling (Choose One)
+## 2. Admin Console Tabs & Org Widgets
+
+`<AdminConsole basePath="/admin/tokens" />` renders 7 top-level tabs:
+
+1. **Organizations** (`/orgs/*`) — org CRUD and per-org detail sub-tabs: `Overview`, `Usage` (presets, daily rollups, vendor/model breakdown, period rating summary, submit & void meter events), `Credits` (credit policy & velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks`, `Billing exports`.
+2. **Catalog** (`/catalog/*`) — LLMs, models, and price history.
+3. **Meters** (`/meters`) — billable meters, visual `TierBracketsEditor` for `GRADUATED`/`VOLUME` rate cards, publish/retire, and simulator.
+4. **Credit pricing** (`/credit-pricing`) — credit peg, token-to-credit ratio rate cards with margin readout, and reconciliation.
+5. **Billing targets** (`/billing-targets`) — visual `TargetConfigBuilder` (`CSV_TEMPLATE`, `HTTP_MAPPED` incl. `BASIC` auth, `STRIPE` incl. `valueScale`) with Raw JSON toggle, preview, submit, inspect output/error, download CSV, and replay.
+6. **Billing exports** (`/billing-exports`) — all-orgs export history and CSV download.
+7. **System** (`/system`) — environment overview and admin keys.
+
+Standalone org widgets: `<OrgCreditBalanceCard orgId={...} />` (renders an accessible amber `role="status"` callout when `softCapExceeded` or `warnings` are present), `<OrgUsageHistory />`, `<CostEstimator />`, and `<ModelCatalogBrowser />`.
+
+### Selected Hooks (exported from `.` and `./hooks`)
+
+- Meters & events: `useMeters`, `useCreateMeter`, `useMeterRateCards`, `useCreateMeterRateCard`, `usePublishMeterRateCard`, `useRetireMeterRateCard`, `useSimulateMeterRateCard`, `useOrgMeterEvents`, `useSubmitMeterEvent`, `useVoidMeterEvent`, `useOrgRatingSummary`
+- Fees & caps: `useOrgFeeSchedules`, `useOrgMeterCaps` (plus create/update/delete mutations)
+- Billing targets: `useBillingTargets`, `useCreateBillingTarget`, `useDeleteBillingTarget`, `usePreviewBillingTarget`, `useSubmitBillingTarget`, `useBillingSubmissions`, `useReplayBillingSubmission`, `useDownloadSubmissionCsv`
+- Credits & pricing: `useCreditPeg`, `useSetCreditPeg`, `useCreditRateCards`, `useCreateCreditRateCard`, `useUpdateCreditRateCard`, `useDeleteCreditRateCard`, `usePublishCreditRateCard`, `useRetireCreditRateCard`, `useCreditRateCardMarginReadout`, `useCreditReconciliation`, `useOrgCreditPolicy`, `useUpdateOrgCreditPolicy`, `useOrgCreditGrants`, `useCreateOrgCreditGrant`, `useSetOrgCreditMetering`, `useOrgCreditBalance`
+
+---
+
+## 3. Styling (Choose One)
 
 ### Non-Tailwind Host Apps
-Import the precompiled stylesheet once in your app entry:
+Import the precompiled stylesheet once in your app entry (omits Tailwind Preflight, so your base CSS is never reset):
 
 ```ts
 import '@redbricksoftware/token-svc-ui/styles.css';
 ```
-
-It is built from Tailwind `theme.css` + `utilities.css` **without Tailwind Preflight**, so it never clobbers your existing reset or base styles.
 
 ### Tailwind Host Apps
 Do **not** import `styles.css`. Instead, scan the package's `dist/` directory:
@@ -43,24 +64,25 @@ Do **not** import `styles.css`. Instead, scan the package's `dist/` directory:
 
 ---
 
-## 3. Routing & Auth (`apiStyle`)
+## 4. Routing, Auth & Runtime Strings
 
-`<TokenSvcProvider config={...}>` supports two built-in route styles (or custom per-endpoint overrides via `config.routes`):
+`<TokenSvcProvider config={...}>` supports two built-in route maps (plus custom overrides via `config.routes`):
 
 - **`apiStyle: 'direct'` (default):** calls `/v1/*` paths matching `@redbricksoftware/token-svc` directly. Hides the BFF-only environment card on `SystemTab`.
 - **`apiStyle: 'bff'`:** calls `/admin/token-svc/*`, `/organizations/:orgId/token-svc/*`, and `/token-svc/catalog/*` for BFF backends.
+- **`config.strings`:** optional per-namespace partial override table applied at render time (e.g. `strings: { credits: { balanceTitle: 'Usage balance' } }`). Every namespace resets to defaults on update before re-applying overrides.
 
 ### Backend Proxy Requirement
-Never put `tok_admin_*` keys in browser code. Mount an authenticated reverse proxy in your backend using **`@redbricksoftware/token-svc-sdk/proxy`**:
+Never put `tok_admin_*` keys in browser code. Mount an authenticated reverse proxy using **`@redbricksoftware/token-svc-sdk/proxy`**:
 
-- Express / NestJS / Fastify: `createNodeProxyHandler`
+- Express / NestJS / Fastify: `createNodeProxyHandler` (streaming body)
 - Next.js App Router / Remix / Hono / Edge: `createFetchProxyHandler`
 
-Both drop browser cookies and inbound `Authorization`/`X-Admin-Key` headers, block `/internal/*` (including traversal/encoded variants) with `403`, and inject your server-side `TOKEN_SVC_ADMIN_KEY`.
+Both drop browser cookies and inbound `Authorization`/`X-Admin-Key` headers, enforce segment-safe `stripPrefix`, block `/internal/*` (including traversal/encoded variants) with `403`, and inject your server-side `TOKEN_SVC_ADMIN_KEY`.
 
 ---
 
-## 4. Development & `dist/` Contract
+## 5. Development & `dist/` Contract
 
 `dist/` (including `dist/styles.css`) is committed for GitHub-URL consumers and verified by `scripts/check-exports.mjs`:
 

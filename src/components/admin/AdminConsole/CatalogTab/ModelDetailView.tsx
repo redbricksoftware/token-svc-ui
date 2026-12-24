@@ -28,20 +28,6 @@ function historyErrorMessage(err: unknown): string {
   return parsed.message || STRINGS.state.networkError;
 }
 
-const PRICE_FIELDS = [
-  { field: 'inputMicroCentsPerToken' as const, label: STRINGS.fields.priceIn },
-  { field: 'outputMicroCentsPerToken' as const, label: STRINGS.fields.priceOut },
-  { field: 'cacheWriteMicroCentsPerToken' as const, label: STRINGS.fields.priceCacheWrite },
-  { field: 'cacheReadMicroCentsPerToken' as const, label: STRINGS.fields.priceCacheRead },
-] as const;
-
-// token-svc closes the current price and stores 0 for a speech rate the request
-// omits, so a rate left blank here is sent as the current one, never dropped.
-const SPEECH_PRICE_FIELDS = [
-  { field: 'audioSecondMicroCents' as const, label: STRINGS.fields.priceAudioSecond },
-  { field: 'charMicroCents' as const, label: STRINGS.fields.priceChar },
-] as const;
-
 export function ModelDetailView() {
   const { modelId } = useParams<{ modelId: string }>();
 
@@ -53,6 +39,19 @@ export function ModelDetailView() {
 }
 
 function ModelDetailViewInner({ modelId }: { modelId: string }) {
+  const priceFields = [
+    { field: 'inputMicroCentsPerToken' as const, label: STRINGS.fields.priceIn },
+    { field: 'outputMicroCentsPerToken' as const, label: STRINGS.fields.priceOut },
+    { field: 'cacheWriteMicroCentsPerToken' as const, label: STRINGS.fields.priceCacheWrite },
+    { field: 'cacheReadMicroCentsPerToken' as const, label: STRINGS.fields.priceCacheRead },
+  ] as const;
+
+  // token-svc closes the current price and stores 0 for a speech rate the request
+  // omits, so a rate left blank here is sent as the current one, never dropped.
+  const speechPriceFields = [
+    { field: 'audioSecondMicroCents' as const, label: STRINGS.fields.priceAudioSecond },
+    { field: 'charMicroCents' as const, label: STRINGS.fields.priceChar },
+  ] as const;
   const history = useModelPriceHistory(modelId);
   const setPrice = useSetModelPrice(modelId);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -147,7 +146,7 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
       <Card>
         <CardTitle>{STRINGS.cta.newPrice}</CardTitle>
         <form className="grid grid-cols-2 gap-3" onSubmit={onSubmit}>
-          {PRICE_FIELDS.map(({ field, label }) => (
+          {priceFields.map(({ field, label }) => (
             <label key={field} className="block text-sm">
               {label}
               <input
@@ -167,7 +166,7 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
               )}
             </label>
           ))}
-          {SPEECH_PRICE_FIELDS.map(({ field, label }) => (
+          {speechPriceFields.map(({ field, label }) => (
             <label key={field} className="block text-sm">
               {label}
               <input

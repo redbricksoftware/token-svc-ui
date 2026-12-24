@@ -1,0 +1,307 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useBillingSubmissions,
+  useBillingTargets,
+  useCreateBillingTarget,
+  useDeleteBillingTarget,
+  useDownloadSubmissionCsv,
+  usePreviewBillingTarget,
+  useReplayBillingSubmission,
+  useSubmitBillingTarget,
+} from '../../../../hooks/admin/useBillingTargets';
+import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
+import {
+  BillingTargetCadenceENUM,
+  BillingTargetTypeENUM,
+  type BillingTargetConfigDTO,
+} from '../../../../types';
+import { Card, CardTitle } from '../../../shared/ui/Card';
+import { Button } from '../../../shared/ui/Button';
+import { STRINGS } from '../../../../strings';
+import { TargetConfigBuilder, defaultConfigForType } from './TargetConfigBuilder';
+
+export function BillingTargetsTab() {
+  const targets = useBillingTargets();
+  const submissions = useBillingSubmissions();
+  const createTarget = useCreateBillingTarget();
+  const deleteTarget = useDeleteBillingTarget();
+  const downloadCsv = useDownloadSubmissionCsv();
+  const preview = usePreviewBillingTarget();
+  const submit = useSubmitBillingTarget();
+  const replay = useReplayBillingSubmission();
+
+  const defaultBounds = useMemo(() => periodBoundsUtc('month', new Date()), []);
+  const [name, setName] = useState('');
+  const [type, setType] = useState<BillingTargetTypeENUM>(BillingTargetTypeENUM.CSV_TEMPLATE);
+  const [cadence, setCadence] = useState<BillingTargetCadenceENUM>(BillingTargetCadenceENUM.MONTHLY);
+  const [orgId, setOrgId] = useState('');
+  const [config, setConfig] = useState<BillingTargetConfigDTO>(() =>
+    defaultConfigForType(BillingTargetTypeENUM.CSV_TEMPLATE),
+  );
+  const [rawMode, setRawMode] = useState(false);
+  const [configJson, setConfigJson] = useState(() =>
+    JSON.stringify(defaultConfigForType(BillingTargetTypeENUM.CSV_TEMPLATE), null, 2),
+  );
+  const [inspectedSubmissionId, setInspectedSubmissionId] = useState<string | null>(null);
+  const [runOrgId, setRunOrgId] = useState('');
+  const [runFrom, setRunFrom] = useState(defaultBounds.start.toISOString());
+  const [runTo, setRunTo] = useState(defaultBounds.end.toISOString());
+  const [error, setError] = useState<string | null>(null);
+
+  function handleConfigChange(next: BillingTargetConfigDTO) {
+    setConfig(next);
+    setConfigJson(JSON.stringify(next, null, 2));
+  }
+
+  function handleToggleRawMode() {
+    setError(null);
+    if (!rawMode) {
+      setConfigJson(JSON.stringify(config, null, 2));
+      setRawMode(true);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(configJson) as BillingTargetConfigDTO;
+      setConfig(parsed);
+      setRawMode(false);
+    } catch {
+      setError('Invalid config JSON');
+    }
+  }
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    let parsed: BillingTargetConfigDTO = config;
+    if (rawMode) {
+      try {
+        parsed = JSON.parse(configJson) as BillingTargetConfigDTO;
+      } catch {
+        setError('Invalid config JSON');
+        return;
+      }
+    }
+    try {
+      await createTarget.mutateAsync({
+        name: name.trim(),
+        type,
+        cadence,
+        orgId: orgId.trim() || null,
+        config: parsed,
+      });
+      setName('');
+    } catch (err) {
+      setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
+  const targetRows = targets.data?.items ?? [];
+  const submissionRows = submissions.data?.items ?? [];
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardTitle>{STRINGS.targets.title}</CardTitle>
+        <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={(e) => void handleCreate(e)}>
+          <label className="block text-xs">
+            {STRINGS.fields.name}
+            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className="block text-xs">
+            {STRINGS.targets.orgId}
+            <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={orgId} onChange={(e) => setOrgId(e.target.value)} />
+          </label>
+          <label className="block text-xs">
+            {STRINGS.targets.type}
+            <select
+              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+              value={type}
+              onChange={(e) => {
+                const next = e.target.value as BillingTargetTypeENUM;
+                setType(next);
+                handleConfigChange(defaultConfigForType(next));
+              }}
+            >
+              {Object.values(BillingTargetTypeENUM).map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs">
+            {STRINGS.targets.cadence}
+            <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cadence} onChange={(e) => setCadence(e.target.value as BillingTargetCadenceENUM)}>
+              {Object.values(BillingTargetCadenceENUM).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <div className="space-y-2 sm:col-span-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-zinc-700">{STRINGS.targets.configJson}</span>
+              <Button type="button" size="sm" variant="ghost" onClick={handleToggleRawMode}>
+                {rawMode ? STRINGS.targets.visualBuilder : STRINGS.targets.rawJson}
+              </Button>
+            </div>
+            {rawMode ? (
+              <textarea
+                aria-label={STRINGS.targets.configJson}
+                className="mt-1 block h-32 w-full rounded-md border border-zinc-300 p-2 font-mono text-xs"
+                value={configJson}
+                onChange={(e) => setConfigJson(e.target.value)}
+              />
+            ) : (
+              <TargetConfigBuilder config={config} onChange={handleConfigChange} />
+            )}
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={createTarget.isPending}>{STRINGS.targets.createTarget}</Button>
+          </div>
+        </form>
+        {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
+
+        <div className="mb-3 flex flex-wrap gap-2 text-xs">
+          <input aria-label={STRINGS.targets.orgId} placeholder="Org UUID for preview/submit" className="h-8 rounded-md border border-zinc-300 px-2" value={runOrgId} onChange={(e) => setRunOrgId(e.target.value)} />
+          <input aria-label={STRINGS.fields.from} className="h-8 rounded-md border border-zinc-300 px-2" value={runFrom} onChange={(e) => setRunFrom(e.target.value)} />
+          <input aria-label={STRINGS.fields.to} className="h-8 rounded-md border border-zinc-300 px-2" value={runTo} onChange={(e) => setRunTo(e.target.value)} />
+        </div>
+
+        {targetRows.length === 0 ? (
+          <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-zinc-500">
+              <tr>
+                <th scope="col">{STRINGS.fields.name}</th>
+                <th scope="col">{STRINGS.targets.type}</th>
+                <th scope="col">{STRINGS.targets.cadence}</th>
+                <th scope="col" className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {targetRows.map((t) => (
+                <tr key={t.id} className="border-t border-zinc-200">
+                  <td className="py-1 font-medium">{t.name}</td>
+                  <td>{t.type}</td>
+                  <td>{t.cadence}</td>
+                  <td className="py-1 text-right">
+                    <div className="inline-flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        type="button"
+                        disabled={!runOrgId.trim() && !t.orgId}
+                        onClick={() =>
+                          void preview.mutateAsync({
+                            id: t.id,
+                            body: { orgId: runOrgId.trim() || t.orgId || '', from: runFrom, to: runTo },
+                          })
+                        }
+                      >
+                        {STRINGS.targets.preview}
+                      </Button>
+                      <Button
+                        size="sm"
+                        type="button"
+                        disabled={!runOrgId.trim() && !t.orgId}
+                        onClick={() =>
+                          void submit.mutateAsync({
+                            id: t.id,
+                            body: { orgId: runOrgId.trim() || t.orgId || '', from: runFrom, to: runTo },
+                          })
+                        }
+                      >
+                        {STRINGS.targets.submit}
+                      </Button>
+                      <Button size="sm" variant="danger" type="button" onClick={() => void deleteTarget.mutateAsync(t.id)}>
+                        {STRINGS.cta.delete}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {preview.data && (
+          <pre className="mt-3 max-h-60 overflow-auto rounded bg-zinc-900 p-3 text-xs text-zinc-100">
+            {preview.data.output}
+          </pre>
+        )}
+      </Card>
+
+      <Card>
+        <CardTitle>{STRINGS.targets.submissionsTitle}</CardTitle>
+        {submissionRows.length === 0 ? (
+          <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-zinc-500">
+              <tr>
+                <th scope="col">{STRINGS.fields.status}</th>
+                <th scope="col">{STRINGS.targets.externalRef}</th>
+                <th scope="col" className="text-right">{STRINGS.targets.lines}</th>
+                <th scope="col" className="text-right">{STRINGS.fields.total}</th>
+                <th scope="col" className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {submissionRows.map((s) => {
+                const isInspected = inspectedSubmissionId === s.id;
+                const hasOutput = Boolean(s.outputPreview || s.lastError);
+                return (
+                  <tr key={s.id} className="border-t border-zinc-200 align-top">
+                    <td className="py-1">{s.status}</td>
+                    <td>{s.externalRef ?? '—'}</td>
+                    <td className="text-right">{s.lineCount}</td>
+                    <td className="text-right">{s.totalCents}</td>
+                    <td className="py-1 text-right">
+                      <div className="inline-flex flex-wrap justify-end gap-1">
+                        {hasOutput && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            type="button"
+                            onClick={() => setInspectedSubmissionId(isInspected ? null : s.id)}
+                          >
+                            {isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect}
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          type="button"
+                          onClick={() => void downloadCsv.mutateAsync({ submissionId: s.id })}
+                        >
+                          {STRINGS.targets.downloadCsv}
+                        </Button>
+                        <Button size="sm" variant="ghost" type="button" onClick={() => void replay.mutateAsync(s.id)}>
+                          {STRINGS.targets.replay}
+                        </Button>
+                      </div>
+                      {isInspected && (
+                        <div className="mt-2 text-left">
+                          {s.lastError && (
+                            <p role="alert" className="mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700">
+                              {s.lastError}
+                            </p>
+                          )}
+                          {s.outputPreview && (
+                            <pre className="max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100">
+                              {s.outputPreview}
+                            </pre>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </Card>
+    </div>
+  );
+}

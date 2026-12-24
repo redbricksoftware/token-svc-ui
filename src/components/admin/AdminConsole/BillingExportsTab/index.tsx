@@ -11,16 +11,6 @@ import { TokenBillingExportStatusENUM } from '../../../../types';
 import type { BillingExportRunRowDTO } from '../../../../types';
 
 /**
- * Status label map — routes status values through STRINGS so they are
- * translatable and avoid raw enum values in the UI.
- */
-const STATUS_LABELS: Record<TokenBillingExportStatusENUM, string> = {
-  [TokenBillingExportStatusENUM.PENDING]: STRINGS.billing.statusPending,
-  [TokenBillingExportStatusENUM.DELIVERED]: STRINGS.billing.statusDelivered,
-  [TokenBillingExportStatusENUM.FAILED]: STRINGS.billing.statusFailed,
-};
-
-/**
  * All-orgs billing exports view.
  *
  * Rerun/trigger is out of scope for this view — no per-row org period input
@@ -109,6 +99,11 @@ function BillingExportRow({ row }: RowProps) {
   }
 
   const isInFlight = row.status === TokenBillingExportStatusENUM.PENDING;
+  const statusLabels: Record<TokenBillingExportStatusENUM, string> = {
+    [TokenBillingExportStatusENUM.PENDING]: STRINGS.billing.statusPending,
+    [TokenBillingExportStatusENUM.DELIVERED]: STRINGS.billing.statusDelivered,
+    [TokenBillingExportStatusENUM.FAILED]: STRINGS.billing.statusFailed,
+  };
 
   return (
     <>
@@ -118,7 +113,7 @@ function BillingExportRow({ row }: RowProps) {
         </td>
         <td>{row.periodStart.slice(0, 7)}</td>
         <td>{formatMoney({ cents: row.totalCostCents, currency: row.currency })}</td>
-        <td>{STATUS_LABELS[row.status] ?? row.status}</td>
+        <td>{statusLabels[row.status] ?? row.status}</td>
         <td>{row.attempts}</td>
         <td>
           <Button

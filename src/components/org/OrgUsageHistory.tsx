@@ -3,7 +3,6 @@ import { useOrgUsage } from '../../hooks/org/useOrgUsage';
 import { useDownloadUsageCsv } from '../../hooks/org/useDownloadUsageCsv';
 import { periodBoundsUtc } from '../../period/periodBoundsUtc';
 import { formatCost } from '../../money/formatCost';
-import { useTokenSvc } from '../../provider/tokenSvcContext';
 import { parseTokenSvcError } from '../../errors/parseTokenSvcError';
 import { STRINGS } from '../../strings';
 import { LoadMore } from '../shared/LoadMore';
@@ -14,14 +13,15 @@ export interface OrgUsageHistoryProps {
   orgId: string;
   pageSize?: number;
   allowExport?: boolean;
+  from?: string;
+  to?: string;
   className?: string;
 }
 
-export function OrgUsageHistory({ orgId, pageSize = 50, allowExport, className }: OrgUsageHistoryProps) {
-  const { config } = useTokenSvc();
-  const { start, end } = useMemo(() => periodBoundsUtc('month', new Date()), []);
-  const from = start.toISOString();
-  const to = end.toISOString();
+export function OrgUsageHistory({ orgId, pageSize = 50, allowExport, from: fromProp, to: toProp, className }: OrgUsageHistoryProps) {
+  const defaultBounds = useMemo(() => periodBoundsUtc('month', new Date()), []);
+  const from = fromProp ?? defaultBounds.start.toISOString();
+  const to = toProp ?? defaultBounds.end.toISOString();
   const usage = useOrgUsage({ orgId, from, to, pageSize });
   const download = useDownloadUsageCsv(orgId);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function OrgUsageHistory({ orgId, pageSize = 50, allowExport, className }
     try {
       await download.mutateAsync({ from, to });
     } catch (err) {
-      config.onError?.(err);
+      // Response interceptor already routes scrubbed 5xx/network failures to config.onError.
       setDownloadError(parseTokenSvcError(err).message || STRINGS.state.networkError);
     }
   }

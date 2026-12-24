@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { A as DIRECT_ROUTES, C as usePublicCatalogLlms, D as TokenSvcContext, E as cacheKeys, O as useTokenSvc, S as usePublicCatalogModels, T as useOrgCreditEstimate, _ as useTokenSvcOrg, a as useCreateLlm, b as useDownloadUsageCsv, c as useTriggerBillingExport, d as useUpdateOrgWebhooks, f as useOrgWebhooks, g as useUpdateOrg, h as useOrgApiKeys, i as useCatalogModels, j as resolveTokenSvcRoutes, k as BFF_ROUTES, l as useBillingExportRuns, m as useCreateOrgApiKey, n as useSetModelPrice, o as useCatalogLlms, p as useRevokeOrgApiKey, r as useCreateModel, s as useDownloadExportCsv, t as useModelPriceHistory, u as useAdminUsage, v as useCreateOrg, w as useOrgCreditBalance, x as useOrgUsage, y as useTokenSvcOrgs } from "./useModelPriceHistory-CEOyt3r4.js";
+import { $ as useOrgCreditPolicy, A as useCatalogModels, B as useAdminUsageBreakdown, C as usePublishMeterRateCard, D as useModelPriceHistory, E as useUpdateMeter, F as useBillingExportRuns, G as useDeleteOrgFeeSchedule, H as useAdminUsage, I as useOrgMeterEvents, J as useOrgMeterCaps, K as useDeleteOrgMeterCap, L as useOrgRatingSummary, M as useCatalogLlms, N as useDownloadExportCsv, O as useSetModelPrice, P as useTriggerBillingExport, Q as useUpdateOrgCreditPolicy, R as useSubmitMeterEvent, S as useMeters, T as useSimulateMeterRateCard, U as useCreateOrgFeeSchedule, V as useAdminUsageRollups, W as useCreateOrgMeterCap, X as useOrgCreditGrants, Y as useCreateOrgCreditGrant, Z as useSetOrgCreditMetering, _ as useSetCreditPeg, _t as TokenSvcContext, a as useDeleteBillingTarget, at as useUpdateOrg, b as useCreateMeterRateCard, bt as DIRECT_ROUTES, c as useReplayBillingSubmission, ct as useTokenSvcOrgs, d as useCreditRateCardMarginReadout, dt as usePublicCatalogModels, et as useUpdateOrgWebhooks, f as useRetireCreditRateCard, ft as usePublicCatalogLlms, g as useCreditRateCards, gt as parseTokenSvcError, h as useCreateCreditRateCard, ht as cacheKeys, i as useCreateBillingTarget, it as useOrgApiKeys, j as useCreateLlm, k as useCreateModel, l as useSubmitBillingTarget, lt as useDownloadUsageCsv, m as useDeleteCreditRateCard, mt as useOrgCreditEstimate, n as useBillingSubmissions, nt as useRevokeOrgApiKey, o as useDownloadSubmissionCsv, ot as useTokenSvcOrg, p as usePublishCreditRateCard, pt as useOrgCreditBalance, q as useOrgFeeSchedules, r as useBillingTargets, rt as useCreateOrgApiKey, s as usePreviewBillingTarget, st as useCreateOrg, t as useUpdateCreditRateCard, tt as useOrgWebhooks, u as useCreditReconciliation, ut as useOrgUsage, v as useCreditPeg, vt as useTokenSvc, w as useRetireMeterRateCard, x as useMeterRateCards, xt as resolveTokenSvcRoutes, y as useCreateMeter, yt as BFF_ROUTES, z as useVoidMeterEvent } from "./useUpdateCreditRateCard-DYxXKuyH.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -153,7 +153,61 @@ var DEFAULT_STRINGS = {
 		* allotment — instead of the flat "out of credits" the cents copy managed.
 		*/
 		blocked: (window) => window === "DAY" ? "Daily credit limit reached" : window === "WEEK" ? "Weekly credit limit reached" : window === "PERIOD" ? "Credit allotment exhausted for this billing period" : "Out of credits",
-		estimateUnavailable: "Estimate unavailable right now."
+		estimateUnavailable: "Estimate unavailable right now.",
+		balanceTitle: "Credit balance",
+		policyTitle: "Credit policy & caps",
+		meteringTitle: "Metering",
+		grantsTitle: "Credit grants & clawbacks",
+		pegTitle: "USD-per-credit peg",
+		rateCardsTitle: "Token-to-credit rate cards",
+		reconciliationTitle: "Realized margin reconciliation",
+		billingMode: "Billing mode",
+		billingPeriod: "Billing period",
+		allotment: "Allotment (credits)",
+		granted: "Granted",
+		spent: "Spent",
+		remaining: "Remaining",
+		overageCap: "Overage cap (credits, blank = unlimited)",
+		effectiveLimit: "Effective limit",
+		rolloverPercent: "Rollover %",
+		thresholdPercents: "Alert thresholds % (comma-separated)",
+		dailyCutoff: "Daily cutoff (credits)",
+		weeklyCutoff: "Weekly cutoff (credits)",
+		dailyWarning: "Daily warning (credits)",
+		weeklyWarning: "Weekly warning (credits)",
+		metered: "Metered",
+		unmetered: "Unmetered",
+		reason: "Reason",
+		amountCredits: "Amount (credits, negative = clawback)",
+		actorUserId: "Actor user ID",
+		issueGrant: "Issue grant",
+		pegMicroCents: "Credit value (µ¢ per credit)",
+		effectiveFrom: "Effective from",
+		setPeg: "Set peg",
+		noPegConfigured: "No credit peg configured yet.",
+		inPerCredit: "Input / credit",
+		outPerCredit: "Output / credit",
+		cacheReadPerCredit: "Cache read / credit",
+		cacheWritePerCredit: "Cache write / credit",
+		marginTargetBps: "Margin target (bps)",
+		marginFloorBps: "Margin floor (bps)",
+		rateChangeNote: "Rate change note",
+		createDraft: "Create draft",
+		publish: "Publish",
+		retire: "Retire",
+		marginReadout: "Margin readout",
+		hideMargin: "Hide margin",
+		admissible: "Admissible",
+		belowFloor: "Below floor",
+		blendedMargin: "Blended margin",
+		revenue: "Revenue",
+		providerCost: "Provider cost",
+		realizedMargin: "Realized margin",
+		groupBy: "Group by",
+		llmSlug: "LLM slug",
+		modelSlug: "Model slug",
+		version: "Version",
+		source: "Source"
 	},
 	apiKey: { plaintextOnce: "Copy this key now - it will not be shown again." },
 	errors: {
@@ -165,8 +219,12 @@ var DEFAULT_STRINGS = {
 	nav: {
 		organizations: "Organizations",
 		catalog: "Catalog",
+		meters: "Meters",
+		creditPricing: "Credit pricing",
+		billingTargets: "Billing targets",
 		billingExports: "Billing exports",
 		billing: "Billing",
+		credits: "Credits",
 		system: "System",
 		adminNavLabel: "Token-svc admin navigation",
 		orgSectionsLabel: "Org sections",
@@ -232,7 +290,18 @@ var DEFAULT_STRINGS = {
 	},
 	usage: {
 		titleThisMonth: "Usage (this month)",
-		costUnknown: "Cost unknown"
+		costUnknown: "Cost unknown",
+		dailyRollupsTitle: "Daily rollups",
+		breakdownTitle: "Breakdown",
+		byVendor: "Vendor",
+		byModel: "Model",
+		preset7d: "7d",
+		preset30d: "30d",
+		presetMonth: "This month",
+		presetCustom: "Custom",
+		eventCount: "Events",
+		creditsUsed: "Credits",
+		unknownEvents: "Unpriced"
 	},
 	catalog: {
 		llmsTitle: "LLMs",
@@ -262,6 +331,66 @@ var DEFAULT_STRINGS = {
 		lastUsed: "last used",
 		revoked: "(revoked)",
 		msUnit: "ms"
+	},
+	meters: {
+		title: "Billable meters",
+		rateCardsTitle: "Meter rate cards",
+		simulatorTitle: "Rate simulator",
+		createMeter: "Create meter",
+		unit: "Unit",
+		aggregation: "Aggregation",
+		pricingModel: "Pricing model",
+		unitPriceMicroCents: "Unit price (µ¢)",
+		packageSizeMicro: "Package size (micro-units)",
+		tiersJson: "Tiers JSON",
+		simulate: "Simulate",
+		quantity: "Quantity",
+		submitUsageTitle: "Submit meter usage",
+		meterSlug: "Meter slug",
+		subjectId: "Subject ID (seats/user)",
+		description: "Description",
+		submitUsage: "Submit usage",
+		ratingSummaryTitle: "Period rating summary",
+		feeSchedulesTitle: "Base & flat fee schedules",
+		meterCapsTitle: "Meter soft & hard caps",
+		addFee: "Add fee",
+		addCap: "Add cap",
+		kind: "Kind",
+		cadence: "Cadence",
+		sku: "SKU",
+		amountCents: "Amount (cents)",
+		window: "Window",
+		softCap: "Soft cap",
+		hardCap: "Hard cap",
+		dimensionKey: "Dimension key",
+		dimensionValue: "Dimension value"
+	},
+	targets: {
+		title: "Billing submission targets",
+		submissionsTitle: "Submissions history",
+		type: "Type",
+		cadence: "Cadence",
+		configJson: "Config JSON",
+		createTarget: "Create target",
+		preview: "Preview",
+		submit: "Submit",
+		replay: "Replay",
+		downloadCsv: "Download CSV",
+		inspect: "Inspect",
+		hideOutput: "Hide",
+		rawJson: "Raw JSON",
+		visualBuilder: "Visual builder",
+		addColumn: "Add column",
+		addMapping: "Add mapping",
+		addTier: "Add tier",
+		remove: "Remove",
+		voidEvent: "Void",
+		voided: "Voided",
+		submittedEventsTitle: "Submitted meter events",
+		softCapWarningsTitle: "Soft cap warnings",
+		orgId: "Org ID",
+		externalRef: "External ref",
+		lines: "Lines"
 	}
 };
 /**
@@ -546,44 +675,6 @@ function periodBoundsUtc(period, at) {
 		};
 	}
 }
-// src/errors/parseTokenSvcError.ts
-function parseTokenSvcError(err) {
-	if (axios.isAxiosError(err)) {
-		const status = err.response?.status ?? null;
-		const data = err.response?.data;
-		if (data && typeof data === "object" && !Array.isArray(data)) {
-			const d = data;
-			let message;
-			if (Array.isArray(d.message)) message = d.message.filter((m) => typeof m === "string").join(", ");
-			else if (typeof d.message === "string") message = d.message;
-			else message = err.message;
-			return {
-				status,
-				code: typeof d.code === "string" ? d.code : "UNKNOWN",
-				field: typeof d.field === "string" ? d.field : null,
-				message
-			};
-		}
-		return {
-			status,
-			code: "UNKNOWN",
-			field: null,
-			message: err.message
-		};
-	}
-	if (err instanceof Error) return {
-		status: null,
-		code: "UNKNOWN",
-		field: null,
-		message: err.message
-	};
-	return {
-		status: null,
-		code: "UNKNOWN",
-		field: null,
-		message: "Unknown error"
-	};
-}
 // node_modules/@redbricksoftware/token-svc-sdk/dist/types/enums.js
 var BillingModeENUM;
 (function(BillingModeENUM) {
@@ -616,6 +707,12 @@ var CreditOverageStatusENUM;
 	CreditOverageStatusENUM["INVOICED"] = "INVOICED";
 	CreditOverageStatusENUM["DELETED_AT_STRIPE"] = "DELETED_AT_STRIPE";
 })(CreditOverageStatusENUM || (CreditOverageStatusENUM = {}));
+var CreditRateCardStatusENUM;
+(function(CreditRateCardStatusENUM) {
+	CreditRateCardStatusENUM["DRAFT"] = "DRAFT";
+	CreditRateCardStatusENUM["PUBLISHED"] = "PUBLISHED";
+	CreditRateCardStatusENUM["RETIRED"] = "RETIRED";
+})(CreditRateCardStatusENUM || (CreditRateCardStatusENUM = {}));
 var TokenAlertThresholdENUM;
 (function(TokenAlertThresholdENUM) {
 	TokenAlertThresholdENUM["WARNING"] = "WARNING";
@@ -641,6 +738,85 @@ var TokenBudgetBlockerENUM;
 	TokenBudgetBlockerENUM["CREDITS"] = "CREDITS";
 	TokenBudgetBlockerENUM["BILLING"] = "BILLING";
 })(TokenBudgetBlockerENUM || (TokenBudgetBlockerENUM = {}));
+var MeterAggregationENUM;
+(function(MeterAggregationENUM) {
+	MeterAggregationENUM["SUM"] = "SUM";
+	MeterAggregationENUM["COUNT"] = "COUNT";
+	MeterAggregationENUM["UNIQUE_COUNT"] = "UNIQUE_COUNT";
+	MeterAggregationENUM["MAX"] = "MAX";
+	MeterAggregationENUM["LAST"] = "LAST";
+	MeterAggregationENUM["TIME_WEIGHTED"] = "TIME_WEIGHTED";
+})(MeterAggregationENUM || (MeterAggregationENUM = {}));
+var MeterEventSourceENUM;
+(function(MeterEventSourceENUM) {
+	MeterEventSourceENUM["API"] = "API";
+	MeterEventSourceENUM["MANUAL"] = "MANUAL";
+	MeterEventSourceENUM["SYSTEM"] = "SYSTEM";
+})(MeterEventSourceENUM || (MeterEventSourceENUM = {}));
+var PricingModelENUM;
+(function(PricingModelENUM) {
+	PricingModelENUM["PER_UNIT"] = "PER_UNIT";
+	PricingModelENUM["GRADUATED"] = "GRADUATED";
+	PricingModelENUM["VOLUME"] = "VOLUME";
+	PricingModelENUM["PACKAGE"] = "PACKAGE";
+})(PricingModelENUM || (PricingModelENUM = {}));
+var ChargeKindENUM;
+(function(ChargeKindENUM) {
+	ChargeKindENUM["BASE_FEE"] = "BASE_FEE";
+	ChargeKindENUM["FLAT_FEE"] = "FLAT_FEE";
+})(ChargeKindENUM || (ChargeKindENUM = {}));
+var ChargeCadenceENUM;
+(function(ChargeCadenceENUM) {
+	ChargeCadenceENUM["ONE_TIME"] = "ONE_TIME";
+	ChargeCadenceENUM["MONTHLY"] = "MONTHLY";
+	ChargeCadenceENUM["QUARTERLY"] = "QUARTERLY";
+	ChargeCadenceENUM["ANNUALLY"] = "ANNUALLY";
+})(ChargeCadenceENUM || (ChargeCadenceENUM = {}));
+var MeterRateCardStatusENUM;
+(function(MeterRateCardStatusENUM) {
+	MeterRateCardStatusENUM["DRAFT"] = "DRAFT";
+	MeterRateCardStatusENUM["PUBLISHED"] = "PUBLISHED";
+	MeterRateCardStatusENUM["RETIRED"] = "RETIRED";
+})(MeterRateCardStatusENUM || (MeterRateCardStatusENUM = {}));
+var MeterCapWindowENUM;
+(function(MeterCapWindowENUM) {
+	MeterCapWindowENUM["DAY"] = "DAY";
+	MeterCapWindowENUM["WEEK"] = "WEEK";
+	MeterCapWindowENUM["MONTH"] = "MONTH";
+	MeterCapWindowENUM["PERIOD"] = "PERIOD";
+})(MeterCapWindowENUM || (MeterCapWindowENUM = {}));
+var BillingTargetTypeENUM;
+(function(BillingTargetTypeENUM) {
+	BillingTargetTypeENUM["CSV_TEMPLATE"] = "CSV_TEMPLATE";
+	BillingTargetTypeENUM["HTTP_MAPPED"] = "HTTP_MAPPED";
+	BillingTargetTypeENUM["STRIPE"] = "STRIPE";
+})(BillingTargetTypeENUM || (BillingTargetTypeENUM = {}));
+var BillingTargetCadenceENUM;
+(function(BillingTargetCadenceENUM) {
+	BillingTargetCadenceENUM["MANUAL"] = "MANUAL";
+	BillingTargetCadenceENUM["DAILY"] = "DAILY";
+	BillingTargetCadenceENUM["WEEKLY"] = "WEEKLY";
+	BillingTargetCadenceENUM["MONTHLY"] = "MONTHLY";
+})(BillingTargetCadenceENUM || (BillingTargetCadenceENUM = {}));
+var BillingSubmissionStatusENUM;
+(function(BillingSubmissionStatusENUM) {
+	BillingSubmissionStatusENUM["PENDING"] = "PENDING";
+	BillingSubmissionStatusENUM["SUBMITTED"] = "SUBMITTED";
+	BillingSubmissionStatusENUM["FAILED"] = "FAILED";
+})(BillingSubmissionStatusENUM || (BillingSubmissionStatusENUM = {}));
+var MappingTransformENUM;
+(function(MappingTransformENUM) {
+	MappingTransformENUM["IDENTITY"] = "IDENTITY";
+	MappingTransformENUM["CENTS_TO_DECIMAL"] = "CENTS_TO_DECIMAL";
+	MappingTransformENUM["CENTS_TO_USD"] = "CENTS_TO_USD";
+	MappingTransformENUM["ISO_DATE"] = "ISO_DATE";
+	MappingTransformENUM["ISO_DATE_ONLY"] = "ISO_DATE_ONLY";
+	MappingTransformENUM["UPPERCASE"] = "UPPERCASE";
+	MappingTransformENUM["LOWERCASE"] = "LOWERCASE";
+	MappingTransformENUM["MICRO_TO_DECIMAL"] = "MICRO_TO_DECIMAL";
+	MappingTransformENUM["STRING"] = "STRING";
+	MappingTransformENUM["NUMBER"] = "NUMBER";
+})(MappingTransformENUM || (MappingTransformENUM = {}));
 // node_modules/clsx/dist/clsx.mjs
 function r(e) {
 	var t, f, n = "";
@@ -4649,11 +4825,10 @@ function LoadMore({ query }) {
 	});
 }
 // src/components/org/OrgUsageHistory.tsx
-function OrgUsageHistory({ orgId, pageSize = 50, allowExport, className }) {
-	const { config } = useTokenSvc();
-	const { start, end } = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
-	const from = start.toISOString();
-	const to = end.toISOString();
+function OrgUsageHistory({ orgId, pageSize = 50, allowExport, from: fromProp, to: toProp, className }) {
+	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const from = fromProp ?? defaultBounds.start.toISOString();
+	const to = toProp ?? defaultBounds.end.toISOString();
 	const usage = useOrgUsage({
 		orgId,
 		from,
@@ -4670,7 +4845,6 @@ function OrgUsageHistory({ orgId, pageSize = 50, allowExport, className }) {
 				to
 			});
 		} catch (err) {
-			config.onError?.(err);
 			setDownloadError(parseTokenSvcError(err).message || STRINGS.state.networkError);
 		}
 	}
@@ -4771,6 +4945,114 @@ function OrgUsageHistory({ orgId, pageSize = 50, allowExport, className }) {
 				role: "alert",
 				className: "mt-2 text-sm text-red-700",
 				children: downloadError
+			})
+		]
+	});
+}
+// src/components/org/OrgCreditBalanceCard.tsx
+function OrgCreditBalanceCard({ orgId, className }) {
+	const balance = useOrgCreditBalance(orgId);
+	if (balance.isPending) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.balanceTitle }), /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.loading
+		})]
+	});
+	if (balance.isError || !balance.data) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.balanceTitle }), /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-red-700",
+			role: "alert",
+			children: STRINGS.state.networkError
+		})]
+	});
+	const d = balance.data;
+	const statusText = d.canProceed ? STRINGS.credits.canProceed : STRINGS.credits.blocked(d.boundWindow ?? null);
+	return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.balanceTitle }), /* @__PURE__ */ jsxs("span", {
+					className: `rounded-full px-2 py-0.5 text-xs font-medium ${d.canProceed ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`,
+					children: [statusText, !d.canProceed && d.blockedBy ? ` (${d.blockedBy})` : ""]
+				})]
+			}),
+			(d.softCapExceeded || d.warnings && d.warnings.length > 0) && /* @__PURE__ */ jsxs("div", {
+				role: "status",
+				className: "mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900",
+				children: [/* @__PURE__ */ jsx("p", {
+					className: "font-semibold",
+					children: STRINGS.targets.softCapWarningsTitle
+				}), d.warnings && d.warnings.length > 0 && /* @__PURE__ */ jsx("ul", {
+					className: "mt-1 list-disc space-y-0.5 pl-4",
+					children: d.warnings.map((w, idx) => /* @__PURE__ */ jsxs("li", { children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "font-medium",
+							children: w.kind
+						}),
+						w.meterSlug ? ` (${w.meterSlug})` : w.window ? ` (${w.window})` : "",
+						": ",
+						w.used,
+						" / ",
+						w.limit
+					] }, `${w.kind}-${w.window ?? w.meterSlug ?? idx}`))
+				})]
+			}),
+			/* @__PURE__ */ jsxs("dl", {
+				className: "mt-2 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3",
+				children: [
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.billingMode
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.billingMode
+					})] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.allotment
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.allotmentCredits
+					})] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.granted
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.grantedCredits
+					})] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.spent
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.spentCredits
+					})] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.remaining
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.remainingCredits
+					})] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.effectiveLimit
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.effectiveLimitCredits
+					})] }),
+					d.overageCapCredits !== null && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-xs text-zinc-500",
+						children: STRINGS.credits.overageCap
+					}), /* @__PURE__ */ jsx("dd", {
+						className: "font-medium",
+						children: d.overageCapCredits
+					})] })
+				]
 			})
 		]
 	});
@@ -5120,74 +5402,1102 @@ function WebhooksSubTab({ orgId }) {
 		]
 	})] });
 }
-// src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/UsageSubTab.tsx
-function UsageSubTab({ orgId }) {
-	const { start, end } = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
-	const usage = useAdminUsage({
-		orgId,
-		from: start.toISOString(),
-		to: end.toISOString()
-	});
-	const rows = usage.data?.pages.flatMap((p) => p.items) ?? [];
-	return /* @__PURE__ */ jsxs(Card, { children: [
-		/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.usage.titleThisMonth }),
-		usage.isPending && /* @__PURE__ */ jsx("p", {
-			className: "text-sm text-zinc-500",
-			children: STRINGS.state.loading
-		}),
-		usage.isError && /* @__PURE__ */ jsx("p", {
-			className: "text-sm text-red-700",
-			role: "alert",
-			children: STRINGS.state.networkError
-		}),
-		!usage.isPending && !usage.isError && rows.length === 0 && /* @__PURE__ */ jsx("p", {
-			className: "text-sm text-zinc-500",
-			children: STRINGS.state.empty
-		}),
-		rows.length > 0 && /* @__PURE__ */ jsxs("table", {
-			className: "w-full text-sm",
-			children: [/* @__PURE__ */ jsx("thead", {
-				className: "text-left text-xs uppercase text-zinc-500",
-				children: /* @__PURE__ */ jsxs("tr", { children: [
-					/* @__PURE__ */ jsx("th", { children: STRINGS.fields.when }),
-					/* @__PURE__ */ jsx("th", { children: STRINGS.fields.model }),
-					/* @__PURE__ */ jsx("th", { children: STRINGS.fields.name }),
-					/* @__PURE__ */ jsx("th", {
-						className: "text-right",
-						children: STRINGS.fields.cost
-					})
-				] })
-			}), /* @__PURE__ */ jsx("tbody", { children: rows.map((r) => /* @__PURE__ */ jsxs("tr", {
-				className: "border-t border-zinc-200",
-				children: [
-					/* @__PURE__ */ jsx("td", {
-						className: "py-1",
-						children: new Date(r.occurredAt).toLocaleString()
-					}),
-					/* @__PURE__ */ jsxs("td", { children: [
-						r.llm,
-						"/",
-						r.model
-					] }),
-					/* @__PURE__ */ jsx("td", { children: r.name }),
-					/* @__PURE__ */ jsx("td", {
-						className: "text-right",
-						children: formatCost({
-							cents: r.costCents,
-							currency: r.currency
+// src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/CreditsSubTab.tsx
+var DEFAULT_ACTOR_ID = "00000000-0000-4000-8000-000000000001";
+function makeIdempotencyKey() {
+	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+	return `grant-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+function CreditPolicyForm({ orgId, initialPolicy }) {
+	const updatePolicy = useUpdateOrgCreditPolicy(orgId);
+	const [billingMode, setBillingMode] = useState(initialPolicy?.billingMode ?? BillingModeENUM.PREPAID);
+	const [billingPeriod, setBillingPeriod] = useState(initialPolicy?.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY);
+	const [allotmentCredits, setAllotmentCredits] = useState(initialPolicy?.allotmentCredits ?? "0");
+	const [overageCapCredits, setOverageCapCredits] = useState(initialPolicy?.overageCapCredits ?? "");
+	const [rolloverPercent, setRolloverPercent] = useState(String(initialPolicy?.rolloverPercent ?? 0));
+	const [thresholdPercents, setThresholdPercents] = useState((initialPolicy?.thresholdPercents ?? [80, 95]).join(","));
+	const [dailyCutoffCredits, setDailyCutoffCredits] = useState(initialPolicy?.dailyCutoffCredits ?? "");
+	const [weeklyCutoffCredits, setWeeklyCutoffCredits] = useState(initialPolicy?.weeklyCutoffCredits ?? "");
+	const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? "");
+	const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? "");
+	const [policyMsg, setPolicyMsg] = useState(null);
+	const [policyErr, setPolicyErr] = useState(null);
+	async function handlePolicySubmit(e) {
+		e.preventDefault();
+		setPolicyErr(null);
+		setPolicyMsg(null);
+		const parsedThresholds = thresholdPercents.split(",").map((s) => s.trim()).filter(Boolean).map((s) => Number(s)).filter((n) => Number.isFinite(n));
+		try {
+			await updatePolicy.mutateAsync({
+				billingMode,
+				billingPeriod,
+				allotmentCredits: allotmentCredits.trim() || "0",
+				overageCapCredits: overageCapCredits.trim() === "" ? null : overageCapCredits.trim(),
+				rolloverPercent: Number(rolloverPercent) || 0,
+				thresholdPercents: parsedThresholds,
+				dailyCutoffCredits: dailyCutoffCredits.trim() === "" ? null : dailyCutoffCredits.trim(),
+				weeklyCutoffCredits: weeklyCutoffCredits.trim() === "" ? null : weeklyCutoffCredits.trim(),
+				dailyWarningCredits: dailyWarningCredits.trim() === "" ? null : dailyWarningCredits.trim(),
+				weeklyWarningCredits: weeklyWarningCredits.trim() === "" ? null : weeklyWarningCredits.trim()
+			});
+			setPolicyMsg(STRINGS.state.saved);
+		} catch (err) {
+			setPolicyErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	return /* @__PURE__ */ jsxs("form", {
+		className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+		onSubmit: (e) => void handlePolicySubmit(e),
+		children: [
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.billingMode, /* @__PURE__ */ jsxs("select", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: billingMode,
+					onChange: (e) => setBillingMode(e.target.value),
+					children: [/* @__PURE__ */ jsx("option", {
+						value: BillingModeENUM.PREPAID,
+						children: "PREPAID"
+					}), /* @__PURE__ */ jsx("option", {
+						value: BillingModeENUM.POSTPAID,
+						children: "POSTPAID"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.billingPeriod, /* @__PURE__ */ jsxs("select", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: billingPeriod,
+					onChange: (e) => setBillingPeriod(e.target.value),
+					children: [
+						/* @__PURE__ */ jsx("option", {
+							value: CreditBillingPeriodENUM.MONTHLY,
+							children: "MONTHLY"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: CreditBillingPeriodENUM.QUARTERLY,
+							children: "QUARTERLY"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: CreditBillingPeriodENUM.ANNUALLY,
+							children: "ANNUALLY"
 						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.allotment, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: allotmentCredits,
+					onChange: (e) => setAllotmentCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.overageCap, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: overageCapCredits,
+					onChange: (e) => setOverageCapCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.rolloverPercent, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: rolloverPercent,
+					onChange: (e) => setRolloverPercent(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.thresholdPercents, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: thresholdPercents,
+					onChange: (e) => setThresholdPercents(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.dailyCutoff, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: dailyCutoffCredits,
+					onChange: (e) => setDailyCutoffCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.weeklyCutoff, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: weeklyCutoffCredits,
+					onChange: (e) => setWeeklyCutoffCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.dailyWarning, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: dailyWarningCredits,
+					onChange: (e) => setDailyWarningCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm",
+				children: [STRINGS.credits.weeklyWarning, /* @__PURE__ */ jsx("input", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+					value: weeklyWarningCredits,
+					onChange: (e) => setWeeklyWarningCredits(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "sm:col-span-2",
+				children: [
+					/* @__PURE__ */ jsx(Button, {
+						type: "submit",
+						disabled: updatePolicy.isPending,
+						children: updatePolicy.isPending ? STRINGS.state.saving : STRINGS.cta.save
+					}),
+					policyMsg && /* @__PURE__ */ jsx("span", {
+						className: "ml-3 text-sm text-green-700",
+						children: policyMsg
+					}),
+					policyErr && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						className: "mt-2 text-sm text-red-700",
+						children: policyErr
 					})
 				]
-			}, r.id)) })]
-		}),
-		usage.hasNextPage && /* @__PURE__ */ jsx(Button, {
-			className: "mt-3",
-			size: "sm",
-			variant: "secondary",
-			onClick: () => void usage.fetchNextPage(),
-			children: STRINGS.cta.loadMore
-		})
-	] });
+			})
+		]
+	});
+}
+function CreditsSubTab({ orgId }) {
+	const policy = useOrgCreditPolicy(orgId);
+	const setMetering = useSetOrgCreditMetering(orgId);
+	const grants = useOrgCreditGrants(orgId);
+	const createGrant = useCreateOrgCreditGrant(orgId);
+	const feeSchedules = useOrgFeeSchedules(orgId);
+	const createFee = useCreateOrgFeeSchedule(orgId);
+	const deleteFee = useDeleteOrgFeeSchedule(orgId);
+	const meterCaps = useOrgMeterCaps(orgId);
+	const createCap = useCreateOrgMeterCap(orgId);
+	const deleteCap = useDeleteOrgMeterCap(orgId);
+	const [feeKind, setFeeKind] = useState(ChargeKindENUM.BASE_FEE);
+	const [feeCadence, setFeeCadence] = useState(ChargeCadenceENUM.MONTHLY);
+	const [feeSku, setFeeSku] = useState("");
+	const [feeName, setFeeName] = useState("");
+	const [feeAmountCents, setFeeAmountCents] = useState("");
+	const [capMeterSlug, setCapMeterSlug] = useState("");
+	const [capWindow, setCapWindow] = useState(MeterCapWindowENUM.MONTH);
+	const [capSoft, setCapSoft] = useState("");
+	const [capHard, setCapHard] = useState("");
+	const [capDimKey, setCapDimKey] = useState("");
+	const [capDimVal, setCapDimVal] = useState("");
+	const [metered, setMetered] = useState(true);
+	const [meteringReason, setMeteringReason] = useState("");
+	const [meteringMsg, setMeteringMsg] = useState(null);
+	const [meteringErr, setMeteringErr] = useState(null);
+	const [grantAmount, setGrantAmount] = useState("");
+	const [grantReason, setGrantReason] = useState("");
+	const [actorUserId, setActorUserId] = useState(DEFAULT_ACTOR_ID);
+	const [grantErr, setGrantErr] = useState(null);
+	async function handleMeteringSubmit(e) {
+		e.preventDefault();
+		setMeteringErr(null);
+		setMeteringMsg(null);
+		try {
+			await setMetering.mutateAsync({
+				metered,
+				reason: meteringReason.trim()
+			});
+			setMeteringReason("");
+			setMeteringMsg(STRINGS.state.saved);
+		} catch (err) {
+			setMeteringErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleGrantSubmit(e) {
+		e.preventDefault();
+		setGrantErr(null);
+		try {
+			await createGrant.mutateAsync({
+				amountCredits: grantAmount.trim(),
+				reason: grantReason.trim(),
+				actorUserId: actorUserId.trim(),
+				idempotencyKey: makeIdempotencyKey()
+			});
+			setGrantAmount("");
+			setGrantReason("");
+		} catch (err) {
+			setGrantErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const grantRows = grants.data?.pages.flatMap((p) => p.items) ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ jsx(OrgCreditBalanceCard, { orgId }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.policyTitle }),
+				policy.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				policy.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!policy.isPending && /* @__PURE__ */ jsx(CreditPolicyForm, {
+					orgId,
+					initialPolicy: policy.data
+				}, `${orgId}:${policy.dataUpdatedAt}`)
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }),
+				/* @__PURE__ */ jsxs("form", {
+					className: "flex flex-wrap items-end gap-3",
+					onSubmit: (e) => void handleMeteringSubmit(e),
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.fields.status, /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-3",
+								value: metered ? "metered" : "unmetered",
+								onChange: (e) => setMetered(e.target.value === "metered"),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "metered",
+									children: STRINGS.credits.metered
+								}), /* @__PURE__ */ jsx("option", {
+									value: "unmetered",
+									children: STRINGS.credits.unmetered
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block flex-1 text-sm",
+							children: [STRINGS.credits.reason, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+								value: meteringReason,
+								onChange: (e) => setMeteringReason(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: setMetering.isPending || !meteringReason.trim(),
+							children: STRINGS.cta.save
+						})
+					]
+				}),
+				meteringMsg && /* @__PURE__ */ jsx("p", {
+					className: "mt-2 text-sm text-green-700",
+					children: meteringMsg
+				}),
+				meteringErr && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mt-2 text-sm text-red-700",
+					children: meteringErr
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.grantsTitle }),
+				/* @__PURE__ */ jsxs("form", {
+					className: "mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3",
+					onSubmit: (e) => void handleGrantSubmit(e),
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.credits.amountCredits, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+								value: grantAmount,
+								onChange: (e) => setGrantAmount(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.credits.reason, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+								value: grantReason,
+								onChange: (e) => setGrantReason(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.credits.actorUserId, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3",
+								value: actorUserId,
+								onChange: (e) => setActorUserId(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "sm:col-span-3",
+							children: [/* @__PURE__ */ jsx(Button, {
+								type: "submit",
+								disabled: createGrant.isPending || !grantAmount.trim() || !grantReason.trim(),
+								children: STRINGS.credits.issueGrant
+							}), grantErr && /* @__PURE__ */ jsx("p", {
+								role: "alert",
+								className: "mt-2 text-sm text-red-700",
+								children: grantErr
+							})]
+						})
+					]
+				}),
+				grants.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				grants.isError && !grants.data && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!grants.isPending && !grants.isError && grantRows.length === 0 && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}),
+				grantRows.length > 0 && /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.when
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.credits.source
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: STRINGS.credits.amountCredits
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.credits.reason
+							})
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: grantRows.map((g) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1",
+								children: new Date(g.createdAt).toLocaleString()
+							}),
+							/* @__PURE__ */ jsx("td", { children: g.source }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: g.amountCredits
+							}),
+							/* @__PURE__ */ jsx("td", { children: typeof g.metadata?.reason === "string" ? g.metadata.reason : "—" })
+						]
+					}, g.id)) })]
+				}),
+				/* @__PURE__ */ jsx(LoadMore, { query: grants })
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.feeSchedulesTitle }),
+				/* @__PURE__ */ jsxs("form", {
+					className: "mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5",
+					onSubmit: (e) => {
+						e.preventDefault();
+						createFee.mutateAsync({
+							kind: feeKind,
+							cadence: feeCadence,
+							sku: feeSku.trim(),
+							name: feeName.trim(),
+							amountCents: feeAmountCents.trim(),
+							effectiveFrom: (/* @__PURE__ */ new Date()).toISOString()
+						}).then(() => {
+							setFeeSku("");
+							setFeeName("");
+							setFeeAmountCents("");
+						});
+					},
+					children: [
+						/* @__PURE__ */ jsxs("select", {
+							"aria-label": STRINGS.meters.kind,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: feeKind,
+							onChange: (e) => setFeeKind(e.target.value),
+							children: [/* @__PURE__ */ jsx("option", {
+								value: ChargeKindENUM.BASE_FEE,
+								children: "BASE_FEE"
+							}), /* @__PURE__ */ jsx("option", {
+								value: ChargeKindENUM.FLAT_FEE,
+								children: "FLAT_FEE"
+							})]
+						}),
+						/* @__PURE__ */ jsx("select", {
+							"aria-label": STRINGS.meters.cadence,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: feeCadence,
+							onChange: (e) => setFeeCadence(e.target.value),
+							children: Object.values(ChargeCadenceENUM).map((c) => /* @__PURE__ */ jsx("option", {
+								value: c,
+								children: c
+							}, c))
+						}),
+						/* @__PURE__ */ jsx("input", {
+							required: true,
+							placeholder: STRINGS.meters.sku,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: feeSku,
+							onChange: (e) => setFeeSku(e.target.value)
+						}),
+						/* @__PURE__ */ jsx("input", {
+							required: true,
+							placeholder: STRINGS.fields.name,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: feeName,
+							onChange: (e) => setFeeName(e.target.value)
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "flex gap-1",
+							children: [/* @__PURE__ */ jsx("input", {
+								required: true,
+								placeholder: STRINGS.meters.amountCents,
+								className: "h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: feeAmountCents,
+								onChange: (e) => setFeeAmountCents(e.target.value)
+							}), /* @__PURE__ */ jsx(Button, {
+								type: "submit",
+								size: "sm",
+								disabled: createFee.isPending,
+								children: STRINGS.meters.addFee
+							})]
+						})
+					]
+				}),
+				(feeSchedules.data?.items ?? []).length === 0 ? /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}) : /* @__PURE__ */ jsx("table", {
+					className: "w-full text-sm",
+					children: /* @__PURE__ */ jsx("tbody", { children: (feeSchedules.data?.items ?? []).map((f) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-mono text-xs",
+								children: f.sku
+							}),
+							/* @__PURE__ */ jsx("td", { children: f.name }),
+							/* @__PURE__ */ jsxs("td", { children: [
+								f.kind,
+								" / ",
+								f.cadence
+							] }),
+							/* @__PURE__ */ jsxs("td", {
+								className: "text-right",
+								children: [f.amountCents, "¢"]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: /* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									variant: "ghost",
+									type: "button",
+									onClick: () => void deleteFee.mutateAsync(f.id),
+									children: STRINGS.cta.delete
+								})
+							})
+						]
+					}, f.id)) })
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.meterCapsTitle }),
+				/* @__PURE__ */ jsxs("form", {
+					className: "mb-3 grid grid-cols-2 gap-2 sm:grid-cols-6",
+					onSubmit: (e) => {
+						e.preventDefault();
+						createCap.mutateAsync({
+							meterSlug: capMeterSlug.trim(),
+							window: capWindow,
+							softCap: capSoft.trim() || null,
+							hardCap: capHard.trim() || null,
+							dimensionKey: capDimKey.trim() || null,
+							dimensionValue: capDimVal.trim() || null
+						}).then(() => {
+							setCapMeterSlug("");
+							setCapSoft("");
+							setCapHard("");
+							setCapDimKey("");
+							setCapDimVal("");
+						});
+					},
+					children: [
+						/* @__PURE__ */ jsx("input", {
+							required: true,
+							placeholder: STRINGS.meters.meterSlug,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capMeterSlug,
+							onChange: (e) => setCapMeterSlug(e.target.value)
+						}),
+						/* @__PURE__ */ jsx("select", {
+							"aria-label": STRINGS.meters.window,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capWindow,
+							onChange: (e) => setCapWindow(e.target.value),
+							children: Object.values(MeterCapWindowENUM).map((w) => /* @__PURE__ */ jsx("option", {
+								value: w,
+								children: w
+							}, w))
+						}),
+						/* @__PURE__ */ jsx("input", {
+							placeholder: STRINGS.meters.softCap,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capSoft,
+							onChange: (e) => setCapSoft(e.target.value)
+						}),
+						/* @__PURE__ */ jsx("input", {
+							placeholder: STRINGS.meters.hardCap,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capHard,
+							onChange: (e) => setCapHard(e.target.value)
+						}),
+						/* @__PURE__ */ jsx("input", {
+							placeholder: STRINGS.meters.dimensionKey,
+							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capDimKey,
+							onChange: (e) => setCapDimKey(e.target.value)
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "flex gap-1",
+							children: [/* @__PURE__ */ jsx("input", {
+								placeholder: STRINGS.meters.dimensionValue,
+								className: "h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: capDimVal,
+								onChange: (e) => setCapDimVal(e.target.value)
+							}), /* @__PURE__ */ jsx(Button, {
+								type: "submit",
+								size: "sm",
+								disabled: createCap.isPending,
+								children: STRINGS.meters.addCap
+							})]
+						})
+					]
+				}),
+				(meterCaps.data?.items ?? []).length === 0 ? /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}) : /* @__PURE__ */ jsx("table", {
+					className: "w-full text-sm",
+					children: /* @__PURE__ */ jsx("tbody", { children: (meterCaps.data?.items ?? []).map((c) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-medium",
+								children: c.meterSlug
+							}),
+							/* @__PURE__ */ jsx("td", { children: c.window }),
+							/* @__PURE__ */ jsx("td", { children: c.dimensionKey ? `${c.dimensionKey}=${c.dimensionValue}` : "org" }),
+							/* @__PURE__ */ jsxs("td", {
+								className: "text-right",
+								children: [
+									c.softCapMicro ?? "—",
+									" / ",
+									c.hardCapMicro ?? "—"
+								]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: /* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									variant: "ghost",
+									type: "button",
+									onClick: () => void deleteCap.mutateAsync(c.id),
+									children: STRINGS.cta.delete
+								})
+							})
+						]
+					}, c.id)) })
+				})
+			] })
+		]
+	});
+}
+// src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/UsageSubTab.tsx
+function computeRange(preset, now) {
+	if (preset === "7d") return {
+		from: (/* @__PURE__ */ new Date(now.getTime() - 6048e5)).toISOString(),
+		to: now.toISOString()
+	};
+	if (preset === "30d") return {
+		from: (/* @__PURE__ */ new Date(now.getTime() - 2592e6)).toISOString(),
+		to: now.toISOString()
+	};
+	const { start, end } = periodBoundsUtc("month", now);
+	return {
+		from: start.toISOString(),
+		to: end.toISOString()
+	};
+}
+function UsageSubTab({ orgId }) {
+	const initial = useMemo(() => computeRange("month", /* @__PURE__ */ new Date()), []);
+	const [preset, setPreset] = useState("month");
+	const [customFrom, setCustomFrom] = useState(initial.from);
+	const [customTo, setCustomTo] = useState(initial.to);
+	const [breakdownBy, setBreakdownBy] = useState("MODEL");
+	const activeRange = useMemo(() => {
+		if (preset === "custom") return {
+			from: customFrom,
+			to: customTo
+		};
+		if (preset === "month") return initial;
+		return computeRange(preset, /* @__PURE__ */ new Date());
+	}, [
+		preset,
+		customFrom,
+		customTo,
+		initial
+	]);
+	const usage = useAdminUsage({
+		orgId,
+		from: activeRange.from,
+		to: activeRange.to
+	});
+	const rollups = useAdminUsageRollups({
+		orgId,
+		from: activeRange.from,
+		to: activeRange.to
+	});
+	const breakdown = useAdminUsageBreakdown({
+		orgId,
+		from: activeRange.from,
+		to: activeRange.to,
+		by: breakdownBy
+	});
+	const ratingSummary = useOrgRatingSummary(orgId, activeRange.from, activeRange.to);
+	const meterEvents = useOrgMeterEvents(orgId);
+	const voidMeterEvent = useVoidMeterEvent(orgId);
+	const submitMeter = useSubmitMeterEvent(orgId);
+	const [meterSlug, setMeterSlug] = useState("");
+	const [meterQty, setMeterQty] = useState("1");
+	const [meterSubjectId, setMeterSubjectId] = useState("");
+	const [meterDesc, setMeterDesc] = useState("");
+	const [meterErr, setMeterErr] = useState(null);
+	const [meterSaved, setMeterSaved] = useState(false);
+	async function handleSubmitMeter(e) {
+		e.preventDefault();
+		setMeterErr(null);
+		setMeterSaved(false);
+		try {
+			await submitMeter.mutateAsync({
+				meterSlug: meterSlug.trim(),
+				occurredAt: (/* @__PURE__ */ new Date()).toISOString(),
+				quantity: meterQty.trim(),
+				subjectId: meterSubjectId.trim() || void 0,
+				description: meterDesc.trim() || void 0
+			});
+			setMeterSlug("");
+			setMeterQty("1");
+			setMeterSubjectId("");
+			setMeterDesc("");
+			setMeterSaved(true);
+		} catch (err) {
+			setMeterErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const rows = usage.data?.pages.flatMap((p) => p.items) ?? [];
+	const rollupItems = rollups.data?.items ?? [];
+	const breakdownItems = breakdown.data?.items ?? [];
+	const summaryLines = ratingSummary.data?.lines ?? [];
+	const meterEventRows = meterEvents.data?.items ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.usage.titleThisMonth }), /* @__PURE__ */ jsx("div", {
+						className: "flex flex-wrap items-center gap-1",
+						children: [
+							"7d",
+							"30d",
+							"month",
+							"custom"
+						].map((p) => /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: preset === p ? "primary" : "secondary",
+							onClick: () => setPreset(p),
+							children: p === "7d" ? STRINGS.usage.preset7d : p === "30d" ? STRINGS.usage.preset30d : p === "month" ? STRINGS.usage.presetMonth : STRINGS.usage.presetCustom
+						}, p))
+					})]
+				}),
+				preset === "custom" && /* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap gap-2",
+					children: [/* @__PURE__ */ jsxs("label", {
+						className: "text-xs",
+						children: [STRINGS.fields.from, /* @__PURE__ */ jsx("input", {
+							className: "ml-2 h-8 rounded-md border border-zinc-300 px-2 text-sm",
+							value: customFrom,
+							onChange: (e) => setCustomFrom(e.target.value)
+						})]
+					}), /* @__PURE__ */ jsxs("label", {
+						className: "text-xs",
+						children: [STRINGS.fields.to, /* @__PURE__ */ jsx("input", {
+							className: "ml-2 h-8 rounded-md border border-zinc-300 px-2 text-sm",
+							value: customTo,
+							onChange: (e) => setCustomTo(e.target.value)
+						})]
+					})]
+				}),
+				usage.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				usage.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!usage.isPending && !usage.isError && rows.length === 0 && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}),
+				rows.length > 0 && /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", { children: STRINGS.fields.when }),
+							/* @__PURE__ */ jsx("th", { children: STRINGS.fields.model }),
+							/* @__PURE__ */ jsx("th", { children: STRINGS.fields.name }),
+							/* @__PURE__ */ jsx("th", {
+								className: "text-right",
+								children: STRINGS.fields.cost
+							})
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: rows.map((r) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1",
+								children: new Date(r.occurredAt).toLocaleString()
+							}),
+							/* @__PURE__ */ jsxs("td", { children: [
+								r.llm,
+								"/",
+								r.model
+							] }),
+							/* @__PURE__ */ jsx("td", { children: r.name }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: formatCost({
+									cents: r.costCents,
+									currency: r.currency
+								})
+							})
+						]
+					}, r.id)) })]
+				}),
+				/* @__PURE__ */ jsx(LoadMore, { query: usage })
+			] }),
+			rollupItems.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.usage.dailyRollupsTitle }), /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.when
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.usage.eventCount
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.usage.creditsUsed
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.fields.cost
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: rollupItems.map((item) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1",
+							children: item.day
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: item.eventCount
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: formatCredits({ microCredits: item.totalCreditsMicro })
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: formatCost({
+								cents: item.totalCostCents,
+								currency: "USD"
+							})
+						})
+					]
+				}, item.day)) })]
+			})] }),
+			breakdownItems.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsxs("div", {
+				className: "mb-2 flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.usage.breakdownTitle }), /* @__PURE__ */ jsxs("select", {
+					"aria-label": STRINGS.usage.breakdownTitle,
+					className: "h-8 rounded-md border border-zinc-300 px-2 text-xs",
+					value: breakdownBy,
+					onChange: (e) => setBreakdownBy(e.target.value),
+					children: [/* @__PURE__ */ jsx("option", {
+						value: "MODEL",
+						children: STRINGS.usage.byModel
+					}), /* @__PURE__ */ jsx("option", {
+						value: "VENDOR",
+						children: STRINGS.usage.byVendor
+					})]
+				})]
+			}), /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: breakdownBy === "VENDOR" ? STRINGS.usage.byVendor : STRINGS.usage.byModel
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.usage.eventCount
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.usage.creditsUsed
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.fields.cost
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: breakdownItems.map((item) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1",
+							children: item.key
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: item.eventCount
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: formatCredits({ microCredits: item.totalCreditsMicro })
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: formatCost({
+								cents: item.totalCostCents,
+								currency: "USD"
+							})
+						})
+					]
+				}, item.key)) })]
+			})] }),
+			summaryLines.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.ratingSummaryTitle }), /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.sku
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.name
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.meters.quantity
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.fields.total
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: summaryLines.map((line) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 font-mono text-xs",
+							children: line.sku
+						}),
+						/* @__PURE__ */ jsx("td", { children: line.name }),
+						/* @__PURE__ */ jsxs("td", {
+							className: "text-right",
+							children: [
+								line.quantityDecimal,
+								" ",
+								line.unit
+							]
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: line.totalUsd
+						})
+					]
+				}, `${line.kind}:${line.sku}`)) })]
+			})] }),
+			meterEventRows.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.targets.submittedEventsTitle }), /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.when
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.meterSlug
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Source"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.meters.quantity
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.description
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.status
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: meterEventRows.map((ev) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1",
+							children: new Date(ev.occurredAt).toLocaleString()
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "font-mono text-xs",
+							children: ev.meterSlug
+						}),
+						/* @__PURE__ */ jsx("td", { children: ev.source }),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: ev.quantityDecimal
+						}),
+						/* @__PURE__ */ jsx("td", { children: ev.description ?? "—" }),
+						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+							className: `rounded-full px-2 py-0.5 text-xs font-medium ${ev.billable ? "bg-green-100 text-green-800" : "bg-zinc-200 text-zinc-700"}`,
+							children: ev.billable ? "Billable" : STRINGS.targets.voided
+						}) }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 text-right",
+							children: ev.billable && /* @__PURE__ */ jsx(Button, {
+								size: "sm",
+								variant: "ghost",
+								type: "button",
+								onClick: () => void voidMeterEvent.mutateAsync({
+									eventId: ev.id,
+									body: { reason: "Admin void" }
+								}),
+								children: STRINGS.targets.voidEvent
+							})
+						})
+					]
+				}, ev.id)) })]
+			})] }),
+			/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.submitUsageTitle }), /* @__PURE__ */ jsxs("form", {
+				className: "grid grid-cols-1 gap-3 sm:grid-cols-4",
+				onSubmit: (e) => void handleSubmitMeter(e),
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.meterSlug, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: meterSlug,
+							onChange: (e) => setMeterSlug(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.quantity, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: meterQty,
+							onChange: (e) => setMeterQty(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.subjectId, /* @__PURE__ */ jsx("input", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: meterSubjectId,
+							onChange: (e) => setMeterSubjectId(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.description, /* @__PURE__ */ jsx("input", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: meterDesc,
+							onChange: (e) => setMeterDesc(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "sm:col-span-4",
+						children: [
+							/* @__PURE__ */ jsx(Button, {
+								type: "submit",
+								disabled: submitMeter.isPending,
+								children: STRINGS.meters.submitUsage
+							}),
+							meterSaved && /* @__PURE__ */ jsx("span", {
+								className: "ml-3 text-sm text-green-700",
+								children: STRINGS.state.saved
+							}),
+							meterErr && /* @__PURE__ */ jsx("p", {
+								role: "alert",
+								className: "mt-2 text-sm text-red-700",
+								children: meterErr
+							})
+						]
+					})
+				]
+			})] })
+		]
+	});
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/BillingExportsSubTab.tsx
 function BillingExportsSubTab({ orgId }) {
@@ -5319,30 +6629,34 @@ function BillingExportRunRow({ row, orgId }) {
 	}) })] });
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/index.tsx
-var SUB_TABS = [
-	{
-		id: "overview",
-		label: STRINGS.nav.overview
-	},
-	{
-		id: "keys",
-		label: STRINGS.nav.keys
-	},
-	{
-		id: "webhooks",
-		label: STRINGS.nav.webhooks
-	},
-	{
-		id: "usage",
-		label: STRINGS.nav.usage
-	},
-	{
-		id: "billing",
-		label: STRINGS.nav.billing
-	}
-];
 function OrgDetailContent({ id, basePath }) {
 	const org = useTokenSvcOrg(id);
+	const subTabs = [
+		{
+			id: "overview",
+			label: STRINGS.nav.overview
+		},
+		{
+			id: "keys",
+			label: STRINGS.nav.keys
+		},
+		{
+			id: "webhooks",
+			label: STRINGS.nav.webhooks
+		},
+		{
+			id: "credits",
+			label: STRINGS.nav.credits
+		},
+		{
+			id: "usage",
+			label: STRINGS.nav.usage
+		},
+		{
+			id: "billing",
+			label: STRINGS.nav.billing
+		}
+	];
 	return /* @__PURE__ */ jsxs("div", { children: [
 		/* @__PURE__ */ jsx("h2", {
 			className: "mb-2 text-xl font-semibold",
@@ -5351,7 +6665,7 @@ function OrgDetailContent({ id, basePath }) {
 		/* @__PURE__ */ jsx("nav", {
 			className: "mb-4 flex gap-1 border-b border-zinc-200",
 			"aria-label": STRINGS.nav.orgSectionsLabel,
-			children: SUB_TABS.map((t) => /* @__PURE__ */ jsx(NavLink, {
+			children: subTabs.map((t) => /* @__PURE__ */ jsx(NavLink, {
 				to: `${basePath}/${id}/${t.id}`,
 				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600 text-blue-700" : "text-zinc-700"}`,
 				children: t.label
@@ -5376,6 +6690,10 @@ function OrgDetailContent({ id, basePath }) {
 			/* @__PURE__ */ jsx(Route, {
 				path: "webhooks",
 				element: /* @__PURE__ */ jsx(WebhooksSubTab, { orgId: id })
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "credits",
+				element: /* @__PURE__ */ jsx(CreditsSubTab, { orgId: id })
 			}),
 			/* @__PURE__ */ jsx(Route, {
 				path: "usage",
@@ -5703,31 +7021,6 @@ function historyErrorMessage(err) {
 	if (parsed.status === null) return STRINGS.state.networkError;
 	return parsed.message || STRINGS.state.networkError;
 }
-var PRICE_FIELDS = [
-	{
-		field: "inputMicroCentsPerToken",
-		label: STRINGS.fields.priceIn
-	},
-	{
-		field: "outputMicroCentsPerToken",
-		label: STRINGS.fields.priceOut
-	},
-	{
-		field: "cacheWriteMicroCentsPerToken",
-		label: STRINGS.fields.priceCacheWrite
-	},
-	{
-		field: "cacheReadMicroCentsPerToken",
-		label: STRINGS.fields.priceCacheRead
-	}
-];
-var SPEECH_PRICE_FIELDS = [{
-	field: "audioSecondMicroCents",
-	label: STRINGS.fields.priceAudioSecond
-}, {
-	field: "charMicroCents",
-	label: STRINGS.fields.priceChar
-}];
 function ModelDetailView() {
 	const { modelId } = useParams();
 	if (!modelId) return /* @__PURE__ */ jsx("p", {
@@ -5737,6 +7030,31 @@ function ModelDetailView() {
 	return /* @__PURE__ */ jsx(ModelDetailViewInner, { modelId });
 }
 function ModelDetailViewInner({ modelId }) {
+	const priceFields = [
+		{
+			field: "inputMicroCentsPerToken",
+			label: STRINGS.fields.priceIn
+		},
+		{
+			field: "outputMicroCentsPerToken",
+			label: STRINGS.fields.priceOut
+		},
+		{
+			field: "cacheWriteMicroCentsPerToken",
+			label: STRINGS.fields.priceCacheWrite
+		},
+		{
+			field: "cacheReadMicroCentsPerToken",
+			label: STRINGS.fields.priceCacheRead
+		}
+	];
+	const speechPriceFields = [{
+		field: "audioSecondMicroCents",
+		label: STRINGS.fields.priceAudioSecond
+	}, {
+		field: "charMicroCents",
+		label: STRINGS.fields.priceChar
+	}];
 	const history = useModelPriceHistory(modelId);
 	const setPrice = useSetModelPrice(modelId);
 	const [submitError, setSubmitError] = useState(null);
@@ -5905,7 +7223,7 @@ function ModelDetailViewInner({ modelId }) {
 				className: "grid grid-cols-2 gap-3",
 				onSubmit,
 				children: [
-					PRICE_FIELDS.map(({ field, label }) => /* @__PURE__ */ jsxs("label", {
+					priceFields.map(({ field, label }) => /* @__PURE__ */ jsxs("label", {
 						className: "block text-sm",
 						children: [
 							label,
@@ -5929,7 +7247,7 @@ function ModelDetailViewInner({ modelId }) {
 							})
 						]
 					}, field)),
-					SPEECH_PRICE_FIELDS.map(({ field, label }) => /* @__PURE__ */ jsxs("label", {
+					speechPriceFields.map(({ field, label }) => /* @__PURE__ */ jsxs("label", {
 						className: "block text-sm",
 						children: [
 							label,
@@ -6005,16 +7323,2041 @@ function CatalogTab({ basePath }) {
 		})
 	] })] });
 }
+// src/components/admin/AdminConsole/MetersTab/TierBracketsEditor.tsx
+function decimalToMicroString(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(trimmed);
+	if (!match) return null;
+	const whole = BigInt(match[1]);
+	const frac = BigInt((match[2] ?? "").padEnd(6, "0"));
+	return (whole * 1000000n + frac).toString();
+}
+function tierRowsToDtos(rows) {
+	return rows.map((r) => ({
+		upToUnitsMicro: decimalToMicroString(r.upToUnits),
+		unitPriceMicroCents: r.unitPriceMicroCents.trim() || "0",
+		...r.flatFeeCents.trim() ? { flatFeeCents: r.flatFeeCents.trim() } : {}
+	}));
+}
+function TierBracketsEditor({ rows, onChange }) {
+	function updateRow(idx, patch) {
+		onChange(rows.map((r, i) => i === idx ? {
+			...r,
+			...patch
+		} : r));
+	}
+	function removeRow(idx) {
+		onChange(rows.filter((_, i) => i !== idx));
+	}
+	function addRow() {
+		onChange([...rows, {
+			upToUnits: "",
+			unitPriceMicroCents: "0",
+			flatFeeCents: ""
+		}]);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "col-span-2 space-y-2 sm:col-span-4",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "flex items-center justify-between",
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "text-xs font-medium text-zinc-700",
+				children: "Tier brackets"
+			}), /* @__PURE__ */ jsxs(Button, {
+				type: "button",
+				size: "sm",
+				variant: "secondary",
+				onClick: addRow,
+				children: ["+ ", STRINGS.targets.addTier]
+			})]
+		}), rows.map((row, idx) => /* @__PURE__ */ jsxs("div", {
+			className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
+			children: [
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: ["Up to units (blank = ∞)", /* @__PURE__ */ jsx("input", {
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						placeholder: "e.g. 10",
+						value: row.upToUnits,
+						onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.unitPriceMicroCents, /* @__PURE__ */ jsx("input", {
+						required: true,
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						value: row.unitPriceMicroCents,
+						onChange: (e) => updateRow(idx, { unitPriceMicroCents: e.target.value })
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: ["Flat fee (cents)", /* @__PURE__ */ jsx("input", {
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						placeholder: "optional",
+						value: row.flatFeeCents,
+						onChange: (e) => updateRow(idx, { flatFeeCents: e.target.value })
+					})]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "flex items-end",
+					children: /* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						variant: "ghost",
+						onClick: () => removeRow(idx),
+						children: STRINGS.targets.remove
+					})
+				})
+			]
+		}, idx))]
+	});
+}
+// src/components/admin/AdminConsole/MetersTab/index.tsx
+function MeterRateCardsPanel({ meterId }) {
+	const cards = useMeterRateCards(meterId);
+	const createCard = useCreateMeterRateCard(meterId);
+	const publishCard = usePublishMeterRateCard(meterId);
+	const retireCard = useRetireMeterRateCard(meterId);
+	const simulate = useSimulateMeterRateCard();
+	const [version, setVersion] = useState("1.0");
+	const [pricingModel, setPricingModel] = useState(PricingModelENUM.PER_UNIT);
+	const [unitPriceMicroCents, setUnitPriceMicroCents] = useState("100000000");
+	const [packageSizeMicro, setPackageSizeMicro] = useState("");
+	const [tierRows, setTierRows] = useState([{
+		upToUnits: "",
+		unitPriceMicroCents: "100000000",
+		flatFeeCents: ""
+	}]);
+	const [simQty, setSimQty] = useState("10");
+	const [error, setError] = useState(null);
+	async function handleCreate(e) {
+		e.preventDefault();
+		setError(null);
+		let tiers = null;
+		if (pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) {
+			tiers = tierRowsToDtos(tierRows);
+			if (tiers.length === 0) {
+				setError("Add at least one tier bracket");
+				return;
+			}
+		}
+		try {
+			await createCard.mutateAsync({
+				version: version.trim(),
+				pricingModel,
+				unitPriceMicroCents: unitPriceMicroCents.trim() || "0",
+				packageSizeMicro: packageSizeMicro.trim() || null,
+				tiers
+			});
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const rows = cards.data?.items ?? [];
+	return /* @__PURE__ */ jsxs(Card, { children: [
+		/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.rateCardsTitle }),
+		/* @__PURE__ */ jsxs("form", {
+			className: "mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4",
+			onSubmit: (e) => void handleCreate(e),
+			children: [
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.credits.version, /* @__PURE__ */ jsx("input", {
+						required: true,
+						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: version,
+						onChange: (e) => setVersion(e.target.value)
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.pricingModel, /* @__PURE__ */ jsxs("select", {
+						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: pricingModel,
+						onChange: (e) => setPricingModel(e.target.value),
+						children: [
+							/* @__PURE__ */ jsx("option", {
+								value: PricingModelENUM.PER_UNIT,
+								children: "PER_UNIT"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: PricingModelENUM.PACKAGE,
+								children: "PACKAGE"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: PricingModelENUM.GRADUATED,
+								children: "GRADUATED"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: PricingModelENUM.VOLUME,
+								children: "VOLUME"
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.unitPriceMicroCents, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: unitPriceMicroCents,
+						onChange: (e) => setUnitPriceMicroCents(e.target.value)
+					})]
+				}),
+				pricingModel === PricingModelENUM.PACKAGE && /* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.packageSizeMicro, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: packageSizeMicro,
+						onChange: (e) => setPackageSizeMicro(e.target.value)
+					})]
+				}),
+				(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && /* @__PURE__ */ jsx(TierBracketsEditor, {
+					rows: tierRows,
+					onChange: setTierRows
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "col-span-2 sm:col-span-4",
+					children: /* @__PURE__ */ jsx(Button, {
+						type: "submit",
+						disabled: createCard.isPending,
+						children: STRINGS.credits.createDraft
+					})
+				})
+			]
+		}),
+		error && /* @__PURE__ */ jsx("p", {
+			role: "alert",
+			className: "mb-2 text-sm text-red-700",
+			children: error
+		}),
+		/* @__PURE__ */ jsxs("div", {
+			className: "mb-3 flex items-center gap-2 text-xs",
+			children: [/* @__PURE__ */ jsxs("label", { children: [
+				STRINGS.meters.quantity,
+				":",
+				/* @__PURE__ */ jsx("input", {
+					className: "ml-2 h-8 w-24 rounded-md border border-zinc-300 px-2",
+					value: simQty,
+					onChange: (e) => setSimQty(e.target.value)
+				})
+			] }), simulate.data && /* @__PURE__ */ jsxs("span", {
+				className: "rounded bg-zinc-100 px-2 py-1 font-medium",
+				children: [
+					simulate.data.quantityDecimal,
+					" → ",
+					simulate.data.totalUsd
+				]
+			})]
+		}),
+		rows.length === 0 ? /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.empty
+		}) : /* @__PURE__ */ jsxs("table", {
+			className: "w-full text-sm",
+			children: [/* @__PURE__ */ jsx("thead", {
+				className: "text-left text-xs uppercase text-zinc-500",
+				children: /* @__PURE__ */ jsxs("tr", { children: [
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.credits.version
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.meters.pricingModel
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.fields.status
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: "Actions"
+					})
+				] })
+			}), /* @__PURE__ */ jsx("tbody", { children: rows.map((c) => /* @__PURE__ */ jsxs("tr", {
+				className: "border-t border-zinc-200",
+				children: [
+					/* @__PURE__ */ jsx("td", {
+						className: "py-1 font-medium",
+						children: c.version
+					}),
+					/* @__PURE__ */ jsx("td", { children: c.pricingModel }),
+					/* @__PURE__ */ jsx("td", { children: c.status }),
+					/* @__PURE__ */ jsx("td", {
+						className: "py-1 text-right",
+						children: /* @__PURE__ */ jsxs("div", {
+							className: "inline-flex gap-1",
+							children: [
+								/* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									variant: "ghost",
+									type: "button",
+									onClick: () => void simulate.mutateAsync({
+										id: c.id,
+										body: { quantity: simQty }
+									}),
+									children: STRINGS.meters.simulate
+								}),
+								c.status === MeterRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									type: "button",
+									onClick: () => void publishCard.mutateAsync(c.id),
+									children: STRINGS.credits.publish
+								}),
+								c.status === MeterRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									variant: "secondary",
+									type: "button",
+									onClick: () => void retireCard.mutateAsync(c.id),
+									children: STRINGS.credits.retire
+								})
+							]
+						})
+					})
+				]
+			}, c.id)) })]
+		})
+	] });
+}
+function MetersTab() {
+	const meters = useMeters();
+	const createMeter = useCreateMeter();
+	const [slug, setSlug] = useState("");
+	const [displayName, setDisplayName] = useState("");
+	const [unit, setUnit] = useState("");
+	const [aggregation, setAggregation] = useState(MeterAggregationENUM.SUM);
+	const [selectedMeterId, setSelectedMeterId] = useState(null);
+	const [error, setError] = useState(null);
+	async function handleCreate(e) {
+		e.preventDefault();
+		setError(null);
+		try {
+			const created = await createMeter.mutateAsync({
+				slug: slug.trim(),
+				displayName: displayName.trim(),
+				unit: unit.trim(),
+				aggregation
+			});
+			setSlug("");
+			setDisplayName("");
+			setUnit("");
+			setSelectedMeterId(created.id);
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const rows = meters.data?.items ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.title }),
+			/* @__PURE__ */ jsxs("form", {
+				className: "mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4",
+				onSubmit: (e) => void handleCreate(e),
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.fields.slug, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: slug,
+							onChange: (e) => setSlug(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.fields.displayName, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: displayName,
+							onChange: (e) => setDisplayName(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.unit, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: unit,
+							onChange: (e) => setUnit(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.meters.aggregation, /* @__PURE__ */ jsx("select", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: aggregation,
+							onChange: (e) => setAggregation(e.target.value),
+							children: Object.values(MeterAggregationENUM).map((a) => /* @__PURE__ */ jsx("option", {
+								value: a,
+								children: a
+							}, a))
+						})]
+					}),
+					/* @__PURE__ */ jsx("div", {
+						className: "col-span-2 sm:col-span-4",
+						children: /* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: createMeter.isPending,
+							children: STRINGS.meters.createMeter
+						})
+					})
+				]
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "mb-2 text-sm text-red-700",
+				children: error
+			}),
+			meters.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.loading
+			}),
+			!meters.isPending && rows.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.empty
+			}),
+			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.slug
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.displayName
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.unit
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.aggregation
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Rate cards"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((m) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 font-medium",
+							children: m.slug
+						}),
+						/* @__PURE__ */ jsx("td", { children: m.displayName }),
+						/* @__PURE__ */ jsx("td", { children: m.unit }),
+						/* @__PURE__ */ jsx("td", { children: m.aggregation }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 text-right",
+							children: /* @__PURE__ */ jsx(Button, {
+								size: "sm",
+								variant: selectedMeterId === m.id ? "primary" : "ghost",
+								type: "button",
+								onClick: () => setSelectedMeterId(selectedMeterId === m.id ? null : m.id),
+								children: STRINGS.cta.select
+							})
+						})
+					]
+				}, m.id)) })]
+			})
+		] }), selectedMeterId && /* @__PURE__ */ jsx(MeterRateCardsPanel, { meterId: selectedMeterId })]
+	});
+}
+// src/components/admin/AdminConsole/CreditPricingTab/index.tsx
+function formatBpsPercent(bps) {
+	if (bps === null) return "—";
+	return `${(bps / 100).toFixed(1)}%`;
+}
+function MarginReadoutPanel({ rateCardId }) {
+	const readout = useCreditRateCardMarginReadout(rateCardId);
+	if (readout.isPending) return /* @__PURE__ */ jsx("p", {
+		className: "text-xs text-zinc-500",
+		children: STRINGS.state.loading
+	});
+	if (readout.isError || !readout.data) return /* @__PURE__ */ jsx("p", {
+		className: "text-xs text-red-700",
+		role: "alert",
+		children: parseTokenSvcError(readout.error).message || STRINGS.state.networkError
+	});
+	const d = readout.data;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rounded-md bg-zinc-50 p-3 text-xs",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "mb-2 flex items-center gap-2",
+			children: [
+				/* @__PURE__ */ jsxs("span", {
+					className: "font-semibold",
+					children: [
+						d.slug,
+						"@",
+						d.version
+					]
+				}),
+				/* @__PURE__ */ jsx("span", {
+					className: `rounded-full px-2 py-0.5 font-medium ${d.admissible ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`,
+					children: d.admissible ? STRINGS.credits.admissible : STRINGS.credits.belowFloor
+				}),
+				/* @__PURE__ */ jsxs("span", { children: [
+					STRINGS.credits.blendedMargin,
+					": ",
+					formatBpsPercent(d.blendedMarginBps)
+				] })
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+			children: [
+				/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "text-zinc-500",
+						children: [STRINGS.fields.in, ":"]
+					}),
+					" ",
+					formatBpsPercent(d.perTypeMarginBps.input)
+				] }),
+				/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "text-zinc-500",
+						children: [STRINGS.fields.out, ":"]
+					}),
+					" ",
+					formatBpsPercent(d.perTypeMarginBps.output)
+				] }),
+				/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "text-zinc-500",
+						children: [STRINGS.fields.cr, ":"]
+					}),
+					" ",
+					formatBpsPercent(d.perTypeMarginBps.cacheRead)
+				] }),
+				/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "text-zinc-500",
+						children: [STRINGS.fields.cw, ":"]
+					}),
+					" ",
+					formatBpsPercent(d.perTypeMarginBps.cacheWrite)
+				] })
+			]
+		})]
+	});
+}
+function CreditPricingTab() {
+	const peg = useCreditPeg();
+	const setPeg = useSetCreditPeg();
+	const [pegValue, setPegValue] = useState("");
+	const [pegEffectiveFrom, setPegEffectiveFrom] = useState(() => (/* @__PURE__ */ new Date()).toISOString().slice(0, 16));
+	const [pegError, setPegError] = useState(null);
+	const [statusFilter, setStatusFilter] = useState("");
+	const rateCards = useCreditRateCards(statusFilter ? { status: statusFilter } : {});
+	const createCard = useCreateCreditRateCard();
+	const deleteCard = useDeleteCreditRateCard();
+	const publishCard = usePublishCreditRateCard();
+	const retireCard = useRetireCreditRateCard();
+	const [inspectId, setInspectId] = useState(null);
+	const [cardError, setCardError] = useState(null);
+	const [slug, setSlug] = useState("");
+	const [version, setVersion] = useState("1.0");
+	const [llmSlug, setLlmSlug] = useState("");
+	const [modelSlug, setModelSlug] = useState("");
+	const [inPerCredit, setInPerCredit] = useState("");
+	const [outPerCredit, setOutPerCredit] = useState("");
+	const [cacheReadPerCredit, setCacheReadPerCredit] = useState("");
+	const [cacheWritePerCredit, setCacheWritePerCredit] = useState("");
+	const [marginTargetBps, setMarginTargetBps] = useState("15000");
+	const [marginFloorBps, setMarginFloorBps] = useState("12000");
+	const [rateChangeNote, setRateChangeNote] = useState("");
+	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const [reconFrom, setReconFrom] = useState(defaultBounds.start.toISOString());
+	const [reconTo, setReconTo] = useState(defaultBounds.end.toISOString());
+	const [groupBy, setGroupBy] = useState("model");
+	const recon = useCreditReconciliation({
+		from: reconFrom,
+		to: reconTo,
+		groupBy
+	});
+	async function handleSetPeg(e) {
+		e.preventDefault();
+		setPegError(null);
+		try {
+			await setPeg.mutateAsync({
+				creditValueMicroCents: pegValue.trim(),
+				effectiveFrom: new Date(pegEffectiveFrom).toISOString()
+			});
+			setPegValue("");
+		} catch (err) {
+			setPegError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleCreateCard(e) {
+		e.preventDefault();
+		setCardError(null);
+		try {
+			await createCard.mutateAsync({
+				slug: slug.trim(),
+				version: version.trim(),
+				llmSlug: llmSlug.trim(),
+				modelSlug: modelSlug.trim(),
+				inPerCredit: Number(inPerCredit),
+				outPerCredit: Number(outPerCredit),
+				cacheReadPerCredit: Number(cacheReadPerCredit),
+				cacheWritePerCredit: Number(cacheWritePerCredit),
+				marginTargetBps: Number(marginTargetBps),
+				marginFloorBps: Number(marginFloorBps),
+				rateChangeNote: rateChangeNote.trim() || void 0
+			});
+			setSlug("");
+			setRateChangeNote("");
+		} catch (err) {
+			setCardError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handlePublish(id, revision) {
+		setCardError(null);
+		try {
+			await publishCard.mutateAsync({
+				id,
+				body: { expectedRevision: revision }
+			});
+		} catch (err) {
+			setCardError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleRetire(id) {
+		setCardError(null);
+		try {
+			await retireCard.mutateAsync(id);
+		} catch (err) {
+			setCardError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleDelete(id) {
+		setCardError(null);
+		try {
+			await deleteCard.mutateAsync(id);
+			if (inspectId === id) setInspectId(null);
+		} catch (err) {
+			setCardError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const cards = rateCards.data?.items ?? [];
+	const reconItems = recon.data?.items ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.pegTitle }),
+				peg.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				peg.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!peg.isPending && !peg.isError && /* @__PURE__ */ jsx("p", {
+					className: "mb-3 text-sm",
+					children: peg.data ? `${peg.data.creditValueMicroCents} ${STRINGS.catalog.microCents}` : STRINGS.credits.noPegConfigured
+				}),
+				/* @__PURE__ */ jsxs("form", {
+					className: "flex flex-wrap items-end gap-3",
+					onSubmit: (e) => void handleSetPeg(e),
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.credits.pegMicroCents, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-3",
+								value: pegValue,
+								onChange: (e) => setPegValue(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: [STRINGS.credits.effectiveFrom, /* @__PURE__ */ jsx("input", {
+								required: true,
+								type: "datetime-local",
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-3",
+								value: pegEffectiveFrom,
+								onChange: (e) => setPegEffectiveFrom(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: setPeg.isPending || !pegValue.trim(),
+							children: STRINGS.credits.setPeg
+						})
+					]
+				}),
+				pegError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mt-2 text-sm text-red-700",
+					children: pegError
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.rateCardsTitle }), /* @__PURE__ */ jsxs("select", {
+						"aria-label": STRINGS.fields.status,
+						className: "h-9 rounded-md border border-zinc-300 px-3 text-sm",
+						value: statusFilter,
+						onChange: (e) => setStatusFilter(e.target.value),
+						children: [
+							/* @__PURE__ */ jsx("option", {
+								value: "",
+								children: STRINGS.cta.all
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: CreditRateCardStatusENUM.DRAFT,
+								children: "DRAFT"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: CreditRateCardStatusENUM.PUBLISHED,
+								children: "PUBLISHED"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: CreditRateCardStatusENUM.RETIRED,
+								children: "RETIRED"
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ jsxs("form", {
+					className: "mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4",
+					onSubmit: (e) => void handleCreateCard(e),
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.fields.slug, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: slug,
+								onChange: (e) => setSlug(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.version, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: version,
+								onChange: (e) => setVersion(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.llmSlug, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: llmSlug,
+								onChange: (e) => setLlmSlug(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.modelSlug, /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: modelSlug,
+								onChange: (e) => setModelSlug(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.inPerCredit, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: inPerCredit,
+								onChange: (e) => setInPerCredit(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.outPerCredit, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: outPerCredit,
+								onChange: (e) => setOutPerCredit(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.cacheReadPerCredit, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: cacheReadPerCredit,
+								onChange: (e) => setCacheReadPerCredit(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.cacheWritePerCredit, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: cacheWritePerCredit,
+								onChange: (e) => setCacheWritePerCredit(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: marginTargetBps,
+								onChange: (e) => setMarginTargetBps(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+								required: true,
+								inputMode: "numeric",
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: marginFloorBps,
+								onChange: (e) => setMarginFloorBps(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "col-span-2 block text-xs",
+							children: [STRINGS.credits.rateChangeNote, /* @__PURE__ */ jsx("input", {
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: rateChangeNote,
+								onChange: (e) => setRateChangeNote(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsx("div", {
+							className: "col-span-2 sm:col-span-4",
+							children: /* @__PURE__ */ jsx(Button, {
+								type: "submit",
+								disabled: createCard.isPending,
+								children: STRINGS.credits.createDraft
+							})
+						})
+					]
+				}),
+				cardError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mb-3 text-sm text-red-700",
+					children: cardError
+				}),
+				rateCards.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				rateCards.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!rateCards.isPending && !rateCards.isError && cards.length === 0 && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}),
+				cards.length > 0 && /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.slug
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.model
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.status
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: STRINGS.credits.blendedMargin
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Actions"
+							})
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: cards.map((c) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-1 font-medium",
+								children: [
+									c.slug,
+									"@",
+									c.version
+								]
+							}),
+							/* @__PURE__ */ jsxs("td", { children: [
+								c.llmSlug,
+								"/",
+								c.modelSlug
+							] }),
+							/* @__PURE__ */ jsx("td", { children: c.status }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: formatBpsPercent(c.computedBlendedMarginBps)
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 text-right",
+								children: /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex gap-1",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => setInspectId(inspectId === c.id ? null : c.id),
+											children: inspectId === c.id ? STRINGS.credits.hideMargin : STRINGS.credits.marginReadout
+										}),
+										c.status === CreditRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											type: "button",
+											onClick: () => void handlePublish(c.id, c.revision),
+											children: STRINGS.credits.publish
+										}), /* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "danger",
+											type: "button",
+											onClick: () => void handleDelete(c.id),
+											children: STRINGS.cta.delete
+										})] }),
+										c.status === CreditRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "secondary",
+											type: "button",
+											onClick: () => void handleRetire(c.id),
+											children: STRINGS.credits.retire
+										})
+									]
+								})
+							})
+						]
+					}, c.id)) })]
+				}),
+				inspectId && /* @__PURE__ */ jsx("div", {
+					className: "mt-3",
+					children: /* @__PURE__ */ jsx(MarginReadoutPanel, { rateCardId: inspectId })
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.reconciliationTitle }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap items-end gap-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.fields.from, /* @__PURE__ */ jsx("input", {
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-2 text-sm",
+								value: reconFrom,
+								onChange: (e) => setReconFrom(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.fields.to, /* @__PURE__ */ jsx("input", {
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-2 text-sm",
+								value: reconTo,
+								onChange: (e) => setReconTo(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.credits.groupBy, /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-2 text-sm",
+								value: groupBy,
+								onChange: (e) => setGroupBy(e.target.value),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: "model",
+										children: "model"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "org",
+										children: "org"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "period",
+										children: "period"
+									})
+								]
+							})]
+						})
+					]
+				}),
+				recon.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				recon.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!recon.isPending && !recon.isError && reconItems.length === 0 && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}),
+				reconItems.length > 0 && /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: groupBy
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: STRINGS.usage.eventCount
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: STRINGS.usage.creditsUsed
+							}),
+							/* @__PURE__ */ jsxs("th", {
+								scope: "col",
+								className: "text-right",
+								children: [
+									STRINGS.credits.revenue,
+									" (",
+									STRINGS.catalog.microCents,
+									")"
+								]
+							}),
+							/* @__PURE__ */ jsxs("th", {
+								scope: "col",
+								className: "text-right",
+								children: [
+									STRINGS.credits.providerCost,
+									" (",
+									STRINGS.catalog.microCents,
+									")"
+								]
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: STRINGS.credits.realizedMargin
+							})
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: reconItems.map((r) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-medium",
+								children: r.key
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: r.eventCount
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: formatCredits({ microCredits: r.totalCreditsMicro })
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: r.revenueMicroCents
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: r.costMicroCents
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: formatBpsPercent(r.realizedMarginBps)
+							})
+						]
+					}, r.key)) })]
+				})
+			] })
+		]
+	});
+}
+// src/components/admin/AdminConsole/BillingTargetsTab/TargetConfigBuilder.tsx
+var LINE_SOURCES = [
+	"sku",
+	"name",
+	"kind",
+	"unit",
+	"quantityDecimal",
+	"quantityMicro",
+	"totalCents",
+	"totalUsd",
+	"creditsMicro",
+	"orgId",
+	"orgName",
+	"currency",
+	"from",
+	"to"
+];
+var HEADER_SOURCES = [
+	"orgId",
+	"orgName",
+	"currency",
+	"from",
+	"to",
+	"totalCents",
+	"totalUsd",
+	"totalCreditsMicro"
+];
+function TargetConfigBuilder({ config, onChange }) {
+	if (config.type === "CSV_TEMPLATE") {
+		const updateCol = (idx, patch) => {
+			onChange({
+				...config,
+				columns: config.columns.map((c, i) => i === idx ? {
+					...c,
+					...patch
+				} : c)
+			});
+		};
+		const moveCol = (idx, dir) => {
+			const next = [...config.columns];
+			const target = idx + dir;
+			if (target < 0 || target >= next.length) return;
+			[next[idx], next[target]] = [next[target], next[idx]];
+			onChange({
+				...config,
+				columns: next
+			});
+		};
+		return /* @__PURE__ */ jsxs("div", {
+			className: "space-y-3",
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-4 text-xs",
+				children: [
+					/* @__PURE__ */ jsxs("label", { children: ["Delimiter", /* @__PURE__ */ jsxs("select", {
+						className: "ml-2 h-8 rounded-md border border-zinc-300 px-2",
+						value: config.delimiter ?? ",",
+						onChange: (e) => onChange({
+							...config,
+							delimiter: e.target.value
+						}),
+						children: [
+							/* @__PURE__ */ jsx("option", {
+								value: ",",
+								children: "Comma (,)"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: ";",
+								children: "Semicolon (;)"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: "	",
+								children: "Tab"
+							})
+						]
+					})] }),
+					/* @__PURE__ */ jsxs("label", {
+						className: "inline-flex items-center gap-2",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "checkbox",
+							checked: config.includeHeader !== false,
+							onChange: (e) => onChange({
+								...config,
+								includeHeader: e.target.checked
+							})
+						}), "Include header row"]
+					}),
+					/* @__PURE__ */ jsxs(Button, {
+						type: "button",
+						size: "sm",
+						variant: "secondary",
+						onClick: () => onChange({
+							...config,
+							columns: [...config.columns, {
+								header: "Column",
+								source: "sku",
+								transform: MappingTransformENUM.IDENTITY
+							}]
+						}),
+						children: ["+ ", STRINGS.targets.addColumn]
+					})
+				]
+			}), config.columns.map((col, idx) => /* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "text-xs",
+						children: ["Header", /* @__PURE__ */ jsx("input", {
+							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							value: col.header,
+							onChange: (e) => updateCol(idx, { header: e.target.value })
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "text-xs",
+						children: ["Source field", /* @__PURE__ */ jsx("select", {
+							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							value: col.source,
+							onChange: (e) => updateCol(idx, { source: e.target.value }),
+							children: LINE_SOURCES.map((s) => /* @__PURE__ */ jsx("option", {
+								value: s,
+								children: s
+							}, s))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "text-xs",
+						children: ["Transform", /* @__PURE__ */ jsx("select", {
+							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							value: col.transform ?? MappingTransformENUM.IDENTITY,
+							onChange: (e) => updateCol(idx, { transform: e.target.value }),
+							children: Object.values(MappingTransformENUM).map((t) => /* @__PURE__ */ jsx("option", {
+								value: t,
+								children: t
+							}, t))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex items-end gap-1",
+						children: [
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => moveCol(idx, -1),
+								"aria-label": "Move up",
+								children: "↑"
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => moveCol(idx, 1),
+								"aria-label": "Move down",
+								children: "↓"
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => onChange({
+									...config,
+									columns: config.columns.filter((_, i) => i !== idx)
+								}),
+								children: STRINGS.targets.remove
+							})
+						]
+					})
+				]
+			}, idx))]
+		});
+	}
+	if (config.type === "HTTP_MAPPED") {
+		const updateMapping = (listKey, idx, patch) => {
+			onChange({
+				...config,
+				[listKey]: config[listKey].map((m, i) => i === idx ? {
+					...m,
+					...patch
+				} : m)
+			});
+		};
+		return /* @__PURE__ */ jsxs("div", {
+			className: "space-y-3",
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-2 sm:grid-cols-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "text-xs sm:col-span-2",
+							children: ["Endpoint URL", /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: config.url,
+								onChange: (e) => onChange({
+									...config,
+									url: e.target.value
+								})
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "text-xs",
+							children: ["Method", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: config.method ?? "POST",
+								onChange: (e) => onChange({
+									...config,
+									method: e.target.value
+								}),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "POST",
+									children: "POST"
+								}), /* @__PURE__ */ jsx("option", {
+									value: "PUT",
+									children: "PUT"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "text-xs",
+							children: ["Auth type", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: config.authType ?? "NONE",
+								onChange: (e) => onChange({
+									...config,
+									authType: e.target.value
+								}),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: "NONE",
+										children: "NONE"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "BEARER",
+										children: "BEARER"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "API_KEY_HEADER",
+										children: "API_KEY_HEADER"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "HMAC",
+										children: "HMAC"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "BASIC",
+										children: "BASIC"
+									})
+								]
+							})]
+						}),
+						config.authType === "API_KEY_HEADER" && /* @__PURE__ */ jsxs("label", {
+							className: "text-xs",
+							children: ["Auth header name", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								placeholder: "X-Api-Key",
+								value: config.authHeaderName ?? "",
+								onChange: (e) => onChange({
+									...config,
+									authHeaderName: e.target.value
+								})
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "text-xs",
+							children: ["Auth secret (write-only)", /* @__PURE__ */ jsx("input", {
+								type: "password",
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: config.authSecret ?? "",
+								onChange: (e) => onChange({
+									...config,
+									authSecret: e.target.value
+								})
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "text-xs",
+							children: ["Line items JSON key", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: config.lineItemsKey ?? "lines",
+								onChange: (e) => onChange({
+									...config,
+									lineItemsKey: e.target.value
+								})
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between text-xs font-medium",
+						children: [/* @__PURE__ */ jsx("span", { children: "Header mappings" }), /* @__PURE__ */ jsxs(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => onChange({
+								...config,
+								headerMappings: [...config.headerMappings, {
+									source: "orgId",
+									target: "customerId"
+								}]
+							}),
+							children: ["+ ", STRINGS.targets.addMapping]
+						})]
+					}), config.headerMappings.map((m, idx) => /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-4 gap-2 text-xs",
+						children: [
+							/* @__PURE__ */ jsx("select", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								value: m.source,
+								onChange: (e) => updateMapping("headerMappings", idx, { source: e.target.value }),
+								children: HEADER_SOURCES.map((s) => /* @__PURE__ */ jsx("option", {
+									value: s,
+									children: s
+								}, s))
+							}),
+							/* @__PURE__ */ jsx("input", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								placeholder: "target.path",
+								value: m.target,
+								onChange: (e) => updateMapping("headerMappings", idx, { target: e.target.value })
+							}),
+							/* @__PURE__ */ jsx("select", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								value: m.transform ?? MappingTransformENUM.IDENTITY,
+								onChange: (e) => updateMapping("headerMappings", idx, { transform: e.target.value }),
+								children: Object.values(MappingTransformENUM).map((t) => /* @__PURE__ */ jsx("option", {
+									value: t,
+									children: t
+								}, t))
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => onChange({
+									...config,
+									headerMappings: config.headerMappings.filter((_, i) => i !== idx)
+								}),
+								children: STRINGS.targets.remove
+							})
+						]
+					}, idx))]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between text-xs font-medium",
+						children: [/* @__PURE__ */ jsx("span", { children: "Line item mappings" }), /* @__PURE__ */ jsxs(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => onChange({
+								...config,
+								lineItemMappings: [...config.lineItemMappings, {
+									source: "sku",
+									target: "sku"
+								}]
+							}),
+							children: ["+ ", STRINGS.targets.addMapping]
+						})]
+					}), config.lineItemMappings.map((m, idx) => /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-4 gap-2 text-xs",
+						children: [
+							/* @__PURE__ */ jsx("select", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								value: m.source,
+								onChange: (e) => updateMapping("lineItemMappings", idx, { source: e.target.value }),
+								children: LINE_SOURCES.map((s) => /* @__PURE__ */ jsx("option", {
+									value: s,
+									children: s
+								}, s))
+							}),
+							/* @__PURE__ */ jsx("input", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								placeholder: "target.field",
+								value: m.target,
+								onChange: (e) => updateMapping("lineItemMappings", idx, { target: e.target.value })
+							}),
+							/* @__PURE__ */ jsx("select", {
+								className: "h-8 rounded border border-zinc-300 px-2",
+								value: m.transform ?? MappingTransformENUM.IDENTITY,
+								onChange: (e) => updateMapping("lineItemMappings", idx, { transform: e.target.value }),
+								children: Object.values(MappingTransformENUM).map((t) => /* @__PURE__ */ jsx("option", {
+									value: t,
+									children: t
+								}, t))
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => onChange({
+									...config,
+									lineItemMappings: config.lineItemMappings.filter((_, i) => i !== idx)
+								}),
+								children: STRINGS.targets.remove
+							})
+						]
+					}, idx))]
+				})
+			]
+		});
+	}
+	const mapEntries = Object.entries(config.meterEventMap ?? {});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-3",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+			children: [
+				/* @__PURE__ */ jsxs("label", {
+					className: "text-xs",
+					children: ["Stripe submission mode", /* @__PURE__ */ jsxs("select", {
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+						value: config.mode,
+						onChange: (e) => onChange({
+							...config,
+							mode: e.target.value
+						}),
+						children: [
+							/* @__PURE__ */ jsx("option", {
+								value: "BOTH",
+								children: "BOTH"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: "METER_EVENTS",
+								children: "METER_EVENTS"
+							}),
+							/* @__PURE__ */ jsx("option", {
+								value: "INVOICE_ITEMS",
+								children: "INVOICE_ITEMS"
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "text-xs",
+					children: ["Stripe customer ID", /* @__PURE__ */ jsx("input", {
+						required: true,
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+						value: config.stripeCustomerId,
+						onChange: (e) => onChange({
+							...config,
+							stripeCustomerId: e.target.value
+						})
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "text-xs",
+					children: ["Stripe API key (write-only, optional)", /* @__PURE__ */ jsx("input", {
+						type: "password",
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+						value: config.apiKey ?? "",
+						onChange: (e) => onChange({
+							...config,
+							apiKey: e.target.value
+						})
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "text-xs",
+					children: ["Value scale multiplier (optional)", /* @__PURE__ */ jsx("input", {
+						inputMode: "numeric",
+						placeholder: "blank = exact decimal",
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+						value: config.valueScale ?? "",
+						onChange: (e) => onChange({
+							...config,
+							valueScale: e.target.value.trim() ? Number(e.target.value) : void 0
+						})
+					})]
+				})
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "space-y-2 text-xs",
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between font-medium",
+				children: [/* @__PURE__ */ jsx("span", { children: "Meter slug → Stripe event name" }), /* @__PURE__ */ jsxs(Button, {
+					type: "button",
+					size: "sm",
+					variant: "secondary",
+					onClick: () => onChange({
+						...config,
+						meterEventMap: {
+							...config.meterEventMap ?? {},
+							"": ""
+						}
+					}),
+					children: ["+ ", STRINGS.targets.addMapping]
+				})]
+			}), mapEntries.map(([k, v], idx) => /* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-3 gap-2",
+				children: [
+					/* @__PURE__ */ jsx("input", {
+						className: "h-8 rounded border border-zinc-300 px-2",
+						placeholder: "meter slug",
+						value: k,
+						onChange: (e) => {
+							const entries = [...mapEntries];
+							entries[idx] = [e.target.value, v];
+							onChange({
+								...config,
+								meterEventMap: Object.fromEntries(entries)
+							});
+						}
+					}),
+					/* @__PURE__ */ jsx("input", {
+						className: "h-8 rounded border border-zinc-300 px-2",
+						placeholder: "stripe_event_name",
+						value: v,
+						onChange: (e) => {
+							const entries = [...mapEntries];
+							entries[idx] = [k, e.target.value];
+							onChange({
+								...config,
+								meterEventMap: Object.fromEntries(entries)
+							});
+						}
+					}),
+					/* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						variant: "ghost",
+						onClick: () => {
+							const entries = mapEntries.filter((_, i) => i !== idx);
+							onChange({
+								...config,
+								meterEventMap: Object.fromEntries(entries)
+							});
+						},
+						children: STRINGS.targets.remove
+					})
+				]
+			}, idx))]
+		})]
+	});
+}
+function defaultConfigForType(type) {
+	if (type === BillingTargetTypeENUM.CSV_TEMPLATE) return {
+		type: "CSV_TEMPLATE",
+		delimiter: ",",
+		includeHeader: true,
+		columns: [
+			{
+				header: "SKU",
+				source: "sku"
+			},
+			{
+				header: "Name",
+				source: "name"
+			},
+			{
+				header: "Qty",
+				source: "quantityDecimal"
+			},
+			{
+				header: "Amount",
+				source: "totalCents",
+				transform: MappingTransformENUM.CENTS_TO_DECIMAL
+			}
+		]
+	};
+	if (type === BillingTargetTypeENUM.HTTP_MAPPED) return {
+		type: "HTTP_MAPPED",
+		url: "https://billing.example.com/ingest",
+		method: "POST",
+		authType: "BEARER",
+		lineItemsKey: "lines",
+		headerMappings: [{
+			source: "orgId",
+			target: "customerId"
+		}, {
+			source: "totalCents",
+			target: "total",
+			transform: MappingTransformENUM.CENTS_TO_DECIMAL
+		}],
+		lineItemMappings: [{
+			source: "sku",
+			target: "sku"
+		}, {
+			source: "totalCents",
+			target: "amount",
+			transform: MappingTransformENUM.CENTS_TO_DECIMAL
+		}]
+	};
+	return {
+		type: "STRIPE",
+		mode: "BOTH",
+		stripeCustomerId: "",
+		meterEventMap: {}
+	};
+}
+// src/components/admin/AdminConsole/BillingTargetsTab/index.tsx
+function BillingTargetsTab() {
+	const targets = useBillingTargets();
+	const submissions = useBillingSubmissions();
+	const createTarget = useCreateBillingTarget();
+	const deleteTarget = useDeleteBillingTarget();
+	const downloadCsv = useDownloadSubmissionCsv();
+	const preview = usePreviewBillingTarget();
+	const submit = useSubmitBillingTarget();
+	const replay = useReplayBillingSubmission();
+	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const [name, setName] = useState("");
+	const [type, setType] = useState(BillingTargetTypeENUM.CSV_TEMPLATE);
+	const [cadence, setCadence] = useState(BillingTargetCadenceENUM.MONTHLY);
+	const [orgId, setOrgId] = useState("");
+	const [config, setConfig] = useState(() => defaultConfigForType(BillingTargetTypeENUM.CSV_TEMPLATE));
+	const [rawMode, setRawMode] = useState(false);
+	const [configJson, setConfigJson] = useState(() => JSON.stringify(defaultConfigForType(BillingTargetTypeENUM.CSV_TEMPLATE), null, 2));
+	const [inspectedSubmissionId, setInspectedSubmissionId] = useState(null);
+	const [runOrgId, setRunOrgId] = useState("");
+	const [runFrom, setRunFrom] = useState(defaultBounds.start.toISOString());
+	const [runTo, setRunTo] = useState(defaultBounds.end.toISOString());
+	const [error, setError] = useState(null);
+	function handleConfigChange(next) {
+		setConfig(next);
+		setConfigJson(JSON.stringify(next, null, 2));
+	}
+	function handleToggleRawMode() {
+		setError(null);
+		if (!rawMode) {
+			setConfigJson(JSON.stringify(config, null, 2));
+			setRawMode(true);
+			return;
+		}
+		try {
+			const parsed = JSON.parse(configJson);
+			setConfig(parsed);
+			setRawMode(false);
+		} catch {
+			setError("Invalid config JSON");
+		}
+	}
+	async function handleCreate(e) {
+		e.preventDefault();
+		setError(null);
+		let parsed = config;
+		if (rawMode) try {
+			parsed = JSON.parse(configJson);
+		} catch {
+			setError("Invalid config JSON");
+			return;
+		}
+		try {
+			await createTarget.mutateAsync({
+				name: name.trim(),
+				type,
+				cadence,
+				orgId: orgId.trim() || null,
+				config: parsed
+			});
+			setName("");
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const targetRows = targets.data?.items ?? [];
+	const submissionRows = submissions.data?.items ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.targets.title }),
+			/* @__PURE__ */ jsxs("form", {
+				className: "mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2",
+				onSubmit: (e) => void handleCreate(e),
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.fields.name, /* @__PURE__ */ jsx("input", {
+							required: true,
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: name,
+							onChange: (e) => setName(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.targets.orgId, /* @__PURE__ */ jsx("input", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: orgId,
+							onChange: (e) => setOrgId(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.targets.type, /* @__PURE__ */ jsx("select", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: type,
+							onChange: (e) => {
+								const next = e.target.value;
+								setType(next);
+								handleConfigChange(defaultConfigForType(next));
+							},
+							children: Object.values(BillingTargetTypeENUM).map((t) => /* @__PURE__ */ jsx("option", {
+								value: t,
+								children: t
+							}, t))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: [STRINGS.targets.cadence, /* @__PURE__ */ jsx("select", {
+							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: cadence,
+							onChange: (e) => setCadence(e.target.value),
+							children: Object.values(BillingTargetCadenceENUM).map((c) => /* @__PURE__ */ jsx("option", {
+								value: c,
+								children: c
+							}, c))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "space-y-2 sm:col-span-2",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "text-xs font-medium text-zinc-700",
+								children: STRINGS.targets.configJson
+							}), /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: handleToggleRawMode,
+								children: rawMode ? STRINGS.targets.visualBuilder : STRINGS.targets.rawJson
+							})]
+						}), rawMode ? /* @__PURE__ */ jsx("textarea", {
+							"aria-label": STRINGS.targets.configJson,
+							className: "mt-1 block h-32 w-full rounded-md border border-zinc-300 p-2 font-mono text-xs",
+							value: configJson,
+							onChange: (e) => setConfigJson(e.target.value)
+						}) : /* @__PURE__ */ jsx(TargetConfigBuilder, {
+							config,
+							onChange: handleConfigChange
+						})]
+					}),
+					/* @__PURE__ */ jsx("div", {
+						className: "sm:col-span-2",
+						children: /* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: createTarget.isPending,
+							children: STRINGS.targets.createTarget
+						})
+					})
+				]
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "mb-2 text-sm text-red-700",
+				children: error
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "mb-3 flex flex-wrap gap-2 text-xs",
+				children: [
+					/* @__PURE__ */ jsx("input", {
+						"aria-label": STRINGS.targets.orgId,
+						placeholder: "Org UUID for preview/submit",
+						className: "h-8 rounded-md border border-zinc-300 px-2",
+						value: runOrgId,
+						onChange: (e) => setRunOrgId(e.target.value)
+					}),
+					/* @__PURE__ */ jsx("input", {
+						"aria-label": STRINGS.fields.from,
+						className: "h-8 rounded-md border border-zinc-300 px-2",
+						value: runFrom,
+						onChange: (e) => setRunFrom(e.target.value)
+					}),
+					/* @__PURE__ */ jsx("input", {
+						"aria-label": STRINGS.fields.to,
+						className: "h-8 rounded-md border border-zinc-300 px-2",
+						value: runTo,
+						onChange: (e) => setRunTo(e.target.value)
+					})
+				]
+			}),
+			targetRows.length === 0 ? /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.empty
+			}) : /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.name
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.targets.type
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.targets.cadence
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: targetRows.map((t) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 font-medium",
+							children: t.name
+						}),
+						/* @__PURE__ */ jsx("td", { children: t.type }),
+						/* @__PURE__ */ jsx("td", { children: t.cadence }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 text-right",
+							children: /* @__PURE__ */ jsxs("div", {
+								className: "inline-flex gap-1",
+								children: [
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										disabled: !runOrgId.trim() && !t.orgId,
+										onClick: () => void preview.mutateAsync({
+											id: t.id,
+											body: {
+												orgId: runOrgId.trim() || t.orgId || "",
+												from: runFrom,
+												to: runTo
+											}
+										}),
+										children: STRINGS.targets.preview
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										type: "button",
+										disabled: !runOrgId.trim() && !t.orgId,
+										onClick: () => void submit.mutateAsync({
+											id: t.id,
+											body: {
+												orgId: runOrgId.trim() || t.orgId || "",
+												from: runFrom,
+												to: runTo
+											}
+										}),
+										children: STRINGS.targets.submit
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "danger",
+										type: "button",
+										onClick: () => void deleteTarget.mutateAsync(t.id),
+										children: STRINGS.cta.delete
+									})
+								]
+							})
+						})
+					]
+				}, t.id)) })]
+			}),
+			preview.data && /* @__PURE__ */ jsx("pre", {
+				className: "mt-3 max-h-60 overflow-auto rounded bg-zinc-900 p-3 text-xs text-zinc-100",
+				children: preview.data.output
+			})
+		] }), /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.targets.submissionsTitle }), submissionRows.length === 0 ? /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.empty
+		}) : /* @__PURE__ */ jsxs("table", {
+			className: "w-full text-sm",
+			children: [/* @__PURE__ */ jsx("thead", {
+				className: "text-left text-xs uppercase text-zinc-500",
+				children: /* @__PURE__ */ jsxs("tr", { children: [
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.fields.status
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.targets.externalRef
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: STRINGS.targets.lines
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: STRINGS.fields.total
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: "Actions"
+					})
+				] })
+			}), /* @__PURE__ */ jsx("tbody", { children: submissionRows.map((s) => {
+				const isInspected = inspectedSubmissionId === s.id;
+				const hasOutput = Boolean(s.outputPreview || s.lastError);
+				return /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200 align-top",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1",
+							children: s.status
+						}),
+						/* @__PURE__ */ jsx("td", { children: s.externalRef ?? "—" }),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: s.lineCount
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-right",
+							children: s.totalCents
+						}),
+						/* @__PURE__ */ jsxs("td", {
+							className: "py-1 text-right",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "inline-flex flex-wrap justify-end gap-1",
+								children: [
+									hasOutput && /* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => setInspectedSubmissionId(isInspected ? null : s.id),
+										children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void downloadCsv.mutateAsync({ submissionId: s.id }),
+										children: STRINGS.targets.downloadCsv
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void replay.mutateAsync(s.id),
+										children: STRINGS.targets.replay
+									})
+								]
+							}), isInspected && /* @__PURE__ */ jsxs("div", {
+								className: "mt-2 text-left",
+								children: [s.lastError && /* @__PURE__ */ jsx("p", {
+									role: "alert",
+									className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
+									children: s.lastError
+								}), s.outputPreview && /* @__PURE__ */ jsx("pre", {
+									className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
+									children: s.outputPreview
+								})]
+							})]
+						})
+					]
+				}, s.id);
+			}) })]
+		})] })]
+	});
+}
 // src/components/admin/AdminConsole/BillingExportsTab/index.tsx
-/**
-* Status label map — routes status values through STRINGS so they are
-* translatable and avoid raw enum values in the UI.
-*/
-var STATUS_LABELS = {
-	[TokenBillingExportStatusENUM.PENDING]: STRINGS.billing.statusPending,
-	[TokenBillingExportStatusENUM.DELIVERED]: STRINGS.billing.statusDelivered,
-	[TokenBillingExportStatusENUM.FAILED]: STRINGS.billing.statusFailed
-};
 /**
 * All-orgs billing exports view.
 *
@@ -6083,6 +9426,11 @@ function BillingExportRow({ row }) {
 		}
 	}
 	const isInFlight = row.status === TokenBillingExportStatusENUM.PENDING;
+	const statusLabels = {
+		[TokenBillingExportStatusENUM.PENDING]: STRINGS.billing.statusPending,
+		[TokenBillingExportStatusENUM.DELIVERED]: STRINGS.billing.statusDelivered,
+		[TokenBillingExportStatusENUM.FAILED]: STRINGS.billing.statusFailed
+	};
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
 		className: "border-t border-zinc-200",
 		children: [
@@ -6098,7 +9446,7 @@ function BillingExportRow({ row }) {
 				cents: row.totalCostCents,
 				currency: row.currency
 			}) }),
-			/* @__PURE__ */ jsx("td", { children: STATUS_LABELS[row.status] ?? row.status }),
+			/* @__PURE__ */ jsx("td", { children: statusLabels[row.status] ?? row.status }),
 			/* @__PURE__ */ jsx("td", { children: row.attempts }),
 			/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx(Button, {
 				type: "button",
@@ -6204,26 +9552,38 @@ function SystemTab() {
 	});
 }
 // src/components/admin/AdminConsole/index.tsx
-var TOP_TABS = [
-	{
-		id: "orgs",
-		label: STRINGS.nav.organizations
-	},
-	{
-		id: "catalog",
-		label: STRINGS.nav.catalog
-	},
-	{
-		id: "billing-exports",
-		label: STRINGS.nav.billingExports
-	},
-	{
-		id: "system",
-		label: STRINGS.nav.system
-	}
-];
 function AdminConsole({ basePath, className }) {
 	const { config } = useTokenSvc();
+	const topTabs = [
+		{
+			id: "orgs",
+			label: STRINGS.nav.organizations
+		},
+		{
+			id: "catalog",
+			label: STRINGS.nav.catalog
+		},
+		{
+			id: "meters",
+			label: STRINGS.nav.meters
+		},
+		{
+			id: "credit-pricing",
+			label: STRINGS.nav.creditPricing
+		},
+		{
+			id: "billing-targets",
+			label: STRINGS.nav.billingTargets
+		},
+		{
+			id: "billing-exports",
+			label: STRINGS.nav.billingExports
+		},
+		{
+			id: "system",
+			label: STRINGS.nav.system
+		}
+	];
 	return /* @__PURE__ */ jsx(TokenSvcErrorBoundary, {
 		onError: config.onError,
 		children: /* @__PURE__ */ jsxs("div", {
@@ -6231,7 +9591,7 @@ function AdminConsole({ basePath, className }) {
 			children: [/* @__PURE__ */ jsx("nav", {
 				"aria-label": STRINGS.nav.adminNavLabel,
 				className: "mb-4 flex border-b border-zinc-200",
-				children: TOP_TABS.map((t) => /* @__PURE__ */ jsx(NavLink, {
+				children: topTabs.map((t) => /* @__PURE__ */ jsx(NavLink, {
 					to: `${basePath}/${t.id}`,
 					className: ({ isActive }) => `px-4 py-2 text-sm font-medium ${isActive ? "border-b-2 border-blue-600 text-blue-700" : "text-zinc-700"}`,
 					children: t.label
@@ -6253,6 +9613,18 @@ function AdminConsole({ basePath, className }) {
 					element: /* @__PURE__ */ jsx(CatalogTab, { basePath: `${basePath}/catalog` })
 				}),
 				/* @__PURE__ */ jsx(Route, {
+					path: "meters",
+					element: /* @__PURE__ */ jsx(MetersTab, {})
+				}),
+				/* @__PURE__ */ jsx(Route, {
+					path: "credit-pricing",
+					element: /* @__PURE__ */ jsx(CreditPricingTab, {})
+				}),
+				/* @__PURE__ */ jsx(Route, {
+					path: "billing-targets",
+					element: /* @__PURE__ */ jsx(BillingTargetsTab, {})
+				}),
+				/* @__PURE__ */ jsx(Route, {
 					path: "billing-exports",
 					element: /* @__PURE__ */ jsx(BillingExportsTab, {})
 				}),
@@ -6266,6 +9638,6 @@ function AdminConsole({ basePath, className }) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version;
-export { AdminConsole, BFF_ROUTES, CostEstimator, DIRECT_ROUTES, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgUsageHistory, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminUsage, useBillingExportRuns, useCatalogLlms, useCatalogModels, useCreateLlm, useCreateModel, useCreateOrg, useCreateOrgApiKey, useDownloadExportCsv, useDownloadUsageCsv, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgUsage, useOrgWebhooks, usePublicCatalogLlms, usePublicCatalogModels, useRevokeOrgApiKey, useSetModelPrice, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUpdateOrg, useUpdateOrgWebhooks };
+export { AdminConsole, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgUsageHistory, PricingModelENUM, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useBillingExportRuns, useBillingSubmissions, useBillingTargets, useCatalogLlms, useCatalogModels, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgFeeSchedules, useOrgMeterCaps, useOrgMeterEvents, useOrgRatingSummary, useOrgUsage, useOrgWebhooks, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useVoidMeterEvent };
 
 //# sourceMappingURL=index.js.map

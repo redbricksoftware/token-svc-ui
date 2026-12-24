@@ -8,6 +8,28 @@ export const cacheKeys = {
     webhooks: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'webhooks'] as const,
     usage: (orgId: string, range: { from: string; to: string }) =>
       ['tokenSvc', 'admin', 'orgs', orgId, 'usage', range.from, range.to] as const,
+    usageRollups: (orgId: string, range: { from: string; to: string }) =>
+      ['tokenSvc', 'admin', 'orgs', orgId, 'usage-rollups', range.from, range.to] as const,
+    usageBreakdown: (orgId: string, range: { from: string; to: string; by: 'VENDOR' | 'MODEL' }) =>
+      ['tokenSvc', 'admin', 'orgs', orgId, 'usage-breakdown', range.from, range.to, range.by] as const,
+    creditPolicy: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'credit-policy'] as const,
+    creditGrants: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'credit-grants'] as const,
+    creditPeg: ['tokenSvc', 'admin', 'credit', 'peg'] as const,
+    creditRateCards: (status?: string) => ['tokenSvc', 'admin', 'credit', 'rate-cards', status ?? 'all'] as const,
+    creditRateCardsPrefix: ['tokenSvc', 'admin', 'credit', 'rate-cards'] as const,
+    creditRateCardMargin: (id: string) => ['tokenSvc', 'admin', 'credit', 'rate-cards', id, 'margin'] as const,
+    creditRateCardMarginsPrefix: ['tokenSvc', 'admin', 'credit', 'rate-cards'] as const,
+    creditReconciliation: (args: { orgId?: string; from: string; to: string; groupBy: string }) =>
+      ['tokenSvc', 'admin', 'credit', 'reconciliation', args.orgId ?? 'all', args.from, args.to, args.groupBy] as const,
+    meters: ['tokenSvc', 'admin', 'meters'] as const,
+    meterRateCards: (meterId: string) => ['tokenSvc', 'admin', 'meters', meterId, 'rate-cards'] as const,
+    orgMeterEvents: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'meter-events'] as const,
+    orgRatingSummary: (orgId: string, range: { from: string; to: string }) =>
+      ['tokenSvc', 'admin', 'orgs', orgId, 'rating-summary', range.from, range.to] as const,
+    orgFeeSchedules: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'fee-schedules'] as const,
+    orgMeterCaps: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'meter-caps'] as const,
+    billingTargets: ['tokenSvc', 'admin', 'billing-targets'] as const,
+    billingSubmissions: ['tokenSvc', 'admin', 'billing-submissions'] as const,
     catalog: {
       llms: ['tokenSvc', 'admin', 'catalog', 'llms'] as const,
       models: (llm?: string) => ['tokenSvc', 'admin', 'catalog', 'models', llm ?? 'all'] as const,

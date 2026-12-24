@@ -1,0 +1,1 @@
+{"version":3,"file":"useCreditRateCards.d.ts","sourceRoot":"","sources":["../../../src/hooks/admin/useCreditRateCards.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,iBAAiB,EAAE,yBAAyB,EAAE,MAAM,aAAa,CAAC;AAEhF,MAAM,WAAW,2BAA2B;IAC1C,KAAK,EAAE,iBAAiB,EAAE,CAAC;IAC3B,UAAU,EAAE,MAAM,GAAG,IAAI,CAAC;CAC3B;AAED,wBAAgB,kBAAkB,CAAC,MAAM,GAAE,yBAA8B,sFAYxE"}

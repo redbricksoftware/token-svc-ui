@@ -1,20 +1,34 @@
 # `@redbricksoftware/token-svc-ui`
 
-Standalone React component library and TanStack Query hooks for [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc).
+Standalone React component library and TanStack Query hooks for [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc) — the open-source usage-based metering, rating, credit/cap ledger, and billing-submission platform.
 
 - **Zero `@kineticflux/*` dependencies.**
 - **MIT licensed**, npmjs-ready.
 - Depends on `@redbricksoftware/token-svc-sdk` (importing browser-safe types from `@redbricksoftware/token-svc-sdk/types`).
 - Ships an optional **preflight-free** precompiled stylesheet (`@redbricksoftware/token-svc-ui/styles.css`) for non-Tailwind hosts.
+- Supports **runtime UI copy overrides** via `config.strings` (`applyStringsOverride`).
+
+## Features
+
+- **7 Admin Console Tabs:**
+  - **Organizations** — org CRUD and per-org detail sub-tabs: `Overview`, `Usage` (date presets, daily rollups, vendor/model breakdown, rating summary, submit & void meter events), `Credits` (credit policy, velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks`, and `Billing exports`.
+  - **Catalog** — LLMs, models, and price history.
+  - **Meters** — billable meters, rate cards (`PER_UNIT`, `PACKAGE`, `GRADUATED`, `VOLUME`) with a visual `TierBracketsEditor`, publish/retire controls, and live rate simulator.
+  - **Credit pricing** — credit peg, token-to-credit ratio rate cards with margin readout, and reconciliation table.
+  - **Billing targets** — visual `TargetConfigBuilder` for `CSV_TEMPLATE`, `HTTP_MAPPED` (incl. `BASIC` auth), and `STRIPE` (incl. `valueScale`) with a **Raw JSON / Visual builder** toggle, dry-run preview, submit, inspect output/errors, download CSV, and replay.
+  - **Billing exports** — all-orgs export history and CSV download.
+  - **System** — environment overview and admin keys.
+- **Embeddable Org Widgets:** `OrgCreditBalanceCard` (with accessible amber soft-cap warning banner), `OrgUsageHistory`, `CostEstimator`, and `ModelCatalogBrowser`.
+- **Headless Hooks Entry:** `@redbricksoftware/token-svc-ui/hooks` for custom UIs without CSS or component trees.
 
 ## Companion Repositories
 
-- TypeScript SDK & reverse-proxy helpers: [`@redbricksoftware/token-svc-sdk`](https://github.com/redbricksoftware/token-svc-sdk)
+- TypeScript SDK, proxy & webhook verification: [`@redbricksoftware/token-svc-sdk`](https://github.com/redbricksoftware/token-svc-sdk)
 - Service (Docker + GitHub): [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc)
 
 ## Documentation
 
-- [STANDALONE.md](./STANDALONE.md) — full integration guide, styling options, route maps, and proxy contract.
+- [STANDALONE.md](./STANDALONE.md) — full integration guide, tabs/widgets/hooks map, styling options, route maps, and runtime string overrides.
 - [INTEGRATION_PROMPT.md](./INTEGRATION_PROMPT.md) — copy-paste agent prompt for consumer projects.
 
 ## Screenshots
@@ -92,9 +106,10 @@ export function TokenAdmin() {
           getHeaders: async () => ({ Authorization: `Bearer ${await getAccessToken()}` }),
         },
         onError: (err) => console.error(err),
+        // strings: { nav: { meters: 'Usage meters' } }, // optional partial runtime overrides
       }}
     >
-      <AdminConsole />
+      <AdminConsole basePath="/admin/tokens" />
     </TokenSvcProvider>
   );
 }

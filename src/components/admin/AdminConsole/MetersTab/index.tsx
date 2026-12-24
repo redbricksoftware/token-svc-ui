@@ -1,0 +1,251 @@
+import { useState, type FormEvent } from 'react';
+import {
+  useCreateMeter,
+  useCreateMeterRateCard,
+  useMeterRateCards,
+  useMeters,
+  usePublishMeterRateCard,
+  useRetireMeterRateCard,
+  useSimulateMeterRateCard,
+} from '../../../../hooks/admin/useMeters';
+import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import {
+  MeterAggregationENUM,
+  MeterRateCardStatusENUM,
+  PricingModelENUM,
+  type PricingTierDTO,
+} from '../../../../types';
+import { Card, CardTitle } from '../../../shared/ui/Card';
+import { Button } from '../../../shared/ui/Button';
+import { STRINGS } from '../../../../strings';
+import { TierBracketsEditor, tierRowsToDtos, type TierDraftRow } from './TierBracketsEditor';
+
+function MeterRateCardsPanel({ meterId }: { meterId: string }) {
+  const cards = useMeterRateCards(meterId);
+  const createCard = useCreateMeterRateCard(meterId);
+  const publishCard = usePublishMeterRateCard(meterId);
+  const retireCard = useRetireMeterRateCard(meterId);
+  const simulate = useSimulateMeterRateCard();
+
+  const [version, setVersion] = useState('1.0');
+  const [pricingModel, setPricingModel] = useState<PricingModelENUM>(PricingModelENUM.PER_UNIT);
+  const [unitPriceMicroCents, setUnitPriceMicroCents] = useState('100000000');
+  const [packageSizeMicro, setPackageSizeMicro] = useState('');
+  const [tierRows, setTierRows] = useState<TierDraftRow[]>([
+    { upToUnits: '', unitPriceMicroCents: '100000000', flatFeeCents: '' },
+  ]);
+  const [simQty, setSimQty] = useState('10');
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    let tiers: PricingTierDTO[] | null = null;
+    if (pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) {
+      tiers = tierRowsToDtos(tierRows);
+      if (tiers.length === 0) {
+        setError('Add at least one tier bracket');
+        return;
+      }
+    }
+    try {
+      await createCard.mutateAsync({
+        version: version.trim(),
+        pricingModel,
+        unitPriceMicroCents: unitPriceMicroCents.trim() || '0',
+        packageSizeMicro: packageSizeMicro.trim() || null,
+        tiers,
+      });
+    } catch (err) {
+      setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
+  const rows = cards.data?.items ?? [];
+
+  return (
+    <Card>
+      <CardTitle>{STRINGS.meters.rateCardsTitle}</CardTitle>
+      <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreate(e)}>
+        <label className="block text-xs">
+          {STRINGS.credits.version}
+          <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={version} onChange={(e) => setVersion(e.target.value)} />
+        </label>
+        <label className="block text-xs">
+          {STRINGS.meters.pricingModel}
+          <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModelENUM)}>
+            <option value={PricingModelENUM.PER_UNIT}>PER_UNIT</option>
+            <option value={PricingModelENUM.PACKAGE}>PACKAGE</option>
+            <option value={PricingModelENUM.GRADUATED}>GRADUATED</option>
+            <option value={PricingModelENUM.VOLUME}>VOLUME</option>
+          </select>
+        </label>
+        <label className="block text-xs">
+          {STRINGS.meters.unitPriceMicroCents}
+          <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unitPriceMicroCents} onChange={(e) => setUnitPriceMicroCents(e.target.value)} />
+        </label>
+        {pricingModel === PricingModelENUM.PACKAGE && (
+          <label className="block text-xs">
+            {STRINGS.meters.packageSizeMicro}
+            <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={packageSizeMicro} onChange={(e) => setPackageSizeMicro(e.target.value)} />
+          </label>
+        )}
+        {(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && (
+          <TierBracketsEditor rows={tierRows} onChange={setTierRows} />
+        )}
+        <div className="col-span-2 sm:col-span-4">
+          <Button type="submit" disabled={createCard.isPending}>{STRINGS.credits.createDraft}</Button>
+        </div>
+      </form>
+      {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
+      <div className="mb-3 flex items-center gap-2 text-xs">
+        <label>
+          {STRINGS.meters.quantity}:
+          <input className="ml-2 h-8 w-24 rounded-md border border-zinc-300 px-2" value={simQty} onChange={(e) => setSimQty(e.target.value)} />
+        </label>
+        {simulate.data && (
+          <span className="rounded bg-zinc-100 px-2 py-1 font-medium">
+            {simulate.data.quantityDecimal} → {simulate.data.totalUsd}
+          </span>
+        )}
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs uppercase text-zinc-500">
+            <tr>
+              <th scope="col">{STRINGS.credits.version}</th>
+              <th scope="col">{STRINGS.meters.pricingModel}</th>
+              <th scope="col">{STRINGS.fields.status}</th>
+              <th scope="col" className="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.id} className="border-t border-zinc-200">
+                <td className="py-1 font-medium">{c.version}</td>
+                <td>{c.pricingModel}</td>
+                <td>{c.status}</td>
+                <td className="py-1 text-right">
+                  <div className="inline-flex gap-1">
+                    <Button size="sm" variant="ghost" type="button" onClick={() => void simulate.mutateAsync({ id: c.id, body: { quantity: simQty } })}>
+                      {STRINGS.meters.simulate}
+                    </Button>
+                    {c.status === MeterRateCardStatusENUM.DRAFT && (
+                      <Button size="sm" type="button" onClick={() => void publishCard.mutateAsync(c.id)}>
+                        {STRINGS.credits.publish}
+                      </Button>
+                    )}
+                    {c.status === MeterRateCardStatusENUM.PUBLISHED && (
+                      <Button size="sm" variant="secondary" type="button" onClick={() => void retireCard.mutateAsync(c.id)}>
+                        {STRINGS.credits.retire}
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  );
+}
+
+export function MetersTab() {
+  const meters = useMeters();
+  const createMeter = useCreateMeter();
+  const [slug, setSlug] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [unit, setUnit] = useState('');
+  const [aggregation, setAggregation] = useState<MeterAggregationENUM>(MeterAggregationENUM.SUM);
+  const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const created = await createMeter.mutateAsync({
+        slug: slug.trim(),
+        displayName: displayName.trim(),
+        unit: unit.trim(),
+        aggregation,
+      });
+      setSlug('');
+      setDisplayName('');
+      setUnit('');
+      setSelectedMeterId(created.id);
+    } catch (err) {
+      setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
+  const rows = meters.data?.items ?? [];
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardTitle>{STRINGS.meters.title}</CardTitle>
+        <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreate(e)}>
+          <label className="block text-xs">
+            {STRINGS.fields.slug}
+            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
+          </label>
+          <label className="block text-xs">
+            {STRINGS.fields.displayName}
+            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          </label>
+          <label className="block text-xs">
+            {STRINGS.meters.unit}
+            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unit} onChange={(e) => setUnit(e.target.value)} />
+          </label>
+          <label className="block text-xs">
+            {STRINGS.meters.aggregation}
+            <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={aggregation} onChange={(e) => setAggregation(e.target.value as MeterAggregationENUM)}>
+              {Object.values(MeterAggregationENUM).map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </label>
+          <div className="col-span-2 sm:col-span-4">
+            <Button type="submit" disabled={createMeter.isPending}>{STRINGS.meters.createMeter}</Button>
+          </div>
+        </form>
+        {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
+        {meters.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
+        {!meters.isPending && rows.length === 0 && <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>}
+        {rows.length > 0 && (
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-zinc-500">
+              <tr>
+                <th scope="col">{STRINGS.fields.slug}</th>
+                <th scope="col">{STRINGS.fields.displayName}</th>
+                <th scope="col">{STRINGS.meters.unit}</th>
+                <th scope="col">{STRINGS.meters.aggregation}</th>
+                <th scope="col" className="text-right">Rate cards</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr key={m.id} className="border-t border-zinc-200">
+                  <td className="py-1 font-medium">{m.slug}</td>
+                  <td>{m.displayName}</td>
+                  <td>{m.unit}</td>
+                  <td>{m.aggregation}</td>
+                  <td className="py-1 text-right">
+                    <Button size="sm" variant={selectedMeterId === m.id ? 'primary' : 'ghost'} type="button" onClick={() => setSelectedMeterId(selectedMeterId === m.id ? null : m.id)}>
+                      {STRINGS.cta.select}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+      {selectedMeterId && <MeterRateCardsPanel meterId={selectedMeterId} />}
+    </div>
+  );
+}

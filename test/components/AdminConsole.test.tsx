@@ -77,4 +77,23 @@ describe('AdminConsole', () => {
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveTextContent(/name already taken/i);
   });
+
+  it('reflects runtime config.strings overrides on top-level nav labels', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/admin/token-svc/*" element={<AdminConsole basePath="/admin/token-svc" />} />
+      </Routes>,
+      {
+        initialEntries: ['/admin/token-svc/orgs'],
+        config: {
+          baseUrl: 'http://test.local/api',
+          apiStyle: 'bff',
+          auth: { mode: 'cookie' },
+          strings: { nav: { organizations: 'Tenants', creditPricing: 'Rate cards' } },
+        },
+      },
+    );
+    expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Rate cards' })).toBeInTheDocument();
+  });
 });

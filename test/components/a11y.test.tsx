@@ -7,6 +7,11 @@ import { renderWithProviders, makeCreditVerdict } from '../test-utils';
 import { MoneyInput } from '../../src/components/shared/MoneyInput';
 import { KeysSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/KeysSubTab';
 import { CostEstimator } from '../../src/components/shared/CostEstimator';
+import { OrgCreditBalanceCard } from '../../src/components/org/OrgCreditBalanceCard';
+import { CreditsSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/CreditsSubTab';
+import { CreditPricingTab } from '../../src/components/admin/AdminConsole/CreditPricingTab';
+import { MetersTab } from '../../src/components/admin/AdminConsole/MetersTab';
+import { BillingTargetsTab } from '../../src/components/admin/AdminConsole/BillingTargetsTab';
 import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
@@ -75,6 +80,50 @@ describe('a11y smoke', () => {
     // Wait for the server-priced estimate to land, not a fixed delay (04-F1), so
     // axe runs against the loaded card rather than the empty one.
     await waitFor(() => expect(screen.getByText('1.05 credits')).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('OrgCreditBalanceCard has no detectable axe violations (with warnings)', async () => {
+    server.use(
+      http.get(`${BASE}/organizations/o1/token-svc/credit/balance`, () =>
+        HttpResponse.json({
+          ...makeCreditVerdict(),
+          softCapExceeded: true,
+          warnings: [{ kind: 'DAILY_WARNING', window: 'DAY', used: '800', limit: '750' }],
+        }),
+      ),
+    );
+    const { container } = renderWithProviders(<OrgCreditBalanceCard orgId="o1" />);
+    await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('CreditsSubTab has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<CreditsSubTab orgId="o1" />);
+    await waitFor(() => expect(screen.getByText(/Billing mode/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('CreditPricingTab has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<CreditPricingTab />);
+    await waitFor(() => expect(screen.getByText(/Credit peg/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('MetersTab has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<MetersTab />);
+    await waitFor(() => expect(screen.getByText(/Billable meters/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('BillingTargetsTab has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<BillingTargetsTab />);
+    await waitFor(() => expect(screen.getByText(/Billing submission targets/i)).toBeInTheDocument());
     const result = await axe.run(container);
     expect(result.violations).toEqual([]);
   });

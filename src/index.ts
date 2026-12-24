@@ -43,6 +43,8 @@ export type { TokenSvcErrorBoundaryProps } from './components/shared/TokenSvcErr
 // Components — org
 export { OrgUsageHistory } from './components/org/OrgUsageHistory';
 export type { OrgUsageHistoryProps } from './components/org/OrgUsageHistory';
+export { OrgCreditBalanceCard } from './components/org/OrgCreditBalanceCard';
+export type { OrgCreditBalanceCardProps } from './components/org/OrgCreditBalanceCard';
 
 // Components — admin
 export { AdminConsole } from './components/admin/AdminConsole';
@@ -63,10 +65,32 @@ export * from './hooks/admin/useCatalogModels';
 export * from './hooks/admin/useCreateLlm';
 export * from './hooks/admin/useCreateModel';
 export * from './hooks/admin/useSetModelPrice';
+export * from './hooks/admin/useModelPriceHistory';
 export * from './hooks/admin/useBillingExportRuns';
 export * from './hooks/admin/useTriggerBillingExport';
 export * from './hooks/admin/useDownloadExportCsv';
 export * from './hooks/admin/useAdminUsage';
+export * from './hooks/admin/useAdminUsageRollups';
+export * from './hooks/admin/useAdminUsageBreakdown';
+export * from './hooks/admin/useOrgCreditPolicy';
+export * from './hooks/admin/useUpdateOrgCreditPolicy';
+export * from './hooks/admin/useSetOrgCreditMetering';
+export * from './hooks/admin/useOrgCreditGrants';
+export * from './hooks/admin/useCreateOrgCreditGrant';
+export * from './hooks/admin/useCreditPeg';
+export * from './hooks/admin/useSetCreditPeg';
+export * from './hooks/admin/useCreditRateCards';
+export * from './hooks/admin/useCreateCreditRateCard';
+export * from './hooks/admin/useUpdateCreditRateCard';
+export * from './hooks/admin/useDeleteCreditRateCard';
+export * from './hooks/admin/usePublishCreditRateCard';
+export * from './hooks/admin/useRetireCreditRateCard';
+export * from './hooks/admin/useCreditRateCardMarginReadout';
+export * from './hooks/admin/useCreditReconciliation';
+export * from './hooks/admin/useMeters';
+export * from './hooks/admin/useMeterEventsAndSummary';
+export * from './hooks/admin/useFeesAndCaps';
+export * from './hooks/admin/useBillingTargets';
 export * from './hooks/org/useOrgUsage';
 export * from './hooks/org/useOrgCreditEstimate';
 export * from './hooks/org/useOrgCreditBalance';

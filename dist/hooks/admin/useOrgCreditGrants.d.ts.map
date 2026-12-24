@@ -1,0 +1,1 @@
+{"version":3,"file":"useOrgCreditGrants.d.ts","sourceRoot":"","sources":["../../../src/hooks/admin/useOrgCreditGrants.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,iBAAiB,EAAE,MAAM,aAAa,CAAC;AAErD,MAAM,WAAW,wBAAwB;IACvC,KAAK,EAAE,iBAAiB,EAAE,CAAC;IAC3B,UAAU,EAAE,MAAM,GAAG,IAAI,CAAC;CAC3B;AAED,wBAAgB,kBAAkB,CAAC,KAAK,EAAE,MAAM,GAAG,SAAS,EAAE,QAAQ,SAAK,iJAa1E"}

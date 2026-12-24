@@ -10,6 +10,39 @@ export declare const cacheKeys: {
             from: string;
             to: string;
         }) => readonly ["tokenSvc", "admin", "orgs", string, "usage", string, string];
+        readonly usageRollups: (orgId: string, range: {
+            from: string;
+            to: string;
+        }) => readonly ["tokenSvc", "admin", "orgs", string, "usage-rollups", string, string];
+        readonly usageBreakdown: (orgId: string, range: {
+            from: string;
+            to: string;
+            by: "VENDOR" | "MODEL";
+        }) => readonly ["tokenSvc", "admin", "orgs", string, "usage-breakdown", string, string, "VENDOR" | "MODEL"];
+        readonly creditPolicy: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "credit-policy"];
+        readonly creditGrants: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "credit-grants"];
+        readonly creditPeg: readonly ["tokenSvc", "admin", "credit", "peg"];
+        readonly creditRateCards: (status?: string) => readonly ["tokenSvc", "admin", "credit", "rate-cards", string];
+        readonly creditRateCardsPrefix: readonly ["tokenSvc", "admin", "credit", "rate-cards"];
+        readonly creditRateCardMargin: (id: string) => readonly ["tokenSvc", "admin", "credit", "rate-cards", string, "margin"];
+        readonly creditRateCardMarginsPrefix: readonly ["tokenSvc", "admin", "credit", "rate-cards"];
+        readonly creditReconciliation: (args: {
+            orgId?: string;
+            from: string;
+            to: string;
+            groupBy: string;
+        }) => readonly ["tokenSvc", "admin", "credit", "reconciliation", string, string, string, string];
+        readonly meters: readonly ["tokenSvc", "admin", "meters"];
+        readonly meterRateCards: (meterId: string) => readonly ["tokenSvc", "admin", "meters", string, "rate-cards"];
+        readonly orgMeterEvents: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "meter-events"];
+        readonly orgRatingSummary: (orgId: string, range: {
+            from: string;
+            to: string;
+        }) => readonly ["tokenSvc", "admin", "orgs", string, "rating-summary", string, string];
+        readonly orgFeeSchedules: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "fee-schedules"];
+        readonly orgMeterCaps: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "meter-caps"];
+        readonly billingTargets: readonly ["tokenSvc", "admin", "billing-targets"];
+        readonly billingSubmissions: readonly ["tokenSvc", "admin", "billing-submissions"];
         readonly catalog: {
             readonly llms: readonly ["tokenSvc", "admin", "catalog", "llms"];
             readonly models: (llm?: string) => readonly ["tokenSvc", "admin", "catalog", "models", string];

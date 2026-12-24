@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '../setup';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../test-utils';
 import { UsageSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/UsageSubTab';
+import { STRINGS } from '../../src/strings';
 
 const BASE = 'http://test.local/api';
 
@@ -91,5 +93,114 @@ describe('UsageSubTab — error state', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(/couldn't reach/i);
     });
+  });
+});
+
+describe('UsageSubTab — rollups and breakdown', () => {
+  it('renders rollup and breakdown cards when non-empty', async () => {
+    server.use(
+      http.get(usageUrl, () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(`${usageUrl}/rollups`, () =>
+        HttpResponse.json({
+          items: [{ day: '2026-06-01', totalCostCents: '250', totalCreditsMicro: '1000000', eventCount: '2', unknownCostEventCount: '0' }],
+          from: '2026-06-01',
+          to: '2026-07-01',
+          granularity: 'day',
+        }),
+      ),
+      http.get(`${usageUrl}/breakdown`, () =>
+        HttpResponse.json({
+          items: [{ key: 'anthropic/claude-sonnet-4', totalCostCents: '250', totalCreditsMicro: '1000000', eventCount: '2', unknownCostEventCount: '0' }],
+          from: '2026-06-01',
+          to: '2026-07-01',
+          by: 'MODEL',
+        }),
+      ),
+    );
+    renderWithProviders(<UsageSubTab orgId="o1" />);
+    expect(await screen.findByText('Daily rollups')).toBeInTheDocument();
+    expect(await screen.findByText('anthropic/claude-sonnet-4')).toBeInTheDocument();
+  });
+});
+
+describe('UsageSubTab — meter events submission and voiding', () => {
+  it('submits meter usage, lists submitted events, and voids a billable event', async () => {
+    let submittedBody: unknown = null;
+    let voided = false;
+    let voidBody: unknown = null;
+
+    server.use(
+      http.get(usageUrl, () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(`${BASE}/admin/token-svc/orgs/o1/meter-events`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'me-1',
+              orgId: 'o1',
+              meterId: 'm1',
+              meterSlug: 'pro-services',
+              occurredAt: '2026-06-01T12:00:00Z',
+              quantityMicro: '2500000',
+              quantityDecimal: '2.5',
+              subjectId: 'eng-1',
+              source: 'MANUAL',
+              description: 'Onboarding hours',
+              actorId: 'admin-1',
+              dimensions: {},
+              billable: !voided,
+              createdAt: '2026-06-01T12:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.post(`${BASE}/admin/token-svc/meter-events`, async ({ request }) => {
+        submittedBody = await request.json();
+        return HttpResponse.json({ id: 'me-2', quantityMicro: '1500000', quantityDecimal: '1.5' });
+      }),
+      http.post(`${BASE}/admin/token-svc/orgs/o1/meter-events/me-1/void`, async ({ request }) => {
+        voidBody = await request.json();
+        voided = true;
+        return HttpResponse.json({
+          id: 'me-1',
+          orgId: 'o1',
+          meterId: 'm1',
+          meterSlug: 'pro-services',
+          occurredAt: '2026-06-01T12:00:00Z',
+          quantityMicro: '2500000',
+          quantityDecimal: '2.5',
+          subjectId: 'eng-1',
+          source: 'MANUAL',
+          description: 'Onboarding hours',
+          actorId: 'admin-1',
+          dimensions: {},
+          billable: false,
+          createdAt: '2026-06-01T12:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<UsageSubTab orgId="o1" />);
+    expect(await screen.findByText('Onboarding hours')).toBeInTheDocument();
+    expect(screen.getByText('Billable')).toBeInTheDocument();
+
+    // Submit a new meter usage event
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.meterSlug), 'outcomes');
+    await userEvent.clear(screen.getByLabelText(STRINGS.meters.quantity));
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.quantity), '1.5');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.description), 'Ticket resolved');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.submitUsage }));
+    expect(await screen.findByText(STRINGS.state.saved)).toBeInTheDocument();
+    expect(submittedBody).toMatchObject({
+      orgId: 'o1',
+      meterSlug: 'outcomes',
+      quantity: '1.5',
+      description: 'Ticket resolved',
+    });
+
+    // Void the existing event
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.voidEvent }));
+    expect(await screen.findByText(STRINGS.targets.voided)).toBeInTheDocument();
+    expect(voidBody).toMatchObject({ reason: 'Admin void' });
   });
 });

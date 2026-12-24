@@ -220,4 +220,25 @@ describe('OrgUsageHistory — a failed page (token-svc-ui-001-10)', () => {
     await waitFor(() => expect(screen.getAllByText('agent')).toHaveLength(2));
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('calls config.onError exactly once with a scrubbed error on 500 CSV download', async () => {
+    const onError = vi.fn();
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/usage', () =>
+        HttpResponse.json({ items: [event('e1')], nextCursor: null }),
+      ),
+      http.get('http://test.local/api/organizations/o1/token-svc/usage.csv', () =>
+        HttpResponse.json({ message: 'boom' }, { status: 500 }),
+      ),
+    );
+    renderWithProviders(<OrgUsageHistory orgId="o1" allowExport />, {
+      config: { ...HEADER_CONFIG, onError },
+    });
+    await waitFor(() => expect(screen.getByText('agent')).toBeInTheDocument());
+    await userEvent.click(screen.getByRole('button', { name: /download csv/i }));
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+    expect(onError).toHaveBeenCalledTimes(1);
+    const errArg = onError.mock.calls[0]?.[0] as { config?: { headers?: Record<string, unknown> } };
+    expect(errArg?.config?.headers?.Authorization).toBe('[redacted]');
+  });
 });

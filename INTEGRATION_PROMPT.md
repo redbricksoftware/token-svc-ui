@@ -24,16 +24,21 @@ steps:
 
 3. Backend reverse proxy (do NOT put tok_admin_* keys in browser code):
    - Install `@redbricksoftware/token-svc-sdk` in the backend and mount
-     `createNodeProxyHandler` (Express/NestJS/Fastify) or
+     `createNodeProxyHandler` (Express/NestJS/Fastify, streaming body) or
      `createFetchProxyHandler` (Next.js/Remix/Hono/Edge) from
      `@redbricksoftware/token-svc-sdk/proxy` behind your auth/admin guard.
 
 4. Wire provider & components:
-   - Wrap the feature area in `<TokenSvcProvider config={{ baseUrl, apiStyle: 'direct', auth, onError }}>`.
+   - Wrap the feature area in `<TokenSvcProvider config={{ baseUrl, apiStyle: 'direct', auth, onError, strings }}>`.
    - Use `apiStyle: 'direct'` when proxying directly to `/v1/*`, or `'bff'` when
      exposing `/admin/token-svc/*` BFF endpoints.
-   - Mount `<AdminConsole />` on an admin-gated route and/or `<OrgUsageHistory />`,
-     `<CostEstimator />`, `<ModelCatalogBrowser />` where needed.
+   - Optionally supply `strings` to override UI labels at runtime.
+   - Mount `<AdminConsole basePath="/admin/tokens" />` on an admin-gated route
+     (7 tabs: Organizations, Catalog, Meters, Credit pricing, Billing targets,
+     Billing exports, System).
+   - Mount org widgets where needed: `<OrgCreditBalanceCard />` (includes soft-cap
+     warning banner), `<OrgUsageHistory />`, `<CostEstimator />`, and
+     `<ModelCatalogBrowser />`.
 
 5. Verify:
    - Run typecheck, build, and tests.
