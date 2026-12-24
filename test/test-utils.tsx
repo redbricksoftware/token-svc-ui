@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TokenSvcProvider } from '../src/provider/TokenSvcProvider';
 import type { TokenSvcConfig } from '../src/provider/config';
 import { MemoryRouter } from 'react-router';
-import type { CreditVerdictDTO } from '@redbricksoftware/token-svc-shared-dto/token-svc/creditCheck.dto';
+import type { CreditVerdictDTO } from '@redbricksoftware/token-svc-sdk/types';
 
 export function makeQueryClient(): QueryClient {
   return new QueryClient({

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: '0'
+  npm_config_fetch_retries: '5'
+  npm_config_fetch_retry_mintimeout: '20000'
+  npm_config_fetch_retry_maxtimeout: '120000'
+  npm_config_fetch_timeout: '600000'
+
+jobs:
+  check:
+    name: typecheck · lint · build · test · dist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25'
+          cache: npm
+      - name: Install deps (retry — git-dep prepares are network-heavy, hit ECONNRESET)
+        run: |
+          for i in 1 2 3; do
+            npm ci && exit 0
+            echo "::warning::npm ci attempt $i failed; retrying in 20s"
+            sleep 20
+          done
+          echo "::error::npm ci failed after 3 attempts"; exit 1
+      - run: npm run typecheck
+      - run: npm run typecheck:test
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm run check:dist

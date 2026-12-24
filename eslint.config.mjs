@@ -23,14 +23,14 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '^@redbricksoftware/token-svc-shared-dto$',
+              regex: '^@redbricksoftware/token-svc-sdk$',
               message:
-                'Import from @redbricksoftware/token-svc-shared-dto/token-svc/<file> directly; never the root barrel.',
+                'Import from @redbricksoftware/token-svc-sdk/types in browser code; never the root barrel.',
             },
             {
-              regex: '^@redbricksoftware/token-svc-shared-dto/dist',
+              regex: '^@redbricksoftware/token-svc-sdk/proxy',
               message:
-                'Never import the stale /dist/... path; use the public subpath (e.g. @redbricksoftware/token-svc-shared-dto/token-svc/<file>).',
+                'Never import server proxy helpers in browser code; use @redbricksoftware/token-svc-sdk/types.',
             },
           ],
         },

@@ -1,74 +1,97 @@
-# @redbricksoftware/token-svc-ui
+# `@redbricksoftware/token-svc-ui`
 
 Standalone React component library and TanStack Query hooks for [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc).
 
-## Install
+- **Zero `@kineticflux/*` dependencies.**
+- **MIT licensed**, npmjs-ready.
+- Depends on `@redbricksoftware/token-svc-sdk` (importing browser-safe types from `@redbricksoftware/token-svc-sdk/types`).
+- Ships an optional **preflight-free** precompiled stylesheet (`@redbricksoftware/token-svc-ui/styles.css`) for non-Tailwind hosts.
 
-```sh
-npm install github:redbricksoftware/token-svc-ui
-```
+## Companion Repositories
 
-Peer dependencies (must be installed in the host app):
-- `react` 19+ and `react-dom` 19+
-- `react-router` 8+
-- `@tanstack/react-query` 5.62+
-- `react-hook-form` 7.54+
-- `axios` 1.7+
-
-Tailwind CSS v4 is expected in the host — add this line to your main stylesheet:
-
-```css
-@source "../node_modules/@redbricksoftware/token-svc-ui/dist/**/*.{js,ts,tsx}";
-```
+- TypeScript SDK & reverse-proxy helpers: [`@redbricksoftware/token-svc-sdk`](https://github.com/redbricksoftware/token-svc-sdk)
+- Service (Docker + GitHub): [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc)
 
 ## Documentation
 
-- **[STANDALONE.md](./STANDALONE.md)** — Full integration guide: `direct` mode vs `bff` proxy mode, custom route overrides, authentication, Tailwind setup, string/branding overrides, and security guidance.
-- **[INTEGRATION_PROMPT.md](./INTEGRATION_PROMPT.md)** — Copy-paste prompt for an AI coding agent to integrate `@redbricksoftware/token-svc-ui` into your React app (and optionally scaffold a BFF proxy in your backend).
+- [STANDALONE.md](./STANDALONE.md) — full integration guide, styling options, route maps, and proxy contract.
+- [INTEGRATION_PROMPT.md](./INTEGRATION_PROMPT.md) — copy-paste agent prompt for consumer projects.
 
-## Quickstart
+## Install
+
+```bash
+npm install @redbricksoftware/token-svc-ui
+# or from GitHub:
+npm install github:redbricksoftware/token-svc-ui
+```
+
+Install peer dependencies:
+
+```bash
+npm install react react-dom react-router @tanstack/react-query react-hook-form axios
+```
+
+## Styling
+
+### Option A — Non-Tailwind host (preflight-free CSS)
+
+Import the precompiled stylesheet once in your app entry (omits Tailwind Preflight, so your base CSS is never reset):
+
+```ts
+import '@redbricksoftware/token-svc-ui/styles.css';
+```
+
+### Option B — Tailwind host
+
+Skip `styles.css` and point your Tailwind scanner at `dist/`:
+
+```css
+/* Tailwind v4 (root CSS) */
+@import "tailwindcss";
+@source "../node_modules/@redbricksoftware/token-svc-ui/dist";
+```
+
+```js
+// Tailwind v3 (tailwind.config.js)
+content: ['./src/**/*.{ts,tsx}', './node_modules/@redbricksoftware/token-svc-ui/dist/**/*.js']
+```
+
+## Quick Start
 
 ```tsx
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TokenSvcProvider, AdminConsole } from '@redbricksoftware/token-svc-ui';
+import '@redbricksoftware/token-svc-ui/styles.css'; // omit if using Tailwind @source
 
-const queryClient = new QueryClient();
-
-export function App() {
+export function TokenAdmin() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TokenSvcProvider
-        config={{
-          baseUrl: 'https://your-api.example.com',
-          auth: { mode: 'cookie' },
-          apiStyle: 'direct', // default — calls /v1/* directly (or use 'bff' / custom `routes`)
-        }}
-      >
-        <AdminConsole basePath="/admin/tokens" />
-      </TokenSvcProvider>
-    </QueryClientProvider>
+    <TokenSvcProvider
+      config={{
+        baseUrl: '/admin/token-svc', // your authenticated proxy (see @redbricksoftware/token-svc-sdk/proxy)
+        apiStyle: 'direct', // 'direct' (/v1/*) or 'bff' (/admin/token-svc/*)
+        auth: {
+          mode: 'header',
+          getHeaders: async () => ({ Authorization: `Bearer ${await getAccessToken()}` }),
+        },
+        onError: (err) => console.error(err),
+      }}
+    >
+      <AdminConsole />
+    </TokenSvcProvider>
   );
 }
 ```
 
-## Hooks-only entry
-
-```ts
-import { useOrgUsage, useOrgCreditBalance } from '@redbricksoftware/token-svc-ui/hooks';
-```
-
 ## Development
 
-```sh
+```bash
 npm install
 npm run typecheck
 npm run typecheck:test
 npm run lint
-npm test
 npm run build
+npm test
+npm run check:dist
 ```
-
-> `dist/` is committed so `github:redbricksoftware/token-svc-ui` installs ready-to-use compiled bundles and `.d.ts` files.
 
 ## License
 

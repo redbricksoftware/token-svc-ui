@@ -1,43 +1,41 @@
-# Agentic Integration Prompt: `@redbricksoftware/token-svc-ui`
+# Integration Prompt — `@redbricksoftware/token-svc-ui`
 
-Copy and paste the prompt below into your AI coding agent (Claude Code, Cursor, Antigravity, Copilot, etc.) inside your React application repository (and optionally your backend repo if setting up a BFF proxy).
+Copy and paste the prompt below into an AI coding agent in your consuming React project:
 
----
+```text
+Integrate `@redbricksoftware/token-svc-ui` into this React project. Read
+`README.md` and `STANDALONE.md` in `token-svc-ui` first, then execute these
+steps:
 
-```markdown
-Integrate `@redbricksoftware/token-svc-ui` into this React application so we can manage LLM organizations, API keys, webhooks, model pricing catalogs, usage history, credit estimates, and billing exports backed by `@redbricksoftware/token-svc`.
+1. Install package & peer dependencies:
+   - Install `@redbricksoftware/token-svc-ui` (`github:redbricksoftware/token-svc-ui`
+     or from npm once published).
+   - Ensure peer deps are installed: `react`, `react-dom`, `react-router`,
+     `@tanstack/react-query`, `react-hook-form`, `axios`.
 
-## Context
-- Package: `github:redbricksoftware/token-svc-ui`
-- Backend service: `github:redbricksoftware/token-svc`
-- Shared types: `github:redbricksoftware/token-svc-shared-dto` (already a dependency of `token-svc-ui`)
-- Peer deps: React 19+, react-dom 19+, react-router 8+, @tanstack/react-query 5.62+, react-hook-form 7.54+, axios 1.7+, Tailwind CSS v4.
+2. Styling (pick one):
+   - Non-Tailwind host: add `import '@redbricksoftware/token-svc-ui/styles.css';`
+     once in the app entrypoint (preflight-free — will not reset base CSS).
+   - Tailwind v4 host: add `@source "../node_modules/@redbricksoftware/token-svc-ui/dist";`
+     to your root CSS file (do NOT import `styles.css`).
+   - Tailwind v3 host: add `'./node_modules/@redbricksoftware/token-svc-ui/dist/**/*.js'`
+     to `content` in `tailwind.config.js`.
+   - Headless/custom UI: import from `@redbricksoftware/token-svc-ui/hooks` (no CSS needed).
 
-## Requirements
-1. Install `github:redbricksoftware/token-svc-ui` and verify all peer deps are satisfied.
-2. Add Tailwind v4 source scanning in our main stylesheet:
-   ```css
-   @source "../node_modules/@redbricksoftware/token-svc-ui/dist/**/*.{js,ts,tsx}";
-   ```
-3. Mount `<TokenSvcProvider>` once inside our `<QueryClientProvider>` (and after auth is initialized):
-   - **If this is a production user-facing app:** use `apiStyle: 'bff'` so `tok_admin_*` keys NEVER reach the browser, and scaffold (or connect to) thin authenticated BFF proxy routes matching the `BFF_ROUTES` map in `STANDALONE.md` (forwarding to `token-svc` `/v1/*` with `X-Admin-Key`). Enforce RBAC in our backend: platform admins for `/admin/token-svc/*`, org members scoped to their own `:orgId` for `/organizations/:orgId/token-svc/*`.
-   - **If this is an internal/private admin tool or local dev:** use `apiStyle: 'direct'` pointing `baseUrl` directly at `token-svc` (`http://localhost:3001`).
-   - Optionally override individual routes via `config.routes` (e.g., `adminSystemEnv: () => null` to hide the Environment card in `SystemTab`).
-4. Configure `auth` to match our app:
-   - `{ mode: 'cookie' }` for HttpOnly session cookies, OR
-   - `{ mode: 'header', getHeaders: async () => ({ Authorization: \`Bearer \${await getAccessToken()}\` }) }` for bearer tokens.
-5. Wire `onError` to our existing toast/error-reporting handler (note: errors passed to `onError` are already scrubbed of auth headers and bodies).
-6. Mount the components we need:
-   - `<AdminConsole basePath="/admin/tokens" />` on a wildcard route (`/admin/tokens/*`)
-   - `<OrgUsageHistory orgId={orgId} allowExport />` on the org usage page
-   - `<CostEstimator orgId={orgId} llm={llm} model={model} estimate={estimate} />` where users preview call costs
-   - `<ModelCatalogBrowser />` where users browse available LLMs/models
-7. Customize `config.strings` to match our product terminology/branding where appropriate.
-8. Add or update tests (mocking `@redbricksoftware/token-svc-ui` or MSW handlers matching the active `apiStyle`), then run typecheck, lint, test, and build.
+3. Backend reverse proxy (do NOT put tok_admin_* keys in browser code):
+   - Install `@redbricksoftware/token-svc-sdk` in the backend and mount
+     `createNodeProxyHandler` (Express/NestJS/Fastify) or
+     `createFetchProxyHandler` (Next.js/Remix/Hono/Edge) from
+     `@redbricksoftware/token-svc-sdk/proxy` behind your auth/admin guard.
 
-## Output
-Summarize:
-- All files created/modified
-- Which `apiStyle` and `auth.mode` were configured
-- Any backend proxy routes or env vars (`TOKEN_SVC_BASE_URL`, `TOKEN_SVC_ADMIN_KEY`) needed before running end-to-end.
+4. Wire provider & components:
+   - Wrap the feature area in `<TokenSvcProvider config={{ baseUrl, apiStyle: 'direct', auth, onError }}>`.
+   - Use `apiStyle: 'direct'` when proxying directly to `/v1/*`, or `'bff'` when
+     exposing `/admin/token-svc/*` BFF endpoints.
+   - Mount `<AdminConsole />` on an admin-gated route and/or `<OrgUsageHistory />`,
+     `<CostEstimator />`, `<ModelCatalogBrowser />` where needed.
+
+5. Verify:
+   - Run typecheck, build, and tests.
+   - Confirm styles render cleanly and admin requests go through your proxy.
 ```
