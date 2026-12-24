@@ -1,0 +1,1 @@
+{"version":3,"file":"formatCost.d.ts","sourceRoot":"","sources":["../../src/money/formatCost.ts"],"names":[],"mappings":"AACA,OAAO,EAAe,KAAK,eAAe,EAAE,MAAM,eAAe,CAAC;AAElE,yFAAyF;AACzF,wBAAgB,UAAU,CAAC,EAAE,KAAK,EAAE,GAAG,IAAI,EAAE,EAAE,IAAI,CAAC,eAAe,EAAE,OAAO,CAAC,GAAG;IAAE,KAAK,EAAE,eAAe,CAAC,OAAO,CAAC,GAAG,IAAI,CAAA;CAAE,GAAG,MAAM,CAElI"}

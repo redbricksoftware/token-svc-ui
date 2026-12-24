@@ -1,0 +1,75 @@
+// Named import so the bundler tree-shakes to only the version string —
+// a default import inlines the entire package.json manifest into dist.
+import { version } from '../package.json' with { type: 'json' };
+export const tokenSvcUiVersion: string = version;
+
+// Provider
+export { TokenSvcProvider } from './provider/TokenSvcProvider';
+export type { TokenSvcProviderProps } from './provider/TokenSvcProvider';
+export { useTokenSvc } from './provider/tokenSvcContext';
+export type { TokenSvcConfig, TokenSvcAuthMode } from './provider/config';
+export { DIRECT_ROUTES, BFF_ROUTES, resolveTokenSvcRoutes } from './provider/routes';
+export type { TokenSvcApiStyle, TokenSvcRoutes } from './provider/routes';
+export { STRINGS } from './strings';
+export type { Strings, StringsOverride } from './strings';
+
+// Helpers
+export { formatMoney } from './money/formatMoney';
+export type { FormatMoneyArgs } from './money/formatMoney';
+export { formatCredits } from './money/formatCredits';
+export type { FormatCreditsArgs } from './money/formatCredits';
+export { parseMoneyInput } from './money/parseMoneyInput';
+export type { ParsedMoney, ParseMoneyOptions } from './money/parseMoneyInput';
+export { periodBoundsUtc } from './period/periodBoundsUtc';
+export type { PeriodKind } from './period/periodBoundsUtc';
+export { parseTokenSvcError } from './errors/parseTokenSvcError';
+export type { TokenSvcError } from './errors/parseTokenSvcError';
+
+// Types (DTO re-exports)
+export * from './types';
+
+// Components — shared
+export { CostEstimator } from './components/shared/CostEstimator';
+export type { CostEstimatorProps } from './components/shared/CostEstimator';
+export { ModelCatalogBrowser } from './components/shared/ModelCatalogBrowser';
+export type { ModelCatalogBrowserProps } from './components/shared/ModelCatalogBrowser';
+export { MoneyInput } from './components/shared/MoneyInput';
+export type { MoneyInputProps } from './components/shared/MoneyInput';
+export { NotAuthorized } from './components/shared/NotAuthorized';
+export type { NotAuthorizedProps } from './components/shared/NotAuthorized';
+export { TokenSvcErrorBoundary } from './components/shared/TokenSvcErrorBoundary';
+export type { TokenSvcErrorBoundaryProps } from './components/shared/TokenSvcErrorBoundary';
+
+// Components — org
+export { OrgUsageHistory } from './components/org/OrgUsageHistory';
+export type { OrgUsageHistoryProps } from './components/org/OrgUsageHistory';
+
+// Components — admin
+export { AdminConsole } from './components/admin/AdminConsole';
+export type { AdminConsoleProps } from './components/admin/AdminConsole';
+
+// Hooks (exported on the main entry too — `/hooks` is the slim entry)
+export * from './hooks/admin/useTokenSvcOrgs';
+export * from './hooks/admin/useTokenSvcOrg';
+export * from './hooks/admin/useCreateOrg';
+export * from './hooks/admin/useUpdateOrg';
+export * from './hooks/admin/useOrgApiKeys';
+export * from './hooks/admin/useCreateOrgApiKey';
+export * from './hooks/admin/useRevokeOrgApiKey';
+export * from './hooks/admin/useOrgWebhooks';
+export * from './hooks/admin/useUpdateOrgWebhooks';
+export * from './hooks/admin/useCatalogLlms';
+export * from './hooks/admin/useCatalogModels';
+export * from './hooks/admin/useCreateLlm';
+export * from './hooks/admin/useCreateModel';
+export * from './hooks/admin/useSetModelPrice';
+export * from './hooks/admin/useBillingExportRuns';
+export * from './hooks/admin/useTriggerBillingExport';
+export * from './hooks/admin/useDownloadExportCsv';
+export * from './hooks/admin/useAdminUsage';
+export * from './hooks/org/useOrgUsage';
+export * from './hooks/org/useOrgCreditEstimate';
+export * from './hooks/org/useOrgCreditBalance';
+export * from './hooks/org/useDownloadUsageCsv';
+export * from './hooks/catalog/usePublicCatalogLlms';
+export * from './hooks/catalog/usePublicCatalogModels';

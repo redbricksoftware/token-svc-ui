@@ -1,0 +1,9 @@
+node_modules/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+.env
+.env.local
+*.env.local
+.DS_Store
+*.log

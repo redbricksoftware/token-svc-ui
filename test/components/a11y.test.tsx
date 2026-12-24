@@ -1,0 +1,81 @@
+import { describe, it, expect } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { server } from '../setup';
+import { screen, waitFor } from '@testing-library/react';
+import axe from 'axe-core';
+import { renderWithProviders, makeCreditVerdict } from '../test-utils';
+import { MoneyInput } from '../../src/components/shared/MoneyInput';
+import { KeysSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/KeysSubTab';
+import { CostEstimator } from '../../src/components/shared/CostEstimator';
+import React from 'react';
+import { useForm, FormProvider } from 'react-hook-form';
+
+const BASE = 'http://test.local/api';
+
+describe('a11y smoke', () => {
+  it('MoneyInput has no detectable axe violations', async () => {
+    function Harness() {
+      const methods = useForm<{ amount: { cents: bigint; currency: string } | undefined }>();
+      return (
+        <FormProvider {...methods}>
+          <label htmlFor="money-field">Amount</label>
+          <MoneyInput control={methods.control} name="amount" currency="USD" />
+        </FormProvider>
+      );
+    }
+    const { container } = renderWithProviders(<Harness />);
+    // MoneyInput renders synchronously; wait for the textbox to be present rather
+    // than a fixed delay (finding 04-F1).
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('KeysSubTab has no detectable axe violations (loaded state)', async () => {
+    server.use(
+      http.get(`${BASE}/admin/token-svc/orgs/o1/api-keys`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'k1',
+              orgId: 'o1',
+              name: 'My key',
+              keyPrefix: 'kf_test_abc',
+              scope: 'WRITE',
+              revokedAt: null,
+            },
+          ],
+        }),
+      ),
+    );
+    const { container } = renderWithProviders(<KeysSubTab orgId="o1" />);
+    // Wait for the loaded key row (the seeded key name), not a fixed delay (04-F1).
+    await waitFor(() => expect(screen.getByText(/My key/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('CostEstimator has no detectable axe violations', async () => {
+    server.use(
+      http.post(`${BASE}/organizations/o1/token-svc/credit/estimate`, () =>
+        HttpResponse.json({ modelKnown: true, estimatedCreditsMicro: '1050000' }),
+      ),
+      http.get(`${BASE}/organizations/o1/token-svc/credit/balance`, () =>
+        HttpResponse.json(makeCreditVerdict()),
+      ),
+    );
+    const { container } = renderWithProviders(
+      <CostEstimator
+        orgId="o1"
+        llm="anthropic"
+        model="claude-sonnet-4-6"
+        estimate={{ inputTokens: 1000n, outputTokens: 500n }}
+      />,
+    );
+    // Wait for the server-priced estimate to land, not a fixed delay (04-F1), so
+    // axe runs against the loaded card rather than the empty one.
+    await waitFor(() => expect(screen.getByText('1.05 credits')).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+});
