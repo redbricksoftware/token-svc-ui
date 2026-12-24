@@ -15,6 +15,8 @@ describe('resolveTokenSvcRoutes', () => {
     expect(routes.adminSystemEnv()).toBeNull();
     expect(routes.orgCreditEstimate('org1')).toBe('/v1/organizations/org1/credit/estimate');
     expect(routes.publicCatalogLlms()).toBe('/v1/catalog/llms');
+    expect(routes.adminCatalogListLlms()).toBe('/v1/catalog/llms');
+    expect(routes.adminCatalogListModels()).toBe('/v1/catalog/models');
     expect(routes).toEqual(DIRECT_ROUTES);
   });
 
@@ -23,6 +25,8 @@ describe('resolveTokenSvcRoutes', () => {
     expect(routes.adminOrgs()).toBe('/admin/token-svc/orgs');
     expect(routes.adminSystemEnv()).toBe('/admin/token-svc/system/env');
     expect(routes.orgCreditEstimate('org1')).toBe('/organizations/org1/token-svc/credit/estimate');
+    expect(routes.adminCatalogListLlms()).toBe('/admin/token-svc/catalog/llms');
+    expect(routes.adminCatalogListModels()).toBe('/admin/token-svc/catalog/models');
     expect(routes).toEqual(BFF_ROUTES);
   });
 

@@ -11,7 +11,9 @@ export interface TokenSvcRoutes {
     adminOrgExportCsv: (orgId: string, exportId: string) => string;
     adminBillingExports: () => string;
     adminCatalogLlms: () => string;
+    adminCatalogListLlms: () => string;
     adminCatalogModels: () => string;
+    adminCatalogListModels: () => string;
     adminModelPrices: (modelId: string) => string;
     adminSystemAdminKeys: () => string;
     /** Return `null` when the target backend does not expose a BFF environment endpoint. */

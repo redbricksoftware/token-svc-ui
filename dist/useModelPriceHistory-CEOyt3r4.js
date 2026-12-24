@@ -18,7 +18,9 @@ var DIRECT_ROUTES = {
 	adminOrgExportCsv: (orgId, exportId) => `/v1/admin/organizations/${enc(orgId)}/exports/${enc(exportId)}.csv`,
 	adminBillingExports: () => "/v1/admin/billing-exports",
 	adminCatalogLlms: () => "/v1/admin/catalog/llms",
+	adminCatalogListLlms: () => "/v1/catalog/llms",
 	adminCatalogModels: () => "/v1/admin/catalog/models",
+	adminCatalogListModels: () => "/v1/catalog/models",
 	adminModelPrices: (modelId) => `/v1/admin/catalog/models/${enc(modelId)}/prices`,
 	adminSystemAdminKeys: () => "/v1/admin/api-keys",
 	adminSystemEnv: () => null,
@@ -45,7 +47,9 @@ var BFF_ROUTES = {
 	adminOrgExportCsv: (orgId, exportId) => `/admin/token-svc/orgs/${enc(orgId)}/exports/${enc(exportId)}.csv`,
 	adminBillingExports: () => "/admin/token-svc/billing-exports",
 	adminCatalogLlms: () => "/admin/token-svc/catalog/llms",
+	adminCatalogListLlms: () => "/admin/token-svc/catalog/llms",
 	adminCatalogModels: () => "/admin/token-svc/catalog/models",
+	adminCatalogListModels: () => "/admin/token-svc/catalog/models",
 	adminModelPrices: (modelId) => `/admin/token-svc/catalog/models/${enc(modelId)}/prices`,
 	adminSystemAdminKeys: () => "/admin/token-svc/system/admin-keys",
 	adminSystemEnv: () => "/admin/token-svc/system/env",
@@ -565,7 +569,7 @@ function useCatalogLlms() {
 	return useQuery({
 		queryKey: cacheKeys.admin.catalog.llms,
 		staleTime: 3e5,
-		queryFn: async () => (await http.get(routes.adminCatalogLlms())).data
+		queryFn: async () => (await http.get(routes.adminCatalogListLlms())).data
 	});
 }
 // src/hooks/admin/useCreateLlm.ts
@@ -587,7 +591,7 @@ function useCatalogModels(args = {}) {
 		queryKey: cacheKeys.admin.catalog.models(args.llm),
 		staleTime: 3e5,
 		enabled: args.enabled ?? Boolean(args.llm),
-		queryFn: async () => (await http.get(routes.adminCatalogModels(), { params: args.llm ? { llm: args.llm } : void 0 })).data
+		queryFn: async () => (await http.get(routes.adminCatalogListModels(), { params: args.llm ? { llm: args.llm } : void 0 })).data
 	});
 }
 // src/hooks/admin/useCreateModel.ts
@@ -629,4 +633,4 @@ function useModelPriceHistory(modelId) {
 }
 export { DIRECT_ROUTES as A, usePublicCatalogLlms as C, TokenSvcContext as D, cacheKeys as E, useTokenSvc as O, usePublicCatalogModels as S, useOrgCreditEstimate as T, useTokenSvcOrg as _, useCreateLlm as a, useDownloadUsageCsv as b, useTriggerBillingExport as c, useUpdateOrgWebhooks as d, useOrgWebhooks as f, useUpdateOrg as g, useOrgApiKeys as h, useCatalogModels as i, resolveTokenSvcRoutes as j, BFF_ROUTES as k, useBillingExportRuns as l, useCreateOrgApiKey as m, useSetModelPrice as n, useCatalogLlms as o, useRevokeOrgApiKey as p, useCreateModel as r, useDownloadExportCsv as s, useModelPriceHistory as t, useAdminUsage as u, useCreateOrg as v, useOrgCreditBalance as w, useOrgUsage as x, useTokenSvcOrgs as y };
 
-//# sourceMappingURL=useModelPriceHistory-O0Db1rj0.js.map
+//# sourceMappingURL=useModelPriceHistory-CEOyt3r4.js.map

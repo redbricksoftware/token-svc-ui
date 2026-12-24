@@ -17,6 +17,25 @@ Standalone React component library and TanStack Query hooks for [`@redbricksoftw
 - [STANDALONE.md](./STANDALONE.md) — full integration guide, styling options, route maps, and proxy contract.
 - [INTEGRATION_PROMPT.md](./INTEGRATION_PROMPT.md) — copy-paste agent prompt for consumer projects.
 
+## Screenshots
+
+Captured with the preflight-free `@redbricksoftware/token-svc-ui/styles.css` bundle and mock `/v1/*` API data:
+
+### Admin Console — Organizations
+![Admin Console — Organizations](./docs/screenshots/admin-organizations.png)
+
+### Admin Console — Organization API Keys
+![Admin Console — Organization API Keys](./docs/screenshots/admin-org-detail.png)
+
+### Admin Console — Model Catalog
+![Admin Console — Model Catalog](./docs/screenshots/admin-catalog.png)
+
+### Admin Console — Billing Exports
+![Admin Console — Billing Exports](./docs/screenshots/admin-billing-exports.png)
+
+### Org Widgets — Cost Estimator & Usage History
+![Org Widgets — Cost Estimator & Usage History](./docs/screenshots/org-widgets.png)
+
 ## Install
 
 ```bash

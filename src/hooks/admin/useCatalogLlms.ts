@@ -8,6 +8,6 @@ export function useCatalogLlms() {
   return useQuery<{ items: PublicLlmDTO[] }>({
     queryKey: cacheKeys.admin.catalog.llms,
     staleTime: 5 * 60_000,
-    queryFn: async () => (await http.get<{ items: PublicLlmDTO[] }>(routes.adminCatalogLlms())).data,
+    queryFn: async () => (await http.get<{ items: PublicLlmDTO[] }>(routes.adminCatalogListLlms())).data,
   });
 }

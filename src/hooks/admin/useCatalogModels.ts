@@ -18,6 +18,6 @@ export function useCatalogModels(args: { llm?: string; enabled?: boolean } = {})
     // caller-provided-`enabled` idiom (useOrgCreditEstimate).
     enabled: args.enabled ?? Boolean(args.llm),
     queryFn: async () =>
-      (await http.get<{ items: PublicModelDTO[] }>(routes.adminCatalogModels(), { params: args.llm ? { llm: args.llm } : undefined })).data,
+      (await http.get<{ items: PublicModelDTO[] }>(routes.adminCatalogListModels(), { params: args.llm ? { llm: args.llm } : undefined })).data,
   });
 }
