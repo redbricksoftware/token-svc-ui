@@ -1,0 +1,1 @@
+{"version":3,"file":"useAi.d.ts","sourceRoot":"","sources":["../../../src/hooks/ai/useAi.ts"],"names":[],"mappings":"AAEA,OAAO,KAAK,EACV,0BAA0B,EAC1B,aAAa,EACb,WAAW,EACX,mBAAmB,EACpB,MAAM,gBAAgB,CAAC;AAGxB,wBAAgB,WAAW,uEAU1B;AAED,wBAAgB,kBAAkB,yEAUjC;AAED,wBAAgB,wBAAwB,0GAavC;AAED,wBAAgB,oBAAoB,0GAQnC;AAED,wBAAgB,mBAAmB;gBAEA,MAAM;YAAU,WAAW;2BAM7D"}

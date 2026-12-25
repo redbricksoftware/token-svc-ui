@@ -14,9 +14,16 @@ const SENSITIVE_HEADERS = new Set([
   'cookie',
   'set-cookie',
   'x-access-token',
+  'x-admin-key',
   'x-api-key',
   'x-auth-token',
 ]);
+
+function stripQueryString(url: unknown): unknown {
+  if (typeof url !== 'string') return url;
+  const q = url.indexOf('?');
+  return q === -1 ? url : `${url.slice(0, q)}?[redacted]`;
+}
 
 function redactHeaders(headers: unknown): unknown {
   if (!headers || typeof headers !== 'object') return headers;
@@ -33,6 +40,7 @@ function redactConfig(config: unknown): unknown {
   const c = config as Record<string, unknown>;
   return {
     ...c,
+    url: stripQueryString(c.url),
     headers: redactHeaders(c.headers),
     // The request body can carry plaintext secrets (e.g. the webhook-config PUT
     // sends alertWebhookSecret / billingWebhookSecret HMAC keys). Drop it

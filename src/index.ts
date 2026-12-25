@@ -45,10 +45,22 @@ export { OrgUsageHistory } from './components/org/OrgUsageHistory';
 export type { OrgUsageHistoryProps } from './components/org/OrgUsageHistory';
 export { OrgCreditBalanceCard } from './components/org/OrgCreditBalanceCard';
 export type { OrgCreditBalanceCardProps } from './components/org/OrgCreditBalanceCard';
+export { OrgEntitlementsCard } from './components/org/OrgEntitlementsCard';
+export type { OrgEntitlementsCardProps } from './components/org/OrgEntitlementsCard';
+export { OrgMetersUsageCard } from './components/org/OrgMetersUsageCard';
+export type { OrgMetersUsageCardProps } from './components/org/OrgMetersUsageCard';
 
 // Components — admin
 export { AdminConsole } from './components/admin/AdminConsole';
 export type { AdminConsoleProps } from './components/admin/AdminConsole';
+
+// Components — AI copilot (optional opt-in)
+export { TokenAssistantDrawer } from './components/ai/TokenAssistantDrawer';
+export type { TokenAssistantDrawerProps } from './components/ai/TokenAssistantDrawer';
+export { AiSettingsPanel } from './components/ai/AiSettingsPanel';
+export type { AiSettingsPanelProps } from './components/ai/AiSettingsPanel';
+export { AiProposalCard } from './components/ai/AiProposalCard';
+export type { AiProposalCardProps } from './components/ai/AiProposalCard';
 
 // Hooks (exported on the main entry too — `/hooks` is the slim entry)
 export * from './hooks/admin/useTokenSvcOrgs';
@@ -92,9 +104,14 @@ export * from './hooks/admin/useMeters';
 export * from './hooks/admin/useMeterEventsAndSummary';
 export * from './hooks/admin/useFeesAndCaps';
 export * from './hooks/admin/useBillingTargets';
+export * from './hooks/admin/usePlans';
+export * from './hooks/admin/useMeterAnalytics';
 export * from './hooks/org/useOrgUsage';
 export * from './hooks/org/useOrgCreditEstimate';
 export * from './hooks/org/useOrgCreditBalance';
+export * from './hooks/org/useOrgEntitlements';
+export * from './hooks/org/useOrgMeterUsage';
 export * from './hooks/org/useDownloadUsageCsv';
 export * from './hooks/catalog/usePublicCatalogLlms';
 export * from './hooks/catalog/usePublicCatalogModels';
+export * from './hooks/ai/useAi';

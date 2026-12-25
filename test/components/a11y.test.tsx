@@ -8,9 +8,12 @@ import { MoneyInput } from '../../src/components/shared/MoneyInput';
 import { KeysSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/KeysSubTab';
 import { CostEstimator } from '../../src/components/shared/CostEstimator';
 import { OrgCreditBalanceCard } from '../../src/components/org/OrgCreditBalanceCard';
+import { OrgEntitlementsCard } from '../../src/components/org/OrgEntitlementsCard';
+import { OrgMetersUsageCard } from '../../src/components/org/OrgMetersUsageCard';
 import { CreditsSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/CreditsSubTab';
 import { CreditPricingTab } from '../../src/components/admin/AdminConsole/CreditPricingTab';
 import { MetersTab } from '../../src/components/admin/AdminConsole/MetersTab';
+import { PlansTab } from '../../src/components/admin/AdminConsole/PlansTab';
 import { BillingTargetsTab } from '../../src/components/admin/AdminConsole/BillingTargetsTab';
 import { WebhooksSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/WebhooksSubTab';
 import React from 'react';
@@ -168,6 +171,29 @@ describe('a11y smoke', () => {
     );
     const { container } = renderWithProviders(<WebhooksSubTab orgId="o1" />);
     await waitFor(() => expect(screen.getByText('Recent webhook deliveries')).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('PlansTab has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<PlansTab />);
+    await waitFor(() => expect(screen.getByText(/Plans & entitlement templates/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('OrgEntitlementsCard has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(<OrgEntitlementsCard orgId="o1" />);
+    await waitFor(() => expect(screen.getByText(/Plan & entitlements/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('OrgMetersUsageCard has no detectable axe violations', async () => {
+    const { container } = renderWithProviders(
+      <OrgMetersUsageCard orgId="o1" from="2026-12-01T00:00:00Z" to="2027-01-01T00:00:00Z" />,
+    );
+    await waitFor(() => expect(screen.getByText(/Period usage & charges/i)).toBeInTheDocument());
     const result = await axe.run(container);
     expect(result.violations).toEqual([]);
   });

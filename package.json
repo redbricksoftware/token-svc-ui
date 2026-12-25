@@ -54,7 +54,9 @@
     "check:dist": "npm run build && node scripts/check-exports.mjs && if [ -n \"$(git status --porcelain -uall -- dist)\" ]; then echo 'dist/ drift — rebuild changed dist/; commit it:'; git status --short -- dist; exit 1; fi"
   },
   "dependencies": {
+    "@ai-sdk/react": "^4.0.216",
     "@redbricksoftware/token-svc-sdk": "github:redbricksoftware/token-svc-sdk",
+    "ai": "^7.1.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.6.0"

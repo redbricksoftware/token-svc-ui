@@ -1,17 +1,34 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTokenSvcOrg } from '../../../../../hooks/admin/useTokenSvcOrg';
 import { useUpdateOrg } from '../../../../../hooks/admin/useUpdateOrg';
+import {
+  useAdminOrgEntitlements,
+  useAssignOrgPlan,
+  useOrgPlan,
+  usePlans,
+  useUnassignOrgPlan,
+} from '../../../../../hooks/admin/usePlans';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { STRINGS } from '../../../../../strings';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
-import type { UpdateOrgDTO } from '../../../../../types';
+import type { EntitlementValue, UpdateOrgDTO } from '../../../../../types';
 
 export function OverviewSubTab({ orgId }: { orgId: string }) {
   const org = useTokenSvcOrg(orgId);
   const update = useUpdateOrg(orgId);
+  const plans = usePlans();
+  const orgPlan = useOrgPlan(orgId);
+  const assignPlan = useAssignOrgPlan(orgId);
+  const unassignPlan = useUnassignOrgPlan(orgId);
+  const entitlements = useAdminOrgEntitlements(orgId);
+
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [selectedPlanSlug, setSelectedPlanSlug] = useState('');
+  const [applyDefaults, setApplyDefaults] = useState(true);
+  const [overridesJson, setOverridesJson] = useState('');
+  const [planError, setPlanError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<UpdateOrgDTO>({
     values: org.data
       ? {
@@ -54,37 +71,178 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
     }
   });
 
+  const planOptions = plans.data?.items ?? [];
+  const activeAssignment = orgPlan.data ?? null;
+  const snap = entitlements.data ?? null;
+
+  async function handleAssignPlan(e: FormEvent) {
+    e.preventDefault();
+    setPlanError(null);
+    const chosenSlug = selectedPlanSlug || planOptions[0]?.slug || '';
+    if (!chosenSlug) {
+      setPlanError('Select a plan');
+      return;
+    }
+    let entitlementOverrides: Record<string, EntitlementValue> | undefined;
+    if (overridesJson.trim()) {
+      try {
+        entitlementOverrides = JSON.parse(overridesJson) as Record<string, EntitlementValue>;
+      } catch {
+        setPlanError('Overrides must be valid JSON');
+        return;
+      }
+    }
+    try {
+      await assignPlan.mutateAsync({
+        planSlug: chosenSlug,
+        applyDefaults,
+        ...(entitlementOverrides ? { entitlementOverrides } : {}),
+      });
+      setOverridesJson('');
+    } catch (err) {
+      setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
   return (
-    <Card>
-      <CardTitle>{STRINGS.nav.overview}</CardTitle>
-      <form className="space-y-3" onSubmit={onSubmit}>
-        <label className="block text-sm">
-          {STRINGS.fields.name}
-          <input
-            className="mt-1 block w-full rounded-md border border-zinc-300 px-3 h-9"
-            {...register('name')}
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register('isActive')} /> {STRINGS.fields.active}
-        </label>
-        <label className="block text-sm">
-          {STRINGS.fields.billingDay}
-          <input
-            type="number"
-            min={1}
-            max={28}
-            className="mt-1 block w-32 rounded-md border border-zinc-300 px-3 h-9"
-            {...register('billingExportDayOfMonth', { valueAsNumber: true })}
-          />
-        </label>
-        {submitError && (
-          <p role="alert" className="mt-2 text-sm text-red-700">{submitError}</p>
-        )}
-        <Button type="submit" disabled={!formState.isDirty || update.isPending}>
-          {update.isPending ? STRINGS.state.saving : STRINGS.cta.save}
-        </Button>
-      </form>
-    </Card>
+    <div className="space-y-4">
+      <Card>
+        <CardTitle>{STRINGS.nav.overview}</CardTitle>
+        <form className="space-y-3" onSubmit={onSubmit}>
+          <label className="block text-sm">
+            {STRINGS.fields.name}
+            <input
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3"
+              {...register('name')}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" {...register('isActive')} /> {STRINGS.fields.active}
+          </label>
+          <label className="block text-sm">
+            {STRINGS.fields.billingDay}
+            <input
+              type="number"
+              min={1}
+              max={28}
+              className="mt-1 box-border block h-9 w-32 rounded-md border border-zinc-300 px-3"
+              {...register('billingExportDayOfMonth', { valueAsNumber: true })}
+            />
+          </label>
+          {submitError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">{submitError}</p>
+          )}
+          <Button type="submit" disabled={!formState.isDirty || update.isPending}>
+            {update.isPending ? STRINGS.state.saving : STRINGS.cta.save}
+          </Button>
+        </form>
+      </Card>
+
+      {(activeAssignment || planOptions.length > 0 || (snap && (Object.keys(snap.entitlements).length > 0 || snap.meterCaps.length > 0))) && (
+        <Card>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <CardTitle>{STRINGS.plans.assignTitle}</CardTitle>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800">
+                {activeAssignment ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})` : STRINGS.plans.noPlanAssigned}
+              </span>
+              {activeAssignment && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={unassignPlan.isPending}
+                  onClick={() => void unassignPlan.mutateAsync()}
+                >
+                  {STRINGS.plans.unassignPlan}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {planOptions.length > 0 && (
+            <form className="mb-4 space-y-2.5" onSubmit={(e) => void handleAssignPlan(e)}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs">
+                  {STRINGS.plans.assignedPlan}
+                  <select
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                    value={selectedPlanSlug || planOptions[0]?.slug || ''}
+                    onChange={(e) => setSelectedPlanSlug(e.target.value)}
+                  >
+                    {planOptions.map((p) => (
+                      <option key={p.id} value={p.slug}>
+                        {p.name} ({p.slug})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-xs">
+                  {STRINGS.plans.overridesJson}
+                  <input
+                    placeholder='{"maxSeats": 50}'
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs"
+                    value={overridesJson}
+                    onChange={(e) => setOverridesJson(e.target.value)}
+                  />
+                </label>
+              </div>
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={applyDefaults}
+                  onChange={(e) => setApplyDefaults(e.target.checked)}
+                />
+                {STRINGS.plans.applyDefaults}
+              </label>
+              {planError && (
+                <p role="alert" className="text-sm text-red-700">
+                  {planError}
+                </p>
+              )}
+              <Button type="submit" size="sm" disabled={assignPlan.isPending}>
+                {STRINGS.plans.assignPlan}
+              </Button>
+            </form>
+          )}
+
+          {snap && Object.keys(snap.entitlements).length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {Object.entries(snap.entitlements).map(([k, v]) => (
+                <span key={k} className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs">
+                  <span className="font-mono">{k}</span>: {String(v)}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {snap && snap.meterCaps.length > 0 && (
+            <div className="space-y-2">
+              {snap.meterCaps.map((cap) => {
+                const pct = Math.min(100, Math.max(0, cap.utilizationPercent ?? 0));
+                const barColor = cap.hardCapExceeded
+                  ? 'bg-red-600'
+                  : cap.softCapExceeded || pct >= 80
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-600';
+                return (
+                  <div key={cap.capId} className="space-y-1 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium">{cap.meterSlug}</span>
+                      <span>
+                        {cap.usedDecimal} / {cap.hardCapDecimal ?? cap.softCapDecimal ?? '∞'} {cap.unit}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200">
+                      <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
   );
 }

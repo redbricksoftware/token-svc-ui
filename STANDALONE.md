@@ -16,17 +16,18 @@
 
 ## 2. Admin Console Tabs & Org Widgets
 
-`<AdminConsole basePath="/admin/tokens" />` renders 7 top-level tabs:
+`<AdminConsole basePath="/admin/tokens" />` renders 8 top-level tabs:
 
-1. **Organizations** (`/orgs/*`) — org CRUD and per-org detail sub-tabs: `Overview`, `Usage` (presets, daily rollups, vendor/model breakdown, period rating summary, submit & void meter events), `Credits` (credit policy & velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks`, `Billing exports`.
+1. **Organizations** (`/orgs/*`) — org CRUD and per-org detail sub-tabs: `Overview` (incl. plan assignment & live entitlements), `Usage` (presets, daily rollups, vendor/model breakdown, meter usage breakdown, rating summary, submit & void meter events), `Credits` (credit policy & velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks` (event filters, test ping, delivery log & replay), `Billing exports`.
 2. **Catalog** (`/catalog/*`) — LLMs, models, and price history.
-3. **Meters** (`/meters`) — billable meters, visual `TierBracketsEditor` for `GRADUATED`/`VOLUME` rate cards, publish/retire, and simulator.
-4. **Credit pricing** (`/credit-pricing`) — credit peg, token-to-credit ratio rate cards with margin readout, and reconciliation.
-5. **Billing targets** (`/billing-targets`) — visual `TargetConfigBuilder` (`CSV_TEMPLATE`, `HTTP_MAPPED` incl. `BASIC` auth, `STRIPE` incl. `valueScale`) with Raw JSON toggle, preview, submit, inspect output/error, download CSV, and replay.
-6. **Billing exports** (`/billing-exports`) — all-orgs export history and CSV download.
-7. **System** (`/system`) — environment overview and admin keys.
+3. **Meters** (`/meters`) — billable meters, visual `TierBracketsEditor` for `GRADUATED`/`VOLUME` rate cards, free-tier included units & min/max commitments, publish/retire, and simulator.
+4. **Plans** (`/plans`) — reusable plans bundling credit policy defaults, base/flat fee defaults, meter cap defaults, and feature entitlements.
+5. **Credit pricing** (`/credit-pricing`) — credit peg, token-to-credit ratio rate cards with margin readout, and reconciliation.
+6. **Billing targets** (`/billing-targets`) — visual `TargetConfigBuilder` (`CSV_TEMPLATE`, `HTTP_MAPPED` incl. `BASIC` auth, `STRIPE` incl. `valueScale`) with Raw JSON toggle, preview, submit, inspect output/error, download CSV, and replay.
+7. **Billing exports** (`/billing-exports`) — all-orgs export history and CSV download.
+8. **System** (`/system`) — environment overview, cross-org rating summary, and admin keys.
 
-Standalone org widgets: `<OrgCreditBalanceCard orgId={...} />` (renders an accessible amber `role="status"` callout when `softCapExceeded` or `warnings` are present), `<OrgUsageHistory />`, `<CostEstimator />`, and `<ModelCatalogBrowser />`.
+Standalone org widgets: `<OrgCreditBalanceCard orgId={...} />` (renders an accessible amber `role="status"` callout when `softCapExceeded` or `warnings` are present), `<OrgEntitlementsCard orgId={...} />` (plan badge, feature flags, color-coded meter cap progress bars), `<OrgMetersUsageCard orgId={...} />` (current-period rated line items & total USD), `<OrgUsageHistory />`, `<CostEstimator />`, and `<ModelCatalogBrowser />`.
 
 ### Selected Hooks (exported from `.` and `./hooks`)
 
@@ -34,6 +35,7 @@ Standalone org widgets: `<OrgCreditBalanceCard orgId={...} />` (renders an acces
 - Fees & caps: `useOrgFeeSchedules`, `useOrgMeterCaps` (plus create/update/delete mutations)
 - Billing targets: `useBillingTargets`, `useCreateBillingTarget`, `useUpdateBillingTarget`, `useDeleteBillingTarget`, `usePreviewBillingTarget`, `useSubmitBillingTarget`, `useBillingSubmissions`, `useBillingSubmissionsInfinite`, `useReplayBillingSubmission`, `useDownloadSubmissionCsv`
 - Webhook observability: `useOrgWebhookDeliveriesInfinite`, `useReplayOrgWebhookDelivery`, `useTestOrgWebhook`
+- Plans, entitlements & meter analytics: `usePlans`, `useCreatePlan`, `useUpdatePlan`, `useDeletePlan`, `useOrgPlan`, `useAssignOrgPlan`, `useUnassignOrgPlan`, `useAdminOrgEntitlements`, `useOrgMeterBreakdown`, `useCrossOrgRatingSummary`, `useOrgEntitlements`, `useOrgMeterUsageSummary`, `useOrgMeterUsageBreakdown`
 - Credits & pricing: `useCreditPeg`, `useSetCreditPeg`, `useCreditRateCards`, `useCreateCreditRateCard`, `useUpdateCreditRateCard`, `useDeleteCreditRateCard`, `usePublishCreditRateCard`, `useRetireCreditRateCard`, `useCreditRateCardMarginReadout`, `useCreditReconciliation`, `useOrgCreditPolicy`, `useUpdateOrgCreditPolicy`, `useOrgCreditGrants`, `useCreateOrgCreditGrant`, `useSetOrgCreditMetering`, `useOrgCreditBalance`
 
 ---

@@ -1,3 +1,4 @@
+export * from './ai';
 // Re-export every token-svc wire type and enum from the browser-safe SDK subpath.
 export type {
   CreateOrgDTO,
@@ -105,6 +106,24 @@ export type {
   PreviewBillingTargetDTO,
   PreviewBillingTargetResponseDTO,
   ListBillingSubmissionsParams,
+  EntitlementValue,
+  PlanCreditPolicyDefaultsDTO,
+  PlanFeeDefaultDTO,
+  PlanMeterCapDefaultDTO,
+  PlanDTO,
+  CreatePlanDTO,
+  UpdatePlanDTO,
+  OrgPlanAssignmentDTO,
+  AssignOrgPlanDTO,
+  OrgMeterCapEntitlementDTO,
+  OrgEntitlementsSnapshotDTO,
+  MeterUsageBreakdownParams,
+  MeterUsageBucketDTO,
+  MeterUsageDimensionGroupDTO,
+  MeterUsageBreakdownResponseDTO,
+  CrossOrgRatingSummaryParams,
+  CrossOrgRatingRowDTO,
+  CrossOrgRatingSummaryDTO,
 } from '@redbricksoftware/token-svc-sdk/types';
 
 export {
@@ -120,6 +139,7 @@ export {
   CreditRateCardStatusENUM,
   MappingTransformENUM,
   MeterAggregationENUM,
+  MeterBreakdownGranularityENUM,
   MeterCapWindowENUM,
   MeterEventSourceENUM,
   MeterRateCardStatusENUM,

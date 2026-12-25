@@ -45,6 +45,12 @@ var DIRECT_ROUTES = {
 	adminOrgFeeSchedule: (orgId, feeId) => `/v1/admin/organizations/${enc(orgId)}/fee-schedules/${enc(feeId)}`,
 	adminOrgMeterCaps: (orgId) => `/v1/admin/organizations/${enc(orgId)}/meter-caps`,
 	adminOrgMeterCap: (orgId, capId) => `/v1/admin/organizations/${enc(orgId)}/meter-caps/${enc(capId)}`,
+	adminOrgMeterBreakdown: (orgId) => `/v1/admin/organizations/${enc(orgId)}/meter-usage/breakdown`,
+	adminCrossOrgRatingSummary: () => "/v1/admin/rating/cross-org-summary",
+	adminPlans: () => "/v1/admin/plans",
+	adminPlan: (id) => `/v1/admin/plans/${enc(id)}`,
+	adminOrgPlan: (orgId) => `/v1/admin/organizations/${enc(orgId)}/plan`,
+	adminOrgEntitlements: (orgId) => `/v1/admin/organizations/${enc(orgId)}/entitlements`,
 	adminBillingTargets: () => "/v1/admin/billing-targets",
 	adminBillingTarget: (id) => `/v1/admin/billing-targets/${enc(id)}`,
 	adminBillingTargetPreview: (id) => `/v1/admin/billing-targets/${enc(id)}/preview`,
@@ -66,8 +72,17 @@ var DIRECT_ROUTES = {
 	orgUsageCsv: (orgId) => `/v1/admin/organizations/${enc(orgId)}/usage.csv`,
 	orgCreditBalance: (orgId) => `/v1/organizations/${enc(orgId)}/credit/balance`,
 	orgCreditEstimate: (orgId) => `/v1/organizations/${enc(orgId)}/credit/estimate`,
+	orgEntitlements: () => "/v1/entitlements",
+	orgMeterUsageSummary: () => "/v1/meter-usage/summary",
+	orgMeterUsageBreakdown: () => "/v1/meter-usage/breakdown",
 	publicCatalogLlms: () => "/v1/catalog/llms",
-	publicCatalogModels: () => "/v1/catalog/models"
+	publicCatalogModels: () => "/v1/catalog/models",
+	aiStatus: () => "/v1/ai/status",
+	adminAiSettings: () => "/v1/admin/ai/settings",
+	adminAiChat: () => "/v1/admin/ai/chat",
+	orgAiChat: () => "/v1/ai/chat",
+	adminAiProposalConfirm: (id) => `/v1/admin/ai/proposals/${enc(id)}/confirm`,
+	adminAiProposalCancel: (id) => `/v1/admin/ai/proposals/${enc(id)}`
 };
 /**
 * BFF proxy route map (`/admin/token-svc/*`, `/organizations/:orgId/token-svc/*`,
@@ -111,6 +126,12 @@ var BFF_ROUTES = {
 	adminOrgFeeSchedule: (orgId, feeId) => `/admin/token-svc/orgs/${enc(orgId)}/fee-schedules/${enc(feeId)}`,
 	adminOrgMeterCaps: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-caps`,
 	adminOrgMeterCap: (orgId, capId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-caps/${enc(capId)}`,
+	adminOrgMeterBreakdown: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-usage/breakdown`,
+	adminCrossOrgRatingSummary: () => "/admin/token-svc/rating/cross-org-summary",
+	adminPlans: () => "/admin/token-svc/plans",
+	adminPlan: (id) => `/admin/token-svc/plans/${enc(id)}`,
+	adminOrgPlan: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/plan`,
+	adminOrgEntitlements: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/entitlements`,
 	adminBillingTargets: () => "/admin/token-svc/billing-targets",
 	adminBillingTarget: (id) => `/admin/token-svc/billing-targets/${enc(id)}`,
 	adminBillingTargetPreview: (id) => `/admin/token-svc/billing-targets/${enc(id)}/preview`,
@@ -132,8 +153,17 @@ var BFF_ROUTES = {
 	orgUsageCsv: (orgId) => `/organizations/${enc(orgId)}/token-svc/usage.csv`,
 	orgCreditBalance: (orgId) => `/organizations/${enc(orgId)}/token-svc/credit/balance`,
 	orgCreditEstimate: (orgId) => `/organizations/${enc(orgId)}/token-svc/credit/estimate`,
+	orgEntitlements: (orgId) => `/organizations/${enc(orgId)}/token-svc/entitlements`,
+	orgMeterUsageSummary: (orgId) => `/organizations/${enc(orgId)}/token-svc/meter-usage/summary`,
+	orgMeterUsageBreakdown: (orgId) => `/organizations/${enc(orgId)}/token-svc/meter-usage/breakdown`,
 	publicCatalogLlms: () => "/token-svc/catalog/llms",
-	publicCatalogModels: () => "/token-svc/catalog/models"
+	publicCatalogModels: () => "/token-svc/catalog/models",
+	aiStatus: () => "/token-svc/ai/status",
+	adminAiSettings: () => "/admin/token-svc/ai/settings",
+	adminAiChat: () => "/admin/token-svc/ai/chat",
+	orgAiChat: () => "/token-svc/ai/chat",
+	adminAiProposalConfirm: (id) => `/admin/token-svc/ai/proposals/${enc(id)}/confirm`,
+	adminAiProposalCancel: (id) => `/admin/token-svc/ai/proposals/${enc(id)}`
 };
 function resolveTokenSvcRoutes(config) {
 	const base = config.apiStyle === "bff" ? BFF_ROUTES : DIRECT_ROUTES;
@@ -352,6 +382,46 @@ var cacheKeys = {
 			orgId,
 			"meter-caps"
 		],
+		orgMeterBreakdown: (orgId, args) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"meter-breakdown",
+			args.meterSlug,
+			args.from,
+			args.to,
+			args.granularity,
+			args.groupBy ?? ""
+		],
+		crossOrgRatingSummary: (args) => [
+			"tokenSvc",
+			"admin",
+			"rating",
+			"cross-org-summary",
+			args.from,
+			args.to,
+			String(args.onlyActive ?? true)
+		],
+		plans: [
+			"tokenSvc",
+			"admin",
+			"plans"
+		],
+		orgPlan: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"plan"
+		],
+		orgEntitlements: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"entitlements"
+		],
 		billingTargets: [
 			"tokenSvc",
 			"admin",
@@ -409,8 +479,19 @@ var cacheKeys = {
 			"tokenSvc",
 			"admin",
 			"billing-exports"
+		],
+		aiSettings: [
+			"tokenSvc",
+			"admin",
+			"ai",
+			"settings"
 		]
 	},
+	ai: { status: [
+		"tokenSvc",
+		"ai",
+		"status"
+	] },
 	org: {
 		all: ["tokenSvc", "org"],
 		creditBalance: (orgId) => [
@@ -435,6 +516,31 @@ var cacheKeys = {
 			"usage",
 			range.from,
 			range.to
+		],
+		entitlements: (orgId) => [
+			"tokenSvc",
+			"org",
+			orgId,
+			"entitlements"
+		],
+		meterUsageSummary: (orgId, range) => [
+			"tokenSvc",
+			"org",
+			orgId,
+			"meter-usage-summary",
+			range.from,
+			range.to
+		],
+		meterUsageBreakdown: (orgId, args) => [
+			"tokenSvc",
+			"org",
+			orgId,
+			"meter-usage-breakdown",
+			args.meterSlug,
+			args.from,
+			args.to,
+			args.granularity,
+			args.groupBy ?? ""
 		]
 	},
 	catalog: {
@@ -626,6 +732,48 @@ function useDownloadUsageCsv(orgId) {
 		downloadBlob(res.data, filename);
 	} });
 }
+// src/hooks/org/useOrgEntitlements.ts
+function useOrgEntitlements(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.org.entitlements(orgId),
+		queryFn: async () => (await http.get(routes.orgEntitlements(orgId))).data,
+		enabled: Boolean(orgId)
+	});
+}
+// src/hooks/org/useOrgMeterUsage.ts
+function useOrgMeterUsageSummary(orgId, range) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.org.meterUsageSummary(orgId, range),
+		queryFn: async () => (await http.get(routes.orgMeterUsageSummary(orgId), { params: {
+			from: range.from,
+			to: range.to
+		} })).data,
+		enabled: Boolean(orgId && range.from && range.to)
+	});
+}
+function useOrgMeterUsageBreakdown(orgId, params, enabled = true) {
+	const { http, routes } = useTokenSvc();
+	const granularity = params.granularity ?? "day";
+	return useQuery({
+		queryKey: cacheKeys.org.meterUsageBreakdown(orgId, {
+			meterSlug: params.meterSlug,
+			from: params.from,
+			to: params.to,
+			granularity,
+			groupBy: params.groupBy
+		}),
+		queryFn: async () => (await http.get(routes.orgMeterUsageBreakdown(orgId), { params: {
+			meterSlug: params.meterSlug,
+			from: params.from,
+			to: params.to,
+			granularity,
+			...params.groupBy ? { groupBy: params.groupBy } : {}
+		} })).data,
+		enabled: enabled && Boolean(orgId && params.meterSlug && params.from && params.to)
+	});
+}
 // src/hooks/admin/useTokenSvcOrgs.ts
 function useTokenSvcOrgs(_args = {}) {
 	const { http, routes } = useTokenSvc();
@@ -676,6 +824,89 @@ function useUpdateOrg(id) {
 			qc.setQueryData(cacheKeys.admin.org(id), data);
 			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgs });
 		}
+	});
+}
+// src/hooks/admin/usePlans.ts
+function usePlans() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.plans,
+		queryFn: async () => (await http.get(routes.adminPlans())).data
+	});
+}
+function useCreatePlan() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (body) => (await http.post(routes.adminPlans(), body)).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.plans });
+		}
+	});
+}
+function useUpdatePlan() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async ({ id, body }) => (await http.patch(routes.adminPlan(id), body)).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.plans });
+		}
+	});
+}
+function useDeletePlan() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (id) => {
+			await http.delete(routes.adminPlan(id));
+		},
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.plans });
+		}
+	});
+}
+function useOrgPlan(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.orgPlan(orgId),
+		queryFn: async () => (await http.get(routes.adminOrgPlan(orgId))).data ?? null,
+		enabled: Boolean(orgId)
+	});
+}
+function useAssignOrgPlan(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (body) => (await http.put(routes.adminOrgPlan(orgId), body)).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgPlan(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEntitlements(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.creditPolicy(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgFeeSchedules(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgMeterCaps(orgId) });
+		}
+	});
+}
+function useUnassignOrgPlan(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async () => {
+			await http.delete(routes.adminOrgPlan(orgId));
+		},
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgPlan(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEntitlements(orgId) });
+		}
+	});
+}
+function useAdminOrgEntitlements(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.orgEntitlements(orgId),
+		queryFn: async () => (await http.get(routes.adminOrgEntitlements(orgId))).data,
+		enabled: Boolean(orgId)
 	});
 }
 // src/hooks/admin/useOrgApiKeys.ts
@@ -1016,6 +1247,40 @@ function useVoidMeterEvent(orgId) {
 				"rating-summary"
 			] });
 		}
+	});
+}
+// src/hooks/admin/useMeterAnalytics.ts
+function useOrgMeterBreakdown(orgId, params, enabled = true) {
+	const { http, routes } = useTokenSvc();
+	const granularity = params.granularity ?? "day";
+	return useQuery({
+		queryKey: cacheKeys.admin.orgMeterBreakdown(orgId, {
+			meterSlug: params.meterSlug,
+			from: params.from,
+			to: params.to,
+			granularity,
+			groupBy: params.groupBy
+		}),
+		queryFn: async () => (await http.get(routes.adminOrgMeterBreakdown(orgId), { params: {
+			meterSlug: params.meterSlug,
+			from: params.from,
+			to: params.to,
+			granularity,
+			...params.groupBy ? { groupBy: params.groupBy } : {}
+		} })).data,
+		enabled: enabled && Boolean(orgId && params.meterSlug && params.from && params.to)
+	});
+}
+function useCrossOrgRatingSummary(params) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.crossOrgRatingSummary(params),
+		queryFn: async () => (await http.get(routes.adminCrossOrgRatingSummary(), { params: {
+			from: params.from,
+			to: params.to,
+			...params.onlyActive !== void 0 ? { onlyActive: String(params.onlyActive) } : {}
+		} })).data,
+		enabled: Boolean(params.from && params.to)
 	});
 }
 // src/hooks/admin/useBillingExportRuns.ts
@@ -1435,6 +1700,52 @@ function useDownloadSubmissionCsv() {
 		downloadBlob(new Blob([resp.data], { type: "text/csv;charset=utf-8" }), filename ?? `billing-submission-${submissionId}.csv`);
 	} });
 }
+// src/hooks/ai/useAi.ts
+function useAiStatus() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.ai.status,
+		staleTime: 3e4,
+		queryFn: async () => {
+			return (await http.get(routes.aiStatus())).data;
+		}
+	});
+}
+function useAdminAiSettings() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.aiSettings,
+		staleTime: 15e3,
+		queryFn: async () => {
+			return (await http.get(routes.adminAiSettings())).data;
+		}
+	});
+}
+function useUpdateAdminAiSettings() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (patch) => {
+			return (await http.put(routes.adminAiSettings(), patch)).data;
+		},
+		onSuccess: (data) => {
+			qc.setQueryData(cacheKeys.admin.aiSettings, data);
+			qc.invalidateQueries({ queryKey: cacheKeys.ai.status });
+		}
+	});
+}
+function useConfirmAiProposal() {
+	const { http, routes } = useTokenSvc();
+	return useMutation({ mutationFn: async (proposalId) => {
+		return (await http.post(routes.adminAiProposalConfirm(proposalId))).data;
+	} });
+}
+function useCancelAiProposal() {
+	const { http, routes } = useTokenSvc();
+	return useMutation({ mutationFn: async (proposalId) => {
+		return (await http.delete(routes.adminAiProposalCancel(proposalId))).data;
+	} });
+}
 // src/hooks/admin/useUpdateCreditRateCard.ts
 function useUpdateCreditRateCard() {
 	const { http, routes } = useTokenSvc();
@@ -1446,6 +1757,6 @@ function useUpdateCreditRateCard() {
 		}
 	});
 }
-export { useSetOrgCreditMetering as $, useSetModelPrice as A, useSubmitMeterEvent as B, useMeterRateCards as C, useTokenSvc as Ct, useSimulateMeterRateCard as D, useRetireMeterRateCard as E, resolveTokenSvcRoutes as Et, useDownloadExportCsv as F, useCreateOrgFeeSchedule as G, useAdminUsageBreakdown as H, useTriggerBillingExport as I, useDeleteOrgMeterCap as J, useCreateOrgMeterCap as K, useBillingExportRuns as L, useCatalogModels as M, useCreateLlm as N, useUpdateMeter as O, useCatalogLlms as P, useOrgCreditGrants as Q, useOrgMeterEvents as R, useCreateMeterRateCard as S, TokenSvcContext as St, usePublishMeterRateCard as T, DIRECT_ROUTES as Tt, useAdminUsageRollups as U, useVoidMeterEvent as V, useAdminUsage as W, useOrgMeterCaps as X, useOrgFeeSchedules as Y, useCreateOrgCreditGrant as Z, useCreateCreditRateCard as _, usePublicCatalogLlms as _t, useCreateBillingTarget as a, useUpdateOrgWebhooks as at, useCreditPeg as b, cacheKeys as bt, usePreviewBillingTarget as c, useCreateOrgApiKey as ct, useUpdateBillingTarget as d, useTokenSvcOrg as dt, useUpdateOrgCreditPolicy as et, useCreditReconciliation as f, useCreateOrg as ft, useDeleteCreditRateCard as g, usePublicCatalogModels as gt, usePublishCreditRateCard as h, useOrgUsage as ht, useBillingTargets as i, useTestOrgWebhook as it, useCreateModel as j, useModelPriceHistory as k, useReplayBillingSubmission as l, useOrgApiKeys as lt, useRetireCreditRateCard as m, useDownloadUsageCsv as mt, useBillingSubmissions as n, useOrgWebhookDeliveriesInfinite as nt, useDeleteBillingTarget as o, useOrgWebhooks as ot, useCreditRateCardMarginReadout as p, useTokenSvcOrgs as pt, useDeleteOrgFeeSchedule as q, useBillingSubmissionsInfinite as r, useReplayOrgWebhookDelivery as rt, useDownloadSubmissionCsv as s, useRevokeOrgApiKey as st, useUpdateCreditRateCard as t, useOrgCreditPolicy as tt, useSubmitBillingTarget as u, useUpdateOrg as ut, useCreditRateCards as v, useOrgCreditBalance as vt, useMeters as w, BFF_ROUTES as wt, useCreateMeter as x, parseTokenSvcError as xt, useSetCreditPeg as y, useOrgCreditEstimate as yt, useOrgRatingSummary as z };
+export { useCreateOrgMeterCap as $, usePublishMeterRateCard as A, useOrgMeterUsageSummary as At, useDownloadExportCsv as B, TokenSvcContext as Bt, useCreditRateCards as C, useUnassignOrgPlan as Ct, useCreateMeterRateCard as D, useCreateOrg as Dt, useCreateMeter as E, useTokenSvcOrg as Et, useSetModelPrice as F, usePublicCatalogLlms as Ft, useOrgMeterEvents as G, useBillingExportRuns as H, BFF_ROUTES as Ht, useCreateModel as I, useOrgCreditBalance as It, useVoidMeterEvent as J, useOrgRatingSummary as K, useCatalogModels as L, useOrgCreditEstimate as Lt, useSimulateMeterRateCard as M, useDownloadUsageCsv as Mt, useUpdateMeter as N, useOrgUsage as Nt, useMeterRateCards as O, useTokenSvcOrgs as Ot, useModelPriceHistory as P, usePublicCatalogModels as Pt, useCreateOrgFeeSchedule as Q, useCreateLlm as R, cacheKeys as Rt, useCreateCreditRateCard as S, usePlans as St, useCreditPeg as T, useUpdateOrg as Tt, useCrossOrgRatingSummary as U, DIRECT_ROUTES as Ut, useTriggerBillingExport as V, useTokenSvc as Vt, useOrgMeterBreakdown as W, resolveTokenSvcRoutes as Wt, useAdminUsageRollups as X, useAdminUsageBreakdown as Y, useAdminUsage as Z, useCreditReconciliation as _, useAdminOrgEntitlements as _t, useConfirmAiProposal as a, useOrgCreditGrants as at, usePublishCreditRateCard as b, useDeletePlan as bt, useBillingSubmissionsInfinite as c, useOrgCreditPolicy as ct, useDeleteBillingTarget as d, useTestOrgWebhook as dt, useDeleteOrgFeeSchedule as et, useDownloadSubmissionCsv as f, useUpdateOrgWebhooks as ft, useUpdateBillingTarget as g, useOrgApiKeys as gt, useSubmitBillingTarget as h, useCreateOrgApiKey as ht, useCancelAiProposal as i, useCreateOrgCreditGrant as it, useRetireMeterRateCard as j, useOrgEntitlements as jt, useMeters as k, useOrgMeterUsageBreakdown as kt, useBillingTargets as l, useOrgWebhookDeliveriesInfinite as lt, useReplayBillingSubmission as m, useRevokeOrgApiKey as mt, useAdminAiSettings as n, useOrgFeeSchedules as nt, useUpdateAdminAiSettings as o, useSetOrgCreditMetering as ot, usePreviewBillingTarget as p, useOrgWebhooks as pt, useSubmitMeterEvent as q, useAiStatus as r, useOrgMeterCaps as rt, useBillingSubmissions as s, useUpdateOrgCreditPolicy as st, useUpdateCreditRateCard as t, useDeleteOrgMeterCap as tt, useCreateBillingTarget as u, useReplayOrgWebhookDelivery as ut, useCreditRateCardMarginReadout as v, useAssignOrgPlan as vt, useSetCreditPeg as w, useUpdatePlan as wt, useDeleteCreditRateCard as x, useOrgPlan as xt, useRetireCreditRateCard as y, useCreatePlan as yt, useCatalogLlms as z, parseTokenSvcError as zt };
 
-//# sourceMappingURL=useUpdateCreditRateCard-DEywrbDK.js.map
+//# sourceMappingURL=useUpdateCreditRateCard-Ds6ubWAu.js.map

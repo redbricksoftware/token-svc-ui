@@ -1,12 +1,36 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useSetOrgCreditMetering, A as useSetModelPrice, B as useSubmitMeterEvent, C as useMeterRateCards, Ct as useTokenSvc, D as useSimulateMeterRateCard, E as useRetireMeterRateCard, Et as resolveTokenSvcRoutes, F as useDownloadExportCsv, G as useCreateOrgFeeSchedule, H as useAdminUsageBreakdown, I as useTriggerBillingExport, J as useDeleteOrgMeterCap, K as useCreateOrgMeterCap, L as useBillingExportRuns, M as useCatalogModels, N as useCreateLlm, O as useUpdateMeter, P as useCatalogLlms, Q as useOrgCreditGrants, R as useOrgMeterEvents, S as useCreateMeterRateCard, St as TokenSvcContext, T as usePublishMeterRateCard, Tt as DIRECT_ROUTES, U as useAdminUsageRollups, V as useVoidMeterEvent, W as useAdminUsage, X as useOrgMeterCaps, Y as useOrgFeeSchedules, Z as useCreateOrgCreditGrant, _ as useCreateCreditRateCard, _t as usePublicCatalogLlms, a as useCreateBillingTarget, at as useUpdateOrgWebhooks, b as useCreditPeg, bt as cacheKeys, c as usePreviewBillingTarget, ct as useCreateOrgApiKey, d as useUpdateBillingTarget, dt as useTokenSvcOrg, et as useUpdateOrgCreditPolicy, f as useCreditReconciliation, ft as useCreateOrg, g as useDeleteCreditRateCard, gt as usePublicCatalogModels, h as usePublishCreditRateCard, ht as useOrgUsage, i as useBillingTargets, it as useTestOrgWebhook, j as useCreateModel, k as useModelPriceHistory, l as useReplayBillingSubmission, lt as useOrgApiKeys, m as useRetireCreditRateCard, mt as useDownloadUsageCsv, n as useBillingSubmissions, nt as useOrgWebhookDeliveriesInfinite, o as useDeleteBillingTarget, ot as useOrgWebhooks, p as useCreditRateCardMarginReadout, pt as useTokenSvcOrgs, q as useDeleteOrgFeeSchedule, r as useBillingSubmissionsInfinite, rt as useReplayOrgWebhookDelivery, s as useDownloadSubmissionCsv, st as useRevokeOrgApiKey, t as useUpdateCreditRateCard, tt as useOrgCreditPolicy, u as useSubmitBillingTarget, ut as useUpdateOrg, v as useCreditRateCards, vt as useOrgCreditBalance, w as useMeters, wt as BFF_ROUTES, x as useCreateMeter, xt as parseTokenSvcError, y as useSetCreditPeg, yt as useOrgCreditEstimate, z as useOrgRatingSummary } from "./useUpdateCreditRateCard-DEywrbDK.js";
+import { $ as useCreateOrgMeterCap, A as usePublishMeterRateCard, At as useOrgMeterUsageSummary, B as useDownloadExportCsv, Bt as TokenSvcContext, C as useCreditRateCards, Ct as useUnassignOrgPlan, D as useCreateMeterRateCard, Dt as useCreateOrg, E as useCreateMeter, Et as useTokenSvcOrg, F as useSetModelPrice, Ft as usePublicCatalogLlms, G as useOrgMeterEvents, H as useBillingExportRuns, Ht as BFF_ROUTES, I as useCreateModel, It as useOrgCreditBalance, J as useVoidMeterEvent, K as useOrgRatingSummary, L as useCatalogModels, Lt as useOrgCreditEstimate, M as useSimulateMeterRateCard, Mt as useDownloadUsageCsv, N as useUpdateMeter, Nt as useOrgUsage, O as useMeterRateCards, Ot as useTokenSvcOrgs, P as useModelPriceHistory, Pt as usePublicCatalogModels, Q as useCreateOrgFeeSchedule, R as useCreateLlm, Rt as cacheKeys, S as useCreateCreditRateCard, St as usePlans, T as useCreditPeg, Tt as useUpdateOrg, U as useCrossOrgRatingSummary, Ut as DIRECT_ROUTES, V as useTriggerBillingExport, Vt as useTokenSvc, W as useOrgMeterBreakdown, Wt as resolveTokenSvcRoutes, X as useAdminUsageRollups, Y as useAdminUsageBreakdown, Z as useAdminUsage, _ as useCreditReconciliation, _t as useAdminOrgEntitlements, a as useConfirmAiProposal, at as useOrgCreditGrants, b as usePublishCreditRateCard, bt as useDeletePlan, c as useBillingSubmissionsInfinite, ct as useOrgCreditPolicy, d as useDeleteBillingTarget, dt as useTestOrgWebhook, et as useDeleteOrgFeeSchedule, f as useDownloadSubmissionCsv, ft as useUpdateOrgWebhooks, g as useUpdateBillingTarget, gt as useOrgApiKeys, h as useSubmitBillingTarget, ht as useCreateOrgApiKey, i as useCancelAiProposal, it as useCreateOrgCreditGrant, j as useRetireMeterRateCard, jt as useOrgEntitlements, k as useMeters, kt as useOrgMeterUsageBreakdown, l as useBillingTargets, lt as useOrgWebhookDeliveriesInfinite, m as useReplayBillingSubmission, mt as useRevokeOrgApiKey, n as useAdminAiSettings, nt as useOrgFeeSchedules, o as useUpdateAdminAiSettings, ot as useSetOrgCreditMetering, p as usePreviewBillingTarget, pt as useOrgWebhooks, q as useSubmitMeterEvent, r as useAiStatus, rt as useOrgMeterCaps, s as useBillingSubmissions, st as useUpdateOrgCreditPolicy, t as useUpdateCreditRateCard, tt as useDeleteOrgMeterCap, u as useCreateBillingTarget, ut as useReplayOrgWebhookDelivery, v as useCreditRateCardMarginReadout, vt as useAssignOrgPlan, w as useSetCreditPeg, wt as useUpdatePlan, x as useDeleteCreditRateCard, xt as useOrgPlan, y as useRetireCreditRateCard, yt as useCreatePlan, z as useCatalogLlms, zt as parseTokenSvcError } from "./useUpdateCreditRateCard-Ds6ubWAu.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
+// \0rolldown/runtime.js
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
 // package.json
-var version = "0.1.0";
+var version$1 = "0.1.0";
 // src/errors/scrubError.ts
 var REDACTED = "[redacted]";
 /**
@@ -21,9 +45,15 @@ var SENSITIVE_HEADERS = /* @__PURE__ */ new Set([
 	"cookie",
 	"set-cookie",
 	"x-access-token",
+	"x-admin-key",
 	"x-api-key",
 	"x-auth-token"
 ]);
+function stripQueryString(url) {
+	if (typeof url !== "string") return url;
+	const q = url.indexOf("?");
+	return q === -1 ? url : `${url.slice(0, q)}?[redacted]`;
+}
 function redactHeaders(headers) {
 	if (!headers || typeof headers !== "object") return headers;
 	const source = headers;
@@ -36,6 +66,7 @@ function redactConfig(config) {
 	const c = config;
 	return {
 		...c,
+		url: stripQueryString(c.url),
 		headers: redactHeaders(c.headers),
 		data: c.data === void 0 ? void 0 : REDACTED,
 		auth: c.auth === void 0 ? void 0 : REDACTED
@@ -220,6 +251,7 @@ var DEFAULT_STRINGS = {
 		organizations: "Organizations",
 		catalog: "Catalog",
 		meters: "Meters",
+		plans: "Plans",
 		creditPricing: "Credit pricing",
 		billingTargets: "Billing targets",
 		billingExports: "Billing exports",
@@ -330,7 +362,8 @@ var DEFAULT_STRINGS = {
 		timeout: "Timeout",
 		lastUsed: "last used",
 		revoked: "(revoked)",
-		msUnit: "ms"
+		msUnit: "ms",
+		crossOrgRatingTitle: "Cross-org rating summary"
 	},
 	meters: {
 		title: "Billable meters",
@@ -342,6 +375,10 @@ var DEFAULT_STRINGS = {
 		pricingModel: "Pricing model",
 		unitPriceMicroCents: "Unit price (µ¢)",
 		packageSizeMicro: "Package size (micro-units)",
+		includedQuantity: "Included free units",
+		minChargeCents: "Min charge (¢)",
+		maxChargeCents: "Max charge (¢)",
+		breakdownTitle: "Meter usage breakdown",
 		tiersJson: "Tiers JSON",
 		simulate: "Simulate",
 		quantity: "Quantity",
@@ -412,6 +449,36 @@ var DEFAULT_STRINGS = {
 		latency: "Latency",
 		payload: "Payload",
 		replay: "Replay"
+	},
+	plans: {
+		title: "Plans & entitlement templates",
+		createPlan: "Create plan",
+		editPlan: "Edit plan",
+		slug: "Plan slug",
+		name: "Plan name",
+		description: "Description",
+		creditDefaultsTitle: "Credit policy defaults",
+		feeDefaultsTitle: "Fee defaults",
+		capDefaultsTitle: "Meter cap defaults",
+		entitlementsTitle: "Feature entitlements",
+		addFeeDefault: "Add fee default",
+		addCapDefault: "Add cap default",
+		addEntitlement: "Add entitlement",
+		assignTitle: "Plan & entitlements",
+		assignedPlan: "Assigned plan",
+		noPlanAssigned: "No plan assigned",
+		assignPlan: "Assign plan",
+		unassignPlan: "Unassign",
+		applyDefaults: "Apply plan defaults (credit policy, fees, meter caps)",
+		overridesJson: "Entitlement overrides (JSON)"
+	},
+	entitlements: {
+		title: "Plan & entitlements",
+		featuresTitle: "Features",
+		meterCapsTitle: "Meter caps",
+		usageSummaryTitle: "Period usage & charges",
+		noFeatures: "No feature entitlements configured.",
+		noCaps: "No meter caps configured."
 	}
 };
 /**
@@ -858,6 +925,11 @@ var WebhookDeliveryStatusENUM;
 	WebhookDeliveryStatusENUM["FAILED"] = "FAILED";
 	WebhookDeliveryStatusENUM["SKIPPED"] = "SKIPPED";
 })(WebhookDeliveryStatusENUM || (WebhookDeliveryStatusENUM = {}));
+var MeterBreakdownGranularityENUM;
+(function(MeterBreakdownGranularityENUM) {
+	MeterBreakdownGranularityENUM["DAY"] = "day";
+	MeterBreakdownGranularityENUM["HOUR"] = "hour";
+})(MeterBreakdownGranularityENUM || (MeterBreakdownGranularityENUM = {}));
 // node_modules/clsx/dist/clsx.mjs
 function r(e) {
 	var t, f, n = "";
@@ -5098,11 +5170,225 @@ function OrgCreditBalanceCard({ orgId, className }) {
 		]
 	});
 }
+// src/components/org/OrgEntitlementsCard.tsx
+function OrgEntitlementsCard({ orgId, className }) {
+	const query = useOrgEntitlements(orgId);
+	if (query.isPending) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.title }), /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.loading
+		})]
+	});
+	if (query.isError) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.title }), /* @__PURE__ */ jsx("p", {
+			role: "alert",
+			className: "text-sm text-red-700",
+			children: STRINGS.state.networkError
+		})]
+	});
+	const snap = query.data;
+	if (!snap) return null;
+	const featureEntries = Object.entries(snap.entitlements ?? {});
+	const caps = snap.meterCaps ?? [];
+	return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "mb-3 flex items-center justify-between gap-2",
+			children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.title }), /* @__PURE__ */ jsx("span", {
+				className: "rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800",
+				children: snap.plan ? snap.plan.name : STRINGS.plans.noPlanAssigned
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "space-y-4",
+			children: [
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+					className: "mb-1.5 text-xs font-semibold uppercase text-zinc-500",
+					children: STRINGS.entitlements.featuresTitle
+				}), featureEntries.length === 0 ? /* @__PURE__ */ jsx("p", {
+					className: "text-xs text-zinc-500",
+					children: STRINGS.entitlements.noFeatures
+				}) : /* @__PURE__ */ jsx("div", {
+					className: "flex flex-wrap gap-2",
+					children: featureEntries.map(([key, value]) => /* @__PURE__ */ jsxs("span", {
+						className: `rounded-md border px-2 py-1 text-xs ${value === true ? "border-emerald-200 bg-emerald-50 text-emerald-800" : value === false ? "border-zinc-200 bg-zinc-100 text-zinc-500" : "border-blue-200 bg-blue-50 text-blue-800"}`,
+						children: [
+							/* @__PURE__ */ jsx("span", {
+								className: "font-mono",
+								children: key
+							}),
+							": ",
+							String(value)
+						]
+					}, key))
+				})] }),
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+					className: "mb-1.5 text-xs font-semibold uppercase text-zinc-500",
+					children: STRINGS.entitlements.meterCapsTitle
+				}), caps.length === 0 ? /* @__PURE__ */ jsx("p", {
+					className: "text-xs text-zinc-500",
+					children: STRINGS.entitlements.noCaps
+				}) : /* @__PURE__ */ jsx("div", {
+					className: "space-y-2.5",
+					children: caps.map((cap) => {
+						const pct = Math.min(100, Math.max(0, cap.utilizationPercent ?? 0));
+						const barColor = cap.hardCapExceeded ? "bg-red-600" : cap.softCapExceeded || pct >= 80 ? "bg-amber-500" : "bg-emerald-600";
+						const limitLabel = cap.hardCapDecimal ?? cap.softCapDecimal ?? "∞";
+						return /* @__PURE__ */ jsxs("div", {
+							className: "space-y-1 text-xs",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ jsxs("span", {
+									className: "font-medium text-zinc-800",
+									children: [cap.meterDisplayName, cap.dimensionKey && cap.dimensionValue ? ` (${cap.dimensionKey}=${cap.dimensionValue})` : ""]
+								}), /* @__PURE__ */ jsxs("span", {
+									className: "text-zinc-600",
+									children: [
+										cap.usedDecimal,
+										" / ",
+										limitLabel,
+										" ",
+										cap.unit,
+										cap.utilizationPercent !== null ? ` (${cap.utilizationPercent}%)` : ""
+									]
+								})]
+							}), /* @__PURE__ */ jsx("div", {
+								className: "h-2 w-full overflow-hidden rounded-full bg-zinc-200",
+								children: /* @__PURE__ */ jsx("div", {
+									className: `h-full transition-all ${barColor}`,
+									style: { width: `${pct}%` }
+								})
+							})]
+						}, cap.capId);
+					})
+				})] }),
+				snap.credits && /* @__PURE__ */ jsxs("div", {
+					className: "border-t border-zinc-200 pt-2 text-xs text-zinc-600",
+					children: [
+						STRINGS.credits.remaining,
+						": ",
+						/* @__PURE__ */ jsx("strong", {
+							className: "text-zinc-900",
+							children: snap.credits.remainingCredits
+						}),
+						" /",
+						" ",
+						snap.credits.effectiveLimitCredits
+					]
+				})
+			]
+		})]
+	});
+}
+// src/components/org/OrgMetersUsageCard.tsx
+function OrgMetersUsageCard({ orgId, from, to, className }) {
+	const defaultRange = useMemo(() => {
+		const { start, end } = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}, []);
+	const range = {
+		from: from ?? defaultRange.from,
+		to: to ?? defaultRange.to
+	};
+	const query = useOrgMeterUsageSummary(orgId, range);
+	if (query.isPending) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.usageSummaryTitle }), /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.loading
+		})]
+	});
+	if (query.isError) return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.usageSummaryTitle }), /* @__PURE__ */ jsx("p", {
+			role: "alert",
+			className: "text-sm text-red-700",
+			children: STRINGS.state.networkError
+		})]
+	});
+	const summary = query.data;
+	if (!summary) return null;
+	return /* @__PURE__ */ jsxs(Card, {
+		className,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "mb-3 flex items-center justify-between gap-2",
+			children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.entitlements.usageSummaryTitle }), /* @__PURE__ */ jsx("span", {
+				className: "text-sm font-semibold text-zinc-900",
+				children: summary.totalUsd
+			})]
+		}), summary.lines.length === 0 ? /* @__PURE__ */ jsx("p", {
+			className: "text-sm text-zinc-500",
+			children: STRINGS.state.empty
+		}) : /* @__PURE__ */ jsxs("table", {
+			className: "w-full text-sm",
+			children: [/* @__PURE__ */ jsx("thead", {
+				className: "text-left text-xs uppercase text-zinc-500",
+				children: /* @__PURE__ */ jsxs("tr", { children: [
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.fields.name
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						children: STRINGS.meters.kind
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: STRINGS.meters.quantity
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
+						className: "text-right",
+						children: STRINGS.fields.cost
+					})
+				] })
+			}), /* @__PURE__ */ jsx("tbody", { children: summary.lines.map((line) => /* @__PURE__ */ jsxs("tr", {
+				className: "border-t border-zinc-200",
+				children: [
+					/* @__PURE__ */ jsx("td", {
+						className: "py-1.5 font-medium",
+						children: line.name
+					}),
+					/* @__PURE__ */ jsx("td", {
+						className: "text-xs text-zinc-600",
+						children: line.kind
+					}),
+					/* @__PURE__ */ jsxs("td", {
+						className: "text-right",
+						children: [
+							line.quantityDecimal,
+							" ",
+							line.unit
+						]
+					}),
+					/* @__PURE__ */ jsx("td", {
+						className: "text-right font-medium",
+						children: line.totalUsd
+					})
+				]
+			}, `${line.kind}:${line.sku}`)) })]
+		})]
+	});
+}
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/OverviewSubTab.tsx
 function OverviewSubTab({ orgId }) {
 	const org = useTokenSvcOrg(orgId);
 	const update = useUpdateOrg(orgId);
+	const plans = usePlans();
+	const orgPlan = useOrgPlan(orgId);
+	const assignPlan = useAssignOrgPlan(orgId);
+	const unassignPlan = useUnassignOrgPlan(orgId);
+	const entitlements = useAdminOrgEntitlements(orgId);
 	const [submitError, setSubmitError] = useState(null);
+	const [selectedPlanSlug, setSelectedPlanSlug] = useState("");
+	const [applyDefaults, setApplyDefaults] = useState(true);
+	const [overridesJson, setOverridesJson] = useState("");
+	const [planError, setPlanError] = useState(null);
 	const { register, handleSubmit, reset, formState } = useForm({ values: org.data ? {
 		name: org.data.name,
 		isActive: org.data.isActive,
@@ -5130,50 +5416,196 @@ function OverviewSubTab({ orgId }) {
 			setSubmitError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
 	});
-	return /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.nav.overview }), /* @__PURE__ */ jsxs("form", {
-		className: "space-y-3",
-		onSubmit,
-		children: [
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [STRINGS.fields.name, /* @__PURE__ */ jsx("input", {
-					className: "mt-1 block w-full rounded-md border border-zinc-300 px-3 h-9",
-					...register("name")
+	const planOptions = plans.data?.items ?? [];
+	const activeAssignment = orgPlan.data ?? null;
+	const snap = entitlements.data ?? null;
+	async function handleAssignPlan(e) {
+		e.preventDefault();
+		setPlanError(null);
+		const chosenSlug = selectedPlanSlug || planOptions[0]?.slug || "";
+		if (!chosenSlug) {
+			setPlanError("Select a plan");
+			return;
+		}
+		let entitlementOverrides;
+		if (overridesJson.trim()) try {
+			entitlementOverrides = JSON.parse(overridesJson);
+		} catch {
+			setPlanError("Overrides must be valid JSON");
+			return;
+		}
+		try {
+			await assignPlan.mutateAsync({
+				planSlug: chosenSlug,
+				applyDefaults,
+				...entitlementOverrides ? { entitlementOverrides } : {}
+			});
+			setOverridesJson("");
+		} catch (err) {
+			setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.nav.overview }), /* @__PURE__ */ jsxs("form", {
+			className: "space-y-3",
+			onSubmit,
+			children: [
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [STRINGS.fields.name, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3",
+						...register("name")
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "flex items-center gap-2 text-sm",
+					children: [
+						/* @__PURE__ */ jsx("input", {
+							type: "checkbox",
+							...register("isActive")
+						}),
+						" ",
+						STRINGS.fields.active
+					]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [STRINGS.fields.billingDay, /* @__PURE__ */ jsx("input", {
+						type: "number",
+						min: 1,
+						max: 28,
+						className: "mt-1 box-border block h-9 w-32 rounded-md border border-zinc-300 px-3",
+						...register("billingExportDayOfMonth", { valueAsNumber: true })
+					})]
+				}),
+				submitError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mt-2 text-sm text-red-700",
+					children: submitError
+				}),
+				/* @__PURE__ */ jsx(Button, {
+					type: "submit",
+					disabled: !formState.isDirty || update.isPending,
+					children: update.isPending ? STRINGS.state.saving : STRINGS.cta.save
+				})
+			]
+		})] }), (activeAssignment || planOptions.length > 0 || snap && (Object.keys(snap.entitlements).length > 0 || snap.meterCaps.length > 0)) && /* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "mb-3 flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.plans.assignTitle }), /* @__PURE__ */ jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800",
+						children: activeAssignment ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})` : STRINGS.plans.noPlanAssigned
+					}), activeAssignment && /* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						variant: "ghost",
+						disabled: unassignPlan.isPending,
+						onClick: () => void unassignPlan.mutateAsync(),
+						children: STRINGS.plans.unassignPlan
+					})]
 				})]
 			}),
-			/* @__PURE__ */ jsxs("label", {
-				className: "flex items-center gap-2 text-sm",
+			planOptions.length > 0 && /* @__PURE__ */ jsxs("form", {
+				className: "mb-4 space-y-2.5",
+				onSubmit: (e) => void handleAssignPlan(e),
 				children: [
-					/* @__PURE__ */ jsx("input", {
-						type: "checkbox",
-						...register("isActive")
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+						children: [/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.assignedPlan, /* @__PURE__ */ jsx("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: selectedPlanSlug || planOptions[0]?.slug || "",
+								onChange: (e) => setSelectedPlanSlug(e.target.value),
+								children: planOptions.map((p) => /* @__PURE__ */ jsxs("option", {
+									value: p.slug,
+									children: [
+										p.name,
+										" (",
+										p.slug,
+										")"
+									]
+								}, p.id))
+							})]
+						}), /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.overridesJson, /* @__PURE__ */ jsx("input", {
+								placeholder: "{\"maxSeats\": 50}",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs",
+								value: overridesJson,
+								onChange: (e) => setOverridesJson(e.target.value)
+							})]
+						})]
 					}),
-					" ",
-					STRINGS.fields.active
+					/* @__PURE__ */ jsxs("label", {
+						className: "flex items-center gap-2 text-xs",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "checkbox",
+							checked: applyDefaults,
+							onChange: (e) => setApplyDefaults(e.target.checked)
+						}), STRINGS.plans.applyDefaults]
+					}),
+					planError && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						className: "text-sm text-red-700",
+						children: planError
+					}),
+					/* @__PURE__ */ jsx(Button, {
+						type: "submit",
+						size: "sm",
+						disabled: assignPlan.isPending,
+						children: STRINGS.plans.assignPlan
+					})
 				]
 			}),
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [STRINGS.fields.billingDay, /* @__PURE__ */ jsx("input", {
-					type: "number",
-					min: 1,
-					max: 28,
-					className: "mt-1 block w-32 rounded-md border border-zinc-300 px-3 h-9",
-					...register("billingExportDayOfMonth", { valueAsNumber: true })
-				})]
+			snap && Object.keys(snap.entitlements).length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "mb-3 flex flex-wrap gap-2",
+				children: Object.entries(snap.entitlements).map(([k, v]) => /* @__PURE__ */ jsxs("span", {
+					className: "rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs",
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "font-mono",
+							children: k
+						}),
+						": ",
+						String(v)
+					]
+				}, k))
 			}),
-			submitError && /* @__PURE__ */ jsx("p", {
-				role: "alert",
-				className: "mt-2 text-sm text-red-700",
-				children: submitError
-			}),
-			/* @__PURE__ */ jsx(Button, {
-				type: "submit",
-				disabled: !formState.isDirty || update.isPending,
-				children: update.isPending ? STRINGS.state.saving : STRINGS.cta.save
+			snap && snap.meterCaps.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "space-y-2",
+				children: snap.meterCaps.map((cap) => {
+					const pct = Math.min(100, Math.max(0, cap.utilizationPercent ?? 0));
+					const barColor = cap.hardCapExceeded ? "bg-red-600" : cap.softCapExceeded || pct >= 80 ? "bg-amber-500" : "bg-emerald-600";
+					return /* @__PURE__ */ jsxs("div", {
+						className: "space-y-1 text-xs",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "font-medium",
+								children: cap.meterSlug
+							}), /* @__PURE__ */ jsxs("span", { children: [
+								cap.usedDecimal,
+								" / ",
+								cap.hardCapDecimal ?? cap.softCapDecimal ?? "∞",
+								" ",
+								cap.unit
+							] })]
+						}), /* @__PURE__ */ jsx("div", {
+							className: "h-2 w-full overflow-hidden rounded-full bg-zinc-200",
+							children: /* @__PURE__ */ jsx("div", {
+								className: `h-full ${barColor}`,
+								style: { width: `${pct}%` }
+							})
+						})]
+					}, cap.capId);
+				})
 			})
-		]
-	})] });
+		] })]
+	});
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/KeysSubTab.tsx
 function KeysSubTab({ orgId }) {
@@ -5586,32 +6018,43 @@ function WebhooksSubTab({ orgId }) {
 							}),
 							/* @__PURE__ */ jsxs("td", {
 								className: "py-1 text-right",
-								children: [/* @__PURE__ */ jsxs("div", {
-									className: "inline-flex gap-1",
-									children: [/* @__PURE__ */ jsx(Button, {
-										type: "button",
-										size: "sm",
-										variant: "ghost",
-										onClick: () => setInspectedDeliveryId(isInspected ? null : d.id),
-										children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
-									}), /* @__PURE__ */ jsx(Button, {
-										type: "button",
-										size: "sm",
-										variant: "ghost",
-										onClick: () => void replay.mutateAsync(d.id),
-										children: STRINGS.webhooks.replay
-									})]
-								}), isInspected && /* @__PURE__ */ jsxs("div", {
-									className: "mt-2 text-left",
-									children: [d.errorMessage && /* @__PURE__ */ jsx("p", {
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "inline-flex gap-1",
+										children: [/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											onClick: () => setInspectedDeliveryId(isInspected ? null : d.id),
+											children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
+										}), /* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											disabled: replay.isPending,
+											onClick: () => {
+												replay.mutate(d.id);
+											},
+											children: STRINGS.webhooks.replay
+										})]
+									}),
+									replay.isError && replay.variables === d.id && /* @__PURE__ */ jsx("p", {
 										role: "alert",
-										className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
-										children: d.errorMessage
-									}), /* @__PURE__ */ jsx("pre", {
-										className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
-										children: JSON.stringify(d.payload, null, 2)
-									})]
-								})]
+										className: "mt-1 rounded bg-red-50 px-2 py-1 text-left text-xs text-red-700",
+										children: replay.error instanceof Error ? replay.error.message : "Replay failed"
+									}),
+									isInspected && /* @__PURE__ */ jsxs("div", {
+										className: "mt-2 text-left",
+										children: [d.errorMessage && /* @__PURE__ */ jsx("p", {
+											role: "alert",
+											className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
+											children: d.errorMessage
+										}), /* @__PURE__ */ jsx("pre", {
+											className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
+											children: JSON.stringify(d.payload, null, 2)
+										})]
+									})
+								]
 							})
 						]
 					}, d.id);
@@ -6290,6 +6733,9 @@ function UsageSubTab({ orgId }) {
 	const [customFrom, setCustomFrom] = useState(initial.from);
 	const [customTo, setCustomTo] = useState(initial.to);
 	const [breakdownBy, setBreakdownBy] = useState("MODEL");
+	const [analyticsMeterSlug, setAnalyticsMeterSlug] = useState("");
+	const [analyticsGranularity, setAnalyticsGranularity] = useState("day");
+	const [analyticsGroupBy, setAnalyticsGroupBy] = useState("");
 	const activeRange = useMemo(() => {
 		if (preset === "custom") return {
 			from: customFrom,
@@ -6321,6 +6767,13 @@ function UsageSubTab({ orgId }) {
 	});
 	const ratingSummary = useOrgRatingSummary(orgId, activeRange.from, activeRange.to);
 	const meterEvents = useOrgMeterEvents(orgId);
+	const meterBreakdown = useOrgMeterBreakdown(orgId, {
+		meterSlug: analyticsMeterSlug.trim(),
+		from: activeRange.from,
+		to: activeRange.to,
+		granularity: analyticsGranularity,
+		...analyticsGroupBy.trim() ? { groupBy: analyticsGroupBy.trim() } : {}
+	}, Boolean(analyticsMeterSlug.trim()));
 	const voidMeterEvent = useVoidMeterEvent(orgId);
 	const submitMeter = useSubmitMeterEvent(orgId);
 	const [meterSlug, setMeterSlug] = useState("");
@@ -6681,6 +7134,162 @@ function UsageSubTab({ orgId }) {
 					]
 				}, ev.id)) })]
 			})] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.breakdownTitle }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs",
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "block",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: STRINGS.meters.meterSlug
+							}), /* @__PURE__ */ jsx("input", {
+								"aria-label": "Analytics meter slug",
+								placeholder: "e.g. api-calls",
+								className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: analyticsMeterSlug,
+								onChange: (e) => setAnalyticsMeterSlug(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Granularity"
+							}), /* @__PURE__ */ jsxs("select", {
+								"aria-label": "Analytics granularity",
+								className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: analyticsGranularity,
+								onChange: (e) => setAnalyticsGranularity(e.target.value),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "day",
+									children: "day"
+								}), /* @__PURE__ */ jsx("option", {
+									value: "hour",
+									children: "hour"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: STRINGS.credits.groupBy
+							}), /* @__PURE__ */ jsx("input", {
+								"aria-label": "Analytics group by",
+								placeholder: "region or subjectId",
+								className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
+								value: analyticsGroupBy,
+								onChange: (e) => setAnalyticsGroupBy(e.target.value)
+							})]
+						})
+					]
+				}),
+				analyticsMeterSlug.trim() && meterBreakdown.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				analyticsMeterSlug.trim() && meterBreakdown.isError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "text-sm text-red-700",
+					children: STRINGS.state.networkError
+				}),
+				analyticsMeterSlug.trim() && meterBreakdown.data && /* @__PURE__ */ jsxs("div", {
+					className: "space-y-2 text-xs",
+					children: [
+						/* @__PURE__ */ jsxs("p", {
+							className: "text-zinc-700",
+							children: [
+								STRINGS.fields.total,
+								": ",
+								/* @__PURE__ */ jsx("strong", { children: meterBreakdown.data.totalQuantityDecimal }),
+								" ",
+								meterBreakdown.data.unit,
+								" (",
+								meterBreakdown.data.totalEvents,
+								" events)"
+							]
+						}),
+						meterBreakdown.data.buckets.length > 0 && /* @__PURE__ */ jsxs("table", {
+							className: "w-full text-sm",
+							children: [/* @__PURE__ */ jsx("thead", {
+								className: "text-left text-xs uppercase text-zinc-500",
+								children: /* @__PURE__ */ jsxs("tr", { children: [
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										children: "Bucket"
+									}),
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										className: "text-right",
+										children: STRINGS.meters.quantity
+									}),
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										className: "text-right",
+										children: STRINGS.usage.eventCount
+									})
+								] })
+							}), /* @__PURE__ */ jsx("tbody", { children: meterBreakdown.data.buckets.map((b) => /* @__PURE__ */ jsxs("tr", {
+								className: "border-t border-zinc-200",
+								children: [
+									/* @__PURE__ */ jsx("td", {
+										className: "py-1 font-mono text-xs",
+										children: b.bucketStart
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "text-right",
+										children: b.quantityDecimal
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "text-right",
+										children: b.eventCount
+									})
+								]
+							}, b.bucketStart)) })]
+						}),
+						meterBreakdown.data.groups.length > 0 && /* @__PURE__ */ jsxs("table", {
+							className: "w-full text-sm",
+							children: [/* @__PURE__ */ jsx("thead", {
+								className: "text-left text-xs uppercase text-zinc-500",
+								children: /* @__PURE__ */ jsxs("tr", { children: [
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										children: meterBreakdown.data.groupBy ?? "Group"
+									}),
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										className: "text-right",
+										children: STRINGS.meters.quantity
+									}),
+									/* @__PURE__ */ jsx("th", {
+										scope: "col",
+										className: "text-right",
+										children: STRINGS.usage.eventCount
+									})
+								] })
+							}), /* @__PURE__ */ jsx("tbody", { children: meterBreakdown.data.groups.map((g) => /* @__PURE__ */ jsxs("tr", {
+								className: "border-t border-zinc-200",
+								children: [
+									/* @__PURE__ */ jsx("td", {
+										className: "py-1 font-medium",
+										children: g.key
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "text-right",
+										children: g.quantityDecimal
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "text-right",
+										children: g.eventCount
+									})
+								]
+							}, g.key)) })]
+						})
+					]
+				})
+			] }),
 			/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.submitUsageTitle }), /* @__PURE__ */ jsxs("form", {
 				className: "grid grid-cols-1 gap-3 sm:grid-cols-4",
 				onSubmit: (e) => void handleSubmitMeter(e),
@@ -7670,6 +8279,9 @@ function MeterRateCardsPanel({ meterId }) {
 	const [pricingModel, setPricingModel] = useState(PricingModelENUM.PER_UNIT);
 	const [unitPriceMicroCents, setUnitPriceMicroCents] = useState("100000000");
 	const [packageSizeMicro, setPackageSizeMicro] = useState("");
+	const [includedQuantity, setIncludedQuantity] = useState("");
+	const [minimumChargeCents, setMinimumChargeCents] = useState("");
+	const [maximumChargeCents, setMaximumChargeCents] = useState("");
 	const [tierRows, setTierRows] = useState([{
 		upToUnits: "",
 		unitPriceMicroCents: "100000000",
@@ -7694,6 +8306,9 @@ function MeterRateCardsPanel({ meterId }) {
 				pricingModel,
 				unitPriceMicroCents: unitPriceMicroCents.trim() || "0",
 				packageSizeMicro: packageSizeMicro.trim() || null,
+				...includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {},
+				minimumChargeCents: minimumChargeCents.trim() || null,
+				maximumChargeCents: maximumChargeCents.trim() || null,
 				tiers
 			});
 		} catch (err) {
@@ -7758,6 +8373,33 @@ function MeterRateCardsPanel({ meterId }) {
 						onChange: (e) => setPackageSizeMicro(e.target.value)
 					})]
 				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.includedQuantity, /* @__PURE__ */ jsx("input", {
+						placeholder: "0",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: includedQuantity,
+						onChange: (e) => setIncludedQuantity(e.target.value)
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.minChargeCents, /* @__PURE__ */ jsx("input", {
+						placeholder: "None",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: minimumChargeCents,
+						onChange: (e) => setMinimumChargeCents(e.target.value)
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.meters.maxChargeCents, /* @__PURE__ */ jsx("input", {
+						placeholder: "None",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: maximumChargeCents,
+						onChange: (e) => setMaximumChargeCents(e.target.value)
+					})]
+				}),
 				(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && /* @__PURE__ */ jsx(TierBracketsEditor, {
 					rows: tierRows,
 					onChange: setTierRows
@@ -7792,7 +8434,8 @@ function MeterRateCardsPanel({ meterId }) {
 				children: [
 					simulate.data.quantityDecimal,
 					" → ",
-					simulate.data.totalUsd
+					simulate.data.totalUsd,
+					simulate.data.includedQuantityDecimal && simulate.data.includedQuantityDecimal !== "0" ? ` (incl. ${simulate.data.includedQuantityDecimal}, billable ${simulate.data.billableQuantityDecimal})` : ""
 				]
 			})]
 		}),
@@ -7814,6 +8457,10 @@ function MeterRateCardsPanel({ meterId }) {
 					}),
 					/* @__PURE__ */ jsx("th", {
 						scope: "col",
+						children: "Terms"
+					}),
+					/* @__PURE__ */ jsx("th", {
+						scope: "col",
 						children: STRINGS.fields.status
 					}),
 					/* @__PURE__ */ jsx("th", {
@@ -7830,6 +8477,14 @@ function MeterRateCardsPanel({ meterId }) {
 						children: c.version
 					}),
 					/* @__PURE__ */ jsx("td", { children: c.pricingModel }),
+					/* @__PURE__ */ jsx("td", {
+						className: "text-xs text-zinc-600",
+						children: [
+							c.includedQuantityDecimal && c.includedQuantityDecimal !== "0" ? `incl ${c.includedQuantityDecimal}` : null,
+							c.minimumChargeCents ? `min ${c.minimumChargeCents}¢` : null,
+							c.maximumChargeCents ? `max ${c.maximumChargeCents}¢` : null
+						].filter(Boolean).join(" · ") || "—"
+					}),
 					/* @__PURE__ */ jsx("td", { children: c.status }),
 					/* @__PURE__ */ jsx("td", {
 						className: "py-1 text-right",
@@ -8016,6 +8671,706 @@ function MetersTab() {
 				}, m.id)) })]
 			})
 		] }), selectedMeterId && /* @__PURE__ */ jsx(MeterRateCardsPanel, { meterId: selectedMeterId })]
+	});
+}
+// src/components/admin/AdminConsole/PlansTab/index.tsx
+function parseEntitlementRows(rows) {
+	const out = {};
+	for (const r of rows) {
+		const key = r.key.trim();
+		if (!key) continue;
+		if (r.kind === "boolean") out[key] = r.value === "true";
+		else if (r.kind === "number") {
+			const n = Number(r.value);
+			if (Number.isFinite(n)) out[key] = n;
+		} else out[key] = r.value;
+	}
+	return out;
+}
+function entitlementsToRows(map) {
+	return Object.entries(map).map(([key, val]) => ({
+		key,
+		kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
+		value: String(val)
+	}));
+}
+function PlansTab() {
+	const plans = usePlans();
+	const meters = useMeters();
+	const createPlan = useCreatePlan();
+	const updatePlan = useUpdatePlan();
+	const deletePlan = useDeletePlan();
+	const [editingId, setEditingId] = useState(null);
+	const [slug, setSlug] = useState("");
+	const [name, setName] = useState("");
+	const [description, setDescription] = useState("");
+	const [includeCreditDefaults, setIncludeCreditDefaults] = useState(false);
+	const [billingMode, setBillingMode] = useState(BillingModeENUM.PREPAID);
+	const [billingPeriod, setBillingPeriod] = useState(CreditBillingPeriodENUM.MONTHLY);
+	const [allotmentCredits, setAllotmentCredits] = useState("5000");
+	const [overageCapCredits, setOverageCapCredits] = useState("");
+	const [rolloverPercent, setRolloverPercent] = useState("0");
+	const [thresholdPercentsRaw, setThresholdPercentsRaw] = useState("80,95");
+	const [feeDefaults, setFeeDefaults] = useState([]);
+	const [capDefaults, setCapDefaults] = useState([]);
+	const [entitlementRows, setEntitlementRows] = useState([]);
+	const [error, setError] = useState(null);
+	const meterOptions = meters.data?.items ?? [];
+	function resetForm() {
+		setEditingId(null);
+		setSlug("");
+		setName("");
+		setDescription("");
+		setIncludeCreditDefaults(false);
+		setBillingMode(BillingModeENUM.PREPAID);
+		setBillingPeriod(CreditBillingPeriodENUM.MONTHLY);
+		setAllotmentCredits("5000");
+		setOverageCapCredits("");
+		setRolloverPercent("0");
+		setThresholdPercentsRaw("80,95");
+		setFeeDefaults([]);
+		setCapDefaults([]);
+		setEntitlementRows([]);
+		setError(null);
+	}
+	function startEdit(plan) {
+		setEditingId(plan.id);
+		setSlug(plan.slug);
+		setName(plan.name);
+		setDescription(plan.description ?? "");
+		if (plan.creditPolicyDefaults) {
+			setIncludeCreditDefaults(true);
+			setBillingMode(plan.creditPolicyDefaults.billingMode ?? BillingModeENUM.PREPAID);
+			setBillingPeriod(plan.creditPolicyDefaults.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY);
+			setAllotmentCredits(plan.creditPolicyDefaults.allotmentCredits ?? "0");
+			setOverageCapCredits(plan.creditPolicyDefaults.overageCapCredits ?? "");
+			setRolloverPercent(String(plan.creditPolicyDefaults.rolloverPercent ?? 0));
+			setThresholdPercentsRaw((plan.creditPolicyDefaults.thresholdPercents ?? [80, 95]).join(","));
+		} else setIncludeCreditDefaults(false);
+		setFeeDefaults(plan.feeDefaults ?? []);
+		setCapDefaults(plan.meterCapDefaults ?? []);
+		setEntitlementRows(entitlementsToRows(plan.entitlements ?? {}));
+		setError(null);
+	}
+	async function handleSubmit(e) {
+		e.preventDefault();
+		setError(null);
+		const parsedThresholds = thresholdPercentsRaw.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
+		const creditPolicyDefaults = includeCreditDefaults ? {
+			billingMode,
+			billingPeriod,
+			allotmentCredits: allotmentCredits.trim() || "0",
+			overageCapCredits: overageCapCredits.trim() ? overageCapCredits.trim() : null,
+			rolloverPercent: Number(rolloverPercent) || 0,
+			thresholdPercents: parsedThresholds
+		} : null;
+		const cleanFees = feeDefaults.filter((f) => f.sku.trim() && f.name.trim());
+		const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
+		const entitlements = parseEntitlementRows(entitlementRows);
+		try {
+			if (editingId) await updatePlan.mutateAsync({
+				id: editingId,
+				body: {
+					name: name.trim(),
+					description: description.trim() || null,
+					creditPolicyDefaults,
+					feeDefaults: cleanFees,
+					meterCapDefaults: cleanCaps,
+					entitlements
+				}
+			});
+			else await createPlan.mutateAsync({
+				slug: slug.trim(),
+				name: name.trim(),
+				description: description.trim() || null,
+				creditPolicyDefaults,
+				feeDefaults: cleanFees,
+				meterCapDefaults: cleanCaps,
+				entitlements
+			});
+			resetForm();
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleDelete(id) {
+		setError(null);
+		try {
+			await deletePlan.mutateAsync(id);
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	const rows = plans.data?.items ?? [];
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: editingId ? STRINGS.plans.editPlan : STRINGS.plans.createPlan }), /* @__PURE__ */ jsxs("form", {
+			className: "space-y-4",
+			onSubmit: (e) => void handleSubmit(e),
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+								required: true,
+								disabled: Boolean(editingId),
+								placeholder: "pro",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
+								value: slug,
+								onChange: (e) => setSlug(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+								required: true,
+								placeholder: "Pro Plan",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: name,
+								onChange: (e) => setName(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+								placeholder: "Optional description",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: description,
+								onChange: (e) => setDescription(e.target.value)
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "rounded-md border border-zinc-200 p-3 space-y-3",
+					children: [/* @__PURE__ */ jsxs("label", {
+						className: "flex items-center gap-2 text-sm font-medium",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "checkbox",
+							checked: includeCreditDefaults,
+							onChange: (e) => setIncludeCreditDefaults(e.target.checked)
+						}), STRINGS.plans.creditDefaultsTitle]
+					}), includeCreditDefaults && /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-2 gap-3 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.billingMode, /* @__PURE__ */ jsxs("select", {
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: billingMode,
+									onChange: (e) => setBillingMode(e.target.value),
+									children: [/* @__PURE__ */ jsx("option", {
+										value: BillingModeENUM.PREPAID,
+										children: "PREPAID"
+									}), /* @__PURE__ */ jsx("option", {
+										value: BillingModeENUM.POSTPAID,
+										children: "POSTPAID"
+									})]
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.billingPeriod, /* @__PURE__ */ jsxs("select", {
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: billingPeriod,
+									onChange: (e) => setBillingPeriod(e.target.value),
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: CreditBillingPeriodENUM.MONTHLY,
+											children: "MONTHLY"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: CreditBillingPeriodENUM.QUARTERLY,
+											children: "QUARTERLY"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: CreditBillingPeriodENUM.ANNUALLY,
+											children: "ANNUALLY"
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.allotment, /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: allotmentCredits,
+									onChange: (e) => setAllotmentCredits(e.target.value)
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.overageCap, /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: overageCapCredits,
+									onChange: (e) => setOverageCapCredits(e.target.value)
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.rolloverPercent, /* @__PURE__ */ jsx("input", {
+									type: "number",
+									min: 0,
+									max: 100,
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: rolloverPercent,
+									onChange: (e) => setRolloverPercent(e.target.value)
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.thresholdPercents, /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: thresholdPercentsRaw,
+									onChange: (e) => setThresholdPercentsRaw(e.target.value)
+								})]
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "rounded-md border border-zinc-200 p-3 space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "text-sm font-medium",
+							children: STRINGS.plans.feeDefaultsTitle
+						}), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => setFeeDefaults((prev) => [...prev, {
+								kind: ChargeKindENUM.BASE_FEE,
+								cadence: ChargeCadenceENUM.MONTHLY,
+								sku: "",
+								name: "",
+								amountCents: "0"
+							}]),
+							children: STRINGS.plans.addFeeDefault
+						})]
+					}), feeDefaults.map((f, idx) => /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-2 gap-2 sm:grid-cols-6 items-end",
+						children: [
+							/* @__PURE__ */ jsxs("select", {
+								"aria-label": `Fee kind ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: f.kind,
+								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									kind: e.target.value
+								} : row)),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: ChargeKindENUM.BASE_FEE,
+									children: "BASE_FEE"
+								}), /* @__PURE__ */ jsx("option", {
+									value: ChargeKindENUM.FLAT_FEE,
+									children: "FLAT_FEE"
+								})]
+							}),
+							/* @__PURE__ */ jsxs("select", {
+								"aria-label": `Fee cadence ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: f.cadence,
+								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									cadence: e.target.value
+								} : row)),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: ChargeCadenceENUM.MONTHLY,
+										children: "MONTHLY"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: ChargeCadenceENUM.QUARTERLY,
+										children: "QUARTERLY"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: ChargeCadenceENUM.ANNUALLY,
+										children: "ANNUALLY"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: ChargeCadenceENUM.ONE_TIME,
+										children: "ONE_TIME"
+									})
+								]
+							}),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Fee SKU ${idx + 1}`,
+								placeholder: "SKU",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: f.sku,
+								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									sku: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Fee name ${idx + 1}`,
+								placeholder: "Name",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: f.name,
+								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									name: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Fee cents ${idx + 1}`,
+								placeholder: "Cents",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: f.amountCents,
+								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									amountCents: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => setFeeDefaults((prev) => prev.filter((_, i) => i !== idx)),
+								children: STRINGS.targets.remove
+							})
+						]
+					}, idx))]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "rounded-md border border-zinc-200 p-3 space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "text-sm font-medium",
+							children: STRINGS.plans.capDefaultsTitle
+						}), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => setCapDefaults((prev) => [...prev, {
+								meterSlug: meterOptions[0]?.slug ?? "",
+								window: MeterCapWindowENUM.MONTH,
+								softCap: "",
+								hardCap: "",
+								enforceHardCap: false
+							}]),
+							children: STRINGS.plans.addCapDefault
+						})]
+					}), capDefaults.map((c, idx) => /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-2 gap-2 sm:grid-cols-6 items-center",
+						children: [
+							meterOptions.length > 0 ? /* @__PURE__ */ jsxs("select", {
+								"aria-label": `Cap meter ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: c.meterSlug,
+								onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									meterSlug: e.target.value
+								} : row)),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "",
+									children: "Select meter…"
+								}), meterOptions.map((m) => /* @__PURE__ */ jsx("option", {
+									value: m.slug,
+									children: m.slug
+								}, m.id))]
+							}) : /* @__PURE__ */ jsx("input", {
+								"aria-label": `Cap meter ${idx + 1}`,
+								placeholder: "meter-slug",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: c.meterSlug,
+								onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									meterSlug: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsxs("select", {
+								"aria-label": `Cap window ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: c.window,
+								onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									window: e.target.value
+								} : row)),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: MeterCapWindowENUM.DAY,
+										children: "DAY"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: MeterCapWindowENUM.WEEK,
+										children: "WEEK"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: MeterCapWindowENUM.MONTH,
+										children: "MONTH"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: MeterCapWindowENUM.PERIOD,
+										children: "PERIOD"
+									})
+								]
+							}),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Cap soft ${idx + 1}`,
+								placeholder: "Soft cap",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: c.softCap ?? "",
+								onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									softCap: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Cap hard ${idx + 1}`,
+								placeholder: "Hard cap",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: c.hardCap ?? "",
+								onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									hardCap: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "flex items-center gap-1 text-xs",
+								children: [/* @__PURE__ */ jsx("input", {
+									type: "checkbox",
+									checked: Boolean(c.enforceHardCap),
+									onChange: (e) => setCapDefaults((prev) => prev.map((row, i) => i === idx ? {
+										...row,
+										enforceHardCap: e.target.checked
+									} : row))
+								}), "429"]
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => setCapDefaults((prev) => prev.filter((_, i) => i !== idx)),
+								children: STRINGS.targets.remove
+							})
+						]
+					}, idx))]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "rounded-md border border-zinc-200 p-3 space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "text-sm font-medium",
+							children: STRINGS.plans.entitlementsTitle
+						}), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => setEntitlementRows((prev) => [...prev, {
+								key: "",
+								kind: "boolean",
+								value: "true"
+							}]),
+							children: STRINGS.plans.addEntitlement
+						})]
+					}), entitlementRows.map((ent, idx) => /* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-2 sm:grid-cols-4 items-center",
+						children: [
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": `Entitlement key ${idx + 1}`,
+								placeholder: "sso",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: ent.key,
+								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									key: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsxs("select", {
+								"aria-label": `Entitlement type ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: ent.kind,
+								onChange: (e) => {
+									const kind = e.target.value;
+									setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
+										...row,
+										kind,
+										value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
+									} : row));
+								},
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: "boolean",
+										children: "boolean"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "number",
+										children: "number"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: "string",
+										children: "string"
+									})
+								]
+							}),
+							ent.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
+								"aria-label": `Entitlement value ${idx + 1}`,
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: ent.value,
+								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									value: e.target.value
+								} : row)),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "true",
+									children: "true"
+								}), /* @__PURE__ */ jsx("option", {
+									value: "false",
+									children: "false"
+								})]
+							}) : /* @__PURE__ */ jsx("input", {
+								"aria-label": `Entitlement value ${idx + 1}`,
+								type: ent.kind === "number" ? "number" : "text",
+								placeholder: "Value",
+								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								value: ent.value,
+								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
+									...row,
+									value: e.target.value
+								} : row))
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => setEntitlementRows((prev) => prev.filter((_, i) => i !== idx)),
+								children: STRINGS.targets.remove
+							})
+						]
+					}, idx))]
+				}),
+				error && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "text-sm text-red-700",
+					children: error
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex gap-2",
+					children: [/* @__PURE__ */ jsx(Button, {
+						type: "submit",
+						disabled: createPlan.isPending || updatePlan.isPending,
+						children: editingId ? STRINGS.targets.saveChanges : STRINGS.plans.createPlan
+					}), editingId && /* @__PURE__ */ jsx(Button, {
+						type: "button",
+						variant: "secondary",
+						onClick: resetForm,
+						children: STRINGS.targets.cancelEdit
+					})]
+				})
+			]
+		})] }), /* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.plans.title }),
+			plans.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.loading
+			}),
+			plans.isError && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "text-sm text-red-700",
+				children: STRINGS.state.networkError
+			}),
+			!plans.isPending && !plans.isError && rows.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.empty
+			}),
+			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.slug
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.name
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Credits"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Fees"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Caps"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Flags"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.status
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((p) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 font-mono text-xs",
+							children: p.slug
+						}),
+						/* @__PURE__ */ jsx("td", { children: p.name }),
+						/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ?? "—" }),
+						/* @__PURE__ */ jsx("td", { children: p.feeDefaults.length }),
+						/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
+						/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
+						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+							className: `rounded-full px-2 py-0.5 text-xs font-medium ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+							children: p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+						}) }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 text-right",
+							children: /* @__PURE__ */ jsxs("div", {
+								className: "inline-flex gap-1",
+								children: [
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => startEdit(p),
+										children: STRINGS.targets.editTarget
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void updatePlan.mutateAsync({
+											id: p.id,
+											body: { isActive: !p.isActive }
+										}),
+										children: p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void handleDelete(p.id),
+										children: STRINGS.cta.delete
+									})
+								]
+							})
+						})
+					]
+				}, p.id)) })]
+			})
+		] })]
 	});
 }
 // src/components/admin/AdminConsole/CreditPricingTab/index.tsx
@@ -9828,6 +11183,20 @@ function BillingExportRow({ row }) {
 function SystemTab() {
 	const { http, routes } = useTokenSvc();
 	const envUrl = routes.adminSystemEnv();
+	const defaultRange = useMemo(() => {
+		const { start, end } = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}, []);
+	const [from, setFrom] = useState(defaultRange.from);
+	const [to, setTo] = useState(defaultRange.to);
+	const crossOrg = useCrossOrgRatingSummary({
+		from,
+		to,
+		onlyActive: true
+	});
 	const adminKeys = useQuery({
 		queryKey: cacheKeys.admin.system.adminKeys,
 		queryFn: async () => (await http.get(routes.adminSystemAdminKeys())).data
@@ -9839,74 +11208,195 @@ function SystemTab() {
 	});
 	return /* @__PURE__ */ jsxs("div", {
 		className: "space-y-4",
-		children: [envUrl !== null && /* @__PURE__ */ jsxs(Card, { children: [
-			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.system.envTitle }),
-			envInfo.isPending && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-zinc-500",
-				children: STRINGS.state.loading
-			}),
-			envInfo.isError && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-red-700",
-				role: "alert",
-				children: STRINGS.state.networkError
-			}),
-			!envInfo.isError && envInfo.data && /* @__PURE__ */ jsxs("dl", {
-				className: "grid grid-cols-2 gap-2 text-sm",
-				children: [
-					/* @__PURE__ */ jsx("dt", {
-						className: "text-zinc-500",
-						children: STRINGS.system.tokenSvcBaseUrl
-					}),
-					/* @__PURE__ */ jsx("dd", { children: envInfo.data.baseUrl }),
-					/* @__PURE__ */ jsx("dt", {
-						className: "text-zinc-500",
-						children: STRINGS.system.timeout
-					}),
-					/* @__PURE__ */ jsxs("dd", { children: [envInfo.data.timeoutMs, STRINGS.system.msUnit] })
-				]
-			})
-		] }), /* @__PURE__ */ jsxs(Card, { children: [
-			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.system.adminKeysTitle }),
-			adminKeys.isPending && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-zinc-500",
-				children: STRINGS.state.loading
-			}),
-			adminKeys.isError && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-red-700",
-				role: "alert",
-				children: STRINGS.state.networkError
-			}),
-			!adminKeys.isError && adminKeys.data && adminKeys.data.items.length === 0 && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-zinc-500",
-				children: STRINGS.state.empty
-			}),
-			!adminKeys.isError && adminKeys.data && adminKeys.data.items.length > 0 && /* @__PURE__ */ jsx("ul", {
-				className: "divide-y divide-zinc-200",
-				children: adminKeys.data.items.map((k) => /* @__PURE__ */ jsxs("li", {
-					className: "py-2 text-sm",
+		children: [
+			envUrl !== null && /* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.system.envTitle }),
+				envInfo.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				envInfo.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!envInfo.isError && envInfo.data && /* @__PURE__ */ jsxs("dl", {
+					className: "grid grid-cols-2 gap-2 text-sm",
 					children: [
-						/* @__PURE__ */ jsx("code", {
-							className: "text-xs",
-							children: k.keyPrefix
+						/* @__PURE__ */ jsx("dt", {
+							className: "text-zinc-500",
+							children: STRINGS.system.tokenSvcBaseUrl
 						}),
-						" · ",
-						k.name,
-						k.lastUsedAt && /* @__PURE__ */ jsxs("span", {
-							className: "ml-2 text-xs text-zinc-500",
-							children: [
-								STRINGS.system.lastUsed,
-								" ",
-								k.lastUsedAt
-							]
+						/* @__PURE__ */ jsx("dd", { children: envInfo.data.baseUrl }),
+						/* @__PURE__ */ jsx("dt", {
+							className: "text-zinc-500",
+							children: STRINGS.system.timeout
 						}),
-						k.revokedAt && /* @__PURE__ */ jsx("span", {
-							className: "ml-2 text-xs text-zinc-500",
-							children: STRINGS.system.revoked
-						})
+						/* @__PURE__ */ jsxs("dd", { children: [envInfo.data.timeoutMs, STRINGS.system.msUnit] })
 					]
-				}, k.id))
-			})
-		] })]
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.system.adminKeysTitle }),
+				adminKeys.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				adminKeys.isError && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-red-700",
+					role: "alert",
+					children: STRINGS.state.networkError
+				}),
+				!adminKeys.isError && adminKeys.data && adminKeys.data.items.length === 0 && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.empty
+				}),
+				!adminKeys.isError && adminKeys.data && adminKeys.data.items.length > 0 && /* @__PURE__ */ jsx("ul", {
+					className: "divide-y divide-zinc-200",
+					children: adminKeys.data.items.map((k) => /* @__PURE__ */ jsxs("li", {
+						className: "py-2 text-sm",
+						children: [
+							/* @__PURE__ */ jsx("code", {
+								className: "text-xs",
+								children: k.keyPrefix
+							}),
+							" · ",
+							k.name,
+							k.lastUsedAt && /* @__PURE__ */ jsxs("span", {
+								className: "ml-2 text-xs text-zinc-500",
+								children: [
+									STRINGS.system.lastUsed,
+									" ",
+									k.lastUsedAt
+								]
+							}),
+							k.revokedAt && /* @__PURE__ */ jsx("span", {
+								className: "ml-2 text-xs text-zinc-500",
+								children: STRINGS.system.revoked
+							})
+						]
+					}, k.id))
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.system.crossOrgRatingTitle }), /* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center gap-2 text-xs",
+						children: [/* @__PURE__ */ jsxs("label", { children: [STRINGS.fields.from, /* @__PURE__ */ jsx("input", {
+							"aria-label": "Cross-org from",
+							className: "ml-1 box-border h-8 rounded-md border border-zinc-300 px-2",
+							value: from,
+							onChange: (e) => setFrom(e.target.value)
+						})] }), /* @__PURE__ */ jsxs("label", { children: [STRINGS.fields.to, /* @__PURE__ */ jsx("input", {
+							"aria-label": "Cross-org to",
+							className: "ml-1 box-border h-8 rounded-md border border-zinc-300 px-2",
+							value: to,
+							onChange: (e) => setTo(e.target.value)
+						})] })]
+					})]
+				}),
+				crossOrg.isPending && /* @__PURE__ */ jsx("p", {
+					className: "text-sm text-zinc-500",
+					children: STRINGS.state.loading
+				}),
+				crossOrg.isError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "text-sm text-red-700",
+					children: STRINGS.state.networkError
+				}),
+				!crossOrg.isPending && !crossOrg.isError && crossOrg.data && /* @__PURE__ */ jsxs("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap gap-4 text-xs text-zinc-600",
+						children: [
+							/* @__PURE__ */ jsxs("span", { children: [
+								STRINGS.fields.total,
+								": ",
+								/* @__PURE__ */ jsx("strong", {
+									className: "text-zinc-900",
+									children: crossOrg.data.totalUsd
+								})
+							] }),
+							/* @__PURE__ */ jsxs("span", { children: ["Orgs: ", crossOrg.data.orgCount] }),
+							/* @__PURE__ */ jsxs("span", { children: [
+								"LLM: ",
+								crossOrg.data.llmTotalCents,
+								"¢"
+							] }),
+							/* @__PURE__ */ jsxs("span", { children: [
+								"Meters: ",
+								crossOrg.data.meterTotalCents,
+								"¢"
+							] }),
+							/* @__PURE__ */ jsxs("span", { children: [
+								"Fees: ",
+								crossOrg.data.feeTotalCents,
+								"¢"
+							] })
+						]
+					}), crossOrg.data.orgs.length === 0 ? /* @__PURE__ */ jsx("p", {
+						className: "text-sm text-zinc-500",
+						children: "No organizations in this period."
+					}) : /* @__PURE__ */ jsxs("table", {
+						className: "w-full text-sm",
+						children: [/* @__PURE__ */ jsx("thead", {
+							className: "text-left text-xs uppercase text-zinc-500",
+							children: /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: STRINGS.fields.org
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: "LLM (¢)"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: "Meters (¢)"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: "Fees (¢)"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.fields.total
+								})
+							] })
+						}), /* @__PURE__ */ jsx("tbody", { children: crossOrg.data.orgs.map((row) => /* @__PURE__ */ jsxs("tr", {
+							className: "border-t border-zinc-200",
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1 font-medium",
+									children: row.orgName
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: row.llmTotalCents
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: row.meterTotalCents
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: row.feeTotalCents
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right font-medium",
+									children: row.totalUsd
+								})
+							]
+						}, row.orgId)) })]
+					})]
+				})
+			] })
+		]
 	});
 }
 // src/components/admin/AdminConsole/index.tsx
@@ -9924,6 +11414,10 @@ function AdminConsole({ basePath, className }) {
 		{
 			id: "meters",
 			label: STRINGS.nav.meters
+		},
+		{
+			id: "plans",
+			label: STRINGS.nav.plans
 		},
 		{
 			id: "credit-pricing",
@@ -9975,6 +11469,10 @@ function AdminConsole({ basePath, className }) {
 					element: /* @__PURE__ */ jsx(MetersTab, {})
 				}),
 				/* @__PURE__ */ jsx(Route, {
+					path: "plans",
+					element: /* @__PURE__ */ jsx(PlansTab, {})
+				}),
+				/* @__PURE__ */ jsx(Route, {
 					path: "credit-pricing",
 					element: /* @__PURE__ */ jsx(CreditPricingTab, {})
 				}),
@@ -9994,8 +11492,5639 @@ function AdminConsole({ basePath, className }) {
 		})
 	});
 }
+// node_modules/@ai-sdk/provider/dist/index.js
+/**
+* Symbol used for identifying AI SDK Error instances.
+* Enables checking if an error is an instance of AISDKError across package versions.
+*/
+var marker$18 = "vercel.ai.error";
+var symbol$18 = Symbol.for(marker$18);
+/**
+* Custom error class for AI SDK related errors.
+* @extends Error
+*/
+var AISDKError = class AISDKError extends Error {
+	/**
+	* Creates an AI SDK Error.
+	*
+	* @param {Object} params - The parameters for creating the error.
+	* @param {string} params.name - The name of the error.
+	* @param {string} params.message - The error message.
+	* @param {unknown} [params.cause] - The underlying cause of the error.
+	*/
+	constructor({ name, message, cause }) {
+		super(message);
+		this[symbol$18] = true;
+		this.name = name;
+		this.cause = cause;
+	}
+	/**
+	* Checks if the given error is an AI SDK Error.
+	* @param {unknown} error - The error to check.
+	* @returns {boolean} True if the error is an AI SDK Error, false otherwise.
+	*/
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$18);
+	}
+	static hasMarker(error, marker) {
+		const markerSymbol = Symbol.for(marker);
+		return error != null && typeof error === "object" && markerSymbol in error && typeof error[markerSymbol] === "boolean" && error[markerSymbol] === true;
+	}
+};
+var name$16 = "AI_APICallError";
+var marker$16 = `vercel.ai.error.${name$16}`;
+var symbol$16 = Symbol.for(marker$16);
+var APICallError = class extends AISDKError {
+	constructor({ message, url, requestBodyValues, statusCode, responseHeaders, responseBody, cause, isRetryable = statusCode != null && (statusCode === 408 || statusCode === 409 || statusCode === 429 || statusCode >= 500), data }) {
+		super({
+			name: name$16,
+			message,
+			cause
+		});
+		this[symbol$16] = true;
+		this.url = url;
+		this.requestBodyValues = requestBodyValues;
+		this.statusCode = statusCode;
+		this.responseHeaders = responseHeaders;
+		this.responseBody = responseBody;
+		this.isRetryable = isRetryable;
+		this.data = data;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$16);
+	}
+};
+var name$15 = "AI_EmptyResponseBodyError";
+var marker$15 = `vercel.ai.error.${name$15}`;
+var symbol$15 = Symbol.for(marker$15);
+var EmptyResponseBodyError = class extends AISDKError {
+	constructor({ message = "Empty response body" } = {}) {
+		super({
+			name: name$15,
+			message
+		});
+		this[symbol$15] = true;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$15);
+	}
+};
+function getErrorMessage(error) {
+	if (error == null) return "unknown error";
+	if (typeof error === "string") return error;
+	if (error instanceof Error) return error.toString();
+	return JSON.stringify(error);
+}
+var name$11 = "AI_InvalidArgumentError";
+var marker$11 = `vercel.ai.error.${name$11}`;
+var symbol$11 = Symbol.for(marker$11);
+/**
+* A function argument is invalid.
+*/
+var InvalidArgumentError$1 = class extends AISDKError {
+	constructor({ message, cause, argument }) {
+		super({
+			name: name$11,
+			message,
+			cause
+		});
+		this[symbol$11] = true;
+		this.argument = argument;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$11);
+	}
+};
+var name$8 = "AI_JSONParseError";
+var marker$8 = `vercel.ai.error.${name$8}`;
+var symbol$8 = Symbol.for(marker$8);
+var JSONParseError = class extends AISDKError {
+	constructor({ text, cause }) {
+		super({
+			name: name$8,
+			message: `JSON parsing failed: Text: ${text}.\nError message: ${getErrorMessage(cause)}`,
+			cause
+		});
+		this[symbol$8] = true;
+		this.text = text;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$8);
+	}
+};
+var name$1$1 = "AI_TypeValidationError";
+var marker$1$1 = `vercel.ai.error.${name$1$1}`;
+var symbol$1$1 = Symbol.for(marker$1$1);
+var TypeValidationError = class TypeValidationError extends AISDKError {
+	constructor({ value, cause, context }) {
+		let contextPrefix = "Type validation failed";
+		if (context?.field) contextPrefix += ` for ${context.field}`;
+		if (context?.entityName || context?.entityId) {
+			contextPrefix += " (";
+			const parts = [];
+			if (context.entityName) parts.push(context.entityName);
+			if (context.entityId) parts.push(`id: "${context.entityId}"`);
+			contextPrefix += parts.join(", ");
+			contextPrefix += ")";
+		}
+		super({
+			name: name$1$1,
+			message: `${contextPrefix}: Value: ${JSON.stringify(value)}.\nError message: ${getErrorMessage(cause)}`,
+			cause
+		});
+		this[symbol$1$1] = true;
+		this.value = value;
+		this.context = context;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$1$1);
+	}
+	/**
+	* Wraps an error into a TypeValidationError.
+	* If the cause is already a TypeValidationError with the same value and context, it returns the cause.
+	* Otherwise, it creates a new TypeValidationError.
+	*
+	* @param {Object} params - The parameters for wrapping the error.
+	* @param {unknown} params.value - The value that failed validation.
+	* @param {unknown} params.cause - The original error or cause of the validation failure.
+	* @param {TypeValidationContext} params.context - Optional context about what is being validated.
+	* @returns {TypeValidationError} A TypeValidationError instance.
+	*/
+	static wrap({ value, cause, context }) {
+		if (TypeValidationError.isInstance(cause) && cause.value === value && cause.context?.field === context?.field && cause.context?.entityName === context?.entityName && cause.context?.entityId === context?.entityId) return cause;
+		return new TypeValidationError({
+			value,
+			cause,
+			context
+		});
+	}
+};
+var name = "AI_UnsupportedFunctionalityError";
+var marker = `vercel.ai.error.${name}`;
+var symbol = Symbol.for(marker);
+var UnsupportedFunctionalityError = class extends AISDKError {
+	constructor({ functionality, message = `'${functionality}' functionality not supported.` }) {
+		super({
+			name,
+			message
+		});
+		this[symbol] = true;
+		this.functionality = functionality;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker);
+	}
+};
+new TextDecoder();
+var { btoa: btoa$1, atob: atob$2 } = globalThis;
+Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag).get;
+Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "byteLength").get;
+/**
+* Normalizes different header inputs into a plain record with lower-case keys.
+* Entries with `undefined` or `null` values are removed.
+*
+* @param headers - Input headers (`Headers`, tuples array, plain record) to normalize.
+* @returns A record containing the normalized header entries.
+*/
+function normalizeHeaders(headers) {
+	if (headers == null) return {};
+	const normalized = {};
+	if (headers instanceof Headers) headers.forEach((value, key) => {
+		normalized[key.toLowerCase()] = value;
+	});
+	else {
+		if (!Array.isArray(headers)) headers = Object.entries(headers);
+		for (const [key, value] of headers) if (value != null) normalized[key.toLowerCase()] = value;
+	}
+	return normalized;
+}
+/**
+* Creates an ID generator.
+* The total length of the ID is the sum of the prefix, separator, and random part length.
+* Not cryptographically secure.
+*
+* @param alphabet - The alphabet to use for the ID. Default: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.
+* @param prefix - The prefix of the ID to generate. Optional.
+* @param separator - The separator between the prefix and the random part of the ID. Default: '-'.
+* @param size - The size of the random part of the ID to generate. Default: 16.
+*/
+var createIdGenerator = ({ prefix, size = 16, alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", separator = "-" } = {}) => {
+	const generator = () => {
+		const alphabetLength = alphabet.length;
+		const chars = new Array(size);
+		for (let i = 0; i < size; i++) chars[i] = alphabet[Math.random() * alphabetLength | 0];
+		return chars.join("");
+	};
+	if (prefix == null) return generator;
+	if (alphabet.includes(separator)) throw new InvalidArgumentError$1({
+		argument: "separator",
+		message: `The separator "${separator}" must not be part of the alphabet "${alphabet}".`
+	});
+	return () => `${prefix}${separator}${generator()}`;
+};
+var defaultIdGenerator;
+/**
+* Generates a 16-character random string to use for IDs.
+* Not cryptographically secure.
+*/
+var generateId = () => {
+	defaultIdGenerator ??= createIdGenerator();
+	return defaultIdGenerator();
+};
+var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
+var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
+function _parse$1(text) {
+	const obj = JSON.parse(text);
+	if (obj === null || typeof obj !== "object") return obj;
+	if (suspectProtoRx.test(text) === false && suspectConstructorRx.test(text) === false) return obj;
+	return filter(obj);
+}
+function filter(obj) {
+	let next = [obj];
+	while (next.length) {
+		const nodes = next;
+		next = [];
+		for (const node of nodes) {
+			if (Object.prototype.hasOwnProperty.call(node, "__proto__")) throw new SyntaxError("Object contains forbidden prototype property");
+			if (Object.prototype.hasOwnProperty.call(node, "constructor") && node.constructor !== null && typeof node.constructor === "object" && Object.prototype.hasOwnProperty.call(node.constructor, "prototype")) throw new SyntaxError("Object contains forbidden prototype property");
+			for (const key in node) {
+				const value = node[key];
+				if (value && typeof value === "object") next.push(value);
+			}
+		}
+	}
+	return obj;
+}
+function secureJsonParse(text) {
+	const { stackTraceLimit } = Error;
+	try {
+		Error.stackTraceLimit = 0;
+	} catch {
+		return _parse$1(text);
+	}
+	try {
+		return _parse$1(text);
+	} finally {
+		Error.stackTraceLimit = stackTraceLimit;
+	}
+}
+/**
+* Resolves a value that could be a raw value, a Promise, a function returning a value,
+* or a function returning a Promise.
+*/
+async function resolve(value) {
+	if (typeof value === "function") value = value();
+	return value;
+}
+// node_modules/zod/v4/core/util.js
+function getEnumValues(entries) {
+	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
+	return Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+}
+function joinValues(array, separator = "|") {
+	return array.map((val) => stringifyPrimitive(val)).join(separator);
+}
+function jsonStringifyReplacer(_, value) {
+	if (typeof value === "bigint") return value.toString();
+	return value;
+}
+var Cached = class {
+	constructor(getter) {
+		this._getter = getter;
+		this._value = void 0;
+	}
+	get value() {
+		const getter = this._getter;
+		if (getter !== void 0) {
+			this._value = getter();
+			this._getter = void 0;
+		}
+		return this._value;
+	}
+};
+function cached(getter) {
+	return new Cached(getter);
+}
+function cleanRegex(source) {
+	const start = source.startsWith("^") ? 1 : 0;
+	const end = source.endsWith("$") ? source.length - 1 : source.length;
+	return source.slice(start, end);
+}
+function assignProp(target, prop, value) {
+	Object.defineProperty(target, prop, {
+		value,
+		writable: true,
+		enumerable: true,
+		configurable: true
+	});
+}
+/**
+* Whichever object a def's `shape` currently answers from: the one the caller passed until the first read, the frozen copy after it.
+*
+* Its keys and descriptors read without invoking anything, which is what lets a discriminated union check its discriminator, and the cycle walk read a shape, without resolving a getter that references the schema being constructed. A def that answers `shape` from an accessor of its own has none.
+*/
+function rawShape(def) {
+	const desc = Object.getOwnPropertyDescriptor(def, "shape");
+	return desc?.get ? desc.get.raw : desc?.value;
+}
+var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {};
+function isObject(data) {
+	return typeof data === "object" && data !== null && !Array.isArray(data);
+}
+function isPlainObject$1(o) {
+	if (isObject(o) === false) return false;
+	const ctor = o.constructor;
+	if (ctor === void 0) return true;
+	if (typeof ctor !== "function") return true;
+	const prot = ctor.prototype;
+	if (isObject(prot) === false) return false;
+	if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) return false;
+	return true;
+}
+var propertyKeyTypes = /* @__PURE__*/ new Set([
+	"string",
+	"number",
+	"symbol"
+]);
+function escapeRegex(str) {
+	return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function clone(inst, def, params) {
+	const cl = new inst._zod.constr(def ?? inst._zod.def);
+	if (!def || params?.parent) cl._zod.parent = inst;
+	return cl;
+}
+function normalizeParams(_params) {
+	const params = _params;
+	if (!params) return {};
+	if (typeof params === "string") return { error: () => params };
+	if (params?.message !== void 0) {
+		if (params?.error !== void 0) throw new Error("Cannot specify both `message` and `error` params");
+		params.error = params.message;
+	}
+	delete params.message;
+	if (typeof params.error === "string") return {
+		...params,
+		error: () => params.error
+	};
+	return params;
+}
+function stringifyPrimitive(value) {
+	if (typeof value === "bigint") return value.toString() + "n";
+	if (typeof value === "string") return `"${value}"`;
+	return `${value}`;
+}
+function optionalKeys(shape) {
+	return Object.keys(shape).filter((k) => {
+		return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
+	});
+}
+var NUMBER_FORMAT_RANGES = /*@__PURE__*/ (() => ({
+	safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+	int32: [-0x80000000, 0x7fffffff],
+	uint32: [0, 0xffffffff],
+	float32: [-34028234663852886e22, 34028234663852886e22],
+	float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+}))();
+function aborted(x, startIndex = 0) {
+	if (x.aborted === true) return true;
+	for (let i = startIndex; i < x.issues.length; i++) if (x.issues[i]?.continue !== true) return true;
+	return false;
+}
+function explicitlyAborted(x, startIndex = 0) {
+	if (x.aborted === true) return true;
+	for (let i = startIndex; i < x.issues.length; i++) if (x.issues[i]?.continue === false) return true;
+	return false;
+}
+function prefixIssues(path, issues) {
+	return issues.map((iss) => {
+		var _a;
+		(_a = iss).path ?? (_a.path = []);
+		iss.path.unshift(path);
+		return iss;
+	});
+}
+function unwrapMessage(message) {
+	return typeof message === "string" ? message : message?.message;
+}
+/** The leading size checks of `defChecks` that set an upper bound, each paired with it. */
+function sizeCaps(defChecks) {
+	const caps = [];
+	for (const ch of defChecks ?? []) {
+		const d = ch._zod.def;
+		if (!/_(length|size)$|_equals$/.test(d.check)) break;
+		const max = d.maximum ?? d.length ?? d.size;
+		if (max >= 0) caps.push([max, ch]);
+	}
+	return caps;
+}
+function attachSchema(issues, start, inst) {
+	var _a;
+	for (let i = start; i < issues.length; i++) (_a = issues[i]).schema ?? (_a.schema = inst);
+}
+function finalizeIssue(iss, ctx, config) {
+	var _a;
+	const traits = iss.inst?._zod?.traits;
+	if (traits?.has("$ZodType")) {
+		if (traits.has("$ZodCheck")) (_a = iss).schema ?? (_a.schema = iss.inst);
+		else iss.schema = iss.inst;
+	}
+	const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
+	const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config.customError?.(iss)) ?? unwrapMessage(config.localeError?.(iss)) ?? "Invalid input";
+	const full = {};
+	for (const k of Object.keys(iss)) {
+		if (k === "inst" || k === "schema" || k === "continue" || k === "input" || k === "__proto__") continue;
+		full[k] = iss[k];
+	}
+	full.path ?? (full.path = []);
+	full.message = message;
+	if (ctx?.reportInput) full.input = iss.input;
+	return full;
+}
+function parsedType(data) {
+	const t = typeof data;
+	switch (t) {
+		case "number": return Number.isNaN(data) ? "nan" : "number";
+		case "object": {
+			if (data === null) return "null";
+			if (Array.isArray(data)) return "array";
+			const obj = data;
+			if (obj && Object.getPrototypeOf(obj) !== Object.prototype && "constructor" in obj && obj.constructor) return obj.constructor.name;
+		}
+	}
+	return t;
+}
+function issue(...args) {
+	const [iss, input, inst] = args;
+	if (typeof iss === "string") return {
+		message: iss,
+		code: "custom",
+		input,
+		inst
+	};
+	return { ...iss };
+}
+/**
+* Installs a trait's members on its prototype. Each value builds that member for the instance on first read; the built value shadows the accessor as an own property, so a detached `const { parse } = schema` keeps working.
+*
+* Call this from a `proto` initializer, which runs once per prototype — never per instance.
+*/
+function members(proto, table) {
+	for (const key in table) {
+		const desc = Object.getOwnPropertyDescriptor(table, key);
+		if (desc.get) Object.defineProperty(proto, key, {
+			...desc,
+			enumerable: false
+		});
+		else defineBound(proto, key, desc.value);
+	}
+}
+/** Shadows a prototype member with an own value, so a getter that builds from the instance runs once. */
+function own(inst, key, value, enumerable = true) {
+	Object.defineProperty(inst, key, {
+		configurable: true,
+		writable: true,
+		enumerable,
+		value
+	});
+	return value;
+}
+/** Like {@link own}, for a member that was never an own data property and has to stay out of `Object.keys`. */
+function hide(inst, key, value) {
+	return own(inst, key, value, false);
+}
+function defineBound(proto, key, fn) {
+	Object.defineProperty(proto, key, {
+		configurable: true,
+		get() {
+			return this == null ? fn : own(this, key, fn.bind(this));
+		},
+		set(value) {
+			own(this, key, value);
+		}
+	});
+}
+/** Returns the prototype to install on, or `undefined` if this group is already installed on it. */
+function claim(inst, sentinel) {
+	const proto = Object.getPrototypeOf(inst);
+	return sentinel in proto ? void 0 : proto;
+}
+var installing;
+var broke = false;
+var breaker = {
+	configurable: true,
+	get() {
+		broke = true;
+	}
+};
+/**
+* Installs a lazily-derived internal on the `_zod` prototype of `inst`'s
+* constructor, computed from the internals object itself and cached there on
+* first read. One accessor per constructor rather than one per instance.
+*/
+function defineLazyInternal(inst, key, compute) {
+	const proto = Object.getPrototypeOf(inst._zod);
+	if (key in proto && installing !== inst._zod) {
+		installing = void 0;
+		return;
+	}
+	installing = inst._zod;
+	Object.defineProperty(proto, key, {
+		configurable: true,
+		get() {
+			Object.defineProperty(this, key, breaker);
+			const outer = broke;
+			broke = false;
+			try {
+				const value = compute(this);
+				if (broke) delete this[key];
+				else Object.defineProperty(this, key, {
+					configurable: true,
+					writable: true,
+					value
+				});
+				broke = broke || outer;
+				return value;
+			} catch (err) {
+				delete this[key];
+				broke = broke || outer;
+				throw err;
+			}
+		},
+		set(value) {
+			Object.defineProperty(this, key, {
+				configurable: true,
+				writable: true,
+				value
+			});
+		}
+	});
+}
+/**
+* Installs `key` on `inst`'s prototype, computed by `make` on first read and cached there as an own
+* data property. One accessor per constructor rather than one per instance, because an own accessor
+* puts every instance after the first into v8 dictionary mode. The key doubles as the sentinel.
+*/
+function installLazyProp(inst, key, make, enumerable) {
+	const proto = claim(inst, key);
+	if (!proto) return;
+	Object.defineProperty(proto, key, {
+		configurable: true,
+		get() {
+			const desc = {
+				configurable: true,
+				writable: true,
+				enumerable,
+				value: void 0
+			};
+			Object.defineProperty(this, key, desc);
+			desc.value = make(this);
+			Object.defineProperty(this, key, desc);
+			return desc.value;
+		},
+		set(value) {
+			Object.defineProperty(this, key, {
+				configurable: true,
+				writable: true,
+				enumerable,
+				value
+			});
+		}
+	});
+}
+// node_modules/zod/v4/core/core.js
+var _a;
+/** A special constant with type `never` */
+var NEVER = /*@__PURE__*/ Object.freeze({ status: "aborted" });
+var _zodDesc = {
+	value: void 0,
+	enumerable: false
+};
+var _E = "captureStackTrace" in Error ? Error : null;
+function newError(Definition) {
+	const E = _E;
+	if (E) {
+		const saved = E.stackTraceLimit;
+		if (typeof saved === "number") {
+			try {
+				E.stackTraceLimit = 0;
+			} catch {
+				_E = null;
+				return new Definition();
+			}
+			try {
+				return new Definition();
+			} finally {
+				E.stackTraceLimit = saved;
+			}
+		}
+	}
+	return new Definition();
+}
+/*@__NO_SIDE_EFFECTS__*/
+function $constructor(name, initializer, 
+/** This trait's members, installed once on every prototype that composes it. They cannot be declared in the initializer above: that runs per instance, and the prototype is shared. */
+proto, params) {
+	function Internals(def) {
+		this.def = def;
+		this.constr = _;
+		this.traits = /* @__PURE__ */ new Set();
+	}
+	Internals.prototype = {};
+	const protoMembers = proto;
+	const initialized = protoMembers && /* @__PURE__ */ new WeakSet();
+	function init(inst, def) {
+		if (!inst._zod) {
+			_zodDesc.value = new Internals(def);
+			try {
+				Object.defineProperty(inst, "_zod", _zodDesc);
+			} finally {
+				_zodDesc.value = void 0;
+			}
+		} else if (inst._zod.traits.has(name)) return;
+		inst._zod.traits.add(name);
+		initializer(inst, def);
+		if (initialized) {
+			const own = Object.getPrototypeOf(inst);
+			const ctorProto = inst._zod.constr.prototype;
+			let up = own;
+			while (up && up !== ctorProto) up = Object.getPrototypeOf(up);
+			const target = up ?? own;
+			if (!initialized.has(target)) {
+				initialized.add(target);
+				members(target, protoMembers);
+			}
+		}
+		const proto = _.prototype;
+		for (const k in proto) {
+			if (!Object.prototype.hasOwnProperty.call(proto, k)) continue;
+			if (!(k in inst)) inst[k] = proto[k].bind(inst);
+		}
+	}
+	const Parent = params?.Parent ?? Object;
+	class Definition extends Parent {}
+	Object.defineProperty(Definition, "name", { value: name });
+	function _(def) {
+		const inst = params?.Parent ? newError(Definition) : this;
+		init(inst, def);
+		const deferred = inst._zod.deferred;
+		if (deferred) {
+			for (const fn of deferred) fn();
+			inst._zod.deferred = void 0;
+		}
+		const pp = globalThis.__zod_globalConfig?.postProcessor;
+		if (pp) pp(inst);
+		return inst;
+	}
+	Object.defineProperty(_, "init", { value: init });
+	Object.defineProperty(_, Symbol.hasInstance, { value: (inst) => {
+		if (params?.Parent && inst instanceof params.Parent) return true;
+		return inst?._zod?.traits?.has(name);
+	} });
+	Object.defineProperty(_, "name", { value: name });
+	return _;
+}
+var $ZodAsyncError = class extends Error {
+	constructor() {
+		super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
+	}
+};
+var $ZodEncodeError = class extends Error {
+	constructor(name) {
+		super(`Encountered unidirectional transform during encode: ${name}`);
+		this.name = "ZodEncodeError";
+	}
+};
+(_a = globalThis).__zod_globalConfig ?? (_a.__zod_globalConfig = {});
+var globalConfig = globalThis.__zod_globalConfig;
+function config(newConfig) {
+	if (newConfig) Object.assign(globalConfig, newConfig);
+	return globalConfig;
+}
+// node_modules/zod/v4/core/errors.js
+function _getMessage() {
+	const internals = this._zod;
+	internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
+	return internals.message;
+}
+function _setMessage(value) {
+	this._zod.message = value;
+}
+var _messageDesc = {
+	get: _getMessage,
+	set: _setMessage,
+	enumerable: true,
+	configurable: true
+};
+var _issuesDesc = {
+	value: void 0,
+	enumerable: false
+};
+var _installedToString = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+var initializer$1 = (inst, def) => {
+	inst.name = "$ZodError";
+	_issuesDesc.value = def;
+	Object.defineProperty(inst, "issues", _issuesDesc);
+	_issuesDesc.value = void 0;
+	Object.defineProperty(inst, "message", _messageDesc);
+	const proto = Object.getPrototypeOf(inst);
+	if (!_installedToString.has(proto)) {
+		_installedToString.add(proto);
+		Object.defineProperty(proto, "toString", {
+			configurable: true,
+			enumerable: false,
+			get() {
+				const value = () => this.message;
+				Object.defineProperty(this, "toString", {
+					value,
+					configurable: true,
+					writable: true
+				});
+				return value;
+			},
+			set(value) {
+				Object.defineProperty(this, "toString", {
+					value,
+					configurable: true,
+					writable: true
+				});
+			}
+		});
+	}
+};
+var $ZodError = /* @__PURE__ */ $constructor("$ZodError", initializer$1);
+var $ZodRealError = /* @__PURE__ */ $constructor("$ZodError", initializer$1, void 0, { Parent: Error });
+/** Get-or-create `obj[key]` as an own data property. A path segment naming an inherited member
+* ("toString", "constructor") would otherwise read through to the prototype, and assigning
+* "__proto__" would hit the setter instead of creating a key. */
+function node(obj, key, make) {
+	if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+		if (key === "__proto__") Object.defineProperty(obj, key, {
+			value: make(),
+			writable: true,
+			enumerable: true,
+			configurable: true
+		});
+		else obj[key] = make();
+	}
+	return obj[key];
+}
+function flattenError(error, mapper = (issue) => issue.message) {
+	const fieldErrors = {};
+	const formErrors = [];
+	for (const sub of error.issues) if (sub.path.length > 0) node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
+	else formErrors.push(mapper(sub));
+	return {
+		formErrors,
+		fieldErrors
+	};
+}
+function formatError(error, mapper = (issue) => issue.message) {
+	const fieldErrors = { _errors: [] };
+	const processError = (error, path = []) => {
+		for (const issue of error.issues) if (issue.code === "invalid_union" && issue.errors.length) issue.errors.map((issues) => processError({ issues }, [...path, ...issue.path]));
+		else if (issue.code === "invalid_key") processError({ issues: issue.issues }, [...path, ...issue.path]);
+		else if (issue.code === "invalid_element") processError({ issues: issue.issues }, [...path, ...issue.path]);
+		else {
+			const fullpath = [...path, ...issue.path];
+			if (fullpath.length === 0) fieldErrors._errors.push(mapper(issue));
+			else {
+				let curr = fieldErrors;
+				let i = 0;
+				while (i < fullpath.length) {
+					const el = fullpath[i];
+					const terminal = i === fullpath.length - 1;
+					if (el === "_errors") {
+						if (terminal) curr._errors.push(mapper(issue));
+						i++;
+						continue;
+					}
+					if (!Object.prototype.hasOwnProperty.call(curr, el)) Object.defineProperty(curr, el, {
+						value: { _errors: [] },
+						enumerable: true,
+						writable: true,
+						configurable: true
+					});
+					const node = curr[el];
+					if (terminal) node._errors.push(mapper(issue));
+					curr = node;
+					i++;
+				}
+			}
+		}
+	};
+	processError(error);
+	return fieldErrors;
+}
+// node_modules/zod/v4/core/parse.js
+var _parse = (_Err) => {
+	const fn = (schema, value, _ctx, _params) => {
+		const ctx = _ctx ? {
+			..._ctx,
+			async: false
+		} : { async: false };
+		const result = schema._zod.run({
+			value,
+			issues: []
+		}, ctx);
+		if (result instanceof Promise) throw new $ZodAsyncError();
+		if (result.issues.length) {
+			const e = new ((_params?.Err) ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+			captureStackTrace(e, _params?.callee ?? fn);
+			throw e;
+		}
+		return result.value;
+	};
+	return fn;
+};
+var parse = /* @__PURE__*/ _parse($ZodRealError);
+var _parseAsync = (_Err) => {
+	const fn = async (schema, value, _ctx, params) => {
+		const ctx = _ctx ? {
+			..._ctx,
+			async: true
+		} : { async: true };
+		let result = schema._zod.run({
+			value,
+			issues: []
+		}, ctx);
+		if (result instanceof Promise) result = await result;
+		if (result.issues.length) {
+			const e = new ((params?.Err) ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+			captureStackTrace(e, params?.callee ?? fn);
+			throw e;
+		}
+		return result.value;
+	};
+	return fn;
+};
+var parseAsync = /* @__PURE__*/ _parseAsync($ZodRealError);
+var _safeParse = (_Err) => (schema, value, _ctx) => {
+	const ctx = _ctx ? {
+		..._ctx,
+		async: false
+	} : { async: false };
+	const result = schema._zod.run({
+		value,
+		issues: []
+	}, ctx);
+	if (result instanceof Promise) throw new $ZodAsyncError();
+	return result.issues.length ? failure(_Err, result.issues, ctx) : {
+		success: true,
+		data: result.value
+	};
+};
+var safeParse = /* @__PURE__*/ _safeParse($ZodRealError);
+function failure(Err, issues, ctx) {
+	let error;
+	return {
+		success: false,
+		get error() {
+			if (!error) {
+				error = new Err(issues.map((iss) => finalizeIssue(iss, ctx, config())));
+				issues = void 0;
+				ctx = void 0;
+			}
+			return error;
+		},
+		set error(e) {
+			error = e;
+			issues = void 0;
+			ctx = void 0;
+		}
+	};
+}
+var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
+	const ctx = _ctx ? {
+		..._ctx,
+		async: true
+	} : { async: true };
+	let result = schema._zod.run({
+		value,
+		issues: []
+	}, ctx);
+	if (result instanceof Promise) result = await result;
+	return result.issues.length ? failure(_Err, result.issues, ctx) : {
+		success: true,
+		data: result.value
+	};
+};
+var safeParseAsync$1 = /* @__PURE__*/ _safeParseAsync($ZodRealError);
+// node_modules/zod/v4/core/regexes.js
+var anyString = /^[\s\S]{0,}$/;
+var number$1 = /^-?\d+(?:\.\d+)?$/;
+var boolean$1 = /^(?:true|false)$/i;
+// node_modules/zod/v4/core/checks.js
+var $ZodCheck = /*@__PURE__*/ $constructor("$ZodCheck", (inst, def) => {
+	var _a;
+	inst._zod ?? (inst._zod = {});
+	inst._zod.def = def;
+	(_a = inst._zod).onattach ?? (_a.onattach = []);
+});
+var numericOriginMap = {
+	number: "number",
+	bigint: "bigint",
+	object: "date"
+};
+var $ZodCheckGreaterThan = /*@__PURE__*/ $constructor("$ZodCheckGreaterThan", (inst, def) => {
+	$ZodCheck.init(inst, def);
+	const origin = numericOriginMap[typeof def.value];
+	inst._zod.check = (payload) => {
+		if (def.inclusive ? payload.value >= def.value : payload.value > def.value) return;
+		payload.issues.push({
+			origin: numericOriginMap[typeof payload.value] ?? origin,
+			code: "too_small",
+			minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
+			input: payload.value,
+			inclusive: def.inclusive,
+			inst,
+			continue: !def.abort
+		});
+	};
+});
+var $ZodCheckNumberFormat = /*@__PURE__*/ $constructor("$ZodCheckNumberFormat", (inst, def) => {
+	$ZodCheck.init(inst, def);
+	def.format = def.format || "float64";
+	const isInt = def.format?.includes("int");
+	const origin = isInt ? "int" : "number";
+	const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
+	inst._zod.check = (payload) => {
+		const input = payload.value;
+		if (isInt) {
+			if (!Number.isInteger(input)) {
+				payload.issues.push({
+					expected: origin,
+					format: def.format,
+					code: "invalid_type",
+					continue: false,
+					input,
+					inst
+				});
+				return;
+			}
+			if (!Number.isSafeInteger(input)) {
+				if (input > 0) payload.issues.push({
+					input,
+					code: "too_big",
+					maximum: Number.MAX_SAFE_INTEGER,
+					note: "Integers must be within the safe integer range.",
+					inst,
+					origin,
+					inclusive: true,
+					continue: !def.abort
+				});
+				else payload.issues.push({
+					input,
+					code: "too_small",
+					minimum: Number.MIN_SAFE_INTEGER,
+					note: "Integers must be within the safe integer range.",
+					inst,
+					origin,
+					inclusive: true,
+					continue: !def.abort
+				});
+				return;
+			}
+		}
+		if (input < minimum) payload.issues.push({
+			origin: "number",
+			input,
+			code: "too_small",
+			minimum,
+			inclusive: true,
+			inst,
+			continue: !def.abort
+		});
+		if (input > maximum) payload.issues.push({
+			origin: "number",
+			input,
+			code: "too_big",
+			maximum,
+			inclusive: true,
+			inst,
+			continue: !def.abort
+		});
+	};
+});
+// node_modules/zod/v4/core/versions.js
+var version = {
+	major: 4,
+	minor: 6,
+	patch: 7
+};
+// node_modules/zod/v4/core/schemas.js
+var $ZodType = /*@__PURE__*/ $constructor("$ZodType", (inst, def) => {
+	var _a;
+	inst ?? (inst = {});
+	inst._zod.def = def;
+	inst._zod.bag = inst._zod.bag || {};
+	inst._zod.version = version;
+	const defChecks = inst._zod.def.checks;
+	const checks = inst._zod.traits.has("$ZodCheck") ? [inst, ...defChecks ?? []] : defChecks?.length ? [...defChecks] : [];
+	for (const ch of checks) for (const fn of ch._zod.onattach) fn(inst);
+	if (checks.length === 0) {
+		(_a = inst._zod).deferred ?? (_a.deferred = []);
+		inst._zod.deferred?.push(() => {
+			inst._zod.run = inst._zod.parse;
+		});
+	} else {
+		const runChecks = (payload, checks, ctx) => {
+			if (payload.memo) return payload;
+			let isAborted = aborted(payload);
+			let asyncResult;
+			for (const ch of checks) {
+				if (ch._zod.def.when) {
+					if (explicitlyAborted(payload)) continue;
+					if (!ch._zod.def.when(payload)) continue;
+				} else if (isAborted) continue;
+				const currLen = payload.issues.length;
+				const _ = ch._zod.check(payload);
+				if (_ instanceof Promise && ctx?.async === false) throw new $ZodAsyncError();
+				if (asyncResult || _ instanceof Promise) asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
+					await _;
+					if (payload.issues.length === currLen) return;
+					attachSchema(payload.issues, currLen, inst);
+					if (!isAborted) isAborted = aborted(payload, currLen);
+				});
+				else {
+					if (payload.issues.length === currLen) continue;
+					attachSchema(payload.issues, currLen, inst);
+					if (!isAborted) isAborted = aborted(payload, currLen);
+				}
+			}
+			if (asyncResult) return asyncResult.then(() => {
+				return payload;
+			});
+			return payload;
+		};
+		const handleCanaryResult = (canary, payload, ctx) => {
+			if (aborted(canary)) {
+				canary.aborted = true;
+				return canary;
+			}
+			const checkResult = runChecks(payload, checks, ctx);
+			if (checkResult instanceof Promise) {
+				if (ctx.async === false) throw new $ZodAsyncError();
+				return checkResult.then((checkResult) => inst._zod.parse(checkResult, ctx));
+			}
+			return inst._zod.parse(checkResult, ctx);
+		};
+		inst._zod.run = (payload, ctx) => {
+			if (ctx.skipChecks) return inst._zod.parse(payload, ctx);
+			if (ctx.direction === "backward") {
+				const canary = inst._zod.parse({
+					value: payload.value,
+					issues: []
+				}, {
+					...ctx,
+					skipChecks: true
+				});
+				if (canary instanceof Promise) return canary.then((canary) => {
+					return handleCanaryResult(canary, payload, ctx);
+				});
+				return handleCanaryResult(canary, payload, ctx);
+			}
+			const result = inst._zod.parse(payload, ctx);
+			if (result instanceof Promise) {
+				if (ctx.async === false) throw new $ZodAsyncError();
+				return result.then((result) => runChecks(result, checks, ctx));
+			}
+			return runChecks(result, checks, ctx);
+		};
+	}
+}, {
+	get "~standard"() {
+		return hide(this, "~standard", standardProps(this));
+	},
+	set "~standard"(value) {
+		own(this, "~standard", value);
+	}
+});
+/** The Standard Schema surface for `inst`. Shared so wrappers can extend it without forcing it. */
+var toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value };
+async function validateAsync(inst, value) {
+	const ctx = { async: true };
+	return toStandardResult(await inst._zod.run({
+		value,
+		issues: []
+	}, ctx), ctx);
+}
+function standardProps(inst) {
+	return {
+		validate: (value) => {
+			const ctx = { async: false };
+			try {
+				const r = inst._zod.run({
+					value,
+					issues: []
+				}, ctx);
+				if (!(r instanceof Promise)) return toStandardResult(r, ctx);
+			} catch (_) {}
+			return validateAsync(inst, value);
+		},
+		vendor: "zod",
+		version: 1
+	};
+}
+var $ZodString = /*@__PURE__*/ $constructor("$ZodString", (inst, def) => {
+	$ZodType.init(inst, def);
+	inst._zod.pattern = def.pattern ?? anyString;
+	inst._zod.parse = (payload, _) => {
+		if (def.coerce) try {
+			payload.value = String(payload.value);
+		} catch (_) {}
+		if (typeof payload.value === "string") return payload;
+		payload.issues.push({
+			expected: "string",
+			code: "invalid_type",
+			input: payload.value,
+			inst
+		});
+		return payload;
+	};
+});
+var $ZodNumber = /*@__PURE__*/ $constructor("$ZodNumber", (inst, def) => {
+	$ZodType.init(inst, def);
+	inst._zod.pattern = number$1;
+	inst._zod.parse = (payload, _ctx) => {
+		if (def.coerce) try {
+			payload.value = Number(payload.value);
+		} catch (_) {}
+		const input = payload.value;
+		if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) return payload;
+		const received = typeof input === "number" ? Number.isNaN(input) ? "NaN" : !Number.isFinite(input) ? String(input) : void 0 : void 0;
+		payload.issues.push({
+			expected: "number",
+			code: "invalid_type",
+			input,
+			inst,
+			...received ? { received } : {}
+		});
+		return payload;
+	};
+});
+var $ZodNumberFormat = /*@__PURE__*/ $constructor("$ZodNumberFormat", (inst, def) => {
+	$ZodCheckNumberFormat.init(inst, def);
+	$ZodNumber.init(inst, def);
+});
+var $ZodBoolean = /*@__PURE__*/ $constructor("$ZodBoolean", (inst, def) => {
+	$ZodType.init(inst, def);
+	inst._zod.pattern = boolean$1;
+	inst._zod.parse = (payload, _ctx) => {
+		if (def.coerce) try {
+			payload.value = Boolean(payload.value);
+		} catch (_) {}
+		const input = payload.value;
+		if (typeof input === "boolean") return payload;
+		payload.issues.push({
+			expected: "boolean",
+			code: "invalid_type",
+			input,
+			inst
+		});
+		return payload;
+	};
+});
+var $ZodUnknown = /*@__PURE__*/ $constructor("$ZodUnknown", (inst, def) => {
+	$ZodType.init(inst, def);
+	inst._zod.parse = (payload) => payload;
+});
+function capSize(inst, size) {
+	const caps = sizeCaps(inst._zod.def.checks);
+	if (!caps.length) return;
+	const cap = Math.min(...caps.map((c) => c[0]));
+	const parse = inst._zod.parse;
+	inst._zod.parse = (payload, ctx) => {
+		const n = size(payload.value);
+		if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+			for (const [max, ch] of sizeCaps(inst._zod.def.checks)) if (n > max && ch._zod.def.when(payload)) {
+				const start = payload.issues.length;
+				ch._zod.check(payload);
+				payload.issues[start].continue = false;
+				attachSchema(payload.issues, start, inst);
+				return payload;
+			}
+		}
+		return parse(payload, ctx);
+	};
+}
+var arraySize = (input) => Array.isArray(input) ? input.length : -1;
+function handleArrayResult(result, final, index) {
+	if (result.issues.length) final.issues.push(...prefixIssues(index, result.issues));
+	final.value[index] = result.value;
+}
+var $ZodArray = /*@__PURE__*/ $constructor("$ZodArray", (inst, def) => {
+	$ZodType.init(inst, def);
+	const memo = globalConfig.memoizer;
+	memo?.attach(inst);
+	inst._zod.parse = (payload, ctx) => {
+		const input = payload.value;
+		if (!Array.isArray(input)) {
+			payload.issues.push({
+				expected: "array",
+				code: "invalid_type",
+				input,
+				inst
+			});
+			return payload;
+		}
+		payload.value = memo ? memo.alloc(inst, payload, Array(input.length), ctx) : Array(input.length);
+		const proms = [];
+		const abortEarly = ctx?.abortEarly;
+		for (let i = 0; i < input.length; i++) {
+			const item = input[i];
+			const result = def.element._zod.run({
+				value: item,
+				issues: []
+			}, ctx);
+			if (result instanceof Promise) proms.push(result.then((result) => handleArrayResult(result, payload, i)));
+			else {
+				handleArrayResult(result, payload, i);
+				if (abortEarly && result.issues.length !== 0 && aborted(result)) break;
+			}
+		}
+		if (proms.length) return Promise.all(proms).then(() => payload);
+		return payload;
+	};
+	capSize(inst, arraySize);
+});
+function handlePropertyResult(result, final, key, input, optin, optout) {
+	const isPresent = key in input;
+	const isOptionalOut = optout === "optional";
+	if (!isPresent && isOptionalOut && optin === "optional") return;
+	if (result.issues.length) {
+		if (optin !== void 0 && isOptionalOut && !isPresent) return;
+		final.issues.push(...prefixIssues(key, result.issues));
+	}
+	if (!isPresent && optin === void 0) {
+		if (!result.issues.length) final.issues.push({
+			code: "invalid_type",
+			expected: "nonoptional",
+			input: void 0,
+			path: [key]
+		});
+		return;
+	}
+	if (result.value === void 0) {
+		if (isPresent || optin === "defaulted" && !isOptionalOut) final.value[key] = void 0;
+	} else final.value[key] = result.value;
+}
+var NO_SYMBOL_KEYS = [];
+function normalizeDef(def) {
+	const keys = Object.keys(def.shape);
+	const ownSymbols = Object.getOwnPropertySymbols(def.shape);
+	const symbolKeys = ownSymbols.length ? ownSymbols : NO_SYMBOL_KEYS;
+	const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
+	for (const k of allKeys) if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) throw new Error(`Invalid element at key "${String(k)}": expected a Zod schema`);
+	const okeys = optionalKeys(def.shape);
+	return {
+		...def,
+		allKeys,
+		symbolKeys,
+		keySet: new Set(keys),
+		numKeys: keys.length,
+		optionalKeys: new Set(okeys)
+	};
+}
+function handleCatchall(proms, input, payload, ctx, def, inst, abortEarly) {
+	const unrecognized = [];
+	const keySet = def.keySet;
+	const _catchall = def.catchall._zod;
+	const t = _catchall.def.type;
+	const optin = _catchall.optin;
+	const optout = _catchall.optout;
+	let seen = 0;
+	for (const key in input) {
+		if (abortEarly && payload.issues.length !== seen) {
+			if (aborted(payload, seen)) break;
+			seen = payload.issues.length;
+		}
+		if (keySet.has(key)) continue;
+		if (key === "__proto__") {
+			if (t === "never") unrecognized.push(key);
+			continue;
+		}
+		if (t === "never") {
+			unrecognized.push(key);
+			continue;
+		}
+		const r = _catchall.run({
+			value: input[key],
+			issues: []
+		}, ctx);
+		if (r instanceof Promise) proms.push(r.then((r) => handlePropertyResult(r, payload, key, input, optin, optout)));
+		else handlePropertyResult(r, payload, key, input, optin, optout);
+	}
+	if (unrecognized.length) payload.issues.push({
+		code: "unrecognized_keys",
+		keys: unrecognized,
+		input,
+		inst,
+		continue: true
+	});
+	if (!proms.length) return payload;
+	return Promise.all(proms).then(() => {
+		return payload;
+	});
+}
+var $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
+	$ZodType.init(inst, def);
+	const desc = Object.getOwnPropertyDescriptor(def, "shape");
+	const sh = desc?.get ? desc.get.raw : def.shape ?? {};
+	if (sh) {
+		const get = () => {
+			const newSh = { ...sh };
+			Object.defineProperty(def, "shape", { value: newSh });
+			get.raw = newSh;
+			return newSh;
+		};
+		get.raw = sh;
+		Object.defineProperty(def, "shape", { get });
+	}
+	const _normalized = cached(() => normalizeDef(def));
+	defineLazyInternal(inst, "propValues", (zod) => {
+		const shape = zod.def.shape;
+		const propValues = {};
+		for (const key in shape) {
+			const field = shape[key]._zod;
+			if (field.values) {
+				if (!Object.prototype.hasOwnProperty.call(propValues, key)) assignProp(propValues, key, /* @__PURE__ */ new Set());
+				for (const v of field.values) propValues[key].add(v);
+				if (field.optin !== void 0) propValues[key].add(void 0);
+			}
+		}
+		return propValues;
+	});
+	const isObject$2 = isObject;
+	const catchall = def.catchall;
+	let value;
+	const memo = globalConfig.memoizer;
+	memo?.attach(inst);
+	inst._zod.parse = (payload, ctx) => {
+		value ?? (value = _normalized.value);
+		const input = payload.value;
+		if (!isObject$2(input)) {
+			payload.issues.push({
+				expected: "object",
+				code: "invalid_type",
+				input,
+				inst
+			});
+			return payload;
+		}
+		payload.value = memo ? memo.alloc(inst, payload, {}, ctx) : {};
+		const proms = [];
+		const shape = value.shape;
+		const abortEarly = ctx?.abortEarly;
+		let seen = payload.issues.length;
+		for (const key of value.allKeys) {
+			if (abortEarly && payload.issues.length !== seen) {
+				if (aborted(payload, seen)) break;
+				seen = payload.issues.length;
+			}
+			if (key === "__proto__") continue;
+			const el = shape[key];
+			const optin = el._zod.optin;
+			const optout = el._zod.optout;
+			const r = el._zod.run({
+				value: input[key],
+				issues: []
+			}, ctx);
+			if (r instanceof Promise) proms.push(r.then((r) => handlePropertyResult(r, payload, key, input, optin, optout)));
+			else handlePropertyResult(r, payload, key, input, optin, optout);
+		}
+		if (!catchall) return proms.length ? Promise.all(proms).then(() => payload) : payload;
+		return handleCatchall(proms, input, payload, ctx, _normalized.value, inst, abortEarly === true);
+	};
+});
+function handleUnionResults(results, final, inst, ctx) {
+	for (const result of results) if (result.issues.length === 0) {
+		final.value = result.value;
+		return final;
+	}
+	const nonaborted = results.filter((r) => !aborted(r));
+	if (nonaborted.length === 1) {
+		final.value = nonaborted[0].value;
+		return nonaborted[0];
+	}
+	final.issues.push({
+		code: "invalid_union",
+		input: final.value,
+		inst,
+		errors: results.map((result) => result.issues.map((iss) => finalizeIssue(iss, ctx, config())))
+	});
+	return final;
+}
+var $ZodUnion = /*@__PURE__*/ $constructor("$ZodUnion", (inst, def) => {
+	$ZodType.init(inst, def);
+	defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o) => o._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o) => o._zod.optin !== void 0) ? "optional" : void 0);
+	defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o) => o._zod.optout === "optional") ? "optional" : void 0);
+	defineLazyInternal(inst, "values", (zod) => {
+		if (zod.def.options.every((o) => o._zod.values)) return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
+	});
+	defineLazyInternal(inst, "pattern", (zod) => {
+		if (zod.def.options.every((o) => o._zod.pattern)) {
+			const patterns = zod.def.options.map((o) => o._zod.pattern);
+			return new RegExp(`^(${patterns.map((p) => cleanRegex(p.source)).join("|")})$`);
+		}
+	});
+	const first = def.options.length === 1 ? def.options[0]._zod.run : null;
+	inst._zod.parse = (payload, ctx) => {
+		if (first) return first(payload, ctx);
+		let async = false;
+		const results = [];
+		for (const option of def.options) {
+			const result = option._zod.run({
+				value: payload.value,
+				issues: []
+			}, ctx);
+			if (result instanceof Promise) {
+				results.push(result);
+				async = true;
+			} else {
+				if (result.issues.length === 0) return result;
+				results.push(result);
+			}
+		}
+		if (!async) return handleUnionResults(results, payload, inst, ctx);
+		return Promise.all(results).then((results) => {
+			return handleUnionResults(results, payload, inst, ctx);
+		});
+	};
+});
+function discriminatorMap(def) {
+	const map = /* @__PURE__ */ new Map();
+	for (const option of def.options) {
+		const values = option._zod.propValues?.[def.discriminator];
+		if (!values || values.size === 0) throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+		for (const value of values) if (map.has(value)) {
+			if (value !== void 0) throw new Error(`Duplicate discriminator value "${String(value)}"`);
+			map.set(value, null);
+		} else map.set(value, option);
+	}
+	return map;
+}
+var $ZodDiscriminatedUnion = /*@__PURE__*/ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
+	def.inclusive = false;
+	$ZodUnion.init(inst, def);
+	const _super = inst._zod.parse;
+	defineLazyInternal(inst, "propValues", (zod) => {
+		const propValues = {};
+		let undefinedCount = 0;
+		for (const option of zod.def.options) {
+			const pv = option._zod.propValues;
+			if (!pv || Object.keys(pv).length === 0) throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option)}"`);
+			if (pv[zod.def.discriminator]?.has(void 0)) undefinedCount++;
+			for (const [k, v] of Object.entries(pv)) {
+				if (!Object.prototype.hasOwnProperty.call(propValues, k)) assignProp(propValues, k, /* @__PURE__ */ new Set());
+				for (const val of v) propValues[k].add(val);
+			}
+		}
+		if (!zod.def.unionFallback && undefinedCount > 1) propValues[zod.def.discriminator]?.delete(void 0);
+		return propValues;
+	});
+	def.options.forEach((option, i) => {
+		const propShape = rawShape(option._zod.def);
+		if (propShape && !Object.prototype.hasOwnProperty.call(propShape, def.discriminator)) throw new Error(`Invalid discriminated union option at index "${i}"`);
+	});
+	const disc = cached(() => discriminatorMap(def));
+	inst._zod.parse = (payload, ctx) => {
+		const input = payload.value;
+		if (!isObject(input)) {
+			payload.issues.push({
+				code: "invalid_type",
+				expected: "object",
+				input,
+				inst
+			});
+			return payload;
+		}
+		const value = input?.[def.discriminator];
+		const opt = disc.value.get(value);
+		if (opt && (value !== void 0 || ctx.direction !== "backward")) return opt._zod.run(payload, ctx);
+		if (def.unionFallback || ctx.direction === "backward") return _super(payload, ctx);
+		payload.issues.push({
+			code: "invalid_union",
+			errors: [],
+			note: "No matching discriminator",
+			discriminator: def.discriminator,
+			options: Array.from(disc.value.keys()).filter((value) => disc.value.get(value) !== null),
+			input,
+			path: [def.discriminator],
+			inst
+		});
+		return payload;
+	};
+});
+var $ZodRecord = /*@__PURE__*/ $constructor("$ZodRecord", (inst, def) => {
+	$ZodType.init(inst, def);
+	const memo = globalConfig.memoizer;
+	memo?.attach(inst);
+	inst._zod.parse = (payload, ctx) => {
+		const input = payload.value;
+		if (!isPlainObject$1(input)) {
+			payload.issues.push({
+				expected: "record",
+				code: "invalid_type",
+				input,
+				inst
+			});
+			return payload;
+		}
+		const proms = [];
+		const values = def.keyType._zod.values;
+		if (values && !def.partial) {
+			payload.value = memo ? memo.alloc(inst, payload, {}, ctx) : {};
+			const recordKeys = /* @__PURE__ */ new Set();
+			for (const key of values) if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
+				recordKeys.add(typeof key === "number" ? key.toString() : key);
+				if (key === "__proto__") continue;
+				const keyResult = def.keyType._zod.run({
+					value: key,
+					issues: []
+				}, ctx);
+				if (keyResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+				if (keyResult.issues.length) {
+					payload.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+						input: key,
+						path: [key],
+						inst
+					});
+					continue;
+				}
+				const outKey = keyResult.value;
+				if (outKey === "__proto__") continue;
+				const result = def.valueType._zod.run({
+					value: input[key],
+					issues: []
+				}, ctx);
+				if (result instanceof Promise) proms.push(result.then((result) => {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}));
+				else {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}
+			}
+			let unrecognized;
+			for (const key in input) if (!recordKeys.has(key)) {
+				if (def.mode === "loose") {
+					if (key === "__proto__") continue;
+					payload.value[key] = input[key];
+				} else {
+					unrecognized = unrecognized ?? [];
+					unrecognized.push(key);
+				}
+			}
+			if (unrecognized && unrecognized.length > 0) payload.issues.push({
+				code: "unrecognized_keys",
+				input,
+				inst,
+				keys: unrecognized,
+				continue: true
+			});
+		} else {
+			payload.value = memo ? memo.alloc(inst, payload, {}, ctx) : {};
+			let unrecognized;
+			for (const key of Reflect.ownKeys(input)) {
+				if (key === "__proto__") continue;
+				if (!Object.prototype.propertyIsEnumerable.call(input, key)) continue;
+				let keyResult = def.keyType._zod.run({
+					value: key,
+					issues: []
+				}, ctx);
+				if (keyResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+				if (typeof key === "string" && number$1.test(key) && keyResult.issues.length) {
+					const retryResult = def.keyType._zod.run({
+						value: Number(key),
+						issues: []
+					}, ctx);
+					if (retryResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+					if (retryResult.issues.length === 0) keyResult = retryResult;
+				}
+				if (keyResult.issues.length) {
+					if (def.mode === "loose") payload.value[key] = input[key];
+					else if (values) {
+						unrecognized = unrecognized ?? [];
+						unrecognized.push(key);
+					} else payload.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+						input: key,
+						path: [key],
+						inst
+					});
+					continue;
+				}
+				const outKey = keyResult.value;
+				if (outKey === "__proto__") continue;
+				const result = def.valueType._zod.run({
+					value: input[key],
+					issues: []
+				}, ctx);
+				if (result instanceof Promise) proms.push(result.then((result) => {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}));
+				else {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}
+			}
+			if (unrecognized && unrecognized.length > 0) payload.issues.push({
+				code: "unrecognized_keys",
+				input,
+				inst,
+				keys: unrecognized,
+				continue: true
+			});
+		}
+		if (proms.length) return Promise.all(proms).then(() => payload);
+		return payload;
+	};
+});
+var $ZodEnum = /*@__PURE__*/ $constructor("$ZodEnum", (inst, def) => {
+	$ZodType.init(inst, def);
+	const values = getEnumValues(def.entries);
+	const valuesSet = new Set(values);
+	inst._zod.values = valuesSet;
+	defineLazyInternal(inst, "pattern", (zod) => {
+		const patternValues = getEnumValues(zod.def.entries).filter((k) => propertyKeyTypes.has(typeof k));
+		return new RegExp(patternValues.length ? `^(${patternValues.map((o) => escapeRegex(o.toString())).join("|")})$` : "^[^\\s\\S]$");
+	});
+	inst._zod.parse = (payload, _ctx) => {
+		const input = payload.value;
+		if (valuesSet.has(input)) return payload;
+		payload.issues.push({
+			code: "invalid_value",
+			values,
+			input,
+			inst
+		});
+		return payload;
+	};
+});
+var $ZodLiteral = /*@__PURE__*/ $constructor("$ZodLiteral", (inst, def) => {
+	$ZodType.init(inst, def);
+	const values = new Set(def.values);
+	inst._zod.values = values;
+	defineLazyInternal(inst, "pattern", (zod) => {
+		const vals = zod.def.values;
+		return new RegExp(vals.length ? `^(${vals.map((o) => typeof o === "string" ? escapeRegex(o) : o ? escapeRegex(o.toString()) : String(o)).join("|")})$` : "^[^\\s\\S]$");
+	});
+	inst._zod.parse = (payload, _ctx) => {
+		const input = payload.value;
+		if (values.has(input)) return payload;
+		payload.issues.push({
+			code: "invalid_value",
+			values: def.values,
+			input,
+			inst
+		});
+		return payload;
+	};
+});
+var $ZodTransform = /*@__PURE__*/ $constructor("$ZodTransform", (inst, def) => {
+	$ZodType.init(inst, def);
+	inst._zod.optin = "optional";
+	globalConfig.memoizer?.guard(inst);
+	inst._zod.parse = (payload, ctx) => {
+		if (ctx.direction === "backward") throw new $ZodEncodeError(inst.constructor.name);
+		const _out = def.transform(payload.value, payload);
+		if (ctx.async) return (_out instanceof Promise ? _out : Promise.resolve(_out)).then((output) => {
+			payload.value = output;
+			return payload;
+		});
+		if (_out instanceof Promise) throw new $ZodAsyncError();
+		payload.value = _out;
+		return payload;
+	};
+});
+function handleOptionalResult(payload, result) {
+	payload.value = result.issues.length ? void 0 : result.value;
+	return payload;
+}
+var $ZodOptional = /*@__PURE__*/ $constructor("$ZodOptional", (inst, def) => {
+	$ZodType.init(inst, def);
+	defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
+	inst._zod.optout = "optional";
+	defineLazyInternal(inst, "values", (zod) => {
+		const values = zod.def.innerType._zod.values;
+		return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
+	});
+	defineLazyInternal(inst, "pattern", (zod) => {
+		const pattern = zod.def.innerType._zod.pattern;
+		return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
+	});
+	inst._zod.parse = (payload, ctx) => {
+		if (payload.value === void 0) {
+			if (def.innerType._zod.optin !== "defaulted") return payload;
+			const result = def.innerType._zod.run({
+				value: payload.value,
+				issues: []
+			}, ctx);
+			if (result instanceof Promise) return result.then((result) => handleOptionalResult(payload, result));
+			return handleOptionalResult(payload, result);
+		}
+		return def.innerType._zod.run(payload, ctx);
+	};
+});
+var $ZodPipe = /*@__PURE__*/ $constructor("$ZodPipe", (inst, def) => {
+	$ZodType.init(inst, def);
+	defineLazyInternal(inst, "values", (zod) => zod.def.in._zod.values);
+	defineLazyInternal(inst, "optin", (zod) => zod.def.in._zod.optin);
+	defineLazyInternal(inst, "optout", (zod) => zod.def.out._zod.optout);
+	defineLazyInternal(inst, "propValues", (zod) => zod.def.in._zod.propValues);
+	inst._zod.parse = (payload, ctx) => {
+		if (ctx.direction === "backward") {
+			const right = def.out._zod.run(payload, ctx);
+			if (right instanceof Promise) return right.then((right) => handlePipeResult(right, def.in, ctx));
+			return handlePipeResult(right, def.in, ctx);
+		}
+		const left = def.in._zod.run(payload, ctx);
+		if (left instanceof Promise) return left.then((left) => handlePipeResult(left, def.out, ctx));
+		return handlePipeResult(left, def.out, ctx);
+	};
+});
+function handlePipeResult(left, next, ctx) {
+	if (left.issues.some((iss) => iss.code !== "unrecognized_keys")) {
+		left.aborted = true;
+		return left;
+	}
+	return next._zod.run({
+		value: left.value,
+		issues: left.issues
+	}, ctx);
+}
+var $ZodCustom = /*@__PURE__*/ $constructor("$ZodCustom", (inst, def) => {
+	$ZodCheck.init(inst, def);
+	$ZodType.init(inst, def);
+	inst._zod.parse = (payload, _) => {
+		return payload;
+	};
+	inst._zod.check = (payload) => {
+		const input = payload.value;
+		const r = def.fn(input);
+		if (r instanceof Promise) return r.then((r) => handleRefineResult(r, payload, input, inst));
+		handleRefineResult(r, payload, input, inst);
+	};
+});
+function handleRefineResult(result, payload, input, inst) {
+	if (!result) {
+		const _iss = {
+			code: "custom",
+			input,
+			inst,
+			path: [...inst._zod.def.path ?? []],
+			continue: !inst._zod.def.abort
+		};
+		if (inst._zod.def.params) _iss.params = inst._zod.def.params;
+		payload.issues.push(issue(_iss));
+	}
+}
+// node_modules/zod/v4/locales/en.js
+var error = () => {
+	const Sizable = {
+		string: {
+			unit: "characters",
+			verb: "to have"
+		},
+		file: {
+			unit: "bytes",
+			verb: "to have"
+		},
+		array: {
+			unit: "items",
+			verb: "to have"
+		},
+		set: {
+			unit: "items",
+			verb: "to have"
+		},
+		map: {
+			unit: "entries",
+			verb: "to have"
+		}
+	};
+	function getSizing(origin) {
+		return Sizable[origin] ?? null;
+	}
+	const FormatDictionary = {
+		regex: "input",
+		email: "email address",
+		url: "URL",
+		emoji: "emoji",
+		uuid: "UUID",
+		uuidv4: "UUIDv4",
+		uuidv6: "UUIDv6",
+		nanoid: "nanoid",
+		guid: "GUID",
+		cuid: "cuid",
+		cuid2: "cuid2",
+		ulid: "ULID",
+		xid: "XID",
+		ksuid: "KSUID",
+		datetime: "ISO datetime",
+		date: "ISO date",
+		time: "ISO time",
+		duration: "ISO duration",
+		ipv4: "IPv4 address",
+		ipv6: "IPv6 address",
+		mac: "MAC address",
+		cidrv4: "IPv4 range",
+		cidrv6: "IPv6 range",
+		base64: "base64-encoded string",
+		base64url: "base64url-encoded string",
+		json_string: "JSON string",
+		e164: "E.164 number",
+		currency_code: "currency code",
+		credit_card: "credit card number",
+		iban: "IBAN",
+		jwt: "JWT",
+		template_literal: "input"
+	};
+	const TypeDictionary = { nan: "NaN" };
+	function getTypeName(type, input) {
+		if (type === "number" && typeof input === "number" && !Number.isFinite(input)) return String(input);
+		return TypeDictionary[type] ?? type;
+	}
+	return (issue) => {
+		switch (issue.code) {
+			case "invalid_type": return `Invalid input: expected ${getTypeName(issue.expected)}, received ${getTypeName(parsedType(issue.input), issue.input)}`;
+			case "invalid_value":
+				if (issue.values.length === 1) return `Invalid input: expected ${stringifyPrimitive(issue.values[0])}`;
+				return `Invalid option: expected one of ${joinValues(issue.values, "|")}`;
+			case "too_big": {
+				const adj = issue.exact ? "exactly " : issue.inclusive ? "<=" : "<";
+				const sizing = getSizing(issue.origin);
+				if (sizing) return `Too big: expected ${issue.origin ?? "value"} to have ${adj}${issue.maximum.toString()} ${sizing.unit ?? "elements"}`;
+				return `Too big: expected ${issue.origin ?? "value"} to be ${adj}${issue.maximum.toString()}`;
+			}
+			case "too_small": {
+				const adj = issue.exact ? "exactly " : issue.inclusive ? ">=" : ">";
+				const sizing = getSizing(issue.origin);
+				if (sizing) return `Too small: expected ${issue.origin} to have ${adj}${issue.minimum.toString()} ${sizing.unit}`;
+				return `Too small: expected ${issue.origin} to be ${adj}${issue.minimum.toString()}`;
+			}
+			case "invalid_format": {
+				const _issue = issue;
+				if (_issue.format === "starts_with") return `Invalid string: must start with "${_issue.prefix}"`;
+				if (_issue.format === "ends_with") return `Invalid string: must end with "${_issue.suffix}"`;
+				if (_issue.format === "includes") return `Invalid string: must include "${_issue.includes}"`;
+				if (_issue.format === "regex") return `Invalid string: must match pattern ${_issue.pattern}`;
+				return `Invalid ${FormatDictionary[_issue.format] ?? issue.format}`;
+			}
+			case "not_multiple_of": return `Invalid number: must be a multiple of ${issue.divisor}`;
+			case "unrecognized_keys": return `Unrecognized key${issue.keys.length > 1 ? "s" : ""}: ${joinValues(issue.keys, ", ")}`;
+			case "invalid_key": return `Invalid key in ${issue.origin}`;
+			case "invalid_union":
+				if (issue.options && Array.isArray(issue.options) && issue.options.length > 0) return `Invalid discriminator value. Expected ${issue.options.map((o) => `'${o}'`).join(" | ")}`;
+				if (issue.inclusive === false) return "Invalid input: more than one option matched";
+				return "Invalid input";
+			case "invalid_element": return `Invalid value in ${issue.origin}`;
+			default: return `Invalid input`;
+		}
+	};
+};
+function en_default() {
+	return { localeError: error() };
+}
+// node_modules/zod/v4/core/api.js
+function snapshotChecks(def) {
+	if (def.checks) def.checks = [...def.checks];
+	return def;
+}
+// @__NO_SIDE_EFFECTS__
+function _string(Class, params) {
+	return new Class(snapshotChecks({
+		type: "string",
+		...normalizeParams(params)
+	}));
+}
+// @__NO_SIDE_EFFECTS__
+function _number(Class, params) {
+	return new Class(snapshotChecks({
+		type: "number",
+		checks: [],
+		...normalizeParams(params)
+	}));
+}
+// @__NO_SIDE_EFFECTS__
+function _int(Class, params) {
+	return new Class({
+		type: "number",
+		check: "number_format",
+		abort: false,
+		format: "safeint",
+		...normalizeParams(params)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function _boolean(Class, params) {
+	return new Class({
+		type: "boolean",
+		...normalizeParams(params)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function _unknown(Class) {
+	return new Class({ type: "unknown" });
+}
+// @__NO_SIDE_EFFECTS__
+function _gte(value, params) {
+	return new $ZodCheckGreaterThan({
+		check: "greater_than",
+		...normalizeParams(params),
+		value,
+		inclusive: true
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function _nonnegative(params) {
+	return /* @__PURE__ */ _gte(0, params);
+}
+// @__NO_SIDE_EFFECTS__
+function _custom(Class, fn, _params) {
+	const norm = normalizeParams(_params);
+	norm.abort ?? (norm.abort = true);
+	return new Class({
+		type: "custom",
+		check: "custom",
+		fn,
+		...norm
+	});
+}
+// node_modules/zod/v4/classic/errors.js
+var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+function _lazyMethod(proto, key, make) {
+	Object.defineProperty(proto, key, {
+		configurable: true,
+		enumerable: false,
+		get() {
+			const value = make(this);
+			Object.defineProperty(this, key, {
+				value,
+				configurable: true,
+				writable: true
+			});
+			return value;
+		},
+		set(value) {
+			Object.defineProperty(this, key, {
+				value,
+				configurable: true,
+				writable: true
+			});
+		}
+	});
+}
+var initializer = (inst, issues) => {
+	$ZodError.init(inst, issues);
+	inst.name = "ZodError";
+	const proto = Object.getPrototypeOf(inst);
+	if (_installedErrorProtos.has(proto)) return;
+	_installedErrorProtos.add(proto);
+	_lazyMethod(proto, "format", (self) => (mapper) => formatError(self, mapper));
+	_lazyMethod(proto, "flatten", (self) => (mapper) => flattenError(self, mapper));
+	_lazyMethod(proto, "addIssue", (self) => (issue) => {
+		self.issues.push(issue);
+		self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
+	});
+	_lazyMethod(proto, "addIssues", (self) => (issues) => {
+		self.issues.push(...issues);
+		self.message = JSON.stringify(self.issues, jsonStringifyReplacer, 2);
+	});
+	Object.defineProperty(proto, "isEmpty", {
+		configurable: true,
+		enumerable: false,
+		get() {
+			return this.issues.length === 0;
+		}
+	});
+};
+// node_modules/zod/v4/classic/parse.js
+var safeParseAsync = /* @__PURE__ */ _safeParseAsync(/*@__PURE__*/ $constructor("ZodError", initializer, void 0, { Parent: Error }));
+// node_modules/eventsource-parser/dist/index.js
+var ParseError = class extends Error {
+	constructor(message, options) {
+		super(message), this.name = "ParseError", this.type = options.type, this.field = options.field, this.value = options.value, this.line = options.line;
+	}
+};
+var LF = 10, CR = 13, SPACE = 32;
+function noop(_arg) {}
+function createParser(config) {
+	if (typeof config == "function") throw new TypeError("`config` must be an object, got a function instead. Did you mean `createParser({onEvent: fn})`?");
+	const { onEvent = noop, onError = noop, onRetry = noop, onComment, maxBufferSize } = config, pendingFragments = [];
+	let pendingFragmentsLength = 0, isFirstChunk = !0, id, data = "", dataLines = 0, eventType, terminated = !1;
+	function feed(chunk) {
+		if (terminated) throw new Error("Cannot feed parser: it was terminated after exceeding the configured max buffer size. Call `reset()` to resume parsing.");
+		if (isFirstChunk && (isFirstChunk = !1, chunk.charCodeAt(0) === 239 && chunk.charCodeAt(1) === 187 && chunk.charCodeAt(2) === 191 && (chunk = chunk.slice(3))), pendingFragments.length === 0) {
+			const trailing2 = processLines(chunk);
+			trailing2 !== "" && (pendingFragments.push(trailing2), pendingFragmentsLength = trailing2.length), checkBufferSize();
+			return;
+		}
+		if (chunk.indexOf(`
+`) === -1 && chunk.indexOf("\r") === -1) {
+			pendingFragments.push(chunk), pendingFragmentsLength += chunk.length, checkBufferSize();
+			return;
+		}
+		pendingFragments.push(chunk);
+		const input = pendingFragments.join("");
+		pendingFragments.length = 0, pendingFragmentsLength = 0;
+		const trailing = processLines(input);
+		trailing !== "" && (pendingFragments.push(trailing), pendingFragmentsLength = trailing.length), checkBufferSize();
+	}
+	function checkBufferSize() {
+		maxBufferSize !== void 0 && (pendingFragmentsLength + data.length <= maxBufferSize || (terminated = !0, pendingFragments.length = 0, pendingFragmentsLength = 0, id = void 0, data = "", dataLines = 0, eventType = void 0, onError(new ParseError(`Buffered data exceeded max buffer size of ${maxBufferSize} characters`, { type: "max-buffer-size-exceeded" }))));
+	}
+	function processLines(chunk) {
+		let searchIndex = 0;
+		if (chunk.indexOf("\r") === -1) {
+			let lfIndex = chunk.indexOf(`
+`, searchIndex);
+			for (; lfIndex !== -1;) {
+				if (searchIndex === lfIndex) {
+					dataLines > 0 && onEvent({
+						id,
+						event: eventType,
+						data
+					}), id = void 0, data = "", dataLines = 0, eventType = void 0, searchIndex = lfIndex + 1, lfIndex = chunk.indexOf(`
+`, searchIndex);
+					continue;
+				}
+				const firstCharCode = chunk.charCodeAt(searchIndex);
+				if (isDataPrefix(chunk, searchIndex, firstCharCode)) {
+					const valueStart = chunk.charCodeAt(searchIndex + 5) === SPACE ? searchIndex + 6 : searchIndex + 5, value = chunk.slice(valueStart, lfIndex);
+					if (dataLines === 0 && chunk.charCodeAt(lfIndex + 1) === LF) {
+						onEvent({
+							id,
+							event: eventType,
+							data: value
+						}), id = void 0, data = "", eventType = void 0, searchIndex = lfIndex + 2, lfIndex = chunk.indexOf(`
+`, searchIndex);
+						continue;
+					}
+					data = dataLines === 0 ? value : `${data}
+${value}`, dataLines++;
+				} else isEventPrefix(chunk, searchIndex, firstCharCode) ? eventType = chunk.slice(chunk.charCodeAt(searchIndex + 6) === SPACE ? searchIndex + 7 : searchIndex + 6, lfIndex) || void 0 : parseLine(chunk, searchIndex, lfIndex);
+				searchIndex = lfIndex + 1, lfIndex = chunk.indexOf(`
+`, searchIndex);
+			}
+			return chunk.slice(searchIndex);
+		}
+		for (; searchIndex < chunk.length;) {
+			const crIndex = chunk.indexOf("\r", searchIndex), lfIndex = chunk.indexOf(`
+`, searchIndex);
+			let lineEnd = -1;
+			if (crIndex !== -1 && lfIndex !== -1 ? lineEnd = crIndex < lfIndex ? crIndex : lfIndex : crIndex !== -1 ? crIndex === chunk.length - 1 ? lineEnd = -1 : lineEnd = crIndex : lfIndex !== -1 && (lineEnd = lfIndex), lineEnd === -1) break;
+			parseLine(chunk, searchIndex, lineEnd), searchIndex = lineEnd + 1, chunk.charCodeAt(searchIndex - 1) === CR && chunk.charCodeAt(searchIndex) === LF && searchIndex++;
+		}
+		return chunk.slice(searchIndex);
+	}
+	function parseLine(chunk, start, end) {
+		if (start === end) {
+			dispatchEvent();
+			return;
+		}
+		const firstCharCode = chunk.charCodeAt(start);
+		if (isDataPrefix(chunk, start, firstCharCode)) {
+			const valueStart = chunk.charCodeAt(start + 5) === SPACE ? start + 6 : start + 5, value2 = chunk.slice(valueStart, end);
+			data = dataLines === 0 ? value2 : `${data}
+${value2}`, dataLines++;
+			return;
+		}
+		if (isEventPrefix(chunk, start, firstCharCode)) {
+			eventType = chunk.slice(chunk.charCodeAt(start + 6) === SPACE ? start + 7 : start + 6, end) || void 0;
+			return;
+		}
+		if (firstCharCode === 105 && chunk.charCodeAt(start + 1) === 100 && chunk.charCodeAt(start + 2) === 58) {
+			const value2 = chunk.slice(chunk.charCodeAt(start + 3) === SPACE ? start + 4 : start + 3, end);
+			value2.includes("\0") || (id = value2);
+			return;
+		}
+		if (firstCharCode === 58) {
+			if (onComment) {
+				const line2 = chunk.slice(start, end);
+				onComment(line2.slice(chunk.charCodeAt(start + 1) === SPACE ? 2 : 1));
+			}
+			return;
+		}
+		const line = chunk.slice(start, end), fieldSeparatorIndex = line.indexOf(":");
+		if (fieldSeparatorIndex === -1) {
+			processField(line, "", line);
+			return;
+		}
+		const field = line.slice(0, fieldSeparatorIndex), offset = line.charCodeAt(fieldSeparatorIndex + 1) === SPACE ? 2 : 1;
+		processField(field, line.slice(fieldSeparatorIndex + offset), line);
+	}
+	function processField(field, value, line) {
+		switch (field) {
+			case "event":
+				eventType = value || void 0;
+				break;
+			case "data":
+				data = dataLines === 0 ? value : `${data}
+${value}`, dataLines++;
+				break;
+			case "id":
+				value.includes("\0") || (id = value);
+				break;
+			case "retry":
+				/^\d+$/.test(value) ? onRetry(parseInt(value, 10)) : onError(new ParseError(`Invalid \`retry\` value: "${value}"`, {
+					type: "invalid-retry",
+					value,
+					line
+				}));
+				break;
+			default: onError(new ParseError(`Unknown field "${field.length > 20 ? `${field.slice(0, 20)}\u2026` : field}"`, {
+				type: "unknown-field",
+				field,
+				value,
+				line
+			}));
+		}
+	}
+	function dispatchEvent() {
+		dataLines > 0 && onEvent({
+			id,
+			event: eventType,
+			data
+		}), id = void 0, data = "", dataLines = 0, eventType = void 0;
+	}
+	function reset(options = {}) {
+		if (options.consume && pendingFragments.length > 0) {
+			const incompleteLine = pendingFragments.join("");
+			parseLine(incompleteLine, 0, incompleteLine.length);
+		}
+		isFirstChunk = !0, id = void 0, data = "", dataLines = 0, eventType = void 0, pendingFragments.length = 0, pendingFragmentsLength = 0, terminated = !1;
+	}
+	return {
+		feed,
+		reset
+	};
+}
+function isDataPrefix(chunk, i, firstCharCode) {
+	return firstCharCode === 100 && chunk.charCodeAt(i + 1) === 97 && chunk.charCodeAt(i + 2) === 116 && chunk.charCodeAt(i + 3) === 97 && chunk.charCodeAt(i + 4) === 58;
+}
+function isEventPrefix(chunk, i, firstCharCode) {
+	return firstCharCode === 101 && chunk.charCodeAt(i + 1) === 118 && chunk.charCodeAt(i + 2) === 101 && chunk.charCodeAt(i + 3) === 110 && chunk.charCodeAt(i + 4) === 116 && chunk.charCodeAt(i + 5) === 58;
+}
+// node_modules/eventsource-parser/dist/stream.js
+var EventSourceParserStream = class extends TransformStream {
+	constructor({ onError, onRetry, onComment, maxBufferSize } = {}) {
+		let parser;
+		super({
+			start(controller) {
+				parser = createParser({
+					onEvent: (event) => {
+						controller.enqueue(event);
+					},
+					onError(error) {
+						typeof onError == "function" && onError(error), (onError === "terminate" || error.type === "max-buffer-size-exceeded") && controller.error(error);
+					},
+					onRetry,
+					onComment,
+					maxBufferSize
+				});
+			},
+			transform(chunk) {
+				parser.feed(chunk);
+			}
+		});
+	}
+};
+// node_modules/@ai-sdk/provider-utils/dist/validate-5f20661f.js
+/**
+* Used to mark schemas so we can support both Zod and custom schemas.
+*/
+var schemaSymbol = Symbol.for("vercel.ai.schema");
+/**
+* Creates a schema with deferred creation.
+* This is important to reduce the startup time of the library
+* and to avoid initializing unused validators.
+*
+* @param createValidator A function that creates a schema.
+* @returns A function that returns a schema.
+*/
+function lazySchema(createSchema) {
+	let schema;
+	return () => {
+		if (schema == null) schema = createSchema();
+		return schema;
+	};
+}
+/**
+* Create a schema using a JSON Schema.
+*
+* @param jsonSchema The JSON Schema for the schema.
+* @param options.validate Optional. A validation function for the schema.
+*/
+function jsonSchema(jsonSchema, { validate } = {}) {
+	return {
+		[schemaSymbol]: true,
+		_type: void 0,
+		get jsonSchema() {
+			if (typeof jsonSchema === "function") jsonSchema = jsonSchema();
+			return jsonSchema;
+		},
+		validate
+	};
+}
+function isSchema(value) {
+	return typeof value === "object" && value !== null && schemaSymbol in value && value[schemaSymbol] === true && "jsonSchema" in value && "validate" in value;
+}
+function isZod4Schema(zodSchema) {
+	return "_zod" in zodSchema;
+}
+function ensureZod4DefaultLocale() {
+	if (!config().localeError) config(en_default());
+}
+async function validateZod4Schema(zodSchema, value) {
+	ensureZod4DefaultLocale();
+	const result = await safeParseAsync(zodSchema, value);
+	return result.success ? {
+		success: true,
+		value: result.data
+	} : {
+		success: false,
+		error: result.error
+	};
+}
+async function validateZod3Schema(zodSchema, value) {
+	const result = await zodSchema.safeParseAsync(value);
+	return result.success ? {
+		success: true,
+		value: result.data
+	} : {
+		success: false,
+		error: result.error
+	};
+}
+async function validateStandardSchema(standardSchema, value) {
+	const result = await standardSchema["~standard"].validate(value);
+	return result.issues === void 0 && "value" in result ? {
+		success: true,
+		value: result.value
+	} : {
+		success: false,
+		error: new TypeValidationError({
+			value,
+			cause: result.issues
+		})
+	};
+}
+function isStandardSchema(value) {
+	return (typeof value === "object" || typeof value === "function") && value !== null && "~standard" in value && typeof value["~standard"] === "object" && value["~standard"] !== null;
+}
+/**
+* Validates a value against any `FlexibleSchema` without pulling in JSON Schema
+* converters (`zod3ToJsonSchema`, `zod/v4/core` `toJSONSchema`).
+*/
+async function validateFlexibleSchema(schema, value) {
+	if (isSchema(schema)) return schema.validate == null ? {
+		success: true,
+		value
+	} : schema.validate(value);
+	if (isStandardSchema(schema)) {
+		if (schema["~standard"].vendor === "zod") {
+			const zodCandidate = schema;
+			return isZod4Schema(zodCandidate) ? validateZod4Schema(zodCandidate, value) : validateZod3Schema(zodCandidate, value);
+		}
+		return validateStandardSchema(schema, value);
+	}
+	if (typeof schema === "function") {
+		const resolved = schema();
+		if (!isSchema(resolved)) return {
+			success: false,
+			error: new TypeValidationError({
+				value,
+				cause: /* @__PURE__ */ new Error("Invalid lazy schema.")
+			})
+		};
+		return resolved.validate == null ? {
+			success: true,
+			value
+		} : resolved.validate(value);
+	}
+	return {
+		success: false,
+		error: new TypeValidationError({
+			value,
+			cause: /* @__PURE__ */ new Error("Invalid schema.")
+		})
+	};
+}
+/**
+* Validates the types of an unknown object using a schema and
+* return a strongly-typed object.
+*
+* @template T - The type of the object to validate.
+* @param {string} options.value - The object to validate.
+* @param {Validator<T>} options.schema - The schema to use for validating the JSON.
+* @param {TypeValidationContext} options.context - Optional context about what is being validated.
+* @returns {Promise<T>} - The typed object.
+*/
+async function validateTypes({ value, schema, context }) {
+	const result = await safeValidateTypes({
+		value,
+		schema,
+		context
+	});
+	if (!result.success) throw TypeValidationError.wrap({
+		value,
+		cause: result.error,
+		context
+	});
+	return result.value;
+}
+/**
+* Safely validates the types of an unknown object using a schema and
+* return a strongly-typed object.
+*
+* @template T - The type of the object to validate.
+* @param {string} options.value - The JSON object to validate.
+* @param {Validator<T>} options.schema - The schema to use for validating the JSON.
+* @param {TypeValidationContext} options.context - Optional context about what is being validated.
+* @returns An object with either a `success` flag and the parsed and typed data, or a `success` flag and an error object.
+*/
+async function safeValidateTypes({ value, schema, context }) {
+	try {
+		const result = await validateFlexibleSchema(schema, value);
+		if (result.success) return {
+			success: true,
+			value: result.value,
+			rawValue: value
+		};
+		return {
+			success: false,
+			error: TypeValidationError.wrap({
+				value,
+				cause: result.error,
+				context
+			}),
+			rawValue: value
+		};
+	} catch (error) {
+		return {
+			success: false,
+			error: TypeValidationError.wrap({
+				value,
+				cause: error,
+				context
+			}),
+			rawValue: value
+		};
+	}
+}
+async function safeParseJSON({ text, schema }) {
+	try {
+		const value = secureJsonParse(text);
+		if (schema == null) return {
+			success: true,
+			value,
+			rawValue: value
+		};
+		return await safeValidateTypes({
+			value,
+			schema
+		});
+	} catch (error) {
+		return {
+			success: false,
+			error: JSONParseError.isInstance(error) ? error : new JSONParseError({
+				text,
+				cause: error
+			}),
+			rawValue: void 0
+		};
+	}
+}
+/**
+* Default maximum size of a single event: 64 * 1024 * 1024 characters.
+*
+* An event is buffered until it is complete, so a stream that never completes
+* an event would grow the buffer until the process runs out of memory. With
+* this limit, such a stream fails with an error that can be handled instead.
+*/
+var DEFAULT_MAX_EVENT_SIZE = 67108864;
+/**
+* Parses a JSON event stream into a stream of parsed JSON objects.
+*/
+function parseJsonEventStream({ stream, schema, maxEventSize = DEFAULT_MAX_EVENT_SIZE }) {
+	return stream.pipeThrough(new TextDecoderStream()).pipeThrough(new EventSourceParserStream({ maxBufferSize: maxEventSize })).pipeThrough(new TransformStream({ async transform({ data }, controller) {
+		if (data === "[DONE]") return;
+		controller.enqueue(await safeParseJSON({
+			text: data,
+			schema
+		}));
+	} }));
+}
+// node_modules/zod/v4/mini/schemas.js
+var ZodMiniType = /*@__PURE__*/ $constructor("ZodMiniType", (inst, def) => {
+	if (!inst._zod) throw new Error("Uninitialized schema in ZodMiniType.");
+	$ZodType.init(inst, def);
+	inst.def = def;
+	inst.type = def.type;
+}, {
+	get with() {
+		return this.check;
+	},
+	set with(value) {
+		own(this, "with", value);
+	},
+	parse(data, params) {
+		return parse(this, data, params, { callee: this.parse });
+	},
+	parseAsync(data, params) {
+		return parseAsync(this, data, params, { callee: this.parseAsync });
+	},
+	safeParse(data, params) {
+		return safeParse(this, data, params);
+	},
+	safeParseAsync(data, params) {
+		return safeParseAsync$1(this, data, params);
+	},
+	check(...checks) {
+		const def = this.def;
+		return this.clone({
+			...def,
+			checks: [...def.checks ?? [], ...checks.map((ch) => typeof ch === "function" ? { _zod: {
+				check: ch,
+				def: { check: "custom" },
+				onattach: []
+			} } : ch)]
+		}, { parent: true });
+	},
+	clone(_def, params) {
+		return clone(this, _def, params);
+	},
+	brand() {
+		return this;
+	},
+	register(reg, meta) {
+		reg.add(this, meta);
+		return this;
+	},
+	apply(fn, ...args) {
+		return args.length === 0 ? fn(this) : fn(this, ...args);
+	}
+});
+var ZodMiniString = /*@__PURE__*/ $constructor("ZodMiniString", (inst, def) => {
+	$ZodString.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function string(params) {
+	return /* @__PURE__ */ _string(ZodMiniString, params);
+}
+var ZodMiniNumber = /*@__PURE__*/ $constructor("ZodMiniNumber", (inst, def) => {
+	$ZodNumber.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function number(params) {
+	return /* @__PURE__ */ _number(ZodMiniNumber, params);
+}
+var ZodMiniNumberFormat = /*@__PURE__*/ $constructor("ZodMiniNumberFormat", (inst, def) => {
+	$ZodNumberFormat.init(inst, def);
+	ZodMiniNumber.init(inst, def);
+});
+function int(params) {
+	return /* @__PURE__ */ _int(ZodMiniNumberFormat, params);
+}
+var ZodMiniBoolean = /*@__PURE__*/ $constructor("ZodMiniBoolean", (inst, def) => {
+	$ZodBoolean.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function boolean(params) {
+	return /* @__PURE__ */ _boolean(ZodMiniBoolean, params);
+}
+var ZodMiniUnknown = /*@__PURE__*/ $constructor("ZodMiniUnknown", (inst, def) => {
+	$ZodUnknown.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function unknown() {
+	return /* @__PURE__ */ _unknown(ZodMiniUnknown);
+}
+var ZodMiniArray = /*@__PURE__*/ $constructor("ZodMiniArray", (inst, def) => {
+	$ZodArray.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function array(element, params) {
+	return new ZodMiniArray({
+		type: "array",
+		element,
+		...normalizeParams(params)
+	});
+}
+var ZodMiniObject = /*@__PURE__*/ $constructor("ZodMiniObject", (inst, def) => {
+	$ZodObject.init(inst, def);
+	ZodMiniType.init(inst, def);
+	installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
+});
+// @__NO_SIDE_EFFECTS__
+function object(shape, params) {
+	return new ZodMiniObject({
+		type: "object",
+		shape: shape ?? {},
+		...normalizeParams(params)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function looseObject(shape, params) {
+	return new ZodMiniObject({
+		type: "object",
+		shape,
+		catchall: /* @__PURE__ */ unknown(),
+		...normalizeParams(params)
+	});
+}
+var ZodMiniUnion = /*@__PURE__*/ $constructor("ZodMiniUnion", (inst, def) => {
+	$ZodUnion.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function union(options, params) {
+	return new ZodMiniUnion({
+		type: "union",
+		options,
+		...normalizeParams(params)
+	});
+}
+var ZodMiniDiscriminatedUnion = /*@__PURE__*/ $constructor("ZodMiniDiscriminatedUnion", (inst, def) => {
+	$ZodDiscriminatedUnion.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function discriminatedUnion(discriminator, options, params) {
+	return new ZodMiniDiscriminatedUnion({
+		type: "union",
+		options,
+		discriminator,
+		...normalizeParams(params)
+	});
+}
+var ZodMiniRecord = /*@__PURE__*/ $constructor("ZodMiniRecord", (inst, def) => {
+	$ZodRecord.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function record(keyType, valueType, params) {
+	if (!valueType || !valueType._zod) return new ZodMiniRecord({
+		type: "record",
+		keyType: /* @__PURE__ */ string(),
+		valueType: keyType,
+		...normalizeParams(valueType)
+	});
+	return new ZodMiniRecord({
+		type: "record",
+		keyType,
+		valueType,
+		...normalizeParams(params)
+	});
+}
+var ZodMiniEnum = /*@__PURE__*/ $constructor("ZodMiniEnum", (inst, def) => {
+	$ZodEnum.init(inst, def);
+	ZodMiniType.init(inst, def);
+	inst.options = [...inst._zod.values];
+});
+// @__NO_SIDE_EFFECTS__
+function _enum(values, params) {
+	return new ZodMiniEnum({
+		type: "enum",
+		entries: Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values,
+		...normalizeParams(params)
+	});
+}
+var ZodMiniLiteral = /*@__PURE__*/ $constructor("ZodMiniLiteral", (inst, def) => {
+	$ZodLiteral.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function literal(value, params) {
+	return new ZodMiniLiteral({
+		type: "literal",
+		values: Array.isArray(value) ? value : [value],
+		...normalizeParams(params)
+	});
+}
+var ZodMiniTransform = /*@__PURE__*/ $constructor("ZodMiniTransform", (inst, def) => {
+	$ZodTransform.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function transform(fn) {
+	return new ZodMiniTransform({
+		type: "transform",
+		transform: fn
+	});
+}
+var ZodMiniOptional = /*@__PURE__*/ $constructor("ZodMiniOptional", (inst, def) => {
+	$ZodOptional.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function optional(innerType) {
+	return new ZodMiniOptional({
+		type: "optional",
+		innerType
+	});
+}
+var ZodMiniPipe = /*@__PURE__*/ $constructor("ZodMiniPipe", (inst, def) => {
+	$ZodPipe.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function pipe(in_, out) {
+	return new ZodMiniPipe({
+		type: "pipe",
+		in: in_,
+		out
+	});
+}
+var ZodMiniCustom = /*@__PURE__*/ $constructor("ZodMiniCustom", (inst, def) => {
+	$ZodCustom.init(inst, def);
+	ZodMiniType.init(inst, def);
+});
+// @__NO_SIDE_EFFECTS__
+function custom(fn, _params) {
+	return /* @__PURE__ */ _custom(ZodMiniCustom, fn ?? (() => true), _params);
+}
+// node_modules/ai/dist/helpers-a8eda3ea.js
+var name$19 = "AI_InvalidArgumentError";
+var marker$19 = `vercel.ai.error.${name$19}`;
+var symbol$19 = Symbol.for(marker$19);
+var InvalidArgumentError = class extends AISDKError {
+	constructor({ parameter, value, message }) {
+		super({
+			name: name$19,
+			message: `Invalid argument for parameter ${parameter}: ${message}`
+		});
+		this[symbol$19] = true;
+		this.parameter = parameter;
+		this.value = value;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$19);
+	}
+};
+var name$1 = "AI_UIMessageStreamError";
+var marker$1 = `vercel.ai.error.${name$1}`;
+var symbol$1 = Symbol.for(marker$1);
+/**
+* Error thrown when a UI message stream reports an error or contains invalid
+* or out-of-sequence chunks.
+*
+* This typically occurs when:
+* - An error chunk is received
+* - A delta chunk is received without a corresponding start chunk
+* - An end chunk is received without a corresponding start chunk
+* - A tool invocation is not found for the given toolCallId
+*
+* @see https://ai-sdk.dev/docs/reference/ai-sdk-errors/ai-ui-message-stream-error
+*/
+var UIMessageStreamError = class extends AISDKError {
+	constructor({ chunkType, chunkId, message }) {
+		super({
+			name: name$1,
+			message
+		});
+		this[symbol$1] = true;
+		this.chunkType = chunkType;
+		this.chunkId = chunkId;
+	}
+	static isInstance(error) {
+		return AISDKError.hasMarker(error, marker$1);
+	}
+};
+/**
+* Deeply merges two objects together.
+* - Properties from the `overrides` object override those in the `base` object with the same key.
+* - For nested objects, the merge is performed recursively (deep merge).
+* - Arrays are replaced, not merged.
+* - Primitive values are replaced.
+* - If both `base` and `overrides` are undefined, returns undefined.
+* - If one of `base` or `overrides` is undefined, returns the other.
+*
+* @param base The target object to merge into
+* @param overrides The source object to merge from
+* @returns A new object with the merged properties, or undefined if both inputs are undefined
+*/
+function mergeObjects(base, overrides) {
+	if (base === void 0 && overrides === void 0) return;
+	if (base === void 0) return overrides;
+	if (overrides === void 0) return base;
+	const result = { ...base };
+	for (const key in overrides) {
+		if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+		if (Object.prototype.hasOwnProperty.call(overrides, key)) {
+			const overridesValue = overrides[key];
+			if (overridesValue === void 0) continue;
+			const baseValue = key in base ? base[key] : void 0;
+			const isSourceObject = overridesValue !== null && typeof overridesValue === "object" && !Array.isArray(overridesValue) && !(overridesValue instanceof Date) && !(overridesValue instanceof RegExp);
+			const isTargetObject = baseValue !== null && baseValue !== void 0 && typeof baseValue === "object" && !Array.isArray(baseValue) && !(baseValue instanceof Date) && !(baseValue instanceof RegExp);
+			if (isSourceObject && isTargetObject) result[key] = mergeObjects(baseValue, overridesValue);
+			else result[key] = overridesValue;
+		}
+	}
+	return result;
+}
+function fixJson(input) {
+	const stack = ["ROOT"];
+	let lastValidIndex = -1;
+	let literalStart = null;
+	let unicodeEscapeDigits = 0;
+	function isHexDigit(char) {
+		return char >= "0" && char <= "9" || char >= "A" && char <= "F" || char >= "a" && char <= "f";
+	}
+	function processValueStart(char, i, swapState) {
+		switch (char) {
+			case "\"":
+				lastValidIndex = i;
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_STRING");
+				break;
+			case "f":
+			case "t":
+			case "n":
+				lastValidIndex = i;
+				literalStart = i;
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_LITERAL");
+				break;
+			case "-":
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_NUMBER");
+				break;
+			case "0":
+			case "1":
+			case "2":
+			case "3":
+			case "4":
+			case "5":
+			case "6":
+			case "7":
+			case "8":
+			case "9":
+				lastValidIndex = i;
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_NUMBER");
+				break;
+			case "{":
+				lastValidIndex = i;
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_OBJECT_START");
+				break;
+			case "[":
+				lastValidIndex = i;
+				stack.pop();
+				stack.push(swapState);
+				stack.push("INSIDE_ARRAY_START");
+		}
+	}
+	function processAfterObjectValue(char, i) {
+		switch (char) {
+			case ",":
+				stack.pop();
+				stack.push("INSIDE_OBJECT_AFTER_COMMA");
+				break;
+			case "}":
+				lastValidIndex = i;
+				stack.pop();
+		}
+	}
+	function processAfterArrayValue(char, i) {
+		switch (char) {
+			case ",":
+				stack.pop();
+				stack.push("INSIDE_ARRAY_AFTER_COMMA");
+				break;
+			case "]":
+				lastValidIndex = i;
+				stack.pop();
+		}
+	}
+	for (let i = 0; i < input.length; i++) {
+		const char = input[i];
+		switch (stack[stack.length - 1]) {
+			case "ROOT":
+				processValueStart(char, i, "FINISH");
+				break;
+			case "INSIDE_OBJECT_START":
+				switch (char) {
+					case "\"":
+						stack.pop();
+						stack.push("INSIDE_OBJECT_KEY");
+						break;
+					case "}":
+						lastValidIndex = i;
+						stack.pop();
+				}
+				break;
+			case "INSIDE_OBJECT_AFTER_COMMA":
+				switch (char) {
+					case "\"":
+						stack.pop();
+						stack.push("INSIDE_OBJECT_KEY");
+				}
+				break;
+			case "INSIDE_OBJECT_KEY":
+				switch (char) {
+					case "\"":
+						stack.pop();
+						stack.push("INSIDE_OBJECT_AFTER_KEY");
+				}
+				break;
+			case "INSIDE_OBJECT_AFTER_KEY":
+				switch (char) {
+					case ":":
+						stack.pop();
+						stack.push("INSIDE_OBJECT_BEFORE_VALUE");
+				}
+				break;
+			case "INSIDE_OBJECT_BEFORE_VALUE":
+				processValueStart(char, i, "INSIDE_OBJECT_AFTER_VALUE");
+				break;
+			case "INSIDE_OBJECT_AFTER_VALUE":
+				processAfterObjectValue(char, i);
+				break;
+			case "INSIDE_STRING":
+				switch (char) {
+					case "\"":
+						stack.pop();
+						lastValidIndex = i;
+						break;
+					case "\\":
+						stack.push("INSIDE_STRING_ESCAPE");
+						break;
+					default: lastValidIndex = i;
+				}
+				break;
+			case "INSIDE_ARRAY_START":
+				switch (char) {
+					case "]":
+						lastValidIndex = i;
+						stack.pop();
+						break;
+					default: processValueStart(char, i, "INSIDE_ARRAY_AFTER_VALUE");
+				}
+				break;
+			case "INSIDE_ARRAY_AFTER_VALUE":
+				switch (char) {
+					case ",":
+						stack.pop();
+						stack.push("INSIDE_ARRAY_AFTER_COMMA");
+						break;
+					case "]":
+						lastValidIndex = i;
+						stack.pop();
+						break;
+					default: lastValidIndex = i;
+				}
+				break;
+			case "INSIDE_ARRAY_AFTER_COMMA":
+				processValueStart(char, i, "INSIDE_ARRAY_AFTER_VALUE");
+				break;
+			case "INSIDE_STRING_ESCAPE":
+				stack.pop();
+				if (char === "u") {
+					unicodeEscapeDigits = 0;
+					stack.push("INSIDE_STRING_UNICODE_ESCAPE");
+				} else lastValidIndex = i;
+				break;
+			case "INSIDE_STRING_UNICODE_ESCAPE":
+				if (isHexDigit(char)) {
+					unicodeEscapeDigits++;
+					if (unicodeEscapeDigits === 4) {
+						stack.pop();
+						lastValidIndex = i;
+					}
+				}
+				break;
+			case "INSIDE_NUMBER":
+				switch (char) {
+					case "0":
+					case "1":
+					case "2":
+					case "3":
+					case "4":
+					case "5":
+					case "6":
+					case "7":
+					case "8":
+					case "9":
+						lastValidIndex = i;
+						break;
+					case "e":
+					case "E":
+					case "-":
+					case ".": break;
+					case ",":
+						stack.pop();
+						if (stack[stack.length - 1] === "INSIDE_ARRAY_AFTER_VALUE") processAfterArrayValue(char, i);
+						if (stack[stack.length - 1] === "INSIDE_OBJECT_AFTER_VALUE") processAfterObjectValue(char, i);
+						break;
+					case "}":
+						stack.pop();
+						if (stack[stack.length - 1] === "INSIDE_OBJECT_AFTER_VALUE") processAfterObjectValue(char, i);
+						break;
+					case "]":
+						stack.pop();
+						if (stack[stack.length - 1] === "INSIDE_ARRAY_AFTER_VALUE") processAfterArrayValue(char, i);
+						break;
+					default: stack.pop();
+				}
+				break;
+			case "INSIDE_LITERAL": {
+				const partialLiteral = input.substring(literalStart, i + 1);
+				if (!"false".startsWith(partialLiteral) && !"true".startsWith(partialLiteral) && !"null".startsWith(partialLiteral)) {
+					stack.pop();
+					if (stack[stack.length - 1] === "INSIDE_OBJECT_AFTER_VALUE") processAfterObjectValue(char, i);
+					else if (stack[stack.length - 1] === "INSIDE_ARRAY_AFTER_VALUE") processAfterArrayValue(char, i);
+				} else lastValidIndex = i;
+				break;
+			}
+		}
+	}
+	let result = input.slice(0, lastValidIndex + 1);
+	for (let i = stack.length - 1; i >= 0; i--) switch (stack[i]) {
+		case "INSIDE_STRING":
+			result += "\"";
+			break;
+		case "INSIDE_OBJECT_KEY":
+		case "INSIDE_OBJECT_AFTER_KEY":
+		case "INSIDE_OBJECT_AFTER_COMMA":
+		case "INSIDE_OBJECT_START":
+		case "INSIDE_OBJECT_BEFORE_VALUE":
+		case "INSIDE_OBJECT_AFTER_VALUE":
+			result += "}";
+			break;
+		case "INSIDE_ARRAY_START":
+		case "INSIDE_ARRAY_AFTER_COMMA":
+		case "INSIDE_ARRAY_AFTER_VALUE":
+			result += "]";
+			break;
+		case "INSIDE_LITERAL": {
+			const partialLiteral = input.substring(literalStart, input.length);
+			if ("true".startsWith(partialLiteral)) result += "true".slice(partialLiteral.length);
+			else if ("false".startsWith(partialLiteral)) result += "false".slice(partialLiteral.length);
+			else if ("null".startsWith(partialLiteral)) result += "null".slice(partialLiteral.length);
+		}
+	}
+	return result;
+}
+async function parsePartialJson(jsonText) {
+	if (jsonText === void 0) return {
+		value: void 0,
+		state: "undefined-input"
+	};
+	let result = await safeParseJSON({ text: jsonText });
+	if (result.success) return {
+		value: result.value,
+		state: "successful-parse"
+	};
+	result = await safeParseJSON({ text: fixJson(jsonText) });
+	if (result.success) return {
+		value: result.value,
+		state: "repaired-parse"
+	};
+	return {
+		value: void 0,
+		state: "failed-parse"
+	};
+}
+new TextEncoder();
+var invalid = Symbol("invalid");
+/**
+* Validates that a value is a JSON value: `null`, a string, a finite number, a
+* boolean, an array of JSON values, or a plain object with JSON values.
+*
+* The value is validated in a single pass that does not allocate memory for
+* its valid parts, so that validating untrusted input costs little more than
+* the input itself. A recursive union schema tries (and reports the issues of)
+* every alternative for every nested value and returns a copy of the value.
+*
+* It accepts the same values as a record schema of JSON values, except that a
+* JSON value cannot contain itself:
+*
+* - Object properties can be `undefined`. Array elements cannot.
+* - Objects must be plain objects without enumerable symbol keys.
+* - Own `__proto__` keys are removed. Only the objects with such a key and the
+*   arrays and objects that contain them are copied. Everything else is
+*   returned as is.
+*
+* @returns The JSON value, or the path to the first invalid value.
+*/
+function normalizeJsonValue(value) {
+	const path = [];
+	const normalized = normalize(value, path, /* @__PURE__ */ new Set());
+	return normalized === invalid ? {
+		success: false,
+		path
+	} : {
+		success: true,
+		value: normalized
+	};
+}
+/**
+* Returns the normalized value, or `invalid` with the path to the invalid
+* value in `path`.
+*
+* @param ancestors - The arrays and objects that contain `value`. Tracking
+* them instead of all visited values detects cycles with memory proportional
+* to the nesting depth.
+*/
+function normalize(value, path, ancestors) {
+	switch (typeof value) {
+		case "string":
+		case "boolean": return value;
+		case "number": return Number.isFinite(value) ? value : invalid;
+		case "object": {
+			if (value === null) return value;
+			if (ancestors.has(value)) return invalid;
+			ancestors.add(value);
+			const normalized = Array.isArray(value) ? normalizeArray(value, path, ancestors) : normalizeObject(value, path, ancestors);
+			ancestors.delete(value);
+			return normalized;
+		}
+		default: return invalid;
+	}
+}
+function normalizeArray(array, path, ancestors) {
+	let copy;
+	for (let index = 0; index < array.length; index++) {
+		const element = array[index];
+		path.push(index);
+		const normalized = normalize(element, path, ancestors);
+		if (normalized === invalid) return invalid;
+		path.pop();
+		if (copy != null) copy.push(normalized);
+		else if (normalized !== element) {
+			copy = array.slice(0, index);
+			copy.push(normalized);
+		}
+	}
+	return copy ?? array;
+}
+function normalizeObject(object, path, ancestors) {
+	if (!isPlainObject(object) || hasEnumerableSymbolKey(object)) return invalid;
+	const keys = Object.keys(object);
+	let copy;
+	for (let index = 0; index < keys.length; index++) {
+		const key = keys[index];
+		if (key === "__proto__") {
+			copy ??= copyProperties(object, keys, index);
+			continue;
+		}
+		const property = object[key];
+		let normalized = property;
+		if (property !== void 0) {
+			path.push(key);
+			normalized = normalize(property, path, ancestors);
+			if (normalized === invalid) return invalid;
+			path.pop();
+		}
+		if (copy != null) copy[key] = normalized;
+		else if (normalized !== property) {
+			copy = copyProperties(object, keys, index);
+			copy[key] = normalized;
+		}
+	}
+	return copy ?? object;
+}
+/**
+* Copies the properties of the first `count` keys, which are known to be valid.
+*/
+function copyProperties(object, keys, count) {
+	const copy = {};
+	for (let index = 0; index < count; index++) copy[keys[index]] = object[keys[index]];
+	return copy;
+}
+/**
+* Same check as record schemas, which accepts plain objects from other realms
+* and objects without a prototype.
+*/
+function isPlainObject(object) {
+	const constructor = object.constructor;
+	if (typeof constructor !== "function") return true;
+	const prototype = constructor.prototype;
+	return prototype !== null && typeof prototype === "object" && Object.prototype.hasOwnProperty.call(prototype, "isPrototypeOf");
+}
+function hasEnumerableSymbolKey(object) {
+	const symbols = Object.getOwnPropertySymbols(object);
+	for (let index = 0; index < symbols.length; index++) if (Object.prototype.propertyIsEnumerable.call(object, symbols[index])) return true;
+	return false;
+}
+/**
+* Creates a string-keyed map without an object prototype.
+*
+* Use this for lookup tables keyed by IDs or names that may come from outside
+* the SDK, such as streamed chunk IDs or tool call IDs. Unlike `{}`, these maps
+* do not inherit `__proto__`, `constructor`, or other Object prototype members,
+* so a missing untrusted key cannot resolve to a shared prototype object.
+*/
+function createIdMap() {
+	return Object.create(null);
+}
+/**
+* Check if a message part is a static tool part.
+*
+* Static tools are tools for which the types are known at development time.
+*/
+function isStaticToolUIPart(part) {
+	return part.type.startsWith("tool-");
+}
+/**
+* Check if a message part is a dynamic tool part.
+*
+* Dynamic tools are tools for which the input and output types are unknown.
+*/
+function isDynamicToolUIPart(part) {
+	return part.type === "dynamic-tool";
+}
+/**
+* Check if a message part is a tool part.
+*
+* Tool parts are either static or dynamic tools.
+*
+* Use `isStaticToolUIPart` or `isDynamicToolUIPart` to check the type of the tool.
+*/
+function isToolUIPart(part) {
+	return isStaticToolUIPart(part) || isDynamicToolUIPart(part);
+}
+/**
+* Returns the name of the static tool.
+*
+* The possible values are the keys of the tool set.
+*/
+function getStaticToolName(part) {
+	return part.type.split("-").slice(1).join("-");
+}
+/**
+* Consumes a ReadableStream until it's fully read.
+*
+* This function reads the stream chunk by chunk until the stream is exhausted.
+* It doesn't process or return the data from the stream; it simply ensures
+* that the entire stream is read.
+*
+* @param options - The options for consuming the stream.
+* @param options.stream - The ReadableStream to be consumed.
+* @param options.onError - Optional callback to handle errors that occur during consumption.
+* @returns A promise that resolves when the stream is fully consumed.
+*/
+async function consumeStream({ stream, onError, abortSignal }) {
+	const reader = stream.getReader();
+	const cancelOnAbort = () => {
+		reader.cancel().catch(() => {});
+	};
+	if (abortSignal?.aborted) cancelOnAbort();
+	else abortSignal?.addEventListener("abort", cancelOnAbort, { once: true });
+	try {
+		while (true) {
+			const { done } = await reader.read();
+			if (done) break;
+		}
+	} catch (error) {
+		onError?.(error);
+	} finally {
+		abortSignal?.removeEventListener("abort", cancelOnAbort);
+		reader.releaseLock();
+	}
+}
+/**
+* Creates a Promise with externally accessible resolve and reject functions.
+*
+* @template T - The type of the value that the Promise will resolve to.
+* @returns An object containing:
+*   - promise: A Promise that can be resolved or rejected externally.
+*   - resolve: A function to resolve the Promise with a value of type T.
+*   - reject: A function to reject the Promise with an error.
+*/
+function createResolvablePromise() {
+	let resolve;
+	let reject;
+	return {
+		promise: new Promise((res, rej) => {
+			resolve = res;
+			reject = rej;
+		}),
+		resolve,
+		reject
+	};
+}
+var { atob: atob$1 } = globalThis;
+var SerialJobExecutor = class {
+	constructor() {
+		this.queue = [];
+		this.isProcessing = false;
+		this.idleWaiters = [];
+	}
+	async processQueue() {
+		if (this.isProcessing) return;
+		this.isProcessing = true;
+		try {
+			while (this.queue.length > 0) {
+				await this.queue[0]();
+				this.queue.shift();
+			}
+		} finally {
+			this.isProcessing = false;
+			for (const resolve of this.idleWaiters.splice(0)) resolve();
+		}
+	}
+	async run(job) {
+		return new Promise((resolve, reject) => {
+			this.queue.push(async () => {
+				try {
+					await job();
+					resolve();
+				} catch (error) {
+					reject(error);
+				}
+			});
+			this.processQueue();
+		});
+	}
+	async waitForIdle() {
+		if (!this.isProcessing && this.queue.length === 0) return;
+		await new Promise((resolve) => {
+			this.idleWaiters.push(resolve);
+		});
+	}
+};
+async function convertFileListToFileUIParts(files) {
+	if (files == null) return [];
+	if (!globalThis.FileList || !(files instanceof globalThis.FileList)) throw new UnsupportedFunctionalityError({
+		functionality: "FileList",
+		message: "FileList is not supported in the current environment"
+	});
+	return Promise.all(Array.from(files).map(async (file) => {
+		const { name, type } = file;
+		return {
+			type: "file",
+			mediaType: type,
+			filename: name,
+			url: await new Promise((resolve, reject) => {
+				const reader = new FileReader();
+				reader.onload = (readerEvent) => {
+					resolve(readerEvent.target?.result);
+				};
+				reader.onerror = (error) => reject(error);
+				reader.readAsDataURL(file);
+			})
+		};
+	}));
+}
+// node_modules/ai/dist/zod-mini-7e2be445.js
+/**
+* Creates an array schema that validates its elements in order and stops at
+* the first invalid element.
+*
+* UI messages are untrusted input. `z.array` validates every element and
+* reports the issues of all invalid elements, so the memory and time needed to
+* reject an input would grow with the number of invalid elements in it.
+*/
+function arrayUntilFirstInvalidElement(selectElementSchema) {
+	return /* @__PURE__ */ pipe(/* @__PURE__ */ array(/* @__PURE__ */ unknown()), /* @__PURE__ */ transform((elements, context) => {
+		const validatedElements = [];
+		for (const [index, element] of elements.entries()) {
+			const result = safeParse(selectElementSchema(element), element);
+			if (!result.success) {
+				for (const issue of result.error.issues) context.issues.push({
+					...issue,
+					path: [index, ...issue.path]
+				});
+				return NEVER;
+			}
+			validatedElements.push(result.data);
+		}
+		return validatedElements;
+	}));
+}
+/** Only text acknowledgements belong here. Final outputs stay on the tool UI part. */
+function asyncToolStepFields(providerMetadataSchema) {
+	const runningResult = /* @__PURE__ */ object({
+		type: /* @__PURE__ */ literal("tool-result"),
+		toolCallId: /* @__PURE__ */ string(),
+		toolName: /* @__PURE__ */ string(),
+		output: /* @__PURE__ */ object({
+			type: /* @__PURE__ */ literal("text"),
+			value: /* @__PURE__ */ string()
+		}),
+		providerOptions: /* @__PURE__ */ optional(providerMetadataSchema)
+	});
+	const id = /* @__PURE__ */ string();
+	return {
+		runningToolResults: /* @__PURE__ */ optional(arrayUntilFirstInvalidElement(() => runningResult)),
+		lateToolCallIds: /* @__PURE__ */ optional(arrayUntilFirstInvalidElement(() => id))
+	};
+}
+/**
+* Creates a citation schema that validates the provider metadata of the
+* source with the given schema.
+*/
+function createCitationSchema(providerMetadataSchema) {
+	return /* @__PURE__ */ object({
+		source: /* @__PURE__ */ discriminatedUnion("sourceType", [/* @__PURE__ */ object({
+			type: /* @__PURE__ */ literal("source"),
+			sourceType: /* @__PURE__ */ literal("url"),
+			id: /* @__PURE__ */ string(),
+			url: /* @__PURE__ */ string(),
+			title: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}), /* @__PURE__ */ object({
+			type: /* @__PURE__ */ literal("source"),
+			sourceType: /* @__PURE__ */ literal("document"),
+			id: /* @__PURE__ */ string(),
+			mediaType: /* @__PURE__ */ string(),
+			title: /* @__PURE__ */ string(),
+			filename: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		})]),
+		startIndex: /* @__PURE__ */ optional((/* @__PURE__ */ number()).check(int()).check(/* @__PURE__ */ _nonnegative())),
+		endIndex: /* @__PURE__ */ optional((/* @__PURE__ */ number()).check(int()).check(/* @__PURE__ */ _nonnegative())),
+		citedText: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+	});
+}
+/**
+* Wraps an internal Zod Mini schema as a validation-only `Schema<T>` without
+* pulling in `zodSchema` (which retains `zod3ToJsonSchema` and `toJSONSchema`).
+*/
+function createMiniValidatorSchema(miniSchema) {
+	if (!config().localeError) config(en_default());
+	return jsonSchema(() => {
+		throw new Error("JSON Schema conversion is not supported for this internal validator.");
+	}, { validate: async (value) => {
+		const result = await safeParseAsync(miniSchema, value);
+		return result.success ? {
+			success: true,
+			value: result.data
+		} : {
+			success: false,
+			error: result.error
+		};
+	} });
+}
+/**
+* Creates Zod Mini schemas for untrusted JSON values, tool metadata, and
+* provider metadata using single-pass `normalizeJsonValue` validation.
+*
+* Unlike a recursive `z.lazy(() => z.union(...))` schema, single-pass
+* normalization avoids exponential error blowup, cycle stack overflows, and
+* prototype-key issues on untrusted UI messages and stream chunks.
+*/
+function createMiniJsonValueSchemas() {
+	const jsonValueSchema = /* @__PURE__ */ pipe(/* @__PURE__ */ unknown(), /* @__PURE__ */ transform((value, context) => {
+		const result = normalizeJsonValue(value);
+		if (!result.success) {
+			context.issues.push({
+				code: "custom",
+				message: "Invalid JSON value. Expected null, a string, a finite number, a boolean, an array, or an object.",
+				input: value,
+				path: result.path
+			});
+			return NEVER;
+		}
+		return result.value;
+	}));
+	const validatedJsonValueSchema = /* @__PURE__ */ custom();
+	return {
+		jsonValueSchema,
+		toolMetadataSchema: /* @__PURE__ */ pipe(jsonValueSchema, /* @__PURE__ */ record(/* @__PURE__ */ string(), validatedJsonValueSchema)),
+		providerMetadataSchema: /* @__PURE__ */ pipe(jsonValueSchema, /* @__PURE__ */ record(/* @__PURE__ */ string(), /* @__PURE__ */ record(/* @__PURE__ */ string(), validatedJsonValueSchema)))
+	};
+}
+// node_modules/ai/dist/ui-message-chunks-f16dc6ff.js
+var uiMessageChunkSchema = lazySchema(() => {
+	const { toolMetadataSchema, providerMetadataSchema } = createMiniJsonValueSchemas();
+	const citationSchema = createCitationSchema(providerMetadataSchema);
+	return createMiniValidatorSchema(/* @__PURE__ */ union([
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("text-start"),
+			id: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("text-delta"),
+			id: /* @__PURE__ */ string(),
+			delta: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("text-end"),
+			id: /* @__PURE__ */ string(),
+			citations: /* @__PURE__ */ optional(/* @__PURE__ */ array(citationSchema)),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("error"),
+			errorText: /* @__PURE__ */ string()
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-input-start"),
+			toolCallId: /* @__PURE__ */ string(),
+			toolName: /* @__PURE__ */ string(),
+			inputEncoding: /* @__PURE__ */ optional(/* @__PURE__ */ _enum(["json", "text"])),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema),
+			toolMetadata: /* @__PURE__ */ optional(toolMetadataSchema),
+			dynamic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			title: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-input-delta"),
+			toolCallId: /* @__PURE__ */ string(),
+			inputTextDelta: /* @__PURE__ */ string()
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-input-available"),
+			toolCallId: /* @__PURE__ */ string(),
+			toolName: /* @__PURE__ */ string(),
+			input: /* @__PURE__ */ unknown(),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema),
+			toolMetadata: /* @__PURE__ */ optional(toolMetadataSchema),
+			dynamic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			title: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-input-error"),
+			toolCallId: /* @__PURE__ */ string(),
+			toolName: /* @__PURE__ */ string(),
+			input: /* @__PURE__ */ unknown(),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema),
+			toolMetadata: /* @__PURE__ */ optional(toolMetadataSchema),
+			dynamic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			errorText: /* @__PURE__ */ string(),
+			title: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-approval-request"),
+			approvalId: /* @__PURE__ */ string(),
+			toolCallId: /* @__PURE__ */ string(),
+			approvalDescriptor: /* @__PURE__ */ optional(/* @__PURE__ */ unknown()),
+			inputSchemaInput: /* @__PURE__ */ optional(/* @__PURE__ */ unknown()),
+			reason: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			isAutomatic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			signature: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-approval-response"),
+			approvalId: /* @__PURE__ */ string(),
+			approved: /* @__PURE__ */ boolean(),
+			reason: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-output-available"),
+			toolCallId: /* @__PURE__ */ string(),
+			output: /* @__PURE__ */ unknown(),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema),
+			toolMetadata: /* @__PURE__ */ optional(toolMetadataSchema),
+			dynamic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			preliminary: /* @__PURE__ */ optional(/* @__PURE__ */ boolean())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-output-error"),
+			toolCallId: /* @__PURE__ */ string(),
+			errorText: /* @__PURE__ */ string(),
+			providerExecuted: /* @__PURE__ */ optional(/* @__PURE__ */ boolean()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema),
+			toolMetadata: /* @__PURE__ */ optional(toolMetadataSchema),
+			dynamic: /* @__PURE__ */ optional(/* @__PURE__ */ boolean())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("tool-output-denied"),
+			toolCallId: /* @__PURE__ */ string()
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("reasoning-start"),
+			id: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("reasoning-delta"),
+			id: /* @__PURE__ */ string(),
+			delta: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("reasoning-end"),
+			id: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("custom"),
+			kind: /* @__PURE__ */ pipe(/* @__PURE__ */ string(), /* @__PURE__ */ transform((value) => value)),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("source-url"),
+			sourceId: /* @__PURE__ */ string(),
+			url: /* @__PURE__ */ string(),
+			title: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("source-document"),
+			sourceId: /* @__PURE__ */ string(),
+			mediaType: /* @__PURE__ */ string(),
+			title: /* @__PURE__ */ string(),
+			filename: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("file"),
+			filename: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			url: /* @__PURE__ */ string(),
+			mediaType: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("reasoning-file"),
+			url: /* @__PURE__ */ string(),
+			mediaType: /* @__PURE__ */ string(),
+			providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("steering-message"),
+			id: /* @__PURE__ */ string(),
+			parts: /* @__PURE__ */ array(/* @__PURE__ */ union([/* @__PURE__ */ looseObject({
+				type: /* @__PURE__ */ literal("text"),
+				text: /* @__PURE__ */ string(),
+				providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+			}), /* @__PURE__ */ looseObject({
+				type: /* @__PURE__ */ literal("file"),
+				mediaType: /* @__PURE__ */ string(),
+				url: /* @__PURE__ */ string(),
+				filename: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+				providerReference: /* @__PURE__ */ optional(/* @__PURE__ */ record(/* @__PURE__ */ string(), /* @__PURE__ */ string())),
+				providerMetadata: /* @__PURE__ */ optional(providerMetadataSchema)
+			})]))
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ custom((value) => typeof value === "string" && value.startsWith("data-"), { message: "Type must start with \"data-\"" }),
+			id: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			data: /* @__PURE__ */ unknown(),
+			transient: /* @__PURE__ */ optional(/* @__PURE__ */ boolean())
+		}),
+		/* @__PURE__ */ looseObject({ type: /* @__PURE__ */ literal("start-step") }),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("finish-step"),
+			...asyncToolStepFields(providerMetadataSchema)
+		}),
+		/* @__PURE__ */ looseObject({ type: /* @__PURE__ */ literal("reset-step") }),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("start"),
+			messageId: /* @__PURE__ */ optional(/* @__PURE__ */ string()),
+			messageMetadata: /* @__PURE__ */ optional(/* @__PURE__ */ unknown())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("finish"),
+			finishReason: /* @__PURE__ */ optional(/* @__PURE__ */ _enum([
+				"stop",
+				"length",
+				"content-filter",
+				"tool-calls",
+				"error",
+				"interrupted",
+				"other"
+			])),
+			messageMetadata: /* @__PURE__ */ optional(/* @__PURE__ */ unknown())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("abort"),
+			reason: /* @__PURE__ */ optional(/* @__PURE__ */ string())
+		}),
+		/* @__PURE__ */ looseObject({
+			type: /* @__PURE__ */ literal("message-metadata"),
+			messageMetadata: /* @__PURE__ */ unknown()
+		})
+	]));
+});
+function isDataUIMessageChunk(chunk) {
+	return chunk.type.startsWith("data-");
+}
+// node_modules/ai/dist/default-chat-transport-3ae00723.js
+async function createUIApiCallError({ response, url, fallbackMessage }) {
+	const responseBody = await response.text();
+	return new APICallError({
+		message: responseBody || fallbackMessage,
+		url,
+		requestBodyValues: void 0,
+		statusCode: response.status,
+		responseBody
+	});
+}
+function appendPathToUrl(url, path) {
+	const queryOrFragmentStart = url.search(/[?#]/);
+	const urlPath = queryOrFragmentStart === -1 ? url : url.slice(0, queryOrFragmentStart);
+	const suffix = queryOrFragmentStart === -1 ? "" : url.slice(queryOrFragmentStart);
+	return `${urlPath.endsWith("/") && path.startsWith("/") ? urlPath.slice(0, -1) : urlPath}${path}${suffix}`;
+}
+var HttpChatTransport = class {
+	constructor({ api = "/api/chat", credentials, headers, body, fetch, prepareSendMessagesRequest, prepareReconnectToStreamRequest }) {
+		this.api = api;
+		this.credentials = credentials;
+		this.headers = headers;
+		this.body = body;
+		this.fetch = fetch;
+		this.prepareSendMessagesRequest = prepareSendMessagesRequest;
+		this.prepareReconnectToStreamRequest = prepareReconnectToStreamRequest;
+	}
+	async sendMessages({ abortSignal, ...options }) {
+		const resolvedBody = await resolve(this.body);
+		const resolvedHeaders = await resolve(this.headers);
+		const resolvedCredentials = await resolve(this.credentials);
+		const baseHeaders = {
+			...normalizeHeaders(resolvedHeaders),
+			...normalizeHeaders(options.headers)
+		};
+		const preparedRequest = await this.prepareSendMessagesRequest?.({
+			api: this.api,
+			id: options.chatId,
+			messages: options.messages,
+			body: {
+				...resolvedBody,
+				...options.body
+			},
+			headers: baseHeaders,
+			credentials: resolvedCredentials,
+			requestMetadata: options.metadata,
+			trigger: options.trigger,
+			messageId: options.messageId
+		});
+		const api = preparedRequest?.api ?? this.api;
+		const headers = preparedRequest?.headers !== void 0 ? normalizeHeaders(preparedRequest.headers) : baseHeaders;
+		const body = preparedRequest?.body !== void 0 ? preparedRequest.body : {
+			...resolvedBody,
+			...options.body,
+			id: options.chatId,
+			messages: options.messages,
+			trigger: options.trigger,
+			messageId: options.messageId
+		};
+		const credentials = preparedRequest?.credentials ?? resolvedCredentials;
+		const response = await (this.fetch ?? globalThis.fetch)(api, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				...headers
+			},
+			body: JSON.stringify(body),
+			credentials,
+			signal: abortSignal
+		});
+		if (!response.ok) throw await createUIApiCallError({
+			response,
+			url: api,
+			fallbackMessage: "Failed to fetch the chat response."
+		});
+		if (!response.body) throw new EmptyResponseBodyError({ message: "The response body is empty." });
+		return this.processResponseStream(response.body);
+	}
+	async reconnectToStream(options) {
+		const resolvedBody = await resolve(this.body);
+		const resolvedHeaders = await resolve(this.headers);
+		const resolvedCredentials = await resolve(this.credentials);
+		const baseHeaders = {
+			...normalizeHeaders(resolvedHeaders),
+			...normalizeHeaders(options.headers)
+		};
+		const preparedRequest = await this.prepareReconnectToStreamRequest?.({
+			api: this.api,
+			id: options.chatId,
+			body: {
+				...resolvedBody,
+				...options.body
+			},
+			headers: baseHeaders,
+			credentials: resolvedCredentials,
+			requestMetadata: options.metadata
+		});
+		let api = preparedRequest?.api;
+		if (api == null) {
+			if (options.chatId === "." || options.chatId === "..") throw new InvalidArgumentError({
+				parameter: "chatId",
+				value: options.chatId,
+				message: "Chat IDs must not be \".\" or \"..\" when using the default reconnect URL."
+			});
+			api = appendPathToUrl(this.api, `/${encodeURIComponent(options.chatId)}/stream`);
+		}
+		const headers = preparedRequest?.headers !== void 0 ? normalizeHeaders(preparedRequest.headers) : baseHeaders;
+		const credentials = preparedRequest?.credentials ?? resolvedCredentials;
+		const response = await (this.fetch ?? globalThis.fetch)(api, {
+			method: "GET",
+			headers,
+			credentials,
+			signal: options.abortSignal
+		});
+		if (response.status === 204) return null;
+		if (!response.ok) throw await createUIApiCallError({
+			response,
+			url: api,
+			fallbackMessage: "Failed to fetch the chat response."
+		});
+		if (!response.body) throw new EmptyResponseBodyError({ message: "The response body is empty." });
+		return this.processResponseStream(response.body);
+	}
+};
+var DefaultChatTransport = class extends HttpChatTransport {
+	constructor({ resumeStreamIsReplay = true, ...options } = {}) {
+		super(options);
+		this.resumeStreamIsReplay = resumeStreamIsReplay;
+	}
+	processResponseStream(stream) {
+		return parseJsonEventStream({
+			stream,
+			schema: uiMessageChunkSchema
+		}).pipeThrough(new TransformStream({ async transform(chunk, controller) {
+			if (!chunk.success) throw chunk.error;
+			controller.enqueue(chunk.value);
+		} }));
+	}
+};
+TransformStream;
+function isStepStart(part) {
+	return part.type === "step-start";
+}
+function createStreamingUIMessageState({ lastMessage, messageId }) {
+	const message = lastMessage?.role === "assistant" ? lastMessage : {
+		id: messageId,
+		metadata: void 0,
+		role: "assistant",
+		parts: []
+	};
+	const partialToolCalls = createIdMap();
+	const lastStepStartIndex = message.parts.findLastIndex(isStepStart);
+	let staticToolIndex = 0;
+	for (const part of message.parts.slice(lastStepStartIndex + 1)) {
+		if (!isToolUIPart(part)) continue;
+		const index = staticToolIndex;
+		if (isStaticToolUIPart(part)) staticToolIndex++;
+		if (part.state !== "input-streaming") continue;
+		partialToolCalls[part.toolCallId] = {
+			text: part.rawInput ?? "",
+			inputEncoding: part.inputEncoding,
+			index,
+			toolName: part.type === "dynamic-tool" ? part.toolName : getStaticToolName(part),
+			dynamic: part.type === "dynamic-tool",
+			title: part.title,
+			toolMetadata: part.toolMetadata
+		};
+	}
+	return {
+		message,
+		activeTextParts: createIdMap(),
+		activeReasoningParts: createIdMap(),
+		partialToolCalls
+	};
+}
+function processUIMessageStream({ stream, messageMetadataSchema, dataPartSchemas, runUpdateMessageJob, onError, onToolCall, onData, resetStateOnMessageIdChange = false, resetStateOnFirstMessageStart = false }) {
+	let isFirstMessageStart = true;
+	return stream.pipeThrough(new TransformStream({ async transform(chunk, controller) {
+		await runUpdateMessageJob(async ({ state, write }) => {
+			function getCurrentStepParts() {
+				const parts = state.message.parts;
+				const currentStepStartIndex = parts.findLastIndex(isStepStart);
+				return parts.slice(currentStepStartIndex + 1);
+			}
+			function getCurrentStepToolInvocations() {
+				return getCurrentStepParts().filter(isToolUIPart);
+			}
+			function getToolInvocation(toolCallId) {
+				let toolInvocation = getCurrentStepToolInvocations().find((invocation) => invocation.toolCallId === toolCallId);
+				if (toolInvocation == null) {
+					const parts = state.message.parts;
+					for (let i = parts.length - 1; i >= 0; i--) {
+						const part = parts[i];
+						if (isToolUIPart(part) && part.toolCallId === toolCallId) {
+							toolInvocation = part;
+							break;
+						}
+					}
+				}
+				if (toolInvocation == null) throw new UIMessageStreamError({
+					chunkType: "tool-invocation",
+					chunkId: toolCallId,
+					message: `No tool invocation found for tool call ID "${toolCallId}".`
+				});
+				return toolInvocation;
+			}
+			function getToolInvocationByApprovalId(approvalId) {
+				const toolInvocation = state.message.parts.filter(isToolUIPart).find((invocation) => invocation.approval?.id === approvalId);
+				if (toolInvocation == null) throw new UIMessageStreamError({
+					chunkType: "tool-approval-response",
+					chunkId: approvalId,
+					message: `No tool invocation found for approval ID "${approvalId}".`
+				});
+				return toolInvocation;
+			}
+			function updateToolPart(options, existingPart) {
+				const part = existingPart ?? getCurrentStepParts().find((part) => isStaticToolUIPart(part) && part.toolCallId === options.toolCallId);
+				const anyOptions = options;
+				const anyPart = part;
+				if (part != null) {
+					part.state = options.state;
+					anyPart.type = `tool-${options.toolName}`;
+					anyPart.input = anyOptions.input;
+					anyPart.output = anyOptions.output;
+					anyPart.errorText = anyOptions.errorText;
+					anyPart.rawInput = anyOptions.rawInput;
+					if (anyOptions.inputEncoding != null) anyPart.inputEncoding = anyOptions.inputEncoding;
+					else delete anyPart.inputEncoding;
+					anyPart.preliminary = anyOptions.preliminary;
+					if (options.title !== void 0) anyPart.title = options.title;
+					if (options.toolMetadata !== void 0) anyPart.toolMetadata = options.toolMetadata;
+					anyPart.providerExecuted = anyOptions.providerExecuted ?? part.providerExecuted;
+					const providerMetadata = anyOptions.providerMetadata;
+					if (providerMetadata != null) {
+						if (options.state === "output-available" || options.state === "output-error") {
+							const resultPart = part;
+							resultPart.resultProviderMetadata = providerMetadata;
+						} else part.callProviderMetadata = providerMetadata;
+					}
+				} else state.message.parts.push({
+					type: `tool-${options.toolName}`,
+					toolCallId: options.toolCallId,
+					state: options.state,
+					title: options.title,
+					...options.toolMetadata !== void 0 ? { toolMetadata: options.toolMetadata } : {},
+					input: anyOptions.input,
+					...anyOptions.inputEncoding != null ? { inputEncoding: anyOptions.inputEncoding } : {},
+					output: anyOptions.output,
+					rawInput: anyOptions.rawInput,
+					errorText: anyOptions.errorText,
+					providerExecuted: anyOptions.providerExecuted,
+					preliminary: anyOptions.preliminary,
+					...anyOptions.providerMetadata != null && (options.state === "output-available" || options.state === "output-error") ? { resultProviderMetadata: anyOptions.providerMetadata } : {},
+					...anyOptions.providerMetadata != null && !(options.state === "output-available" || options.state === "output-error") ? { callProviderMetadata: anyOptions.providerMetadata } : {}
+				});
+			}
+			function updateDynamicToolPart(options, existingPart) {
+				const part = existingPart ?? getCurrentStepParts().find((part) => part.type === "dynamic-tool" && part.toolCallId === options.toolCallId);
+				const anyOptions = options;
+				const anyPart = part;
+				if (part != null) {
+					part.state = options.state;
+					anyPart.toolName = options.toolName;
+					anyPart.input = anyOptions.input;
+					anyPart.output = anyOptions.output;
+					anyPart.errorText = anyOptions.errorText;
+					anyPart.rawInput = anyOptions.rawInput;
+					if (anyOptions.inputEncoding != null) anyPart.inputEncoding = anyOptions.inputEncoding;
+					else delete anyPart.inputEncoding;
+					anyPart.preliminary = anyOptions.preliminary;
+					if (options.title !== void 0) anyPart.title = options.title;
+					if (options.toolMetadata !== void 0) anyPart.toolMetadata = options.toolMetadata;
+					anyPart.providerExecuted = anyOptions.providerExecuted ?? part.providerExecuted;
+					const providerMetadata = anyOptions.providerMetadata;
+					if (providerMetadata != null) {
+						if (options.state === "output-available" || options.state === "output-error") {
+							const resultPart = part;
+							resultPart.resultProviderMetadata = providerMetadata;
+						} else part.callProviderMetadata = providerMetadata;
+					}
+				} else state.message.parts.push({
+					type: "dynamic-tool",
+					toolName: options.toolName,
+					toolCallId: options.toolCallId,
+					state: options.state,
+					input: anyOptions.input,
+					...anyOptions.inputEncoding != null ? { inputEncoding: anyOptions.inputEncoding } : {},
+					output: anyOptions.output,
+					errorText: anyOptions.errorText,
+					preliminary: anyOptions.preliminary,
+					providerExecuted: anyOptions.providerExecuted,
+					title: options.title,
+					...options.toolMetadata !== void 0 ? { toolMetadata: options.toolMetadata } : {},
+					...anyOptions.providerMetadata != null && (options.state === "output-available" || options.state === "output-error") ? { resultProviderMetadata: anyOptions.providerMetadata } : {},
+					...anyOptions.providerMetadata != null && !(options.state === "output-available" || options.state === "output-error") ? { callProviderMetadata: anyOptions.providerMetadata } : {}
+				});
+			}
+			async function updateMessageMetadata(metadata) {
+				if (metadata != null) {
+					const mergedMetadata = state.message.metadata != null ? mergeObjects(state.message.metadata, metadata) : metadata;
+					if (messageMetadataSchema != null) await validateTypes({
+						value: mergedMetadata,
+						schema: messageMetadataSchema,
+						context: {
+							field: "message.metadata",
+							entityId: state.message.id
+						}
+					});
+					state.message.metadata = mergedMetadata;
+				}
+			}
+			switch (chunk.type) {
+				case "text-start": {
+					const textPart = {
+						type: "text",
+						text: "",
+						providerMetadata: chunk.providerMetadata,
+						state: "streaming"
+					};
+					state.activeTextParts[chunk.id] = textPart;
+					state.message.parts.push(textPart);
+					write();
+					break;
+				}
+				case "text-delta": {
+					const textPart = state.activeTextParts[chunk.id];
+					if (textPart == null) throw new UIMessageStreamError({
+						chunkType: "text-delta",
+						chunkId: chunk.id,
+						message: `Received text-delta for missing text part with ID "${chunk.id}". Ensure a "text-start" chunk is sent before any "text-delta" chunks.`
+					});
+					textPart.text += chunk.delta;
+					textPart.providerMetadata = chunk.providerMetadata ?? textPart.providerMetadata;
+					write();
+					break;
+				}
+				case "text-end": {
+					const textPart = state.activeTextParts[chunk.id];
+					if (textPart == null) throw new UIMessageStreamError({
+						chunkType: "text-end",
+						chunkId: chunk.id,
+						message: `Received text-end for missing text part with ID "${chunk.id}". Ensure a "text-start" chunk is sent before any "text-end" chunks.`
+					});
+					textPart.state = "done";
+					if (chunk.citations != null) textPart.citations = chunk.citations;
+					textPart.providerMetadata = chunk.providerMetadata ?? textPart.providerMetadata;
+					delete state.activeTextParts[chunk.id];
+					write();
+					break;
+				}
+				case "custom": {
+					const customPart = {
+						type: "custom",
+						kind: chunk.kind,
+						providerMetadata: chunk.providerMetadata
+					};
+					state.message.parts.push(customPart);
+					write();
+					break;
+				}
+				case "reasoning-start": {
+					const reasoningPart = {
+						type: "reasoning",
+						id: chunk.id,
+						text: "",
+						providerMetadata: chunk.providerMetadata,
+						state: "streaming"
+					};
+					state.activeReasoningParts[chunk.id] = reasoningPart;
+					state.message.parts.push(reasoningPart);
+					write();
+					break;
+				}
+				case "reasoning-delta": {
+					const reasoningPart = state.activeReasoningParts[chunk.id];
+					if (reasoningPart == null) throw new UIMessageStreamError({
+						chunkType: "reasoning-delta",
+						chunkId: chunk.id,
+						message: `Received reasoning-delta for missing reasoning part with ID "${chunk.id}". Ensure a "reasoning-start" chunk is sent before any "reasoning-delta" chunks.`
+					});
+					reasoningPart.text += chunk.delta;
+					reasoningPart.providerMetadata = chunk.providerMetadata ?? reasoningPart.providerMetadata;
+					write();
+					break;
+				}
+				case "reasoning-end": {
+					const reasoningPart = state.activeReasoningParts[chunk.id];
+					if (reasoningPart == null) throw new UIMessageStreamError({
+						chunkType: "reasoning-end",
+						chunkId: chunk.id,
+						message: `Received reasoning-end for missing reasoning part with ID "${chunk.id}". Ensure a "reasoning-start" chunk is sent before any "reasoning-end" chunks.`
+					});
+					reasoningPart.providerMetadata = chunk.providerMetadata ?? reasoningPart.providerMetadata;
+					reasoningPart.state = "done";
+					delete state.activeReasoningParts[chunk.id];
+					write();
+					break;
+				}
+				case "file":
+				case "reasoning-file":
+					state.message.parts.push({
+						type: chunk.type,
+						mediaType: chunk.mediaType,
+						url: chunk.url,
+						...chunk.type === "file" && chunk.filename != null ? { filename: chunk.filename } : {},
+						...chunk.providerMetadata != null ? { providerMetadata: chunk.providerMetadata } : {}
+					});
+					write();
+					break;
+				case "source-url":
+					state.message.parts.push({
+						type: "source-url",
+						sourceId: chunk.sourceId,
+						url: chunk.url,
+						title: chunk.title,
+						providerMetadata: chunk.providerMetadata
+					});
+					write();
+					break;
+				case "source-document":
+					state.message.parts.push({
+						type: "source-document",
+						sourceId: chunk.sourceId,
+						mediaType: chunk.mediaType,
+						title: chunk.title,
+						filename: chunk.filename,
+						providerMetadata: chunk.providerMetadata
+					});
+					write();
+					break;
+				case "tool-input-start": {
+					const toolInvocations = getCurrentStepParts().filter(isStaticToolUIPart);
+					state.partialToolCalls[chunk.toolCallId] = {
+						text: "",
+						inputEncoding: chunk.inputEncoding,
+						toolName: chunk.toolName,
+						index: toolInvocations.length,
+						dynamic: chunk.dynamic,
+						title: chunk.title,
+						toolMetadata: chunk.toolMetadata
+					};
+					if (chunk.dynamic) updateDynamicToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "input-streaming",
+						inputEncoding: chunk.inputEncoding,
+						input: void 0,
+						providerExecuted: chunk.providerExecuted,
+						title: chunk.title,
+						toolMetadata: chunk.toolMetadata,
+						providerMetadata: chunk.providerMetadata
+					});
+					else updateToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "input-streaming",
+						inputEncoding: chunk.inputEncoding,
+						input: void 0,
+						providerExecuted: chunk.providerExecuted,
+						title: chunk.title,
+						toolMetadata: chunk.toolMetadata,
+						providerMetadata: chunk.providerMetadata
+					});
+					write();
+					break;
+				}
+				case "tool-input-delta": {
+					const partialToolCall = state.partialToolCalls[chunk.toolCallId];
+					if (partialToolCall == null) throw new UIMessageStreamError({
+						chunkType: "tool-input-delta",
+						chunkId: chunk.toolCallId,
+						message: `Received tool-input-delta for missing tool call with ID "${chunk.toolCallId}". Ensure a "tool-input-start" chunk is sent before any "tool-input-delta" chunks.`
+					});
+					partialToolCall.text += chunk.inputTextDelta;
+					const partialArgs = partialToolCall.inputEncoding === "text" ? partialToolCall.text : (await parsePartialJson(partialToolCall.text)).value;
+					if (partialToolCall.dynamic) updateDynamicToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: partialToolCall.toolName,
+						state: "input-streaming",
+						inputEncoding: partialToolCall.inputEncoding,
+						input: partialArgs,
+						rawInput: partialToolCall.text,
+						title: partialToolCall.title,
+						toolMetadata: partialToolCall.toolMetadata
+					});
+					else updateToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: partialToolCall.toolName,
+						state: "input-streaming",
+						inputEncoding: partialToolCall.inputEncoding,
+						input: partialArgs,
+						rawInput: partialToolCall.text,
+						title: partialToolCall.title,
+						toolMetadata: partialToolCall.toolMetadata
+					});
+					write();
+					break;
+				}
+				case "tool-input-available":
+					if (chunk.dynamic) updateDynamicToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "input-available",
+						input: chunk.input,
+						providerExecuted: chunk.providerExecuted,
+						providerMetadata: chunk.providerMetadata,
+						title: chunk.title,
+						toolMetadata: chunk.toolMetadata
+					});
+					else updateToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "input-available",
+						input: chunk.input,
+						providerExecuted: chunk.providerExecuted,
+						providerMetadata: chunk.providerMetadata,
+						title: chunk.title,
+						toolMetadata: chunk.toolMetadata
+					});
+					write();
+					if (onToolCall && !chunk.providerExecuted) await onToolCall({ toolCall: chunk });
+					break;
+				case "tool-input-error": {
+					const existingPart = getCurrentStepParts().filter(isToolUIPart).find((p) => p.toolCallId === chunk.toolCallId);
+					if (existingPart != null ? existingPart.type === "dynamic-tool" : !!chunk.dynamic) updateDynamicToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "output-error",
+						input: chunk.input,
+						errorText: chunk.errorText,
+						providerExecuted: chunk.providerExecuted,
+						providerMetadata: chunk.providerMetadata,
+						toolMetadata: chunk.toolMetadata
+					});
+					else updateToolPart({
+						toolCallId: chunk.toolCallId,
+						toolName: chunk.toolName,
+						state: "output-error",
+						input: chunk.input,
+						errorText: chunk.errorText,
+						providerExecuted: chunk.providerExecuted,
+						providerMetadata: chunk.providerMetadata,
+						toolMetadata: chunk.toolMetadata
+					});
+					write();
+					break;
+				}
+				case "tool-approval-request": {
+					const toolInvocation = getToolInvocation(chunk.toolCallId);
+					toolInvocation.state = "approval-requested";
+					toolInvocation.approval = {
+						id: chunk.approvalId,
+						...chunk.approvalDescriptor != null ? { descriptor: chunk.approvalDescriptor } : {},
+						...Object.prototype.hasOwnProperty.call(chunk, "inputSchemaInput") ? { inputSchemaInput: chunk.inputSchemaInput } : {},
+						...chunk.reason != null ? { requestReason: chunk.reason } : {},
+						...chunk.isAutomatic === true ? { isAutomatic: true } : {},
+						...chunk.signature != null ? { signature: chunk.signature } : {}
+					};
+					write();
+					break;
+				}
+				case "tool-approval-response": {
+					const toolInvocation = getToolInvocationByApprovalId(chunk.approvalId);
+					const approval = toolInvocation.approval == null ? { id: chunk.approvalId } : toolInvocation.approval;
+					toolInvocation.state = "approval-responded";
+					toolInvocation.approval = {
+						...approval,
+						id: chunk.approvalId,
+						approved: chunk.approved,
+						...chunk.reason != null ? { reason: chunk.reason } : {}
+					};
+					if (chunk.providerExecuted != null) toolInvocation.providerExecuted = chunk.providerExecuted;
+					if (chunk.providerMetadata != null) toolInvocation.callProviderMetadata = chunk.providerMetadata;
+					write();
+					break;
+				}
+				case "tool-output-denied": {
+					const toolInvocation = getToolInvocation(chunk.toolCallId);
+					toolInvocation.state = "output-denied";
+					write();
+					break;
+				}
+				case "tool-output-available":
+				case "tool-output-error": {
+					const invocation = getToolInvocation(chunk.toolCallId);
+					const result = {
+						toolCallId: chunk.toolCallId,
+						input: invocation.input,
+						providerExecuted: chunk.providerExecuted,
+						providerMetadata: chunk.providerMetadata,
+						title: invocation.title,
+						toolMetadata: chunk.toolMetadata ?? invocation.toolMetadata,
+						...chunk.type === "tool-output-available" ? {
+							state: "output-available",
+							output: chunk.output,
+							preliminary: chunk.preliminary
+						} : {
+							state: "output-error",
+							errorText: chunk.errorText,
+							...invocation.type !== "dynamic-tool" && "rawInput" in invocation ? { rawInput: invocation.rawInput } : {}
+						}
+					};
+					if (invocation.type === "dynamic-tool") updateDynamicToolPart({
+						...result,
+						toolName: invocation.toolName
+					}, invocation);
+					else updateToolPart({
+						...result,
+						toolName: getStaticToolName(invocation)
+					}, invocation);
+					write();
+					break;
+				}
+				case "steering-message":
+					state.message.parts.push({
+						type: "steering-message",
+						id: chunk.id,
+						parts: chunk.parts
+					});
+					write();
+					break;
+				case "start-step":
+					state.message.parts.push({ type: "step-start" });
+					break;
+				case "finish-step": {
+					const { runningToolResults, lateToolCallIds } = chunk;
+					if (runningToolResults || lateToolCallIds) {
+						const parts = state.message.parts;
+						const findStep = (before = parts.length) => parts.findLast((part, i) => i < before && isStepStart(part));
+						for (const result of runningToolResults ?? []) {
+							const step = findStep(parts.findLastIndex((part) => isToolUIPart(part) && part.toolCallId === result.toolCallId));
+							if (step) (step.runningToolResults ??= []).push(result);
+						}
+						if (lateToolCallIds) {
+							const step = findStep();
+							if (step) (step.lateToolCallIds ??= []).push(...lateToolCallIds);
+						}
+						write();
+					}
+					break;
+				}
+				case "reset-step": {
+					const currentStepParts = getCurrentStepParts();
+					state.activeTextParts = createIdMap();
+					state.activeReasoningParts = createIdMap();
+					state.partialToolCalls = createIdMap();
+					if (currentStepParts.length > 0) {
+						state.message.parts.splice(state.message.parts.length - currentStepParts.length, currentStepParts.length);
+						write();
+					}
+					break;
+				}
+				case "start": {
+					const shouldReset = resetStateOnFirstMessageStart && isFirstMessageStart || resetStateOnMessageIdChange && chunk.messageId != null && chunk.messageId !== state.message.id;
+					isFirstMessageStart = false;
+					if (shouldReset) Object.assign(state, createStreamingUIMessageState({
+						lastMessage: void 0,
+						messageId: chunk.messageId ?? state.message.id
+					}), { finishReason: void 0 });
+					if (chunk.messageId != null) state.message.id = chunk.messageId;
+					await updateMessageMetadata(chunk.messageMetadata);
+					if (shouldReset || chunk.messageId != null || chunk.messageMetadata != null) write({ updateStatus: false });
+					break;
+				}
+				case "finish":
+					if (chunk.finishReason != null) state.finishReason = chunk.finishReason;
+					await updateMessageMetadata(chunk.messageMetadata);
+					if (chunk.messageMetadata != null) write();
+					break;
+				case "message-metadata":
+					await updateMessageMetadata(chunk.messageMetadata);
+					if (chunk.messageMetadata != null) write();
+					break;
+				case "error":
+					onError?.(new Error(chunk.errorText));
+					break;
+				default: if (isDataUIMessageChunk(chunk)) {
+					const dataPartSchema = dataPartSchemas?.[chunk.type.slice(5)];
+					if (dataPartSchema != null) {
+						const partIdx = state.message.parts.findIndex((p) => "id" in p && "data" in p && p.id === chunk.id && p.type === chunk.type);
+						const actualPartIdx = partIdx >= 0 ? partIdx : state.message.parts.length;
+						await validateTypes({
+							value: chunk.data,
+							schema: dataPartSchema,
+							context: {
+								field: `message.parts[${actualPartIdx}].data`,
+								entityName: chunk.type,
+								entityId: chunk.id
+							}
+						});
+					}
+					const dataChunk = chunk;
+					if (dataChunk.transient) {
+						onData?.(dataChunk);
+						break;
+					}
+					const existingUIPart = dataChunk.id != null ? state.message.parts.find((chunkArg) => dataChunk.type === chunkArg.type && dataChunk.id === chunkArg.id) : void 0;
+					if (existingUIPart != null) existingUIPart.data = dataChunk.data;
+					else state.message.parts.push(dataChunk);
+					onData?.(dataChunk);
+					write();
+				}
+			}
+			controller.enqueue(chunk);
+		});
+	} }));
+}
+var AbstractChat = class {
+	get id() {
+		return this._id ??= this.generateId();
+	}
+	constructor({ generateId: generateId$1 = generateId, id, transport = new DefaultChatTransport(), messageMetadataSchema, dataPartSchemas, state, onError, onToolCall, onFinish, onData, sendAutomaticallyWhen, experimental_queue = false }) {
+		this.queuedMessagesFallback = [];
+		this.queuedMessageOptions = /* @__PURE__ */ new Map();
+		this.isQueuePaused = false;
+		this.pendingAutomaticDecisions = [];
+		this.pendingMessagePreparations = /* @__PURE__ */ new Set();
+		this.interruptedMessageIds = /* @__PURE__ */ new Set();
+		this.activeResponse = void 0;
+		this.activeResumeRequest = void 0;
+		this.resumableStreamState = void 0;
+		this.jobExecutor = new SerialJobExecutor();
+		this.activeStopCount = 0;
+		this.stopGeneration = 0;
+		this.experimental_removeQueuedMessage = (id) => {
+			this.queuedMessageOptions.delete(id);
+			this.setQueuedMessages(this.experimental_queuedMessages.filter((message) => message.id !== id));
+		};
+		this.experimental_sendQueuedMessageNow = async (id) => {
+			const message = this.experimental_queuedMessages.find((message) => message.id === id);
+			if (message == null) return;
+			this.setQueuedMessages([message, ...this.experimental_queuedMessages.filter((queued) => queued.id !== id)]);
+			const stopGeneration = this.stopGeneration + 1;
+			await this.stop();
+			if (stopGeneration !== this.stopGeneration) return;
+			await this.resumeQueue({
+				skipWaitForUser: true,
+				options: this.queuedMessageOptions.get(id)
+			});
+		};
+		this.sendMessage = async (message, options) => {
+			if (message == null) {
+				let messageId = this.pendingApprovalMessageId;
+				if (messageId == null) {
+					messageId = this.lastMessage?.id;
+					for (let i = this.state.messages.length - 1; i >= 0; i--) {
+						const candidate = this.state.messages[i];
+						if (candidate.role === "assistant" && candidate.parts.some((part) => isToolUIPart(part) && part.state === "approval-responded")) {
+							messageId = candidate.id;
+							break;
+						}
+					}
+				}
+				const pendingApprovalMessageIndex = messageId != null && messageId === this.pendingApprovalMessageId ? this.state.messages.findIndex((message) => message.id === messageId) : -1;
+				await this.makeRequestForToolApproval({
+					messageId,
+					messageIndex: pendingApprovalMessageIndex,
+					...options
+				});
+				return;
+			}
+			let uiMessage;
+			if ("text" in message || "files" in message) {
+				const abortController = new AbortController();
+				this.pendingMessagePreparations.add(abortController);
+				let fileParts;
+				try {
+					fileParts = Array.isArray(message.files) ? message.files : await convertFileListToFileUIParts(message.files);
+				} finally {
+					this.pendingMessagePreparations.delete(abortController);
+				}
+				if (abortController.signal.aborted) return;
+				uiMessage = { parts: [...fileParts, ..."text" in message && message.text != null ? [{
+					type: "text",
+					text: message.text
+				}] : []] };
+			} else uiMessage = message;
+			if (this.queueEnabled && message.messageId == null && (this.isRequestInProgress() || this.isWaitingForUser() || this.experimental_queuedMessages.length > 0)) {
+				const queuedMessage = {
+					...uiMessage,
+					id: uiMessage.id ?? this.generateId(),
+					role: uiMessage.role ?? "user",
+					metadata: message.metadata
+				};
+				if (options != null) this.queuedMessageOptions.set(queuedMessage.id, options);
+				this.setQueuedMessages([...this.experimental_queuedMessages, queuedMessage]);
+				await this.resumeQueue({
+					skipWaitForUser: this.isQueuePaused,
+					options
+				});
+				return;
+			}
+			if (message.messageId != null) {
+				const stopPromise = this.clearQueueForHistoryChange();
+				if (stopPromise != null) await stopPromise;
+				const messageIndex = this.state.messages.findIndex((m) => m.id === message.messageId);
+				if (messageIndex === -1) throw new InvalidArgumentError({
+					parameter: "message.messageId",
+					value: message.messageId,
+					message: `message with id ${message.messageId} not found`
+				});
+				if (this.state.messages[messageIndex].role !== "user") throw new InvalidArgumentError({
+					parameter: "message.messageId",
+					value: message.messageId,
+					message: `message with id ${message.messageId} is not a user message`
+				});
+				this.state.messages = this.state.messages.slice(0, messageIndex + 1);
+				this.state.replaceMessage(messageIndex, {
+					id: message.messageId,
+					...uiMessage,
+					role: uiMessage.role ?? "user",
+					metadata: message.metadata
+				});
+			} else this.state.pushMessage({
+				...uiMessage,
+				id: uiMessage.id ?? this.generateId(),
+				role: uiMessage.role ?? "user",
+				metadata: message.metadata
+			});
+			this.isQueuePaused = false;
+			await this.makeRequest({
+				trigger: "submit-message",
+				messageId: message.messageId,
+				...options
+			});
+		};
+		this.regenerate = async ({ messageId, ...options } = {}) => {
+			const stopPromise = this.clearQueueForHistoryChange();
+			if (stopPromise != null) await stopPromise;
+			const messageIndex = messageId == null ? this.state.messages.length - 1 : this.state.messages.findIndex((message) => message.id === messageId);
+			if (messageIndex === -1) throw new InvalidArgumentError({
+				parameter: "messageId",
+				value: messageId,
+				message: `message ${messageId} not found`
+			});
+			this.state.messages = this.state.messages.slice(0, this.messages[messageIndex].role === "assistant" ? messageIndex : messageIndex + 1);
+			await this.makeRequest({
+				trigger: "regenerate-message",
+				messageId,
+				...options
+			});
+		};
+		this.resumeStream = async (options = {}) => {
+			await this.makeRequest({
+				trigger: "resume-stream",
+				...options
+			});
+		};
+		this["~resumeStreamIfDisconnected"] = async ({ shouldResume = () => true } = {}) => {
+			const activeResponse = this.activeResponse;
+			if (this.resumableStreamState == null && activeResponse != null) {
+				await activeResponse.completionPromise;
+				if (this.resumableStreamState !== activeResponse.state) return;
+			}
+			if (this.resumableStreamState != null && shouldResume()) await this.resumeStream();
+		};
+		this.clearError = () => {
+			if (this.status === "error") {
+				this.state.error = void 0;
+				this.setStatus({ status: "ready" });
+			}
+		};
+		this.addToolApprovalResponse = async ({ id, approved, reason, options }) => this.jobExecutor.run(async () => {
+			const stopGeneration = this.stopGeneration;
+			const messages = this.state.messages;
+			const updatePart = (part) => isToolUIPart(part) && part.state === "approval-requested" && part.approval.id === id ? {
+				...part,
+				state: "approval-responded",
+				approval: {
+					...part.approval,
+					id,
+					approved,
+					reason
+				}
+			} : part;
+			const messageIndex = messages.findIndex((message) => message.parts.some((part) => isToolUIPart(part) && part.state === "approval-requested" && part.approval.id === id));
+			if (messageIndex !== -1) {
+				const message = messages[messageIndex];
+				this.state.replaceMessage(messageIndex, {
+					...message,
+					parts: message.parts.map(updatePart)
+				});
+				this.pendingApprovalMessageId = message.id;
+			}
+			if (this.activeResponse) this.activeResponse.state.message.parts = this.activeResponse.state.message.parts.map(updatePart);
+			if (messageIndex !== -1 && this.status !== "streaming" && this.status !== "submitted" && this.sendAutomaticallyWhen) {
+				const shouldSend = await this.shouldSendAutomatically(messages[messageIndex].id);
+				if (shouldSend) {
+					this.runAutomaticRequest(() => {
+						const messageId = messageIndex === -1 ? this.lastMessage?.id : messages[messageIndex].id;
+						return this.makeRequestForToolApproval({
+							messageId,
+							messageIndex,
+							...options
+						});
+					}, shouldSend);
+					return;
+				}
+			}
+			this.settleQueue({ stopGeneration });
+		});
+		this.addToolOutput = async ({ state, toolCallId, output, errorText, options }) => this.jobExecutor.run(async () => {
+			const stopGeneration = this.stopGeneration;
+			const messages = this.state.messages;
+			const updatePart = (part) => {
+				if (!isToolUIPart(part) || part.toolCallId !== toolCallId) return part;
+				const { approval: existingApproval, ...toolPart } = part;
+				const approval = existingApproval?.approved === true ? { approval: {
+					...existingApproval,
+					approved: existingApproval.approved
+				} } : {};
+				return state === "output-error" ? {
+					...toolPart,
+					...approval,
+					state,
+					input: part.input,
+					output: void 0,
+					errorText
+				} : {
+					...toolPart,
+					...approval,
+					state: "output-available",
+					input: part.input,
+					output,
+					errorText: void 0
+				};
+			};
+			const messageIndex = messages.findIndex((message) => message.parts.some((part) => isToolUIPart(part) && part.toolCallId === toolCallId));
+			if (messageIndex !== -1) {
+				const message = messages[messageIndex];
+				this.state.replaceMessage(messageIndex, {
+					...message,
+					parts: message.parts.map(updatePart)
+				});
+			}
+			if (this.activeResponse) this.activeResponse.state.message.parts = this.activeResponse.state.message.parts.map(updatePart);
+			if (messageIndex !== -1 && this.status !== "streaming" && this.status !== "submitted" && this.sendAutomaticallyWhen) {
+				const shouldSend = await this.shouldSendAutomatically(messages[messageIndex].id);
+				if (shouldSend) {
+					this.runAutomaticRequest(() => this.makeRequest({
+						trigger: "submit-message",
+						messageId: messages[messageIndex].id,
+						...options
+					}), shouldSend);
+					return;
+				}
+			}
+			this.settleQueue({ stopGeneration });
+		});
+		this.addToolResult = this.addToolOutput;
+		this.stop = async () => {
+			this.activeStopCount++;
+			this.stopGeneration++;
+			this.deferredApprovalSend = void 0;
+			try {
+				const activeResumeRequest = this.activeResumeRequest;
+				const activeResponse = this.activeResponse;
+				for (const controller of this.pendingMessagePreparations) controller.abort();
+				activeResumeRequest?.abortController.abort();
+				activeResponse?.abortController.abort();
+				await Promise.all([activeResumeRequest?.completionPromise, activeResponse?.completionPromise]);
+				await this.jobExecutor.waitForIdle();
+				this.isQueuePaused = true;
+			} finally {
+				this.activeStopCount--;
+			}
+		};
+		this.dispose = async () => {
+			await this.stop();
+			this.transport.close?.();
+		};
+		this._id = id;
+		this.transport = transport;
+		this.generateId = generateId$1;
+		this.messageMetadataSchema = messageMetadataSchema;
+		this.dataPartSchemas = dataPartSchemas;
+		this.state = state;
+		this.onError = onError;
+		this.onToolCall = onToolCall;
+		this.onFinish = onFinish;
+		this.onData = onData;
+		this.sendAutomaticallyWhen = sendAutomaticallyWhen;
+		this.queueEnabled = experimental_queue;
+	}
+	/**
+	* Hook status:
+	*
+	* - `submitted`: The message has been sent to the API and we're awaiting the start of the response stream.
+	* - `streaming`: The response is actively streaming in from the API, receiving chunks of data.
+	* - `ready`: The full response has been received and processed; a new user message can be submitted.
+	* - `error`: An error occurred during the API request, preventing successful completion.
+	*/
+	get status() {
+		return this.state.status;
+	}
+	setStatus({ status, error }) {
+		if (this.status === status) {
+			if (this.error !== error) this.state.error = error;
+			return;
+		}
+		this.state.status = status;
+		this.state.error = error;
+	}
+	get error() {
+		return this.state.error;
+	}
+	get messages() {
+		return this.state.messages;
+	}
+	get lastMessage() {
+		return this.state.messages[this.state.messages.length - 1];
+	}
+	/**
+	* Experimental. Messages that wait to be sent when `experimental_queue` is
+	* enabled, in the order they will be sent.
+	*/
+	get experimental_queuedMessages() {
+		return this.state.experimental_queuedMessages ?? this.queuedMessagesFallback;
+	}
+	setQueuedMessages(experimental_queuedMessages) {
+		if ("experimental_queuedMessages" in this.state) this.state.experimental_queuedMessages = experimental_queuedMessages;
+		else this.queuedMessagesFallback = experimental_queuedMessages;
+	}
+	async resumeQueue({ skipWaitForUser, options }) {
+		this.isQueuePaused = false;
+		if (this.hasUnsentApprovalResponse()) {
+			if (!this.isRequestInProgress()) {
+				await this.sendMessage(void 0, options);
+				return;
+			}
+			this.deferredApprovalSend = { options };
+		}
+		await this.settleQueue({ skipWaitForUser });
+	}
+	clearQueueForHistoryChange() {
+		if (!this.queueEnabled) return;
+		this.queuedMessageOptions.clear();
+		this.setQueuedMessages([]);
+		this.deferredApprovalSend = void 0;
+		if (this.isRequestInProgress()) return this.stop();
+	}
+	isRequestInProgress() {
+		return this.pendingAutomaticDecisions.includes(this.stopGeneration) || this.activeResponse != null || this.status === "submitted" || this.status === "streaming";
+	}
+	isWaitingForUser() {
+		const lastMessage = this.lastMessage;
+		return lastMessage?.role === "assistant" && lastMessage.parts.some((part) => isToolUIPart(part) && (part.state === "approval-requested" || part.state === "approval-responded" || !part.providerExecuted && (part.state === "input-streaming" || part.state === "input-available")));
+	}
+	hasUnsentApprovalResponse() {
+		const lastMessage = this.lastMessage;
+		return lastMessage?.role === "assistant" && lastMessage.parts.some((part) => isToolUIPart(part) && part.state === "approval-responded") && !lastMessage.parts.some((part) => isToolUIPart(part) && (part.state === "approval-requested" || !part.providerExecuted && (part.state === "input-streaming" || part.state === "input-available")));
+	}
+	async settleQueue({ stopGeneration = this.stopGeneration, skipWaitForUser = false } = {}) {
+		if (this.isQueuePaused || this.isRequestInProgress() || this.activeStopCount > 0 || stopGeneration !== this.stopGeneration) return;
+		const deferredApprovalSend = this.deferredApprovalSend;
+		this.deferredApprovalSend = void 0;
+		if (deferredApprovalSend != null && this.hasUnsentApprovalResponse()) {
+			await this.sendMessage(void 0, deferredApprovalSend.options);
+			return;
+		}
+		const [message, ...rest] = this.experimental_queuedMessages;
+		if (message == null || !skipWaitForUser && this.isWaitingForUser()) return;
+		const options = this.queuedMessageOptions.get(message.id);
+		this.queuedMessageOptions.delete(message.id);
+		this.setQueuedMessages(rest);
+		this.state.pushMessage(message);
+		await this.makeRequest({
+			trigger: "submit-message",
+			...options
+		});
+	}
+	set messages(messages) {
+		this.state.messages = messages;
+	}
+	async shouldSendAutomatically(messageId = this.lastMessage?.id) {
+		const isInterrupted = (id) => id != null && this.interruptedMessageIds.has(id);
+		if (!this.sendAutomaticallyWhen || isInterrupted(messageId) || isInterrupted(this.lastMessage?.id)) return false;
+		const stopGeneration = this.stopGeneration;
+		this.pendingAutomaticDecisions.push(stopGeneration);
+		let result;
+		try {
+			result = await this.sendAutomaticallyWhen({ messages: this.state.messages });
+		} finally {
+			this.pendingAutomaticDecisions.splice(this.pendingAutomaticDecisions.indexOf(stopGeneration), 1);
+		}
+		return result && !isInterrupted(messageId) && !isInterrupted(this.lastMessage?.id);
+	}
+	async runAutomaticRequest(request, shouldSend) {
+		const stopGeneration = this.stopGeneration;
+		const startedWhileStopping = this.activeStopCount > 0;
+		if (!(shouldSend ?? await this.shouldSendAutomatically())) return false;
+		if (startedWhileStopping || stopGeneration !== this.stopGeneration || this.activeStopCount > 0) return false;
+		await request();
+		return true;
+	}
+	async makeRequestForToolApproval({ messageId, messageIndex, ...options }) {
+		this.deferredApprovalSend = void 0;
+		const consumesPendingApproval = messageId != null && messageId === this.pendingApprovalMessageId;
+		if (consumesPendingApproval) this.pendingApprovalMessageId = void 0;
+		await this.makeRequest({
+			trigger: "submit-message",
+			messageId,
+			...options
+		});
+		if (consumesPendingApproval && this.status === "error" && this.pendingApprovalMessageId == null) this.pendingApprovalMessageId = this.state.messages[messageIndex]?.id ?? messageId;
+	}
+	async makeRequest(options) {
+		const completion = createResolvablePromise();
+		try {
+			await this.makeRequestImpl({
+				...options,
+				completionPromise: completion.promise
+			});
+		} finally {
+			completion.resolve();
+		}
+	}
+	async makeRequestImpl({ trigger, metadata, headers, body, messageId, completionPromise }) {
+		if (trigger !== "resume-stream") this.resumableStreamState = void 0;
+		const abortController = new AbortController();
+		const activeResumeRequest = trigger === "resume-stream" ? {
+			abortController,
+			completionPromise
+		} : void 0;
+		if (activeResumeRequest) {
+			this.activeResumeRequest?.abortController.abort();
+			this.activeResumeRequest = activeResumeRequest;
+		}
+		const isCurrentRequest = () => activeResumeRequest == null || this.activeResumeRequest === activeResumeRequest;
+		const clearActiveResumeRequest = () => {
+			if (this.activeResumeRequest === activeResumeRequest) this.activeResumeRequest = void 0;
+		};
+		let resumeStream;
+		if (trigger === "resume-stream") try {
+			const reconnect = await this.transport.reconnectToStream({
+				chatId: this.id,
+				abortSignal: abortController.signal,
+				metadata,
+				headers,
+				body
+			});
+			if (abortController.signal.aborted || !isCurrentRequest()) {
+				await reconnect?.cancel().catch(() => {});
+				if (isCurrentRequest()) {
+					this.setStatus({ status: "ready" });
+					this.resumableStreamState = void 0;
+				}
+				clearActiveResumeRequest();
+				return;
+			}
+			if (reconnect == null) {
+				this.setStatus({ status: "ready" });
+				this.resumableStreamState = void 0;
+				clearActiveResumeRequest();
+				return;
+			}
+			resumeStream = reconnect;
+		} catch (err) {
+			if (abortController.signal.aborted || err.name === "AbortError") {
+				if (isCurrentRequest()) {
+					this.setStatus({ status: "ready" });
+					this.resumableStreamState = void 0;
+				}
+				clearActiveResumeRequest();
+				return;
+			}
+			if (!isCurrentRequest()) return;
+			if (this.onError && err instanceof Error) this.onError(err);
+			this.setStatus({
+				status: "error",
+				error: err
+			});
+			clearActiveResumeRequest();
+			return;
+		}
+		this.setStatus({
+			status: "submitted",
+			error: void 0
+		});
+		const lastMessage = this.lastMessage;
+		const responseMessageIndex = trigger === "submit-message" && messageId != null ? this.state.messages.findIndex((message) => message.id === messageId) : this.state.messages.length - 1;
+		const responseMessage = responseMessageIndex === -1 ? lastMessage : this.state.messages[responseMessageIndex];
+		const originalResponseMessageId = responseMessage?.id;
+		const resumableResponseMessage = trigger === "resume-stream" && responseMessage?.role === "assistant" && responseMessage.parts.some((part) => isToolUIPart(part) && (part.state === "input-streaming" || part.state === "input-available" && part.providerExecuted || part.state === "approval-responded")) ? this.state.snapshot(responseMessage) : void 0;
+		const usesEarlierAssistantMessage = responseMessageIndex !== -1 && responseMessageIndex < this.state.messages.length - 1 && responseMessage?.role === "assistant";
+		let isAbort = false;
+		let isDisconnect = false;
+		let isError = false;
+		let activeResponse;
+		try {
+			const response = {
+				state: trigger === "resume-stream" && this.resumableStreamState != null ? this.resumableStreamState : createStreamingUIMessageState({
+					lastMessage: trigger === "resume-stream" ? resumableResponseMessage : trigger === "regenerate-message" ? void 0 : this.state.snapshot(responseMessage),
+					messageId: this.generateId()
+				}),
+				abortController,
+				completionPromise
+			};
+			activeResponse = response;
+			response.abortController.signal.addEventListener("abort", () => {
+				isAbort = true;
+			});
+			this.activeResponse = response;
+			let stream;
+			if (trigger === "resume-stream") stream = resumeStream;
+			else stream = await this.transport.sendMessages({
+				chatId: this.id,
+				messages: this.state.messages,
+				abortSignal: response.abortController.signal,
+				metadata,
+				headers,
+				body,
+				trigger,
+				messageId
+			});
+			const runUpdateMessageJob = (job) => this.jobExecutor.run(() => {
+				if (response.abortController.signal.aborted) return Promise.resolve();
+				return job({
+					state: response.state,
+					write: ({ updateStatus = true } = {}) => {
+						if (response.abortController.signal.aborted) return;
+						if (updateStatus) this.setStatus({ status: "streaming" });
+						const existingMessageIndex = this.state.messages.findLastIndex((message) => message.id === response.state.message.id);
+						if (existingMessageIndex !== -1) this.state.replaceMessage(existingMessageIndex, response.state.message);
+						else if (usesEarlierAssistantMessage) {
+							const originalMessageIndex = this.state.messages.findLastIndex((message) => message.id === originalResponseMessageId);
+							if (originalMessageIndex !== -1) this.state.replaceMessage(originalMessageIndex, response.state.message);
+							else this.state.pushMessage(response.state.message);
+						} else this.state.pushMessage(response.state.message);
+					}
+				});
+			});
+			await consumeStream({
+				stream: processUIMessageStream({
+					stream,
+					resetStateOnMessageIdChange: trigger === "resume-stream",
+					resetStateOnFirstMessageStart: trigger === "resume-stream" && this.transport.resumeStreamIsReplay,
+					onToolCall: this.onToolCall,
+					onData: this.onData,
+					messageMetadataSchema: this.messageMetadataSchema,
+					dataPartSchemas: this.dataPartSchemas,
+					runUpdateMessageJob,
+					onError: (error) => {
+						throw error;
+					}
+				}),
+				abortSignal: response.abortController.signal,
+				onError: (error) => {
+					throw error;
+				}
+			});
+			if (isAbort) {
+				if (isCurrentRequest()) {
+					this.setStatus({ status: "ready" });
+					if (this.resumableStreamState === response.state) this.resumableStreamState = void 0;
+				}
+				return null;
+			}
+			if (isCurrentRequest()) {
+				this.setStatus({ status: "ready" });
+				if (this.resumableStreamState === response.state) this.resumableStreamState = void 0;
+			}
+		} catch (err) {
+			if (isAbort || err.name === "AbortError") {
+				isAbort = true;
+				if (isCurrentRequest()) {
+					this.setStatus({ status: "ready" });
+					if (this.resumableStreamState === activeResponse?.state) this.resumableStreamState = void 0;
+				}
+				return null;
+			}
+			if (!isCurrentRequest()) return null;
+			isError = true;
+			if (err instanceof TypeError) {
+				const message = err.message.toLowerCase();
+				isDisconnect = message.includes("fetch") || message.includes("network") || message === "load failed" || message === "error in input stream";
+			}
+			if (isDisconnect) this.resumableStreamState = activeResponse?.state;
+			else if (this.resumableStreamState === activeResponse?.state) this.resumableStreamState = void 0;
+			if (this.onError && err instanceof Error) this.onError(err);
+			this.setStatus({
+				status: "error",
+				error: err
+			});
+		} finally {
+			try {
+				if (activeResponse) {
+					const { message, finishReason } = activeResponse.state;
+					if (finishReason === "interrupted") this.interruptedMessageIds.add(message.id);
+					else if (!isAbort && !isError) this.interruptedMessageIds.delete(message.id);
+					this.onFinish?.({
+						message: activeResponse.state.message,
+						messages: this.state.messages,
+						isAbort,
+						isDisconnect,
+						isError,
+						finishReason: activeResponse.state.finishReason
+					});
+				}
+			} finally {
+				if (isAbort || isError || activeResponse?.state.finishReason === "interrupted") this.isQueuePaused = true;
+				if (this.activeResponse === activeResponse) this.activeResponse = void 0;
+				clearActiveResumeRequest();
+			}
+		}
+		if (!isAbort && !isError && activeResponse?.state.finishReason !== "interrupted") {
+			const stopGeneration = this.stopGeneration;
+			if (!await this.runAutomaticRequest(() => this.makeRequest({
+				trigger: "submit-message",
+				messageId: this.lastMessage?.id,
+				metadata,
+				headers,
+				body
+			}))) await this.settleQueue({ stopGeneration });
+		}
+	}
+};
+// node_modules/@ai-sdk/react/dist/index.js
+var import_throttleit = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function throttle(function_, wait) {
+		if (typeof function_ !== "function") throw new TypeError(`Expected the first argument to be a \`function\`, got \`${typeof function_}\`.`);
+		let timeoutId;
+		let lastCallTime = 0;
+		return function throttled(...arguments_) {
+			clearTimeout(timeoutId);
+			const now = Date.now();
+			const delayForNextCall = wait - (now - lastCallTime);
+			if (delayForNextCall <= 0) {
+				lastCallTime = now;
+				function_.apply(this, arguments_);
+			} else timeoutId = setTimeout(() => {
+				lastCallTime = Date.now();
+				function_.apply(this, arguments_);
+			}, delayForNextCall);
+		};
+	}
+	module.exports = throttle;
+})))(), 1);
+function throttle(fn, waitMs) {
+	return waitMs != null ? (0, import_throttleit.default)(fn, waitMs) : fn;
+}
+function cloneMetadata(metadata) {
+	if (Array.isArray(metadata)) return [...metadata];
+	if (metadata != null && typeof metadata === "object" && (Object.getPrototypeOf(metadata) === Object.prototype || Object.getPrototypeOf(metadata) === null)) return { ...metadata };
+	return metadata;
+}
+var ReactChatState = class {
+	#messages;
+	#status;
+	#error;
+	#queuedMessages;
+	#messagesCallbacks;
+	#queuedMessagesCallbacks;
+	#statusCallbacks;
+	#errorCallbacks;
+	constructor(initialMessages = []) {
+		this.#status = "ready";
+		this.#error = void 0;
+		this.#queuedMessages = [];
+		this.#messagesCallbacks = /* @__PURE__ */ new Set();
+		this.#queuedMessagesCallbacks = /* @__PURE__ */ new Set();
+		this.#statusCallbacks = /* @__PURE__ */ new Set();
+		this.#errorCallbacks = /* @__PURE__ */ new Set();
+		this.pushMessage = (message) => {
+			this.#messages = this.#messages.concat(message);
+			this.#callMessagesCallbacks();
+		};
+		this.popMessage = () => {
+			this.#messages = this.#messages.slice(0, -1);
+			this.#callMessagesCallbacks();
+		};
+		this.replaceMessage = (index, message) => {
+			this.#messages = [
+				...this.#messages.slice(0, index),
+				this.snapshot(message),
+				...this.#messages.slice(index + 1)
+			];
+			this.#callMessagesCallbacks();
+		};
+		this.snapshot = (value) => {
+			if (value == null || typeof value !== "object" || !("parts" in value) || !Array.isArray(value.parts)) return value;
+			const message = value;
+			const snapshot = {
+				...message,
+				parts: message.parts.map((part) => ({ ...part }))
+			};
+			if ("metadata" in message) snapshot.metadata = cloneMetadata(message.metadata);
+			return snapshot;
+		};
+		this["~registerMessagesCallback"] = (onChange, throttleWaitMs) => {
+			const callback = throttleWaitMs ? throttle(onChange, throttleWaitMs) : onChange;
+			this.#messagesCallbacks.add(callback);
+			return () => {
+				this.#messagesCallbacks.delete(callback);
+			};
+		};
+		this["~registerStatusCallback"] = (onChange) => {
+			this.#statusCallbacks.add(onChange);
+			return () => {
+				this.#statusCallbacks.delete(onChange);
+			};
+		};
+		this["~registerErrorCallback"] = (onChange) => {
+			this.#errorCallbacks.add(onChange);
+			return () => {
+				this.#errorCallbacks.delete(onChange);
+			};
+		};
+		this["~registerQueuedMessagesCallback"] = (onChange) => {
+			this.#queuedMessagesCallbacks.add(onChange);
+			return () => {
+				this.#queuedMessagesCallbacks.delete(onChange);
+			};
+		};
+		this.#callMessagesCallbacks = () => {
+			this.#messagesCallbacks.forEach((callback) => callback());
+		};
+		this.#callStatusCallbacks = () => {
+			this.#statusCallbacks.forEach((callback) => callback());
+		};
+		this.#callErrorCallbacks = () => {
+			this.#errorCallbacks.forEach((callback) => callback());
+		};
+		this.#messages = initialMessages;
+	}
+	get status() {
+		return this.#status;
+	}
+	set status(newStatus) {
+		this.#status = newStatus;
+		this.#callStatusCallbacks();
+	}
+	get error() {
+		return this.#error;
+	}
+	set error(newError) {
+		this.#error = newError;
+		this.#callErrorCallbacks();
+	}
+	get experimental_queuedMessages() {
+		return this.#queuedMessages;
+	}
+	set experimental_queuedMessages(newQueuedMessages) {
+		this.#queuedMessages = newQueuedMessages;
+		this.#queuedMessagesCallbacks.forEach((callback) => callback());
+	}
+	get messages() {
+		return this.#messages;
+	}
+	set messages(newMessages) {
+		this.#messages = [...newMessages];
+		this.#callMessagesCallbacks();
+	}
+	#callMessagesCallbacks;
+	#callStatusCallbacks;
+	#callErrorCallbacks;
+};
+var Chat = class extends AbstractChat {
+	#state;
+	constructor({ messages, ...init }) {
+		const state = new ReactChatState(messages);
+		super({
+			...init,
+			state
+		});
+		this["~registerMessagesCallback"] = (onChange, throttleWaitMs) => this.#state["~registerMessagesCallback"](onChange, throttleWaitMs);
+		this["~registerStatusCallback"] = (onChange) => this.#state["~registerStatusCallback"](onChange);
+		this["~registerErrorCallback"] = (onChange) => this.#state["~registerErrorCallback"](onChange);
+		this["~registerQueuedMessagesCallback"] = (onChange) => this.#state["~registerQueuedMessagesCallback"](onChange);
+		this.#state = state;
+	}
+};
+var automaticResumeStates = /* @__PURE__ */ new WeakMap();
+/**
+* When the document becomes visible again, resume the chat stream if it was
+* interrupted by a network disconnect while the page was in the background.
+*/
+function resumeOnVisible({ chat, state }) {
+	if (document.visibilityState !== "visible" || state.pendingVisibilityResume != null) return;
+	const isRegistered = () => automaticResumeStates.get(chat) === state && state.registrations.size > 0;
+	const clearPendingResume = () => {
+		state.pendingVisibilityResume = void 0;
+	};
+	state.pendingVisibilityResume = chat["~resumeStreamIfDisconnected"]({ shouldResume: () => isRegistered() && document.visibilityState === "visible" }).then(clearPendingResume, clearPendingResume);
+}
+function registerAutomaticResume({ chat, registration }) {
+	let state = automaticResumeStates.get(chat);
+	if (state == null) {
+		const newState = { registrations: /* @__PURE__ */ new Set() };
+		automaticResumeStates.set(chat, newState);
+		state = newState;
+		if (typeof document !== "undefined") {
+			const onVisibilityChange = () => resumeOnVisible({
+				chat,
+				state: newState
+			});
+			document.addEventListener("visibilitychange", onVisibilityChange);
+			newState.cleanupVisibilityListener = () => {
+				document.removeEventListener("visibilitychange", onVisibilityChange);
+			};
+		}
+	}
+	const { registrations } = state;
+	const shouldResume = registrations.size === 0;
+	registrations.add(registration);
+	if (shouldResume && chat.status !== "submitted" && chat.status !== "streaming") chat.resumeStream();
+	return () => {
+		registrations.delete(registration);
+		if (registrations.size === 0) {
+			state.cleanupVisibilityListener?.();
+			automaticResumeStates.delete(chat);
+		}
+	};
+}
+function readChatSnapshot(chat) {
+	return {
+		chat,
+		messages: chat.messages,
+		status: chat.status,
+		error: chat.error,
+		experimental_queuedMessages: chat.experimental_queuedMessages
+	};
+}
+function equalChatSnapshots(current, next) {
+	return current.chat === next.chat && current.messages === next.messages && current.status === next.status && current.error === next.error && current.experimental_queuedMessages === next.experimental_queuedMessages;
+}
+function useChat({ throttle, experimental_throttle, resume = false, ...options } = {}) {
+	const throttleWaitMs = throttle ?? experimental_throttle;
+	const automaticResumeRegistration = useRef({});
+	const latestRef = useRef({});
+	if (!("chat" in options)) latestRef.current = {
+		onToolCall: options.onToolCall,
+		onData: options.onData,
+		onFinish: options.onFinish,
+		onError: options.onError,
+		sendAutomaticallyWhen: options.sendAutomaticallyWhen,
+		transport: options.transport
+	};
+	let defaultTransport;
+	const getTransport = () => latestRef.current.transport ?? (defaultTransport ??= new DefaultChatTransport());
+	const chatOptions = {
+		...options,
+		transport: {
+			get resumeStreamIsReplay() {
+				return getTransport().resumeStreamIsReplay;
+			},
+			sendMessages: (sendOptions) => getTransport().sendMessages(sendOptions),
+			reconnectToStream: (reconnectOptions) => getTransport().reconnectToStream(reconnectOptions)
+		},
+		onToolCall: (arg) => latestRef.current.onToolCall?.(arg),
+		onData: (arg) => latestRef.current.onData?.(arg),
+		onFinish: (arg) => latestRef.current.onFinish?.(arg),
+		onError: (arg) => latestRef.current.onError?.(arg),
+		sendAutomaticallyWhen: (arg) => latestRef.current.sendAutomaticallyWhen?.(arg) ?? false
+	};
+	const chatKey = "chat" in options ? options.chat : options.id;
+	const { chat, isExternallyManaged } = useMemo(() => ({
+		chat: "chat" in options ? options.chat : new Chat(chatOptions),
+		isExternallyManaged: "chat" in options
+	}), [chatKey]);
+	useEffect(() => {
+		if (isExternallyManaged) return;
+		return () => {
+			chat.stop();
+		};
+	}, [chat, isExternallyManaged]);
+	const [snapshot, setSnapshot] = useState(() => readChatSnapshot(chat));
+	if (snapshot.chat !== chat) setSnapshot(readChatSnapshot(chat));
+	useEffect(() => {
+		let isSubscribed = true;
+		const publishSnapshot = () => {
+			if (!isSubscribed) return;
+			const nextSnapshot = readChatSnapshot(chat);
+			setSnapshot((current) => current.chat !== chat || equalChatSnapshots(current, nextSnapshot) ? current : nextSnapshot);
+		};
+		const unsubscribes = [
+			chat["~registerMessagesCallback"](publishSnapshot, throttleWaitMs),
+			chat["~registerStatusCallback"](publishSnapshot),
+			chat["~registerErrorCallback"](publishSnapshot),
+			chat["~registerQueuedMessagesCallback"](publishSnapshot)
+		];
+		const nextSnapshot = readChatSnapshot(chat);
+		setSnapshot((current) => equalChatSnapshots(current, nextSnapshot) ? current : nextSnapshot);
+		return () => {
+			isSubscribed = false;
+			unsubscribes.forEach((unsubscribe) => unsubscribe());
+		};
+	}, [chat, throttleWaitMs]);
+	const { messages, status, error, experimental_queuedMessages } = snapshot;
+	const setMessages = useCallback((messagesParam) => {
+		if (typeof messagesParam === "function") messagesParam = messagesParam(chat.messages);
+		chat.messages = messagesParam;
+	}, [chat]);
+	useEffect(() => {
+		if (resume) return registerAutomaticResume({
+			chat,
+			registration: automaticResumeRegistration.current
+		});
+	}, [resume, chat]);
+	return {
+		get id() {
+			return chat.id;
+		},
+		messages,
+		setMessages,
+		sendMessage: chat.sendMessage,
+		regenerate: chat.regenerate,
+		clearError: chat.clearError,
+		stop: chat.stop,
+		error,
+		resumeStream: chat.resumeStream,
+		status,
+		/**
+		* @deprecated Use `addToolOutput` instead.
+		*/
+		addToolResult: chat.addToolOutput,
+		addToolOutput: chat.addToolOutput,
+		addToolApprovalResponse: chat.addToolApprovalResponse,
+		experimental_queuedMessages,
+		experimental_removeQueuedMessage: chat.experimental_removeQueuedMessage,
+		experimental_sendQueuedMessageNow: chat.experimental_sendQueuedMessageNow
+	};
+}
+// src/components/ai/AiProposalCard.tsx
+function AiProposalCard({ proposal, onResolved, className }) {
+	const [status, setStatus] = useState(proposal.status);
+	const [error, setError] = useState(null);
+	const confirm = useConfirmAiProposal();
+	const cancel = useCancelAiProposal();
+	const busy = confirm.isPending || cancel.isPending;
+	async function handleConfirm() {
+		setError(null);
+		try {
+			const res = await confirm.mutateAsync(proposal.id);
+			setStatus("executed");
+			onResolved?.("executed", res.result);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Failed to execute proposal");
+		}
+	}
+	async function handleCancel() {
+		setError(null);
+		try {
+			await cancel.mutateAsync(proposal.id);
+			setStatus("cancelled");
+			onResolved?.("cancelled");
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Failed to cancel proposal");
+		}
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		"data-testid": `ai-proposal-card-${proposal.id}`,
+		className: className ?? "rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-slate-900",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsxs("span", {
+					className: "font-semibold",
+					children: ["Proposed action: ", proposal.action]
+				}), /* @__PURE__ */ jsx("span", {
+					className: "rounded bg-white px-2 py-0.5 text-xs font-medium uppercase tracking-wide",
+					children: status.replace(/_/g, " ")
+				})]
+			}),
+			/* @__PURE__ */ jsx("p", {
+				className: "mt-1",
+				children: proposal.summary
+			}),
+			/* @__PURE__ */ jsx("pre", {
+				className: "mt-2 max-h-40 overflow-auto rounded bg-white/80 p-2 text-xs",
+				children: JSON.stringify(proposal.dryRunDiff, null, 2)
+			}),
+			/* @__PURE__ */ jsxs("p", {
+				className: "mt-1 text-xs text-slate-600",
+				children: ["Expires: ", new Date(proposal.expiresAt).toLocaleString()]
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				className: "mt-2 text-xs text-red-700",
+				children: error
+			}),
+			status === "pending_confirmation" && /* @__PURE__ */ jsxs("div", {
+				className: "mt-3 flex items-center gap-2",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: () => void handleConfirm(),
+					className: "rounded bg-emerald-700 px-3 py-1 text-xs font-medium text-white disabled:opacity-50",
+					children: confirm.isPending ? "Executing…" : "Confirm & Execute"
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: () => void handleCancel(),
+					className: "rounded border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 disabled:opacity-50",
+					children: cancel.isPending ? "Cancelling…" : "Cancel"
+				})]
+			})
+		]
+	});
+}
+// src/components/ai/TokenAssistantDrawer.tsx
+function isProposalOutput(value) {
+	if (typeof value !== "object" || value === null) return false;
+	const v = value;
+	return typeof v.id === "string" && typeof v.action === "string" && v.status === "pending_confirmation" && typeof v.confirmEndpoint === "string";
+}
+function renderMessageParts(message) {
+	return message.parts.map((part, idx) => {
+		if (part.type === "text") return /* @__PURE__ */ jsx("p", {
+			className: "whitespace-pre-wrap text-sm",
+			children: part.text
+		}, idx);
+		if (part.type === "dynamic-tool" || part.type.startsWith("tool-")) {
+			const toolPart = part;
+			const label = toolPart.toolName ?? part.type.replace(/^tool-/, "");
+			if (isProposalOutput(toolPart.output)) return /* @__PURE__ */ jsx(AiProposalCard, {
+				proposal: toolPart.output,
+				className: "mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs"
+			}, idx);
+			return /* @__PURE__ */ jsxs("div", {
+				className: "mt-1 inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700",
+				children: [/* @__PURE__ */ jsx("span", { children: label }), toolPart.state && /* @__PURE__ */ jsxs("span", {
+					className: "text-slate-500",
+					children: [
+						"(",
+						toolPart.state,
+						")"
+					]
+				})]
+			}, idx);
+		}
+		return null;
+	});
+}
+function TokenAssistantDrawer({ mode, open, onClose, title }) {
+	const { config, routes } = useTokenSvc();
+	const statusQuery = useAiStatus();
+	const [draft, setDraft] = useState("");
+	const api = useMemo(() => {
+		return `${config.baseUrl.replace(/\/+$/, "")}${mode === "admin" ? routes.adminAiChat() : routes.orgAiChat()}`;
+	}, [
+		config.baseUrl,
+		mode,
+		routes
+	]);
+	const { messages, sendMessage, stop, status, error } = useChat({ transport: useMemo(() => new DefaultChatTransport({
+		api,
+		headers: config.auth.mode === "header" ? config.auth.getHeaders : void 0,
+		credentials: config.auth.mode === "cookie" ? "include" : void 0
+	}), [api, config.auth]) });
+	if (!open) return null;
+	const enabled = Boolean(statusQuery.data?.enabled);
+	const busy = status === "submitted" || status === "streaming";
+	async function handleSend(e) {
+		e.preventDefault();
+		const text = draft.trim();
+		if (!text || busy || !enabled) return;
+		setDraft("");
+		await sendMessage({ text });
+	}
+	return /* @__PURE__ */ jsxs("aside", {
+		role: "dialog",
+		"aria-label": title ?? (mode === "admin" ? "Admin AI Copilot" : "Usage Assistant"),
+		className: "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-xl",
+		children: [
+			/* @__PURE__ */ jsxs("header", {
+				className: "flex items-center justify-between border-b border-slate-200 px-4 py-3",
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h2", {
+					className: "text-sm font-semibold text-slate-900",
+					children: title ?? (mode === "admin" ? "Admin AI Copilot" : "Usage Assistant")
+				}), statusQuery.data?.model && /* @__PURE__ */ jsxs("p", {
+					className: "text-xs text-slate-500",
+					children: [
+						statusQuery.data.provider,
+						"/",
+						statusQuery.data.model
+					]
+				})] }), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onClose,
+					className: "rounded px-2 py-1 text-xs text-slate-600 hover:bg-slate-100",
+					children: "Close"
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex-1 space-y-3 overflow-y-auto p-4",
+				children: [
+					!statusQuery.isLoading && !enabled && /* @__PURE__ */ jsx("div", {
+						className: "rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600",
+						children: "AI Copilot is currently disabled or not configured. Configure a provider and API key in AI Settings to enable it."
+					}),
+					messages.map((m) => /* @__PURE__ */ jsx("div", {
+						className: m.role === "user" ? "ml-auto max-w-[85%] rounded-lg bg-slate-900 px-3 py-2 text-white" : "mr-auto max-w-[90%] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900",
+						children: renderMessageParts(m)
+					}, m.id)),
+					error && /* @__PURE__ */ jsx("p", {
+						className: "text-xs text-red-700",
+						children: error.message
+					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("form", {
+				onSubmit: (e) => void handleSend(e),
+				className: "flex gap-2 border-t border-slate-200 p-3",
+				children: [/* @__PURE__ */ jsx("input", {
+					type: "text",
+					value: draft,
+					disabled: !enabled || busy,
+					onChange: (e) => setDraft(e.target.value),
+					placeholder: enabled ? "Ask about usage, balance, or rate cards…" : "AI assistant disabled",
+					className: "flex-1 rounded border border-slate-300 px-3 py-1.5 text-sm disabled:bg-slate-100"
+				}), busy ? /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => void stop(),
+					className: "rounded border border-slate-300 px-3 py-1.5 text-sm",
+					children: "Stop"
+				}) : /* @__PURE__ */ jsx("button", {
+					type: "submit",
+					disabled: !enabled || draft.trim() === "",
+					className: "rounded bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50",
+					children: "Send"
+				})]
+			})
+		]
+	});
+}
+// src/components/ai/AiSettingsPanel.tsx
+var PROVIDERS = [
+	"anthropic",
+	"openai",
+	"google",
+	"openai-compatible"
+];
+function AiSettingsPanel({ className }) {
+	const { data, isLoading, error } = useAdminAiSettings();
+	const update = useUpdateAdminAiSettings();
+	const [draft, setDraft] = useState({});
+	const [apiKey, setApiKey] = useState("");
+	const [savedMsg, setSavedMsg] = useState(null);
+	const enabled = draft.enabled ?? data?.enabled ?? false;
+	const provider = draft.provider ?? data?.provider ?? "anthropic";
+	const model = draft.model ?? data?.model ?? "";
+	const baseUrl = draft.baseUrl ?? data?.baseUrl ?? "";
+	async function handleSubmit(e) {
+		e.preventDefault();
+		setSavedMsg(null);
+		await update.mutateAsync({
+			enabled,
+			provider,
+			model: model.trim() || null,
+			baseUrl: baseUrl.trim() || null,
+			...apiKey.trim() !== "" ? { apiKey: apiKey.trim() } : {}
+		});
+		setDraft({});
+		setApiKey("");
+		setSavedMsg("AI settings saved.");
+	}
+	async function handleClearKey() {
+		setSavedMsg(null);
+		await update.mutateAsync({ apiKey: null });
+		setApiKey("");
+		setSavedMsg("Stored API key cleared.");
+	}
+	if (isLoading) return /* @__PURE__ */ jsx("div", {
+		className: "p-4 text-sm text-slate-500",
+		children: "Loading AI settings…"
+	});
+	if (error) return /* @__PURE__ */ jsx("div", {
+		className: "p-4 text-sm text-red-700",
+		children: "Failed to load AI settings."
+	});
+	return /* @__PURE__ */ jsxs("form", {
+		onSubmit: (e) => void handleSubmit(e),
+		className: className ?? "space-y-4 rounded-md border border-slate-200 bg-white p-4",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between",
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+					className: "text-base font-semibold text-slate-900",
+					children: "AI Copilot (BYOK)"
+				}), /* @__PURE__ */ jsxs("p", {
+					className: "text-xs text-slate-600",
+					children: [
+						"Source: ",
+						/* @__PURE__ */ jsx("span", {
+							className: "font-medium",
+							children: data?.source ?? "none"
+						}),
+						" · API key:",
+						" ",
+						/* @__PURE__ */ jsx("span", {
+							className: "font-medium",
+							children: data?.hasApiKey ? "Configured" : "Not set"
+						})
+					]
+				})] }), /* @__PURE__ */ jsxs("label", {
+					className: "flex items-center gap-2 text-sm",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "checkbox",
+						checked: enabled,
+						onChange: (e) => setDraft((prev) => ({
+							...prev,
+							enabled: e.target.checked
+						}))
+					}), "Enabled"]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+				children: [/* @__PURE__ */ jsxs("label", {
+					className: "flex flex-col gap-1 text-sm",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "font-medium text-slate-700",
+						children: "Provider"
+					}), /* @__PURE__ */ jsx("select", {
+						value: provider,
+						onChange: (e) => setDraft((prev) => ({
+							...prev,
+							provider: e.target.value
+						})),
+						className: "rounded border border-slate-300 px-2 py-1.5",
+						children: PROVIDERS.map((p) => /* @__PURE__ */ jsx("option", {
+							value: p,
+							children: p
+						}, p))
+					})]
+				}), /* @__PURE__ */ jsxs("label", {
+					className: "flex flex-col gap-1 text-sm",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "font-medium text-slate-700",
+						children: "Model"
+					}), /* @__PURE__ */ jsx("input", {
+						type: "text",
+						value: model,
+						placeholder: "e.g. claude-sonnet-4",
+						onChange: (e) => setDraft((prev) => ({
+							...prev,
+							model: e.target.value
+						})),
+						className: "rounded border border-slate-300 px-2 py-1.5"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "flex flex-col gap-1 text-sm",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "font-medium text-slate-700",
+					children: "API Key (encrypted at rest via AES-256-GCM)"
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "flex gap-2",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "password",
+						value: apiKey,
+						autoComplete: "off",
+						placeholder: data?.hasApiKey ? "•••••••• (leave blank to keep existing key)" : "Enter provider API key",
+						onChange: (e) => setApiKey(e.target.value),
+						className: "flex-1 rounded border border-slate-300 px-2 py-1.5"
+					}), data?.hasApiKey && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: () => void handleClearKey(),
+						disabled: update.isPending,
+						className: "rounded border border-slate-300 px-3 py-1.5 text-xs text-slate-700",
+						children: "Clear key"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("label", {
+				className: "flex flex-col gap-1 text-sm",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "font-medium text-slate-700",
+					children: "Base URL (optional; required for openai-compatible)"
+				}), /* @__PURE__ */ jsx("input", {
+					type: "url",
+					value: baseUrl,
+					placeholder: "https://api.example.com/v1",
+					onChange: (e) => setDraft((prev) => ({
+						...prev,
+						baseUrl: e.target.value
+					})),
+					className: "rounded border border-slate-300 px-2 py-1.5"
+				})]
+			}),
+			!data?.encryptionKeyConfigured && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-amber-700",
+				children: "Warning: AI_ENCRYPTION_KEY is not configured on token-svc. Saving a new API key to the database requires a 64-char hex AI_ENCRYPTION_KEY."
+			}),
+			update.error && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-red-700",
+				children: update.error.message
+			}),
+			savedMsg && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-emerald-700",
+				children: savedMsg
+			}),
+			/* @__PURE__ */ jsx("button", {
+				type: "submit",
+				disabled: update.isPending,
+				className: "rounded bg-slate-900 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50",
+				children: update.isPending ? "Saving…" : "Save AI Settings"
+			})
+		]
+	});
+}
 // src/index.ts
-var tokenSvcUiVersion = version;
-export { AdminConsole, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgUsageHistory, PricingModelENUM, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCatalogLlms, useCatalogModels, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgFeeSchedules, useOrgMeterCaps, useOrgMeterEvents, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useVoidMeterEvent };
+var tokenSvcUiVersion = version$1;
+export { AdminConsole, AiProposalCard, AiSettingsPanel, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgEntitlementsCard, OrgMetersUsageCard, OrgUsageHistory, PricingModelENUM, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent };
 
 //# sourceMappingURL=index.js.map

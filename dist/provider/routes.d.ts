@@ -37,6 +37,12 @@ export interface TokenSvcRoutes {
     adminOrgFeeSchedule: (orgId: string, feeId: string) => string;
     adminOrgMeterCaps: (orgId: string) => string;
     adminOrgMeterCap: (orgId: string, capId: string) => string;
+    adminOrgMeterBreakdown: (orgId: string) => string;
+    adminCrossOrgRatingSummary: () => string;
+    adminPlans: () => string;
+    adminPlan: (id: string) => string;
+    adminOrgPlan: (orgId: string) => string;
+    adminOrgEntitlements: (orgId: string) => string;
     adminBillingTargets: () => string;
     adminBillingTarget: (id: string) => string;
     adminBillingTargetPreview: (id: string) => string;
@@ -59,8 +65,17 @@ export interface TokenSvcRoutes {
     orgUsageCsv: (orgId: string) => string;
     orgCreditBalance: (orgId: string) => string;
     orgCreditEstimate: (orgId: string) => string;
+    orgEntitlements: (orgId: string) => string;
+    orgMeterUsageSummary: (orgId: string) => string;
+    orgMeterUsageBreakdown: (orgId: string) => string;
     publicCatalogLlms: () => string;
     publicCatalogModels: () => string;
+    aiStatus: () => string;
+    adminAiSettings: () => string;
+    adminAiChat: () => string;
+    orgAiChat: () => string;
+    adminAiProposalConfirm: (id: string) => string;
+    adminAiProposalCancel: (id: string) => string;
 }
 /**
  * Default route map targeting `@redbricksoftware/token-svc` directly (`/v1/*`).

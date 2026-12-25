@@ -254,11 +254,19 @@ export function WebhooksSubTab({ orgId }: { orgId: string }) {
                           type="button"
                           size="sm"
                           variant="ghost"
-                          onClick={() => void replay.mutateAsync(d.id)}
+                          disabled={replay.isPending}
+                          onClick={() => {
+                            replay.mutate(d.id);
+                          }}
                         >
                           {STRINGS.webhooks.replay}
                         </Button>
                       </div>
+                      {replay.isError && replay.variables === d.id && (
+                        <p role="alert" className="mt-1 rounded bg-red-50 px-2 py-1 text-left text-xs text-red-700">
+                          {replay.error instanceof Error ? replay.error.message : 'Replay failed'}
+                        </p>
+                      )}
                       {isInspected && (
                         <div className="mt-2 text-left">
                           {d.errorMessage && (

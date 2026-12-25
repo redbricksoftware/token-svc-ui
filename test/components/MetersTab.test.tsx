@@ -150,9 +150,12 @@ describe('MetersTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.cta.select }));
     expect(await screen.findByRole('cell', { name: 'DRAFT' })).toBeInTheDocument();
 
-    // Switch pricing model to GRADUATED and add a second tier bracket
+    // Switch pricing model to GRADUATED and add a second tier bracket + free-tier & min/max commitments
     await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricingModel), 'GRADUATED');
     expect(await screen.findByText('Tier brackets')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.includedQuantity), '10');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.minChargeCents), '500');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.maxChargeCents), '2000');
     const firstUpTo = screen.getByPlaceholderText('e.g. 10');
     await userEvent.type(firstUpTo, '10.5');
     await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
@@ -160,6 +163,9 @@ describe('MetersTab', () => {
 
     expect(createdBody).toMatchObject({
       pricingModel: 'GRADUATED',
+      includedQuantity: '10',
+      minimumChargeCents: '500',
+      maximumChargeCents: '2000',
       tiers: [
         { upToUnitsMicro: '10500000', unitPriceMicroCents: '100000000' },
         { upToUnitsMicro: null, unitPriceMicroCents: '0' },

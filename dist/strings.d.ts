@@ -122,6 +122,7 @@ declare const DEFAULT_STRINGS: {
         readonly organizations: "Organizations";
         readonly catalog: "Catalog";
         readonly meters: "Meters";
+        readonly plans: "Plans";
         readonly creditPricing: "Credit pricing";
         readonly billingTargets: "Billing targets";
         readonly billingExports: "Billing exports";
@@ -233,6 +234,7 @@ declare const DEFAULT_STRINGS: {
         readonly lastUsed: "last used";
         readonly revoked: "(revoked)";
         readonly msUnit: "ms";
+        readonly crossOrgRatingTitle: "Cross-org rating summary";
     };
     readonly meters: {
         readonly title: "Billable meters";
@@ -244,6 +246,10 @@ declare const DEFAULT_STRINGS: {
         readonly pricingModel: "Pricing model";
         readonly unitPriceMicroCents: "Unit price (µ¢)";
         readonly packageSizeMicro: "Package size (micro-units)";
+        readonly includedQuantity: "Included free units";
+        readonly minChargeCents: "Min charge (¢)";
+        readonly maxChargeCents: "Max charge (¢)";
+        readonly breakdownTitle: "Meter usage breakdown";
         readonly tiersJson: "Tiers JSON";
         readonly simulate: "Simulate";
         readonly quantity: "Quantity";
@@ -314,6 +320,36 @@ declare const DEFAULT_STRINGS: {
         readonly latency: "Latency";
         readonly payload: "Payload";
         readonly replay: "Replay";
+    };
+    readonly plans: {
+        readonly title: "Plans & entitlement templates";
+        readonly createPlan: "Create plan";
+        readonly editPlan: "Edit plan";
+        readonly slug: "Plan slug";
+        readonly name: "Plan name";
+        readonly description: "Description";
+        readonly creditDefaultsTitle: "Credit policy defaults";
+        readonly feeDefaultsTitle: "Fee defaults";
+        readonly capDefaultsTitle: "Meter cap defaults";
+        readonly entitlementsTitle: "Feature entitlements";
+        readonly addFeeDefault: "Add fee default";
+        readonly addCapDefault: "Add cap default";
+        readonly addEntitlement: "Add entitlement";
+        readonly assignTitle: "Plan & entitlements";
+        readonly assignedPlan: "Assigned plan";
+        readonly noPlanAssigned: "No plan assigned";
+        readonly assignPlan: "Assign plan";
+        readonly unassignPlan: "Unassign";
+        readonly applyDefaults: "Apply plan defaults (credit policy, fees, meter caps)";
+        readonly overridesJson: "Entitlement overrides (JSON)";
+    };
+    readonly entitlements: {
+        readonly title: "Plan & entitlements";
+        readonly featuresTitle: "Features";
+        readonly meterCapsTitle: "Meter caps";
+        readonly usageSummaryTitle: "Period usage & charges";
+        readonly noFeatures: "No feature entitlements configured.";
+        readonly noCaps: "No meter caps configured.";
     };
 };
 type WidenLeaf<V> = V extends (...args: infer A) => string ? (...args: A) => string : string;

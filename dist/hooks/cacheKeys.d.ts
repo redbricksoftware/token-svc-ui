@@ -42,6 +42,21 @@ export declare const cacheKeys: {
         }) => readonly ["tokenSvc", "admin", "orgs", string, "rating-summary", string, string];
         readonly orgFeeSchedules: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "fee-schedules"];
         readonly orgMeterCaps: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "meter-caps"];
+        readonly orgMeterBreakdown: (orgId: string, args: {
+            meterSlug: string;
+            from: string;
+            to: string;
+            granularity: string;
+            groupBy?: string;
+        }) => readonly ["tokenSvc", "admin", "orgs", string, "meter-breakdown", string, string, string, string, string];
+        readonly crossOrgRatingSummary: (args: {
+            from: string;
+            to: string;
+            onlyActive?: boolean;
+        }) => readonly ["tokenSvc", "admin", "rating", "cross-org-summary", string, string, string];
+        readonly plans: readonly ["tokenSvc", "admin", "plans"];
+        readonly orgPlan: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "plan"];
+        readonly orgEntitlements: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "entitlements"];
         readonly billingTargets: readonly ["tokenSvc", "admin", "billing-targets"];
         readonly billingSubmissions: readonly ["tokenSvc", "admin", "billing-submissions"];
         readonly catalog: {
@@ -55,6 +70,10 @@ export declare const cacheKeys: {
             readonly env: readonly ["tokenSvc", "admin", "system", "env"];
         };
         readonly billingExports: readonly ["tokenSvc", "admin", "billing-exports"];
+        readonly aiSettings: readonly ["tokenSvc", "admin", "ai", "settings"];
+    };
+    readonly ai: {
+        readonly status: readonly ["tokenSvc", "ai", "status"];
     };
     readonly org: {
         readonly all: readonly ["tokenSvc", "org"];
@@ -68,6 +87,18 @@ export declare const cacheKeys: {
             from: string;
             to: string;
         }) => readonly ["tokenSvc", "org", string, "usage", string, string];
+        readonly entitlements: (orgId: string) => readonly ["tokenSvc", "org", string, "entitlements"];
+        readonly meterUsageSummary: (orgId: string, range: {
+            from: string;
+            to: string;
+        }) => readonly ["tokenSvc", "org", string, "meter-usage-summary", string, string];
+        readonly meterUsageBreakdown: (orgId: string, args: {
+            meterSlug: string;
+            from: string;
+            to: string;
+            granularity: string;
+            groupBy?: string;
+        }) => readonly ["tokenSvc", "org", string, "meter-usage-breakdown", string, string, string, string, string];
     };
     readonly catalog: {
         readonly publicLlms: readonly ["tokenSvc", "catalog", "llms"];

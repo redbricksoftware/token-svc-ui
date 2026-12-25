@@ -10,15 +10,16 @@ Standalone React component library and TanStack Query hooks for [`@redbricksoftw
 
 ## Features
 
-- **7 Admin Console Tabs:**
-  - **Organizations** — org CRUD and per-org detail sub-tabs: `Overview`, `Usage` (date presets, daily rollups, vendor/model breakdown, rating summary, submit & void meter events), `Credits` (credit policy, velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks`, and `Billing exports`.
+- **8 Admin Console Tabs:**
+  - **Organizations** — org CRUD and per-org detail sub-tabs: `Overview` (incl. plan assignment & live entitlements), `Usage` (date presets, daily rollups, vendor/model breakdown, meter usage breakdown, rating summary, submit & void meter events), `Credits` (credit policy, velocity warnings, metering toggle, grants, base/flat fee schedules, meter caps), `API keys`, `Webhooks` (event filtering, test ping, delivery log & replay), and `Billing exports`.
   - **Catalog** — LLMs, models, and price history.
-  - **Meters** — billable meters, rate cards (`PER_UNIT`, `PACKAGE`, `GRADUATED`, `VOLUME`) with a visual `TierBracketsEditor`, publish/retire controls, and live rate simulator.
+  - **Meters** — billable meters, rate cards (`PER_UNIT`, `PACKAGE`, `GRADUATED`, `VOLUME`) with a visual `TierBracketsEditor`, free-tier included units & min/max commitments, publish/retire controls, and live rate simulator.
+  - **Plans** — reusable plans bundling credit defaults, fee defaults, meter cap defaults, and feature entitlements.
   - **Credit pricing** — credit peg, token-to-credit ratio rate cards with margin readout, and reconciliation table.
   - **Billing targets** — visual `TargetConfigBuilder` for `CSV_TEMPLATE`, `HTTP_MAPPED` (incl. `BASIC` auth), and `STRIPE` (incl. `valueScale`) with a **Raw JSON / Visual builder** toggle, dry-run preview, submit, inspect output/errors, download CSV, and replay.
   - **Billing exports** — all-orgs export history and CSV download.
-  - **System** — environment overview and admin keys.
-- **Embeddable Org Widgets:** `OrgCreditBalanceCard` (with accessible amber soft-cap warning banner), `OrgUsageHistory`, `CostEstimator`, and `ModelCatalogBrowser`.
+  - **System** — environment overview, cross-org rating summary, and admin keys.
+- **Embeddable Org Widgets:** `OrgCreditBalanceCard` (with accessible amber soft-cap warning banner), `OrgEntitlementsCard` (plan badge, feature flags, meter cap progress bars), `OrgMetersUsageCard` (current-period rated line items & total USD), `OrgUsageHistory`, `CostEstimator`, and `ModelCatalogBrowser`.
 - **Headless Hooks Entry:** `@redbricksoftware/token-svc-ui/hooks` for custom UIs without CSS or component trees.
 
 ## Companion Repositories

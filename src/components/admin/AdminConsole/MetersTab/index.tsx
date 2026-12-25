@@ -31,6 +31,9 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
   const [pricingModel, setPricingModel] = useState<PricingModelENUM>(PricingModelENUM.PER_UNIT);
   const [unitPriceMicroCents, setUnitPriceMicroCents] = useState('100000000');
   const [packageSizeMicro, setPackageSizeMicro] = useState('');
+  const [includedQuantity, setIncludedQuantity] = useState('');
+  const [minimumChargeCents, setMinimumChargeCents] = useState('');
+  const [maximumChargeCents, setMaximumChargeCents] = useState('');
   const [tierRows, setTierRows] = useState<TierDraftRow[]>([
     { upToUnits: '', unitPriceMicroCents: '100000000', flatFeeCents: '' },
   ]);
@@ -54,6 +57,9 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
         pricingModel,
         unitPriceMicroCents: unitPriceMicroCents.trim() || '0',
         packageSizeMicro: packageSizeMicro.trim() || null,
+        ...(includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {}),
+        minimumChargeCents: minimumChargeCents.trim() || null,
+        maximumChargeCents: maximumChargeCents.trim() || null,
         tiers,
       });
     } catch (err) {
@@ -90,6 +96,18 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
             <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={packageSizeMicro} onChange={(e) => setPackageSizeMicro(e.target.value)} />
           </label>
         )}
+        <label className="block text-xs">
+          {STRINGS.meters.includedQuantity}
+          <input placeholder="0" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={includedQuantity} onChange={(e) => setIncludedQuantity(e.target.value)} />
+        </label>
+        <label className="block text-xs">
+          {STRINGS.meters.minChargeCents}
+          <input placeholder="None" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={minimumChargeCents} onChange={(e) => setMinimumChargeCents(e.target.value)} />
+        </label>
+        <label className="block text-xs">
+          {STRINGS.meters.maxChargeCents}
+          <input placeholder="None" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={maximumChargeCents} onChange={(e) => setMaximumChargeCents(e.target.value)} />
+        </label>
         {(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && (
           <TierBracketsEditor rows={tierRows} onChange={setTierRows} />
         )}
@@ -106,6 +124,9 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
         {simulate.data && (
           <span className="rounded bg-zinc-100 px-2 py-1 font-medium">
             {simulate.data.quantityDecimal} → {simulate.data.totalUsd}
+            {simulate.data.includedQuantityDecimal && simulate.data.includedQuantityDecimal !== '0'
+              ? ` (incl. ${simulate.data.includedQuantityDecimal}, billable ${simulate.data.billableQuantityDecimal})`
+              : ''}
           </span>
         )}
       </div>
@@ -117,6 +138,7 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
             <tr>
               <th scope="col">{STRINGS.credits.version}</th>
               <th scope="col">{STRINGS.meters.pricingModel}</th>
+              <th scope="col">Terms</th>
               <th scope="col">{STRINGS.fields.status}</th>
               <th scope="col" className="text-right">Actions</th>
             </tr>
@@ -126,6 +148,15 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
               <tr key={c.id} className="border-t border-zinc-200">
                 <td className="py-1 font-medium">{c.version}</td>
                 <td>{c.pricingModel}</td>
+                <td className="text-xs text-zinc-600">
+                  {[
+                    c.includedQuantityDecimal && c.includedQuantityDecimal !== '0' ? `incl ${c.includedQuantityDecimal}` : null,
+                    c.minimumChargeCents ? `min ${c.minimumChargeCents}¢` : null,
+                    c.maximumChargeCents ? `max ${c.maximumChargeCents}¢` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || '—'}
+                </td>
                 <td>{c.status}</td>
                 <td className="py-1 text-right">
                   <div className="inline-flex gap-1">

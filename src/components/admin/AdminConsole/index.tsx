@@ -4,6 +4,7 @@ import { useTokenSvc } from '../../../provider/tokenSvcContext';
 import { OrganizationsTab } from './OrganizationsTab';
 import { CatalogTab } from './CatalogTab';
 import { MetersTab } from './MetersTab';
+import { PlansTab } from './PlansTab';
 import { CreditPricingTab } from './CreditPricingTab';
 import { BillingTargetsTab } from './BillingTargetsTab';
 import { BillingExportsTab } from './BillingExportsTab';
@@ -21,6 +22,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
     { id: 'orgs', label: STRINGS.nav.organizations },
     { id: 'catalog', label: STRINGS.nav.catalog },
     { id: 'meters', label: STRINGS.nav.meters },
+    { id: 'plans', label: STRINGS.nav.plans },
     { id: 'credit-pricing', label: STRINGS.nav.creditPricing },
     { id: 'billing-targets', label: STRINGS.nav.billingTargets },
     { id: 'billing-exports', label: STRINGS.nav.billingExports },
@@ -49,6 +51,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
           <Route path="orgs/*" element={<OrganizationsTab basePath={`${basePath}/orgs`} />} />
           <Route path="catalog/*" element={<CatalogTab basePath={`${basePath}/catalog`} />} />
           <Route path="meters" element={<MetersTab />} />
+          <Route path="plans" element={<PlansTab />} />
           <Route path="credit-pricing" element={<CreditPricingTab />} />
           <Route path="billing-targets" element={<BillingTargetsTab />} />
           <Route path="billing-exports" element={<BillingExportsTab />} />

@@ -39,6 +39,12 @@ export interface TokenSvcRoutes {
   adminOrgFeeSchedule: (orgId: string, feeId: string) => string;
   adminOrgMeterCaps: (orgId: string) => string;
   adminOrgMeterCap: (orgId: string, capId: string) => string;
+  adminOrgMeterBreakdown: (orgId: string) => string;
+  adminCrossOrgRatingSummary: () => string;
+  adminPlans: () => string;
+  adminPlan: (id: string) => string;
+  adminOrgPlan: (orgId: string) => string;
+  adminOrgEntitlements: (orgId: string) => string;
   adminBillingTargets: () => string;
   adminBillingTarget: (id: string) => string;
   adminBillingTargetPreview: (id: string) => string;
@@ -61,8 +67,17 @@ export interface TokenSvcRoutes {
   orgUsageCsv: (orgId: string) => string;
   orgCreditBalance: (orgId: string) => string;
   orgCreditEstimate: (orgId: string) => string;
+  orgEntitlements: (orgId: string) => string;
+  orgMeterUsageSummary: (orgId: string) => string;
+  orgMeterUsageBreakdown: (orgId: string) => string;
   publicCatalogLlms: () => string;
   publicCatalogModels: () => string;
+  aiStatus: () => string;
+  adminAiSettings: () => string;
+  adminAiChat: () => string;
+  orgAiChat: () => string;
+  adminAiProposalConfirm: (id: string) => string;
+  adminAiProposalCancel: (id: string) => string;
 }
 
 const enc = (value: string): string => encodeURIComponent(value);
@@ -109,6 +124,12 @@ export const DIRECT_ROUTES: TokenSvcRoutes = {
   adminOrgFeeSchedule: (orgId, feeId) => `/v1/admin/organizations/${enc(orgId)}/fee-schedules/${enc(feeId)}`,
   adminOrgMeterCaps: (orgId) => `/v1/admin/organizations/${enc(orgId)}/meter-caps`,
   adminOrgMeterCap: (orgId, capId) => `/v1/admin/organizations/${enc(orgId)}/meter-caps/${enc(capId)}`,
+  adminOrgMeterBreakdown: (orgId) => `/v1/admin/organizations/${enc(orgId)}/meter-usage/breakdown`,
+  adminCrossOrgRatingSummary: () => '/v1/admin/rating/cross-org-summary',
+  adminPlans: () => '/v1/admin/plans',
+  adminPlan: (id) => `/v1/admin/plans/${enc(id)}`,
+  adminOrgPlan: (orgId) => `/v1/admin/organizations/${enc(orgId)}/plan`,
+  adminOrgEntitlements: (orgId) => `/v1/admin/organizations/${enc(orgId)}/entitlements`,
   adminBillingTargets: () => '/v1/admin/billing-targets',
   adminBillingTarget: (id) => `/v1/admin/billing-targets/${enc(id)}`,
   adminBillingTargetPreview: (id) => `/v1/admin/billing-targets/${enc(id)}/preview`,
@@ -130,8 +151,17 @@ export const DIRECT_ROUTES: TokenSvcRoutes = {
   orgUsageCsv: (orgId) => `/v1/admin/organizations/${enc(orgId)}/usage.csv`,
   orgCreditBalance: (orgId) => `/v1/organizations/${enc(orgId)}/credit/balance`,
   orgCreditEstimate: (orgId) => `/v1/organizations/${enc(orgId)}/credit/estimate`,
+  orgEntitlements: () => '/v1/entitlements',
+  orgMeterUsageSummary: () => '/v1/meter-usage/summary',
+  orgMeterUsageBreakdown: () => '/v1/meter-usage/breakdown',
   publicCatalogLlms: () => '/v1/catalog/llms',
   publicCatalogModels: () => '/v1/catalog/models',
+  aiStatus: () => '/v1/ai/status',
+  adminAiSettings: () => '/v1/admin/ai/settings',
+  adminAiChat: () => '/v1/admin/ai/chat',
+  orgAiChat: () => '/v1/ai/chat',
+  adminAiProposalConfirm: (id) => `/v1/admin/ai/proposals/${enc(id)}/confirm`,
+  adminAiProposalCancel: (id) => `/v1/admin/ai/proposals/${enc(id)}`,
 };
 
 /**
@@ -176,6 +206,12 @@ export const BFF_ROUTES: TokenSvcRoutes = {
   adminOrgFeeSchedule: (orgId, feeId) => `/admin/token-svc/orgs/${enc(orgId)}/fee-schedules/${enc(feeId)}`,
   adminOrgMeterCaps: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-caps`,
   adminOrgMeterCap: (orgId, capId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-caps/${enc(capId)}`,
+  adminOrgMeterBreakdown: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/meter-usage/breakdown`,
+  adminCrossOrgRatingSummary: () => '/admin/token-svc/rating/cross-org-summary',
+  adminPlans: () => '/admin/token-svc/plans',
+  adminPlan: (id) => `/admin/token-svc/plans/${enc(id)}`,
+  adminOrgPlan: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/plan`,
+  adminOrgEntitlements: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/entitlements`,
   adminBillingTargets: () => '/admin/token-svc/billing-targets',
   adminBillingTarget: (id) => `/admin/token-svc/billing-targets/${enc(id)}`,
   adminBillingTargetPreview: (id) => `/admin/token-svc/billing-targets/${enc(id)}/preview`,
@@ -197,8 +233,17 @@ export const BFF_ROUTES: TokenSvcRoutes = {
   orgUsageCsv: (orgId) => `/organizations/${enc(orgId)}/token-svc/usage.csv`,
   orgCreditBalance: (orgId) => `/organizations/${enc(orgId)}/token-svc/credit/balance`,
   orgCreditEstimate: (orgId) => `/organizations/${enc(orgId)}/token-svc/credit/estimate`,
+  orgEntitlements: (orgId) => `/organizations/${enc(orgId)}/token-svc/entitlements`,
+  orgMeterUsageSummary: (orgId) => `/organizations/${enc(orgId)}/token-svc/meter-usage/summary`,
+  orgMeterUsageBreakdown: (orgId) => `/organizations/${enc(orgId)}/token-svc/meter-usage/breakdown`,
   publicCatalogLlms: () => '/token-svc/catalog/llms',
   publicCatalogModels: () => '/token-svc/catalog/models',
+  aiStatus: () => '/token-svc/ai/status',
+  adminAiSettings: () => '/admin/token-svc/ai/settings',
+  adminAiChat: () => '/admin/token-svc/ai/chat',
+  orgAiChat: () => '/token-svc/ai/chat',
+  adminAiProposalConfirm: (id) => `/admin/token-svc/ai/proposals/${enc(id)}/confirm`,
+  adminAiProposalCancel: (id) => `/admin/token-svc/ai/proposals/${enc(id)}`,
 };
 
 export function resolveTokenSvcRoutes(config: Pick<TokenSvcConfig, 'apiStyle' | 'routes'>): TokenSvcRoutes {

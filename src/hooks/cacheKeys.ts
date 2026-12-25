@@ -29,6 +29,13 @@ export const cacheKeys = {
       ['tokenSvc', 'admin', 'orgs', orgId, 'rating-summary', range.from, range.to] as const,
     orgFeeSchedules: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'fee-schedules'] as const,
     orgMeterCaps: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'meter-caps'] as const,
+    orgMeterBreakdown: (orgId: string, args: { meterSlug: string; from: string; to: string; granularity: string; groupBy?: string }) =>
+      ['tokenSvc', 'admin', 'orgs', orgId, 'meter-breakdown', args.meterSlug, args.from, args.to, args.granularity, args.groupBy ?? ''] as const,
+    crossOrgRatingSummary: (args: { from: string; to: string; onlyActive?: boolean }) =>
+      ['tokenSvc', 'admin', 'rating', 'cross-org-summary', args.from, args.to, String(args.onlyActive ?? true)] as const,
+    plans: ['tokenSvc', 'admin', 'plans'] as const,
+    orgPlan: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'plan'] as const,
+    orgEntitlements: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'entitlements'] as const,
     billingTargets: ['tokenSvc', 'admin', 'billing-targets'] as const,
     billingSubmissions: ['tokenSvc', 'admin', 'billing-submissions'] as const,
     catalog: {
@@ -43,6 +50,10 @@ export const cacheKeys = {
       env: ['tokenSvc', 'admin', 'system', 'env'] as const,
     },
     billingExports: ['tokenSvc', 'admin', 'billing-exports'] as const,
+    aiSettings: ['tokenSvc', 'admin', 'ai', 'settings'] as const,
+  },
+  ai: {
+    status: ['tokenSvc', 'ai', 'status'] as const,
   },
   org: {
     all: ['tokenSvc', 'org'] as const,
@@ -51,6 +62,11 @@ export const cacheKeys = {
       ['tokenSvc', 'org', orgId, 'credit-estimate', args.llm, args.model, args.estimateHash] as const,
     usage: (orgId: string, range: { from: string; to: string }) =>
       ['tokenSvc', 'org', orgId, 'usage', range.from, range.to] as const,
+    entitlements: (orgId: string) => ['tokenSvc', 'org', orgId, 'entitlements'] as const,
+    meterUsageSummary: (orgId: string, range: { from: string; to: string }) =>
+      ['tokenSvc', 'org', orgId, 'meter-usage-summary', range.from, range.to] as const,
+    meterUsageBreakdown: (orgId: string, args: { meterSlug: string; from: string; to: string; granularity: string; groupBy?: string }) =>
+      ['tokenSvc', 'org', orgId, 'meter-usage-breakdown', args.meterSlug, args.from, args.to, args.granularity, args.groupBy ?? ''] as const,
   },
   catalog: {
     publicLlms: ['tokenSvc', 'catalog', 'llms'] as const,

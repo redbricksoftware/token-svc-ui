@@ -1,5 +1,8 @@
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTokenSvc } from '../../../../provider/tokenSvcContext';
+import { useCrossOrgRatingSummary } from '../../../../hooks/admin/useMeterAnalytics';
+import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { cacheKeys } from '../../../../hooks/cacheKeys';
 import { STRINGS } from '../../../../strings';
@@ -22,6 +25,13 @@ interface EnvInfo {
 export function SystemTab() {
   const { http, routes } = useTokenSvc();
   const envUrl = routes.adminSystemEnv();
+  const defaultRange = useMemo(() => {
+    const { start, end } = periodBoundsUtc('month', new Date());
+    return { from: start.toISOString(), to: end.toISOString() };
+  }, []);
+  const [from, setFrom] = useState(defaultRange.from);
+  const [to, setTo] = useState(defaultRange.to);
+  const crossOrg = useCrossOrgRatingSummary({ from, to, onlyActive: true });
 
   const adminKeys = useQuery<{ items: AdminKeyRow[] }>({
     queryKey: cacheKeys.admin.system.adminKeys,
@@ -81,6 +91,72 @@ export function SystemTab() {
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+      <Card>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>{STRINGS.system.crossOrgRatingTitle}</CardTitle>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <label>
+              {STRINGS.fields.from}
+              <input
+                aria-label="Cross-org from"
+                className="ml-1 box-border h-8 rounded-md border border-zinc-300 px-2"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              {STRINGS.fields.to}
+              <input
+                aria-label="Cross-org to"
+                className="ml-1 box-border h-8 rounded-md border border-zinc-300 px-2"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+        {crossOrg.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
+        {crossOrg.isError && <p role="alert" className="text-sm text-red-700">{STRINGS.state.networkError}</p>}
+        {!crossOrg.isPending && !crossOrg.isError && crossOrg.data && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-4 text-xs text-zinc-600">
+              <span>
+                {STRINGS.fields.total}: <strong className="text-zinc-900">{crossOrg.data.totalUsd}</strong>
+              </span>
+              <span>Orgs: {crossOrg.data.orgCount}</span>
+              <span>LLM: {crossOrg.data.llmTotalCents}¢</span>
+              <span>Meters: {crossOrg.data.meterTotalCents}¢</span>
+              <span>Fees: {crossOrg.data.feeTotalCents}¢</span>
+            </div>
+            {crossOrg.data.orgs.length === 0 ? (
+              <p className="text-sm text-zinc-500">No organizations in this period.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs uppercase text-zinc-500">
+                  <tr>
+                    <th scope="col">{STRINGS.fields.org}</th>
+                    <th scope="col" className="text-right">LLM (¢)</th>
+                    <th scope="col" className="text-right">Meters (¢)</th>
+                    <th scope="col" className="text-right">Fees (¢)</th>
+                    <th scope="col" className="text-right">{STRINGS.fields.total}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {crossOrg.data.orgs.map((row) => (
+                    <tr key={row.orgId} className="border-t border-zinc-200">
+                      <td className="py-1 font-medium">{row.orgName}</td>
+                      <td className="text-right">{row.llmTotalCents}</td>
+                      <td className="text-right">{row.meterTotalCents}</td>
+                      <td className="text-right">{row.feeTotalCents}</td>
+                      <td className="text-right font-medium">{row.totalUsd}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         )}
       </Card>
     </div>

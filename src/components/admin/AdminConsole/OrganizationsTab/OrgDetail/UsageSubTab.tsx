@@ -8,6 +8,7 @@ import {
   useSubmitMeterEvent,
   useVoidMeterEvent,
 } from '../../../../../hooks/admin/useMeterEventsAndSummary';
+import { useOrgMeterBreakdown } from '../../../../../hooks/admin/useMeterAnalytics';
 import { periodBoundsUtc } from '../../../../../period/periodBoundsUtc';
 import { formatCost } from '../../../../../money/formatCost';
 import { formatCredits } from '../../../../../money/formatCredits';
@@ -39,6 +40,9 @@ export function UsageSubTab({ orgId }: { orgId: string }) {
   const [customFrom, setCustomFrom] = useState(initial.from);
   const [customTo, setCustomTo] = useState(initial.to);
   const [breakdownBy, setBreakdownBy] = useState<'VENDOR' | 'MODEL'>('MODEL');
+  const [analyticsMeterSlug, setAnalyticsMeterSlug] = useState('');
+  const [analyticsGranularity, setAnalyticsGranularity] = useState<'day' | 'hour'>('day');
+  const [analyticsGroupBy, setAnalyticsGroupBy] = useState('');
 
   const activeRange = useMemo(() => {
     if (preset === 'custom') return { from: customFrom, to: customTo };
@@ -56,6 +60,17 @@ export function UsageSubTab({ orgId }: { orgId: string }) {
   });
   const ratingSummary = useOrgRatingSummary(orgId, activeRange.from, activeRange.to);
   const meterEvents = useOrgMeterEvents(orgId);
+  const meterBreakdown = useOrgMeterBreakdown(
+    orgId,
+    {
+      meterSlug: analyticsMeterSlug.trim(),
+      from: activeRange.from,
+      to: activeRange.to,
+      granularity: analyticsGranularity,
+      ...(analyticsGroupBy.trim() ? { groupBy: analyticsGroupBy.trim() } : {}),
+    },
+    Boolean(analyticsMeterSlug.trim()),
+  );
   const voidMeterEvent = useVoidMeterEvent(orgId);
   const submitMeter = useSubmitMeterEvent(orgId);
   const [meterSlug, setMeterSlug] = useState('');
@@ -319,6 +334,97 @@ export function UsageSubTab({ orgId }: { orgId: string }) {
           </table>
         </Card>
       )}
+
+      <Card>
+        <CardTitle>{STRINGS.meters.breakdownTitle}</CardTitle>
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs">
+          <div className="block">
+            <span className="block">{STRINGS.meters.meterSlug}</span>
+            <input
+              aria-label="Analytics meter slug"
+              placeholder="e.g. api-calls"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
+              value={analyticsMeterSlug}
+              onChange={(e) => setAnalyticsMeterSlug(e.target.value)}
+            />
+          </div>
+          <div className="block">
+            <span className="block">Granularity</span>
+            <select
+              aria-label="Analytics granularity"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
+              value={analyticsGranularity}
+              onChange={(e) => setAnalyticsGranularity(e.target.value as 'day' | 'hour')}
+            >
+              <option value="day">day</option>
+              <option value="hour">hour</option>
+            </select>
+          </div>
+          <div className="block">
+            <span className="block">{STRINGS.credits.groupBy}</span>
+            <input
+              aria-label="Analytics group by"
+              placeholder="region or subjectId"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
+              value={analyticsGroupBy}
+              onChange={(e) => setAnalyticsGroupBy(e.target.value)}
+            />
+          </div>
+        </div>
+        {analyticsMeterSlug.trim() && meterBreakdown.isPending && (
+          <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>
+        )}
+        {analyticsMeterSlug.trim() && meterBreakdown.isError && (
+          <p role="alert" className="text-sm text-red-700">{STRINGS.state.networkError}</p>
+        )}
+        {analyticsMeterSlug.trim() && meterBreakdown.data && (
+          <div className="space-y-2 text-xs">
+            <p className="text-zinc-700">
+              {STRINGS.fields.total}: <strong>{meterBreakdown.data.totalQuantityDecimal}</strong> {meterBreakdown.data.unit} ({meterBreakdown.data.totalEvents} events)
+            </p>
+            {meterBreakdown.data.buckets.length > 0 && (
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs uppercase text-zinc-500">
+                  <tr>
+                    <th scope="col">Bucket</th>
+                    <th scope="col" className="text-right">{STRINGS.meters.quantity}</th>
+                    <th scope="col" className="text-right">{STRINGS.usage.eventCount}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {meterBreakdown.data.buckets.map((b) => (
+                    <tr key={b.bucketStart} className="border-t border-zinc-200">
+                      <td className="py-1 font-mono text-xs">{b.bucketStart}</td>
+                      <td className="text-right">{b.quantityDecimal}</td>
+                      <td className="text-right">{b.eventCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {meterBreakdown.data.groups.length > 0 && (
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs uppercase text-zinc-500">
+                  <tr>
+                    <th scope="col">{meterBreakdown.data.groupBy ?? 'Group'}</th>
+                    <th scope="col" className="text-right">{STRINGS.meters.quantity}</th>
+                    <th scope="col" className="text-right">{STRINGS.usage.eventCount}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {meterBreakdown.data.groups.map((g) => (
+                    <tr key={g.key} className="border-t border-zinc-200">
+                      <td className="py-1 font-medium">{g.key}</td>
+                      <td className="text-right">{g.quantityDecimal}</td>
+                      <td className="text-right">{g.eventCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+      </Card>
 
       <Card>
         <CardTitle>{STRINGS.meters.submitUsageTitle}</CardTitle>
