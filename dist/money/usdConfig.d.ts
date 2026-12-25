@@ -1,0 +1,59 @@
+import { PricingModelENUM } from '../types';
+export declare const MICROS_PER_CENT = 1000000n;
+export declare const MICROS_PER_UNIT = 1000000n;
+export type ParseUsdResult = {
+    cents: bigint;
+} | {
+    error: 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
+};
+export declare function roundDivBigInt(numer: bigint, denom: bigint): bigint;
+export declare function parseUsdToCents(raw: string, opts?: {
+    allowNegative?: boolean;
+}): ParseUsdResult;
+export declare function usdToCentsString(raw: string, opts?: {
+    allowNegative?: boolean;
+}): string | null;
+export declare function centsToUsdInput(cents: string | bigint): string;
+export declare function centsToUsdDisplay(cents: string | bigint): string;
+export declare function usdToMicroCentsString(raw: string): string | null;
+export declare function microCentsToCentsRounded(microCents: string | bigint): bigint;
+export declare function hasSubCentMicroRemainder(microCents: string | bigint): boolean;
+export declare function microCentsToUsdDisplay(microCents: string | bigint): string;
+export declare function microCentsToUsdInput(microCents: string | bigint): string;
+export declare function usdPer1MToMicroCentsPerToken(raw: string): string | null;
+export declare function microCentsPerTokenToUsdPer1MDisplay(raw: string | bigint): string;
+export declare function usdPer1MToTokensPerCredit(clientUsdPer1M: string, pegMicroCents: string | bigint): {
+    tokensPerCredit: number;
+    effectiveCentsPer1M: bigint;
+} | {
+    error: 'INVALID_USD' | 'ZERO_RATE' | 'EXCEEDS_PEG';
+};
+export declare function tokensPerCreditToUsdPer1M(tokensPerCredit: number, pegMicroCents: string | bigint): bigint;
+export declare function markupPctToBps(markupPct: number): number;
+export declare function bpsToMarkupPct(bps: number): number;
+export declare function formatMarginReadout(bps: number | null): string;
+export declare function usdToCreditsString(rawUsd: string, pegMicroCents: string | bigint, opts?: {
+    allowNegative?: boolean;
+}): string | null;
+export declare function creditsToUsdCents(credits: string | bigint, pegMicroCents: string | bigint): bigint;
+export declare function decimalToMicroString(raw: string): string | null;
+export declare function microToDecimalString(micro: string | bigint): string;
+export interface MeterEstimateTierInput {
+    upToUnits: string;
+    unitPriceUsd: string;
+    flatFeeUsd?: string;
+}
+export interface MeterEstimateInput {
+    pricingModel: PricingModelENUM;
+    quantity: string;
+    unitPriceUsd: string;
+    packageSize?: string;
+    includedQuantity?: string;
+    minChargeUsd?: string;
+    maxChargeUsd?: string;
+    tiers?: MeterEstimateTierInput[];
+}
+export declare function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null;
+export declare function bumpVersionString(version: string): string;
+export declare function slugify(input: string): string;
+//# sourceMappingURL=usdConfig.d.ts.map

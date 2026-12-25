@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes } from 'react-router';
 import { TokenSvcErrorBoundary } from '../../shared/TokenSvcErrorBoundary';
 import { useTokenSvc } from '../../../provider/tokenSvcContext';
 import { OrganizationsTab } from './OrganizationsTab';
+import { SetupWizard } from './SetupWizard';
 import { CatalogTab } from './CatalogTab';
 import { MetersTab } from './MetersTab';
 import { PlansTab } from './PlansTab';
@@ -19,6 +20,7 @@ export interface AdminConsoleProps {
 export function AdminConsole({ basePath, className }: AdminConsoleProps) {
   const { config } = useTokenSvc();
   const topTabs = [
+    { id: 'wizard', label: STRINGS.nav.wizard },
     { id: 'orgs', label: STRINGS.nav.organizations },
     { id: 'catalog', label: STRINGS.nav.catalog },
     { id: 'meters', label: STRINGS.nav.meters },
@@ -48,6 +50,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
 
         <Routes>
           <Route index element={<Navigate to="orgs" replace />} />
+          <Route path="wizard" element={<SetupWizard basePath={basePath} />} />
           <Route path="orgs/*" element={<OrganizationsTab basePath={`${basePath}/orgs`} />} />
           <Route path="catalog/*" element={<CatalogTab basePath={`${basePath}/catalog`} />} />
           <Route path="meters" element={<MetersTab />} />

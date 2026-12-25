@@ -96,4 +96,17 @@ describe('AdminConsole', () => {
     expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Rate cards' })).toBeInTheDocument();
   });
+
+  it('lists Setup Wizard as the first top-level nav tab and routes /wizard', async () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/admin/token-svc/*" element={<AdminConsole basePath="/admin/token-svc" />} />
+      </Routes>,
+      { initialEntries: ['/admin/token-svc/wizard'] },
+    );
+    const nav = await screen.findByRole('navigation', { name: STRINGS.nav.adminNavLabel });
+    const links = Array.from(nav.querySelectorAll('a'));
+    expect(links[0]?.textContent).toBe(STRINGS.nav.wizard);
+    expect(await screen.findByRole('navigation', { name: STRINGS.wizard.stepsNavLabel })).toBeInTheDocument();
+  });
 });

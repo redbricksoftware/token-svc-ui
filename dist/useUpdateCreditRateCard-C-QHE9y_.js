@@ -1074,6 +1074,21 @@ function useCreateOrgCreditGrant(orgId) {
 		}
 	});
 }
+// src/hooks/admin/useCreditPeg.ts
+function useCreditPeg() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.creditPeg,
+		queryFn: async () => {
+			try {
+				return (await http.get(routes.adminCreditPeg())).data;
+			} catch (err) {
+				if (parseTokenSvcError(err).status === 404) return null;
+				throw err;
+			}
+		}
+	});
+}
 // src/hooks/admin/useFeesAndCaps.ts
 function useOrgFeeSchedules(orgId) {
 	const { http, routes } = useTokenSvc();
@@ -1349,18 +1364,6 @@ function useCatalogLlms() {
 		queryFn: async () => (await http.get(routes.adminCatalogListLlms())).data
 	});
 }
-// src/hooks/admin/useCreateLlm.ts
-function useCreateLlm() {
-	const { http, routes } = useTokenSvc();
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: async (input) => (await http.post(routes.adminCatalogLlms(), input)).data,
-		onSuccess: () => {
-			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.llms });
-			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicLlms });
-		}
-	});
-}
 // src/hooks/admin/useCatalogModels.ts
 function useCatalogModels(args = {}) {
 	const { http, routes } = useTokenSvc();
@@ -1371,31 +1374,17 @@ function useCatalogModels(args = {}) {
 		queryFn: async () => (await http.get(routes.adminCatalogListModels(), { params: args.llm ? { llm: args.llm } : void 0 })).data
 	});
 }
-// src/hooks/admin/useCreateModel.ts
-function useCreateModel() {
+// src/hooks/admin/useCreditRateCards.ts
+function useCreditRateCards(params = {}) {
 	const { http, routes } = useTokenSvc();
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: async (input) => (await http.post(routes.adminCatalogModels(), input)).data,
-		onSuccess: () => {
-			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelsPrefix });
-			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicModelsPrefix });
-		}
-	});
-}
-// src/hooks/admin/useSetModelPrice.ts
-function useSetModelPrice(modelId) {
-	const { http, routes } = useTokenSvc();
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: async (input) => {
-			if (!modelId) throw new Error("useSetModelPrice: modelId cannot be empty");
-			return (await http.post(routes.adminModelPrices(modelId), input)).data;
-		},
-		onSuccess: () => {
-			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelPrices(modelId) });
-			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelsPrefix });
-			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicModelsPrefix });
+	return useQuery({
+		queryKey: cacheKeys.admin.creditRateCards(params.status),
+		queryFn: async () => {
+			const query = {};
+			if (params.status) query.status = params.status;
+			if (params.llmSlug) query.llmSlug = params.llmSlug;
+			if (params.modelSlug) query.modelSlug = params.modelSlug;
+			return (await http.get(routes.adminCreditRateCards(), { params: query })).data;
 		}
 	});
 }
@@ -1478,18 +1467,43 @@ function useSimulateMeterRateCard() {
 	const { http, routes } = useTokenSvc();
 	return useMutation({ mutationFn: async ({ id, body }) => (await http.post(routes.adminMeterRateCardSimulate(id), body)).data });
 }
-// src/hooks/admin/useCreditPeg.ts
-function useCreditPeg() {
+// src/hooks/admin/useCreateLlm.ts
+function useCreateLlm() {
 	const { http, routes } = useTokenSvc();
-	return useQuery({
-		queryKey: cacheKeys.admin.creditPeg,
-		queryFn: async () => {
-			try {
-				return (await http.get(routes.adminCreditPeg())).data;
-			} catch (err) {
-				if (parseTokenSvcError(err).status === 404) return null;
-				throw err;
-			}
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (input) => (await http.post(routes.adminCatalogLlms(), input)).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.llms });
+			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicLlms });
+		}
+	});
+}
+// src/hooks/admin/useCreateModel.ts
+function useCreateModel() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (input) => (await http.post(routes.adminCatalogModels(), input)).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelsPrefix });
+			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicModelsPrefix });
+		}
+	});
+}
+// src/hooks/admin/useSetModelPrice.ts
+function useSetModelPrice(modelId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (input) => {
+			if (!modelId) throw new Error("useSetModelPrice: modelId cannot be empty");
+			return (await http.post(routes.adminModelPrices(modelId), input)).data;
+		},
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelPrices(modelId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.catalog.modelsPrefix });
+			qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicModelsPrefix });
 		}
 	});
 }
@@ -1502,20 +1516,6 @@ function useSetCreditPeg() {
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey: cacheKeys.admin.creditPeg });
 			qc.invalidateQueries({ queryKey: cacheKeys.admin.creditRateCardMarginsPrefix });
-		}
-	});
-}
-// src/hooks/admin/useCreditRateCards.ts
-function useCreditRateCards(params = {}) {
-	const { http, routes } = useTokenSvc();
-	return useQuery({
-		queryKey: cacheKeys.admin.creditRateCards(params.status),
-		queryFn: async () => {
-			const query = {};
-			if (params.status) query.status = params.status;
-			if (params.llmSlug) query.llmSlug = params.llmSlug;
-			if (params.modelSlug) query.modelSlug = params.modelSlug;
-			return (await http.get(routes.adminCreditRateCards(), { params: query })).data;
 		}
 	});
 }
@@ -1757,6 +1757,6 @@ function useUpdateCreditRateCard() {
 		}
 	});
 }
-export { useCreateOrgMeterCap as $, usePublishMeterRateCard as A, useOrgMeterUsageSummary as At, useDownloadExportCsv as B, TokenSvcContext as Bt, useCreditRateCards as C, useUnassignOrgPlan as Ct, useCreateMeterRateCard as D, useCreateOrg as Dt, useCreateMeter as E, useTokenSvcOrg as Et, useSetModelPrice as F, usePublicCatalogLlms as Ft, useOrgMeterEvents as G, useBillingExportRuns as H, BFF_ROUTES as Ht, useCreateModel as I, useOrgCreditBalance as It, useVoidMeterEvent as J, useOrgRatingSummary as K, useCatalogModels as L, useOrgCreditEstimate as Lt, useSimulateMeterRateCard as M, useDownloadUsageCsv as Mt, useUpdateMeter as N, useOrgUsage as Nt, useMeterRateCards as O, useTokenSvcOrgs as Ot, useModelPriceHistory as P, usePublicCatalogModels as Pt, useCreateOrgFeeSchedule as Q, useCreateLlm as R, cacheKeys as Rt, useCreateCreditRateCard as S, usePlans as St, useCreditPeg as T, useUpdateOrg as Tt, useCrossOrgRatingSummary as U, DIRECT_ROUTES as Ut, useTriggerBillingExport as V, useTokenSvc as Vt, useOrgMeterBreakdown as W, resolveTokenSvcRoutes as Wt, useAdminUsageRollups as X, useAdminUsageBreakdown as Y, useAdminUsage as Z, useCreditReconciliation as _, useAdminOrgEntitlements as _t, useConfirmAiProposal as a, useOrgCreditGrants as at, usePublishCreditRateCard as b, useDeletePlan as bt, useBillingSubmissionsInfinite as c, useOrgCreditPolicy as ct, useDeleteBillingTarget as d, useTestOrgWebhook as dt, useDeleteOrgFeeSchedule as et, useDownloadSubmissionCsv as f, useUpdateOrgWebhooks as ft, useUpdateBillingTarget as g, useOrgApiKeys as gt, useSubmitBillingTarget as h, useCreateOrgApiKey as ht, useCancelAiProposal as i, useCreateOrgCreditGrant as it, useRetireMeterRateCard as j, useOrgEntitlements as jt, useMeters as k, useOrgMeterUsageBreakdown as kt, useBillingTargets as l, useOrgWebhookDeliveriesInfinite as lt, useReplayBillingSubmission as m, useRevokeOrgApiKey as mt, useAdminAiSettings as n, useOrgFeeSchedules as nt, useUpdateAdminAiSettings as o, useSetOrgCreditMetering as ot, usePreviewBillingTarget as p, useOrgWebhooks as pt, useSubmitMeterEvent as q, useAiStatus as r, useOrgMeterCaps as rt, useBillingSubmissions as s, useUpdateOrgCreditPolicy as st, useUpdateCreditRateCard as t, useDeleteOrgMeterCap as tt, useCreateBillingTarget as u, useReplayOrgWebhookDelivery as ut, useCreditRateCardMarginReadout as v, useAssignOrgPlan as vt, useSetCreditPeg as w, useUpdatePlan as wt, useDeleteCreditRateCard as x, useOrgPlan as xt, useRetireCreditRateCard as y, useCreatePlan as yt, useCatalogLlms as z, parseTokenSvcError as zt };
+export { useDeleteOrgFeeSchedule as $, useMeters as A, useOrgMeterUsageSummary as At, useTriggerBillingExport as B, TokenSvcContext as Bt, useSetCreditPeg as C, useUnassignOrgPlan as Ct, useCreateMeter as D, useCreateOrg as Dt, useCreateLlm as E, useTokenSvcOrg as Et, useModelPriceHistory as F, usePublicCatalogLlms as Ft, useOrgRatingSummary as G, useCrossOrgRatingSummary as H, BFF_ROUTES as Ht, useCreditRateCards as I, useOrgCreditBalance as It, useAdminUsageBreakdown as J, useSubmitMeterEvent as K, useCatalogModels as L, useOrgCreditEstimate as Lt, useRetireMeterRateCard as M, useDownloadUsageCsv as Mt, useSimulateMeterRateCard as N, useOrgUsage as Nt, useCreateMeterRateCard as O, useTokenSvcOrgs as Ot, useUpdateMeter as P, usePublicCatalogModels as Pt, useCreateOrgMeterCap as Q, useCatalogLlms as R, cacheKeys as Rt, useCreateCreditRateCard as S, usePlans as St, useCreateModel as T, useUpdateOrg as Tt, useOrgMeterBreakdown as U, DIRECT_ROUTES as Ut, useBillingExportRuns as V, useTokenSvc as Vt, useOrgMeterEvents as W, resolveTokenSvcRoutes as Wt, useAdminUsage as X, useAdminUsageRollups as Y, useCreateOrgFeeSchedule as Z, useCreditReconciliation as _, useAdminOrgEntitlements as _t, useConfirmAiProposal as a, useOrgCreditGrants as at, usePublishCreditRateCard as b, useDeletePlan as bt, useBillingSubmissionsInfinite as c, useOrgCreditPolicy as ct, useDeleteBillingTarget as d, useTestOrgWebhook as dt, useDeleteOrgMeterCap as et, useDownloadSubmissionCsv as f, useUpdateOrgWebhooks as ft, useUpdateBillingTarget as g, useOrgApiKeys as gt, useSubmitBillingTarget as h, useCreateOrgApiKey as ht, useCancelAiProposal as i, useCreateOrgCreditGrant as it, usePublishMeterRateCard as j, useOrgEntitlements as jt, useMeterRateCards as k, useOrgMeterUsageBreakdown as kt, useBillingTargets as l, useOrgWebhookDeliveriesInfinite as lt, useReplayBillingSubmission as m, useRevokeOrgApiKey as mt, useAdminAiSettings as n, useOrgMeterCaps as nt, useUpdateAdminAiSettings as o, useSetOrgCreditMetering as ot, usePreviewBillingTarget as p, useOrgWebhooks as pt, useVoidMeterEvent as q, useAiStatus as r, useCreditPeg as rt, useBillingSubmissions as s, useUpdateOrgCreditPolicy as st, useUpdateCreditRateCard as t, useOrgFeeSchedules as tt, useCreateBillingTarget as u, useReplayOrgWebhookDelivery as ut, useCreditRateCardMarginReadout as v, useAssignOrgPlan as vt, useSetModelPrice as w, useUpdatePlan as wt, useDeleteCreditRateCard as x, useOrgPlan as xt, useRetireCreditRateCard as y, useCreatePlan as yt, useDownloadExportCsv as z, parseTokenSvcError as zt };
 
-//# sourceMappingURL=useUpdateCreditRateCard-Ds6ubWAu.js.map
+//# sourceMappingURL=useUpdateCreditRateCard-C-QHE9y_.js.map

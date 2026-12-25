@@ -53,6 +53,8 @@ export type { OrgMetersUsageCardProps } from './components/org/OrgMetersUsageCar
 // Components — admin
 export { AdminConsole } from './components/admin/AdminConsole';
 export type { AdminConsoleProps } from './components/admin/AdminConsole';
+export { SetupWizard } from './components/admin/AdminConsole/SetupWizard';
+export type { SetupWizardProps } from './components/admin/AdminConsole/SetupWizard';
 
 // Components — AI copilot (optional opt-in)
 export { TokenAssistantDrawer } from './components/ai/TokenAssistantDrawer';

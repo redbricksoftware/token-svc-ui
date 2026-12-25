@@ -180,8 +180,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       ? usdToMicroCentsString(draft.pendingPegUsd)
       : activePegMicroCents;
 
-  const llmItems = llms.data?.items ?? [];
-  const cards = publishedCards.data?.items ?? [];
+  const llmItems = useMemo(() => llms.data?.items ?? [], [llms.data?.items]);
+  const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
 
   const priceByModelId = useMemo(() => {
     const map = new Map<string, PublicModelPriceDTO>();

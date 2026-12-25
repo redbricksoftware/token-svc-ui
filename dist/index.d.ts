@@ -38,6 +38,8 @@ export { OrgMetersUsageCard } from './components/org/OrgMetersUsageCard';
 export type { OrgMetersUsageCardProps } from './components/org/OrgMetersUsageCard';
 export { AdminConsole } from './components/admin/AdminConsole';
 export type { AdminConsoleProps } from './components/admin/AdminConsole';
+export { SetupWizard } from './components/admin/AdminConsole/SetupWizard';
+export type { SetupWizardProps } from './components/admin/AdminConsole/SetupWizard';
 export { TokenAssistantDrawer } from './components/ai/TokenAssistantDrawer';
 export type { TokenAssistantDrawerProps } from './components/ai/TokenAssistantDrawer';
 export { AiSettingsPanel } from './components/ai/AiSettingsPanel';

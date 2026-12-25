@@ -1,10 +1,11 @@
 import { PricingTierDTO } from '../../../../types';
+import { decimalToMicroString } from '../../../../money/usdConfig';
+export { decimalToMicroString };
 export interface TierDraftRow {
     upToUnits: string;
-    unitPriceMicroCents: string;
-    flatFeeCents: string;
+    unitPriceUsd: string;
+    flatFeeUsd: string;
 }
-export declare function decimalToMicroString(raw: string): string | null;
 export declare function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[];
 export interface TierBracketsEditorProps {
     rows: TierDraftRow[];
