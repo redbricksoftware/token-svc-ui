@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useCreditPeg } from '../../../../hooks/admin/useCreditPeg';
 import { useSetCreditPeg } from '../../../../hooks/admin/useSetCreditPeg';
 import { useCreditRateCards } from '../../../../hooks/admin/useCreditRateCards';
@@ -8,18 +8,26 @@ import { usePublishCreditRateCard } from '../../../../hooks/admin/usePublishCred
 import { useRetireCreditRateCard } from '../../../../hooks/admin/useRetireCreditRateCard';
 import { useCreditRateCardMarginReadout } from '../../../../hooks/admin/useCreditRateCardMarginReadout';
 import { useCreditReconciliation } from '../../../../hooks/admin/useCreditReconciliation';
+import { useCatalogModels } from '../../../../hooks/admin/useCatalogModels';
+import { useModelPriceHistory } from '../../../../hooks/admin/useModelPriceHistory';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import { formatCredits } from '../../../../money/formatCredits';
+import {
+  centsToUsdDisplay,
+  formatMarginReadout,
+  hasSubCentMicroRemainder,
+  markupPctToBps,
+  microCentsToUsdDisplay,
+  parseUsdToCents,
+  usdPer1MToTokensPerCredit,
+  usdToMicroCentsString,
+} from '../../../../money/usdConfig';
 import { CreditRateCardStatusENUM } from '../../../../types';
+import { UsdInput } from '../../../shared/UsdInput';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
-
-function formatBpsPercent(bps: number | null): string {
-  if (bps === null) return '—';
-  return `${(bps / 100).toFixed(1)}%`;
-}
 
 function MarginReadoutPanel({ rateCardId }: { rateCardId: string }) {
   const readout = useCreditRateCardMarginReadout(rateCardId);
@@ -34,7 +42,7 @@ function MarginReadoutPanel({ rateCardId }: { rateCardId: string }) {
   const d = readout.data;
   return (
     <div className="rounded-md bg-zinc-50 p-3 text-xs">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="font-semibold">
           {d.slug}@{d.version}
         </span>
@@ -46,28 +54,58 @@ function MarginReadoutPanel({ rateCardId }: { rateCardId: string }) {
           {d.admissible ? STRINGS.credits.admissible : STRINGS.credits.belowFloor}
         </span>
         <span>
-          {STRINGS.credits.blendedMargin}: {formatBpsPercent(d.blendedMarginBps)}
+          {STRINGS.credits.blendedMargin}: {formatMarginReadout(d.blendedMarginBps)}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div>
-          <span className="text-zinc-500">{STRINGS.fields.in}:</span> {formatBpsPercent(d.perTypeMarginBps.input)}
+          <span className="text-zinc-500">{STRINGS.fields.in}:</span> {formatMarginReadout(d.perTypeMarginBps.input)}
         </div>
         <div>
-          <span className="text-zinc-500">{STRINGS.fields.out}:</span> {formatBpsPercent(d.perTypeMarginBps.output)}
+          <span className="text-zinc-500">{STRINGS.fields.out}:</span> {formatMarginReadout(d.perTypeMarginBps.output)}
         </div>
         <div>
-          <span className="text-zinc-500">{STRINGS.fields.cr}:</span> {formatBpsPercent(d.perTypeMarginBps.cacheRead)}
+          <span className="text-zinc-500">{STRINGS.fields.cr}:</span> {formatMarginReadout(d.perTypeMarginBps.cacheRead)}
         </div>
         <div>
-          <span className="text-zinc-500">{STRINGS.fields.cw}:</span> {formatBpsPercent(d.perTypeMarginBps.cacheWrite)}
+          <span className="text-zinc-500">{STRINGS.fields.cw}:</span> {formatMarginReadout(d.perTypeMarginBps.cacheWrite)}
         </div>
       </div>
     </div>
   );
 }
 
+function RatePreviewHint({
+  rawUsd,
+  pegMicroCents,
+}: {
+  rawUsd: string;
+  pegMicroCents: string | null;
+}) {
+  if (!rawUsd.trim() || !pegMicroCents) return null;
+  const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+  if ('error' in res) return null;
+  const parsed = parseUsdToCents(rawUsd);
+  const roundedDiff = !('error' in parsed) && parsed.cents !== res.effectiveCentsPer1M;
+  return (
+    <span className="mt-1 block text-xs text-zinc-500">
+      = {res.tokensPerCredit.toLocaleString('en-US')} tok/credit
+      {roundedDiff ? ` (≈ ${centsToUsdDisplay(res.effectiveCentsPer1M)} / 1M)` : ''}
+    </span>
+  );
+}
+
+function rateFieldError(rawUsd: string, pegMicroCents: string | null): string | null {
+  if (!rawUsd.trim() || !pegMicroCents) return null;
+  const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+  if (!('error' in res)) return null;
+  if (res.error === 'EXCEEDS_PEG') return STRINGS.money.exceedsPeg;
+  if (res.error === 'ZERO_RATE') return 'Enter a rate greater than $0.00.';
+  return STRINGS.money.tooManyDecimals;
+}
+
 export function CreditPricingTab() {
+  const uid = useId();
   const peg = useCreditPeg();
   const setPeg = useSetCreditPeg();
   const [pegValue, setPegValue] = useState('');
@@ -88,13 +126,24 @@ export function CreditPricingTab() {
   const [version, setVersion] = useState('1.0');
   const [llmSlug, setLlmSlug] = useState('');
   const [modelSlug, setModelSlug] = useState('');
-  const [inPerCredit, setInPerCredit] = useState('');
-  const [outPerCredit, setOutPerCredit] = useState('');
-  const [cacheReadPerCredit, setCacheReadPerCredit] = useState('');
-  const [cacheWritePerCredit, setCacheWritePerCredit] = useState('');
-  const [marginTargetBps, setMarginTargetBps] = useState('15000');
-  const [marginFloorBps, setMarginFloorBps] = useState('12000');
+  const [inUsd, setInUsd] = useState('');
+  const [outUsd, setOutUsd] = useState('');
+  const [cacheReadUsd, setCacheReadUsd] = useState('');
+  const [cacheWriteUsd, setCacheWriteUsd] = useState('');
+  const [targetMarkupPct, setTargetMarkupPct] = useState('50');
+  const [floorMarkupPct, setFloorMarkupPct] = useState('20');
   const [rateChangeNote, setRateChangeNote] = useState('');
+
+  const catalogModels = useCatalogModels({ enabled: true });
+  const matchedModel = useMemo(
+    () => (catalogModels.data?.items ?? []).find((m) => m.slug === modelSlug.trim()),
+    [catalogModels.data?.items, modelSlug],
+  );
+  const matchedPrices = useModelPriceHistory(matchedModel?.id ?? '');
+  const currentCost = useMemo(
+    () => (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ?? null,
+    [matchedPrices.data?.items],
+  );
 
   const defaultBounds = useMemo(() => periodBoundsUtc('month', new Date()), []);
   const [reconFrom, setReconFrom] = useState(defaultBounds.start.toISOString());
@@ -102,12 +151,48 @@ export function CreditPricingTab() {
   const [groupBy, setGroupBy] = useState<'org' | 'model' | 'period'>('model');
   const recon = useCreditReconciliation({ from: reconFrom, to: reconTo, groupBy });
 
+  const activePegMicroCents = peg.data?.creditValueMicroCents ?? null;
+  const inErr = rateFieldError(inUsd, activePegMicroCents);
+  const outErr = rateFieldError(outUsd, activePegMicroCents);
+  const crErr = rateFieldError(cacheReadUsd, activePegMicroCents);
+  const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents);
+  const hasRateError = Boolean(inErr || outErr || crErr || cwErr);
+
+  const parsedFloorMarkup = Number(floorMarkupPct);
+  const floorBps = Number.isFinite(parsedFloorMarkup) ? markupPctToBps(parsedFloorMarkup) : 12000;
+  const isBelowFloor = useMemo(() => {
+    if (!currentCost) return false;
+    const checks: Array<[string, string]> = [
+      [inUsd, currentCost.inputMicroCentsPerToken],
+      [outUsd, currentCost.outputMicroCentsPerToken],
+      [cacheReadUsd, currentCost.cacheReadMicroCentsPerToken],
+      [cacheWriteUsd, currentCost.cacheWriteMicroCentsPerToken],
+    ];
+    for (const [usd, costMicroStr] of checks) {
+      if (!usd.trim()) continue;
+      const parsed = parseUsdToCents(usd);
+      if ('error' in parsed) continue;
+      const costCents = BigInt(costMicroStr);
+      if (costCents <= 0n) continue;
+      // Check (clientCents * 10000) < costCents * floorBps
+      if (parsed.cents * 10_000n < costCents * BigInt(floorBps)) {
+        return true;
+      }
+    }
+    return false;
+  }, [currentCost, inUsd, outUsd, cacheReadUsd, cacheWriteUsd, floorBps]);
+
   async function handleSetPeg(e: FormEvent) {
     e.preventDefault();
     setPegError(null);
+    const micro = usdToMicroCentsString(pegValue);
+    if (!micro || BigInt(micro) < 1_000_000n) {
+      setPegError(STRINGS.money.minAmount('0.01'));
+      return;
+    }
     try {
       await setPeg.mutateAsync({
-        creditValueMicroCents: pegValue.trim(),
+        creditValueMicroCents: micro,
         effectiveFrom: new Date(pegEffectiveFrom).toISOString(),
       });
       setPegValue('');
@@ -119,18 +204,36 @@ export function CreditPricingTab() {
   async function handleCreateCard(e: FormEvent) {
     e.preventDefault();
     setCardError(null);
+    if (!activePegMicroCents) {
+      setCardError(STRINGS.credits.setPegFirst);
+      return;
+    }
+    const rIn = usdPer1MToTokensPerCredit(inUsd, activePegMicroCents);
+    const rOut = usdPer1MToTokensPerCredit(outUsd, activePegMicroCents);
+    const rCr = usdPer1MToTokensPerCredit(cacheReadUsd, activePegMicroCents);
+    const rCw = usdPer1MToTokensPerCredit(cacheWriteUsd, activePegMicroCents);
+    if ('error' in rIn || 'error' in rOut || 'error' in rCr || 'error' in rCw) {
+      setCardError('Check client token rates above.');
+      return;
+    }
+    const tMarkup = Number(targetMarkupPct);
+    const fMarkup = Number(floorMarkupPct);
+    if (!Number.isFinite(tMarkup) || !Number.isFinite(fMarkup)) {
+      setCardError('Enter valid markup percentages.');
+      return;
+    }
     try {
       await createCard.mutateAsync({
         slug: slug.trim(),
         version: version.trim(),
         llmSlug: llmSlug.trim(),
         modelSlug: modelSlug.trim(),
-        inPerCredit: Number(inPerCredit),
-        outPerCredit: Number(outPerCredit),
-        cacheReadPerCredit: Number(cacheReadPerCredit),
-        cacheWritePerCredit: Number(cacheWritePerCredit),
-        marginTargetBps: Number(marginTargetBps),
-        marginFloorBps: Number(marginFloorBps),
+        inPerCredit: rIn.tokensPerCredit,
+        outPerCredit: rOut.tokensPerCredit,
+        cacheReadPerCredit: rCr.tokensPerCredit,
+        cacheWritePerCredit: rCw.tokensPerCredit,
+        marginTargetBps: markupPctToBps(tMarkup),
+        marginFloorBps: markupPctToBps(fMarkup),
         rateChangeNote: rateChangeNote.trim() || undefined,
       });
       setSlug('');
@@ -170,6 +273,11 @@ export function CreditPricingTab() {
 
   const cards = rateCards.data?.items ?? [];
   const reconItems = recon.data?.items ?? [];
+  const pegInputId = `${uid}-peg`;
+  const inInputId = `${uid}-in`;
+  const outInputId = `${uid}-out`;
+  const crInputId = `${uid}-cr`;
+  const cwInputId = `${uid}-cw`;
 
   return (
     <div className="space-y-4">
@@ -182,21 +290,32 @@ export function CreditPricingTab() {
           </p>
         )}
         {!peg.isPending && !peg.isError && (
-          <p className="mb-3 text-sm">
-            {peg.data ? `${peg.data.creditValueMicroCents} ${STRINGS.catalog.microCents}` : STRINGS.credits.noPegConfigured}
-          </p>
+          <div className="mb-3 text-sm">
+            <p>
+              {peg.data
+                ? `${microCentsToUsdDisplay(peg.data.creditValueMicroCents)} / credit`
+                : STRINGS.credits.noPegConfigured}
+            </p>
+            {peg.data && hasSubCentMicroRemainder(peg.data.creditValueMicroCents) && (
+              <p className="text-xs text-amber-700">{STRINGS.credits.subCentPegNote}</p>
+            )}
+          </div>
         )}
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => void handleSetPeg(e)}>
-          <label className="block text-sm">
-            {STRINGS.credits.pegMicroCents}
-            <input
+          <div className="block w-44 text-sm">
+            <label htmlFor={pegInputId} className="block">
+              {STRINGS.credits.pegMicroCents}
+            </label>
+            <UsdInput
+              id={pegInputId}
               required
-              inputMode="numeric"
-              className="mt-1 block h-9 rounded-md border border-zinc-300 px-3"
+              minCents={1n}
+              className="mt-1"
+              placeholder="0.01"
               value={pegValue}
-              onChange={(e) => setPegValue(e.target.value)}
+              onChange={setPegValue}
             />
-          </label>
+          </div>
           <label className="block text-sm">
             {STRINGS.credits.effectiveFrom}
             <input
@@ -234,6 +353,12 @@ export function CreditPricingTab() {
           </select>
         </div>
 
+        {!peg.isPending && !activePegMicroCents && (
+          <p className="mb-3 rounded-md bg-amber-50 p-2 text-xs text-amber-800" role="status">
+            {STRINGS.credits.setPegFirst}
+          </p>
+        )}
+
         <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreateCard(e)}>
           <label className="block text-xs">
             {STRINGS.fields.slug}
@@ -251,36 +376,45 @@ export function CreditPricingTab() {
             {STRINGS.credits.modelSlug}
             <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={modelSlug} onChange={(e) => setModelSlug(e.target.value)} />
           </label>
-          <label className="block text-xs">
-            {STRINGS.credits.inPerCredit}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={inPerCredit} onChange={(e) => setInPerCredit(e.target.value)} />
-          </label>
-          <label className="block text-xs">
-            {STRINGS.credits.outPerCredit}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={outPerCredit} onChange={(e) => setOutPerCredit(e.target.value)} />
-          </label>
-          <label className="block text-xs">
-            {STRINGS.credits.cacheReadPerCredit}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheReadPerCredit} onChange={(e) => setCacheReadPerCredit(e.target.value)} />
-          </label>
-          <label className="block text-xs">
-            {STRINGS.credits.cacheWritePerCredit}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheWritePerCredit} onChange={(e) => setCacheWritePerCredit(e.target.value)} />
-          </label>
+          <div className="block text-xs">
+            <label htmlFor={inInputId} className="block">{STRINGS.credits.inPerCredit}</label>
+            <UsdInput id={inInputId} required className="mt-1" value={inUsd} onChange={setInUsd} error={inErr} />
+            <RatePreviewHint rawUsd={inUsd} pegMicroCents={activePegMicroCents} />
+          </div>
+          <div className="block text-xs">
+            <label htmlFor={outInputId} className="block">{STRINGS.credits.outPerCredit}</label>
+            <UsdInput id={outInputId} required className="mt-1" value={outUsd} onChange={setOutUsd} error={outErr} />
+            <RatePreviewHint rawUsd={outUsd} pegMicroCents={activePegMicroCents} />
+          </div>
+          <div className="block text-xs">
+            <label htmlFor={crInputId} className="block">{STRINGS.credits.cacheReadPerCredit}</label>
+            <UsdInput id={crInputId} required className="mt-1" value={cacheReadUsd} onChange={setCacheReadUsd} error={crErr} />
+            <RatePreviewHint rawUsd={cacheReadUsd} pegMicroCents={activePegMicroCents} />
+          </div>
+          <div className="block text-xs">
+            <label htmlFor={cwInputId} className="block">{STRINGS.credits.cacheWritePerCredit}</label>
+            <UsdInput id={cwInputId} required className="mt-1" value={cacheWriteUsd} onChange={setCacheWriteUsd} error={cwErr} />
+            <RatePreviewHint rawUsd={cacheWriteUsd} pegMicroCents={activePegMicroCents} />
+          </div>
           <label className="block text-xs">
             {STRINGS.credits.marginTargetBps}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginTargetBps} onChange={(e) => setMarginTargetBps(e.target.value)} />
+            <input required inputMode="decimal" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={targetMarkupPct} onChange={(e) => setTargetMarkupPct(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.marginFloorBps}
-            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginFloorBps} onChange={(e) => setMarginFloorBps(e.target.value)} />
+            <input required inputMode="decimal" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={floorMarkupPct} onChange={(e) => setFloorMarkupPct(e.target.value)} />
           </label>
           <label className="col-span-2 block text-xs">
             {STRINGS.credits.rateChangeNote}
             <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={rateChangeNote} onChange={(e) => setRateChangeNote(e.target.value)} />
           </label>
+          {isBelowFloor && (
+            <p role="status" className="col-span-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800 sm:col-span-4">
+              {STRINGS.credits.belowFloorWarning}
+            </p>
+          )}
           <div className="col-span-2 sm:col-span-4">
-            <Button type="submit" disabled={createCard.isPending}>
+            <Button type="submit" disabled={createCard.isPending || !activePegMicroCents || hasRateError}>
               {STRINGS.credits.createDraft}
             </Button>
           </div>
@@ -321,7 +455,7 @@ export function CreditPricingTab() {
                     {c.llmSlug}/{c.modelSlug}
                   </td>
                   <td>{c.status}</td>
-                  <td className="text-right">{formatBpsPercent(c.computedBlendedMarginBps)}</td>
+                  <td className="text-right">{formatMarginReadout(c.computedBlendedMarginBps)}</td>
                   <td className="py-1 text-right">
                     <div className="inline-flex gap-1">
                       <Button
@@ -401,8 +535,8 @@ export function CreditPricingTab() {
                 <th scope="col">{groupBy}</th>
                 <th scope="col" className="text-right">{STRINGS.usage.eventCount}</th>
                 <th scope="col" className="text-right">{STRINGS.usage.creditsUsed}</th>
-                <th scope="col" className="text-right">{STRINGS.credits.revenue} <span className="normal-case">({STRINGS.catalog.microCents})</span></th>
-                <th scope="col" className="text-right">{STRINGS.credits.providerCost} <span className="normal-case">({STRINGS.catalog.microCents})</span></th>
+                <th scope="col" className="text-right">{STRINGS.credits.revenue}</th>
+                <th scope="col" className="text-right">{STRINGS.credits.providerCost}</th>
                 <th scope="col" className="text-right">{STRINGS.credits.realizedMargin}</th>
               </tr>
             </thead>
@@ -412,9 +546,9 @@ export function CreditPricingTab() {
                   <td className="py-1 font-medium">{r.key}</td>
                   <td className="text-right">{r.eventCount}</td>
                   <td className="text-right">{formatCredits({ microCredits: r.totalCreditsMicro })}</td>
-                  <td className="text-right">{r.revenueMicroCents}</td>
-                  <td className="text-right">{r.costMicroCents}</td>
-                  <td className="text-right">{formatBpsPercent(r.realizedMarginBps)}</td>
+                  <td className="text-right">{microCentsToUsdDisplay(r.revenueMicroCents)}</td>
+                  <td className="text-right">{microCentsToUsdDisplay(r.costMicroCents)}</td>
+                  <td className="text-right">{formatMarginReadout(r.realizedMarginBps)}</td>
                 </tr>
               ))}
             </tbody>

@@ -4,28 +4,40 @@ import { useForm } from 'react-hook-form';
 import { useSetModelPrice } from '../../../../hooks/admin/useSetModelPrice';
 import { useModelPriceHistory } from '../../../../hooks/admin/useModelPriceHistory';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import {
+  microCentsPerTokenToUsdPer1MDisplay,
+  microCentsToUsdDisplay,
+  parseUsdToCents,
+  usdPer1MToMicroCentsPerToken,
+  usdToMicroCentsString,
+} from '../../../../money/usdConfig';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
 import type { SetModelPriceDTO } from '../../../../types';
 
 // Price dates are ISO-8601 at midnight UTC; the yyyy-MM-dd is the first 10 chars.
-// Slicing the string (rather than Date-based formatting) avoids the local-timezone
-// off-by-one that would flip the date for westward users on midnight-UTC values.
 function formatDate(iso: string): string {
   const datePart = iso.slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : iso;
 }
 
-// A failed price-history load is either a real backend error (403/404/500 with a message
-// body — an HTTP status is present) or a genuine connectivity failure (no HTTP response,
-// status === null). Surface the parsed backend message in the former case; fall back to
-// the generic network-error copy only for a true network failure. Previously this branch
-// unconditionally rendered networkError, misattributing a 403/404/500 as a connectivity error.
 function historyErrorMessage(err: unknown): string {
   const parsed = parseTokenSvcError(err);
   if (parsed.status === null) return STRINGS.state.networkError;
   return parsed.message || STRINGS.state.networkError;
+}
+
+function validateUsdField(value: string | undefined, required: boolean): string | true {
+  const raw = value ?? '';
+  if (raw.trim() === '') return required ? STRINGS.money.required : true;
+  const parsed = parseUsdToCents(raw);
+  if ('error' in parsed) {
+    if (parsed.error === 'TOO_MANY_DECIMALS') return STRINGS.money.tooManyDecimals;
+    if (parsed.error === 'NEGATIVE') return STRINGS.money.nonNegative;
+    return STRINGS.money.notANumber;
+  }
+  return true;
 }
 
 export function ModelDetailView() {
@@ -47,7 +59,7 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
   ] as const;
 
   // token-svc closes the current price and stores 0 for a speech rate the request
-  // omits, so a rate left blank here is sent as the current one, never dropped.
+  // omits, so a rate left blank here is sent as the current one verbatim.
   const speechPriceFields = [
     { field: 'audioSecondMicroCents' as const, label: STRINGS.fields.priceAudioSecond },
     { field: 'charMicroCents' as const, label: STRINGS.fields.priceChar },
@@ -58,10 +70,6 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
 
   const form = useForm<SetModelPriceDTO>({
     mode: 'onChange',
-    // Micro-cents default to '' (not '0') so the `required` rule keeps Submit DISABLED
-    // both on first render and after the post-save form.reset() — the admin must
-    // explicitly enter each price. Defaulting to '0' made all-zeros a valid, submittable
-    // state, so an accidental 2nd click after a save POSTed a zero current price.
     defaultValues: {
       inputMicroCentsPerToken: '',
       outputMicroCentsPerToken: '',
@@ -81,13 +89,34 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
 
   const onSubmit = form.handleSubmit(async (vals) => {
     setSubmitError(null);
+    const inMicro = usdPer1MToMicroCentsPerToken(vals.inputMicroCentsPerToken);
+    const outMicro = usdPer1MToMicroCentsPerToken(vals.outputMicroCentsPerToken);
+    const cwMicro = usdPer1MToMicroCentsPerToken(vals.cacheWriteMicroCentsPerToken);
+    const crMicro = usdPer1MToMicroCentsPerToken(vals.cacheReadMicroCentsPerToken);
+    if (!inMicro || !outMicro || !cwMicro || !crMicro) {
+      setSubmitError(STRINGS.money.notANumber);
+      return;
+    }
+    const audioMicro = vals.audioSecondMicroCents?.trim()
+      ? usdToMicroCentsString(vals.audioSecondMicroCents)
+      : currentSpeechRates.audioSecondMicroCents;
+    const charMicro = vals.charMicroCents?.trim()
+      ? usdPer1MToMicroCentsPerToken(vals.charMicroCents)
+      : currentSpeechRates.charMicroCents;
+    if (audioMicro === null || charMicro === null) {
+      setSubmitError(STRINGS.money.notANumber);
+      return;
+    }
     try {
       await setPrice.mutateAsync({
-        ...vals,
-        audioSecondMicroCents: vals.audioSecondMicroCents || currentSpeechRates.audioSecondMicroCents,
-        charMicroCents: vals.charMicroCents || currentSpeechRates.charMicroCents,
+        inputMicroCentsPerToken: inMicro,
+        outputMicroCentsPerToken: outMicro,
+        cacheWriteMicroCentsPerToken: cwMicro,
+        cacheReadMicroCentsPerToken: crMicro,
+        audioSecondMicroCents: audioMicro,
+        charMicroCents: charMicro,
       });
-      form.reset(); // intentional: clear the form for the next price entry (history table refreshes via invalidation)
+      form.reset();
     } catch (err) {
       setSubmitError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
@@ -130,12 +159,12 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
                   <tr key={p.id} className="border-t border-zinc-200">
                     <td className="py-1">{formatDate(p.effectiveFrom)}</td>
                     <td>{p.effectiveTo ? formatDate(p.effectiveTo) : STRINGS.catalog.current}</td>
-                    <td className="text-right">{p.inputMicroCentsPerToken}{STRINGS.catalog.microCents}</td>
-                    <td className="text-right">{p.outputMicroCentsPerToken}{STRINGS.catalog.microCents}</td>
-                    <td className="text-right">{p.cacheWriteMicroCentsPerToken}{STRINGS.catalog.microCents}</td>
-                    <td className="text-right">{p.cacheReadMicroCentsPerToken}{STRINGS.catalog.microCents}</td>
-                    <td className="text-right">{p.audioSecondMicroCents ?? '0'}{STRINGS.catalog.microCents}</td>
-                    <td className="text-right">{p.charMicroCents ?? '0'}{STRINGS.catalog.microCents}</td>
+                    <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.inputMicroCentsPerToken)}</td>
+                    <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.outputMicroCentsPerToken)}</td>
+                    <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.cacheWriteMicroCentsPerToken)}</td>
+                    <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.cacheReadMicroCentsPerToken)}</td>
+                    <td className="text-right">{microCentsToUsdDisplay(p.audioSecondMicroCents ?? '0')} / sec</td>
+                    <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.charMicroCents ?? '0')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -149,16 +178,19 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
           {priceFields.map(({ field, label }) => (
             <label key={field} className="block text-sm">
               {label}
-              <input
-                id={field}
-                className="mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3"
-                inputMode="numeric"
-                aria-label={label}
-                {...form.register(field, {
-                  required: STRINGS.money.required,
-                  pattern: { value: /^\d+$/, message: STRINGS.money.wholeNumber },
-                })}
-              />
+              <div className="relative mt-1 flex items-center">
+                <span aria-hidden="true" className="pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500">$</span>
+                <input
+                  id={field}
+                  className="box-border block h-9 w-full rounded-md border border-zinc-300 pl-6 pr-3"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  aria-label={label}
+                  {...form.register(field, {
+                    validate: (v) => validateUsdField(v, true),
+                  })}
+                />
+              </div>
               {form.formState.errors[field] && (
                 <span className="mt-1 block text-xs text-red-700" role="alert">
                   {form.formState.errors[field]?.message}
@@ -169,14 +201,27 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
           {speechPriceFields.map(({ field, label }) => (
             <label key={field} className="block text-sm">
               {label}
-              <input
-                id={field}
-                className="mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3"
-                inputMode="numeric"
-                aria-label={label}
-                placeholder={history.isSuccess ? STRINGS.catalog.keepsCurrentRate(currentSpeechRates[field]) : undefined}
-                {...form.register(field, { pattern: { value: /^\d+$/, message: STRINGS.money.wholeNumber } })}
-              />
+              <div className="relative mt-1 flex items-center">
+                <span aria-hidden="true" className="pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500">$</span>
+                <input
+                  id={field}
+                  className="box-border block h-9 w-full rounded-md border border-zinc-300 pl-6 pr-3"
+                  inputMode="decimal"
+                  aria-label={label}
+                  placeholder={
+                    history.isSuccess
+                      ? STRINGS.catalog.keepsCurrentRate(
+                          field === 'audioSecondMicroCents'
+                            ? `${microCentsToUsdDisplay(currentSpeechRates[field])} / sec`
+                            : microCentsPerTokenToUsdPer1MDisplay(currentSpeechRates[field]),
+                        )
+                      : undefined
+                  }
+                  {...form.register(field, {
+                    validate: (v) => validateUsdField(v, false),
+                  })}
+                />
+              </div>
               {form.formState.errors[field] && (
                 <span className="mt-1 block text-xs text-red-700" role="alert">
                   {form.formState.errors[field]?.message}

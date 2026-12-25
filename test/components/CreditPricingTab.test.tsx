@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { server } from '../setup';
 import { renderWithProviders } from '../test-utils';
@@ -8,7 +8,7 @@ import { CreditPricingTab } from '../../src/components/admin/AdminConsole/Credit
 import { STRINGS } from '../../src/strings';
 
 describe('CreditPricingTab', () => {
-  it('shows peg, rate cards, margin readout, and reconciliation rows', async () => {
+  it('shows peg in USD (with sub-cent note), rate cards, margin readout, and USD reconciliation rows', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
         HttpResponse.json({ creditValueMicroCents: '1350000' }),
@@ -69,8 +69,8 @@ describe('CreditPricingTab', () => {
               key: 'anthropic/claude-sonnet-4',
               eventCount: '3',
               totalCreditsMicro: '1500000',
-              revenueMicroCents: '2025000',
-              costMicroCents: '1350000',
+              revenueMicroCents: '202500000',
+              costMicroCents: '135000000',
               realizedMarginBps: 15000,
             },
           ],
@@ -79,11 +79,153 @@ describe('CreditPricingTab', () => {
     );
 
     renderWithProviders(<CreditPricingTab />);
-    expect(await screen.findByText(/1350000 µ¢/)).toBeInTheDocument();
+    expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.credits.subCentPegNote)).toBeInTheDocument();
     expect(await screen.findByText('std-claude@1.0')).toBeInTheDocument();
     expect(await screen.findByText('1.50 credits')).toBeInTheDocument();
+    expect(screen.getByText('$2.03')).toBeInTheDocument();
+    expect(screen.getByText('$1.35')).toBeInTheDocument();
+    expect(screen.getAllByText('+50.0% markup (1.5x · 33.3% gross margin)').length).toBeGreaterThanOrEqual(1);
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.marginReadout }));
     expect(await screen.findByText(STRINGS.credits.admissible)).toBeInTheDocument();
+  });
+
+  it('creates a draft rate card from USD/1M inputs and markup %', async () => {
+    let posted: Record<string, unknown> | null = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/credit/rate-cards', async ({ request }) => {
+        posted = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 'rc-new',
+          ...posted,
+          status: 'DRAFT',
+          computedBlendedMarginBps: null,
+          modelPriceIdAtPublish: null,
+          rateChangeNote: null,
+          publishedAt: null,
+          publishedBy: null,
+          createdAt: '2026-06-01T00:00:00Z',
+          revision: 1,
+        });
+      }),
+    );
+
+    renderWithProviders(<CreditPricingTab />);
+    expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.slug), 'opus-std');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.llmSlug), 'anthropic');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.modelSlug), 'claude-opus-5-6');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.inPerCredit), '10.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.outPerCredit), '20.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.cacheReadPerCredit), '3.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.cacheWritePerCredit), '12.50');
+
+    expect(screen.getByText(/1,000 tok\/credit/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+
+    await waitFor(() => expect(posted).not.toBeNull());
+    expect(posted).toMatchObject({
+      slug: 'opus-std',
+      llmSlug: 'anthropic',
+      modelSlug: 'claude-opus-5-6',
+      inPerCredit: 1000,
+      outPerCredit: 500,
+      cacheReadPerCredit: 3333,
+      cacheWritePerCredit: 800,
+      marginTargetBps: 15000,
+      marginFloorBps: 12000,
+    });
+  });
+
+  it('shows inline error and disables submit when a rate exceeds the credit peg', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+    );
+
+    renderWithProviders(<CreditPricingTab />);
+    expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.inPerCredit), '15000.00');
+    expect(await screen.findByText(STRINGS.money.exceedsPeg)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.credits.createDraft })).toBeDisabled();
+  });
+
+  it('soft-warns on below-floor pricing while still allowing draft creation in Advanced Mode', async () => {
+    let posted = false;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [{ id: 'm1', llmId: 'l1', slug: 'claude-opus-5-6', displayName: 'Claude Opus', isActive: true, retiredAt: null }],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models/m1/prices', () =>
+        HttpResponse.json({
+          items: [{
+            id: 'p1',
+            modelId: 'm1',
+            inputMicroCentsPerToken: '500',
+            outputMicroCentsPerToken: '1000',
+            cacheReadMicroCentsPerToken: '100',
+            cacheWriteMicroCentsPerToken: '625',
+            currency: 'USD',
+            effectiveFrom: '2026-01-01T00:00:00Z',
+            effectiveTo: null,
+          }],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/credit/rate-cards', () => {
+        posted = true;
+        return HttpResponse.json({
+          id: 'rc-low',
+          slug: 'promo',
+          version: '1.0',
+          status: 'DRAFT',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          inPerCredit: 3333,
+          outPerCredit: 2000,
+          cacheReadPerCredit: 10000,
+          cacheWritePerCredit: 1600,
+          marginTargetBps: 15000,
+          marginFloorBps: 12000,
+          computedBlendedMarginBps: null,
+          modelPriceIdAtPublish: null,
+          rateChangeNote: null,
+          publishedAt: null,
+          publishedBy: null,
+          createdAt: '2026-06-01T00:00:00Z',
+          revision: 1,
+        });
+      }),
+    );
+
+    renderWithProviders(<CreditPricingTab />);
+    expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.slug), 'promo');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.llmSlug), 'anthropic');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.modelSlug), 'claude-opus-5-6');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.inPerCredit), '3.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.outPerCredit), '5.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.cacheReadPerCredit), '1.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.cacheWritePerCredit), '6.25');
+
+    expect(await screen.findByText(STRINGS.credits.belowFloorWarning)).toBeInTheDocument();
+    const createBtn = screen.getByRole('button', { name: STRINGS.credits.createDraft });
+    expect(createBtn).toBeEnabled();
+    await userEvent.click(createBtn);
+    await waitFor(() => expect(posted).toBe(true));
   });
 });

@@ -282,9 +282,9 @@ describe('CatalogTab / ModelDetailView', () => {
         }),
       );
       renderAdminConsole('/admin/token-svc/catalog/models/model-1');
-      expect(await screen.findByText(/7166µ¢/)).toBeInTheDocument();
+      expect((await screen.findAllByText(/\$0\.00 \/ sec/)).length).toBeGreaterThanOrEqual(1);
       for (const label of [STRINGS.fields.priceIn, STRINGS.fields.priceOut, STRINGS.fields.priceCacheWrite, STRINGS.fields.priceCacheRead]) {
-        await userEvent.type(screen.getByLabelText(label), '10');
+        await userEvent.type(screen.getByLabelText(label), '0.10');
       }
       if (speech.audio) await userEvent.type(screen.getByLabelText(STRINGS.fields.priceAudioSecond), speech.audio);
       if (speech.char) await userEvent.type(screen.getByLabelText(STRINGS.fields.priceChar), speech.char);
@@ -305,7 +305,7 @@ describe('CatalogTab / ModelDetailView', () => {
     });
 
     it('sends the entered rates, including an explicit 0', async () => {
-      expect(await submitPrice({ audio: '8000', char: '0' })).toMatchObject({ audioSecondMicroCents: '8000', charMicroCents: '0' });
+      expect(await submitPrice({ audio: '0.08', char: '0.00' })).toMatchObject({ audioSecondMicroCents: '8000000', charMicroCents: '0' });
     });
 
     it('does not allow a price while the current rates are unknown', async () => {
@@ -345,19 +345,21 @@ describe('CatalogTab / ModelDetailView', () => {
 
     renderAdminConsole('/admin/token-svc/catalog/models/model-1');
 
-    // Verify price history renders
-    expect(await screen.findByText(/300µ¢/)).toBeInTheDocument();
+    // Verify price history renders in USD / 1M tokens
+    expect(await screen.findByText(/\$3\.00 \/ 1M/)).toBeInTheDocument();
 
-    // Fill in all four micro-cents fields (they default to empty, so Submit stays
-    // disabled until every one is entered).
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '400');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '1600');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '30');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '3');
+    // Fill in all four USD / 1M token fields
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '4.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '16.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '0.30');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '0.03');
 
     await userEvent.click(screen.getByRole('button', { name: new RegExp(STRINGS.cta.setPrice, 'i') }));
     await waitFor(() => expect(posted).not.toBeNull());
     expect(posted!['inputMicroCentsPerToken']).toBe('400');
+    expect(posted!['outputMicroCentsPerToken']).toBe('1600');
+    expect(posted!['cacheWriteMicroCentsPerToken']).toBe('30');
+    expect(posted!['cacheReadMicroCentsPerToken']).toBe('3');
   });
 
   it('shows empty state when price history is empty', async () => {
@@ -394,7 +396,7 @@ describe('CatalogTab / ModelDetailView', () => {
     expect(alert).toHaveTextContent(STRINGS.money.required);
   });
 
-  it('rejects non-numeric micro-cents field with visible validation error', async () => {
+  it('rejects sub-penny price with tooManyDecimals validation error', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/catalog/models/model-num/prices', () =>
         HttpResponse.json({ items: [] }),
@@ -406,11 +408,29 @@ describe('CatalogTab / ModelDetailView', () => {
     await screen.findByText(STRINGS.state.empty);
 
     const inputField = screen.getByLabelText(STRINGS.fields.priceIn);
+    await userEvent.type(inputField, '0.005');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(STRINGS.money.tooManyDecimals);
+  });
+
+  it('rejects non-numeric price field with visible validation error', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/catalog/models/model-num2/prices', () =>
+        HttpResponse.json({ items: [] }),
+      ),
+    );
+
+    renderAdminConsole('/admin/token-svc/catalog/models/model-num2');
+
+    await screen.findByText(STRINGS.state.empty);
+
+    const inputField = screen.getByLabelText(STRINGS.fields.priceIn);
     await userEvent.clear(inputField);
     await userEvent.type(inputField, 'abc');
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(STRINGS.money.wholeNumber);
+    expect(alert).toHaveTextContent(STRINGS.money.notANumber);
   });
 
   it('surfaces submit error alert on set-price failure', async () => {
@@ -426,16 +446,14 @@ describe('CatalogTab / ModelDetailView', () => {
     renderAdminConsole('/admin/token-svc/catalog/models/model-fail');
 
     // Wait for price history to render
-    expect(await screen.findByText(/300µ¢/)).toBeInTheDocument();
+    expect(await screen.findByText(/\$3\.00 \/ 1M/)).toBeInTheDocument();
 
-    // Submit is disabled until all four micro-cents fields are entered (empty defaults),
-    // so type valid values before clicking — otherwise the POST never fires.
     const setPriceButton = screen.getByRole('button', { name: new RegExp(STRINGS.cta.setPrice, 'i') });
     expect(setPriceButton).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '400');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '1600');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '30');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '3');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '4.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '16.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '0.30');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '0.03');
     await waitFor(() => expect(setPriceButton).toBeEnabled());
     await userEvent.click(setPriceButton);
 
@@ -487,11 +505,11 @@ describe('CatalogTab / ModelDetailView', () => {
     // Empty required fields on first render → Submit disabled.
     expect(setPriceButton).toBeDisabled();
 
-    // Fill all four micro-cents fields with valid whole numbers.
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '100');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '200');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '10');
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '1');
+    // Fill all four USD / 1M fields.
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceIn), '1.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceOut), '2.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheWrite), '0.10');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.priceCacheRead), '0.01');
 
     // Now valid → Submit enabled.
     await waitFor(() => expect(setPriceButton).toBeEnabled());
