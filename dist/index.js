@@ -4562,7 +4562,7 @@ var cva = (base, config) => (props) => {
 	}, []), props === null || props === void 0 ? void 0 : props.class, props === null || props === void 0 ? void 0 : props.className);
 };
 // src/components/shared/ui/Button.tsx
-var button = cva("inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", {
+var button = cva("inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border-0 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", {
 	variants: {
 		variant: {
 			primary: "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600",
@@ -5013,49 +5013,49 @@ function OrgCreditBalanceCard({ orgId, className }) {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.billingMode
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.billingMode
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.allotment
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.allotmentCredits
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.granted
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.grantedCredits
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.spent
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.spentCredits
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.remaining
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.remainingCredits
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.effectiveLimit
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.effectiveLimitCredits
 					})] }),
 					d.overageCapCredits !== null && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", {
 						className: "text-xs text-zinc-500",
 						children: STRINGS.credits.overageCap
 					}), /* @__PURE__ */ jsx("dd", {
-						className: "font-medium",
+						className: "m-0 font-medium",
 						children: d.overageCapCredits
 					})] })
 				]
@@ -7383,7 +7383,7 @@ function TierBracketsEditor({ rows, onChange }) {
 				/* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: ["Up to units (blank = ∞)", /* @__PURE__ */ jsx("input", {
-						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
 						placeholder: "e.g. 10",
 						value: row.upToUnits,
 						onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
@@ -7393,7 +7393,7 @@ function TierBracketsEditor({ rows, onChange }) {
 					className: "block text-xs",
 					children: [STRINGS.meters.unitPriceMicroCents, /* @__PURE__ */ jsx("input", {
 						required: true,
-						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
 						value: row.unitPriceMicroCents,
 						onChange: (e) => updateRow(idx, { unitPriceMicroCents: e.target.value })
 					})]
@@ -7401,7 +7401,7 @@ function TierBracketsEditor({ rows, onChange }) {
 				/* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: ["Flat fee (cents)", /* @__PURE__ */ jsx("input", {
-						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
 						placeholder: "optional",
 						value: row.flatFeeCents,
 						onChange: (e) => updateRow(idx, { flatFeeCents: e.target.value })
@@ -7473,7 +7473,7 @@ function MeterRateCardsPanel({ meterId }) {
 					className: "block text-xs",
 					children: [STRINGS.credits.version, /* @__PURE__ */ jsx("input", {
 						required: true,
-						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 						value: version,
 						onChange: (e) => setVersion(e.target.value)
 					})]
@@ -7481,7 +7481,7 @@ function MeterRateCardsPanel({ meterId }) {
 				/* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.pricingModel, /* @__PURE__ */ jsxs("select", {
-						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 						value: pricingModel,
 						onChange: (e) => setPricingModel(e.target.value),
 						children: [
@@ -7507,7 +7507,7 @@ function MeterRateCardsPanel({ meterId }) {
 				/* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.unitPriceMicroCents, /* @__PURE__ */ jsx("input", {
-						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 						value: unitPriceMicroCents,
 						onChange: (e) => setUnitPriceMicroCents(e.target.value)
 					})]
@@ -7515,7 +7515,7 @@ function MeterRateCardsPanel({ meterId }) {
 				pricingModel === PricingModelENUM.PACKAGE && /* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.packageSizeMicro, /* @__PURE__ */ jsx("input", {
-						className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 						value: packageSizeMicro,
 						onChange: (e) => setPackageSizeMicro(e.target.value)
 					})]
@@ -7669,7 +7669,7 @@ function MetersTab() {
 						className: "block text-xs",
 						children: [STRINGS.fields.slug, /* @__PURE__ */ jsx("input", {
 							required: true,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: slug,
 							onChange: (e) => setSlug(e.target.value)
 						})]
@@ -7678,7 +7678,7 @@ function MetersTab() {
 						className: "block text-xs",
 						children: [STRINGS.fields.displayName, /* @__PURE__ */ jsx("input", {
 							required: true,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: displayName,
 							onChange: (e) => setDisplayName(e.target.value)
 						})]
@@ -7687,7 +7687,7 @@ function MetersTab() {
 						className: "block text-xs",
 						children: [STRINGS.meters.unit, /* @__PURE__ */ jsx("input", {
 							required: true,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: unit,
 							onChange: (e) => setUnit(e.target.value)
 						})]
@@ -7695,7 +7695,7 @@ function MetersTab() {
 					/* @__PURE__ */ jsxs("label", {
 						className: "block text-xs",
 						children: [STRINGS.meters.aggregation, /* @__PURE__ */ jsx("select", {
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: aggregation,
 							onChange: (e) => setAggregation(e.target.value),
 							children: Object.values(MeterAggregationENUM).map((a) => /* @__PURE__ */ jsx("option", {
@@ -8050,7 +8050,7 @@ function CreditPricingTab() {
 							className: "block text-xs",
 							children: [STRINGS.fields.slug, /* @__PURE__ */ jsx("input", {
 								required: true,
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: slug,
 								onChange: (e) => setSlug(e.target.value)
 							})]
@@ -8059,7 +8059,7 @@ function CreditPricingTab() {
 							className: "block text-xs",
 							children: [STRINGS.credits.version, /* @__PURE__ */ jsx("input", {
 								required: true,
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: version,
 								onChange: (e) => setVersion(e.target.value)
 							})]
@@ -8068,7 +8068,7 @@ function CreditPricingTab() {
 							className: "block text-xs",
 							children: [STRINGS.credits.llmSlug, /* @__PURE__ */ jsx("input", {
 								required: true,
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: llmSlug,
 								onChange: (e) => setLlmSlug(e.target.value)
 							})]
@@ -8077,7 +8077,7 @@ function CreditPricingTab() {
 							className: "block text-xs",
 							children: [STRINGS.credits.modelSlug, /* @__PURE__ */ jsx("input", {
 								required: true,
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: modelSlug,
 								onChange: (e) => setModelSlug(e.target.value)
 							})]
@@ -8087,7 +8087,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.inPerCredit, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: inPerCredit,
 								onChange: (e) => setInPerCredit(e.target.value)
 							})]
@@ -8097,7 +8097,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.outPerCredit, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: outPerCredit,
 								onChange: (e) => setOutPerCredit(e.target.value)
 							})]
@@ -8107,7 +8107,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.cacheReadPerCredit, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: cacheReadPerCredit,
 								onChange: (e) => setCacheReadPerCredit(e.target.value)
 							})]
@@ -8117,7 +8117,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.cacheWritePerCredit, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: cacheWritePerCredit,
 								onChange: (e) => setCacheWritePerCredit(e.target.value)
 							})]
@@ -8127,7 +8127,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: marginTargetBps,
 								onChange: (e) => setMarginTargetBps(e.target.value)
 							})]
@@ -8137,7 +8137,7 @@ function CreditPricingTab() {
 							children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
 								required: true,
 								inputMode: "numeric",
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: marginFloorBps,
 								onChange: (e) => setMarginFloorBps(e.target.value)
 							})]
@@ -8145,7 +8145,7 @@ function CreditPricingTab() {
 						/* @__PURE__ */ jsxs("label", {
 							className: "col-span-2 block text-xs",
 							children: [STRINGS.credits.rateChangeNote, /* @__PURE__ */ jsx("input", {
-								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: rateChangeNote,
 								onChange: (e) => setRateChangeNote(e.target.value)
 							})]
@@ -8351,9 +8351,15 @@ function CreditPricingTab() {
 								className: "text-right",
 								children: [
 									STRINGS.credits.revenue,
-									" (",
-									STRINGS.catalog.microCents,
-									")"
+									" ",
+									/* @__PURE__ */ jsxs("span", {
+										className: "normal-case",
+										children: [
+											"(",
+											STRINGS.catalog.microCents,
+											")"
+										]
+									})
 								]
 							}),
 							/* @__PURE__ */ jsxs("th", {
@@ -8361,9 +8367,15 @@ function CreditPricingTab() {
 								className: "text-right",
 								children: [
 									STRINGS.credits.providerCost,
-									" (",
-									STRINGS.catalog.microCents,
-									")"
+									" ",
+									/* @__PURE__ */ jsxs("span", {
+										className: "normal-case",
+										children: [
+											"(",
+											STRINGS.catalog.microCents,
+											")"
+										]
+									})
 								]
 							}),
 							/* @__PURE__ */ jsx("th", {
@@ -8513,7 +8525,7 @@ function TargetConfigBuilder({ config, onChange }) {
 					/* @__PURE__ */ jsxs("label", {
 						className: "text-xs",
 						children: ["Header", /* @__PURE__ */ jsx("input", {
-							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
 							value: col.header,
 							onChange: (e) => updateCol(idx, { header: e.target.value })
 						})]
@@ -8521,7 +8533,7 @@ function TargetConfigBuilder({ config, onChange }) {
 					/* @__PURE__ */ jsxs("label", {
 						className: "text-xs",
 						children: ["Source field", /* @__PURE__ */ jsx("select", {
-							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
 							value: col.source,
 							onChange: (e) => updateCol(idx, { source: e.target.value }),
 							children: LINE_SOURCES.map((s) => /* @__PURE__ */ jsx("option", {
@@ -8533,7 +8545,7 @@ function TargetConfigBuilder({ config, onChange }) {
 					/* @__PURE__ */ jsxs("label", {
 						className: "text-xs",
 						children: ["Transform", /* @__PURE__ */ jsx("select", {
-							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+							className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2",
 							value: col.transform ?? MappingTransformENUM.IDENTITY,
 							onChange: (e) => updateCol(idx, { transform: e.target.value }),
 							children: Object.values(MappingTransformENUM).map((t) => /* @__PURE__ */ jsx("option", {
@@ -9143,7 +9155,7 @@ function BillingTargetsTab() {
 						className: "block text-xs",
 						children: [STRINGS.fields.name, /* @__PURE__ */ jsx("input", {
 							required: true,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: name,
 							onChange: (e) => setName(e.target.value)
 						})]
@@ -9152,7 +9164,7 @@ function BillingTargetsTab() {
 						className: "block text-xs",
 						children: [STRINGS.targets.orgId, /* @__PURE__ */ jsx("input", {
 							disabled: editingTargetId !== null,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
 							value: orgId,
 							onChange: (e) => setOrgId(e.target.value)
 						})]
@@ -9161,7 +9173,7 @@ function BillingTargetsTab() {
 						className: "block text-xs",
 						children: [STRINGS.targets.type, /* @__PURE__ */ jsx("select", {
 							disabled: editingTargetId !== null,
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
 							value: type,
 							onChange: (e) => {
 								const next = e.target.value;
@@ -9177,7 +9189,7 @@ function BillingTargetsTab() {
 					/* @__PURE__ */ jsxs("label", {
 						className: "block text-xs",
 						children: [STRINGS.targets.cadence, /* @__PURE__ */ jsx("select", {
-							className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 							value: cadence,
 							onChange: (e) => setCadence(e.target.value),
 							children: Object.values(BillingTargetCadenceENUM).map((c) => /* @__PURE__ */ jsx("option", {
@@ -9701,7 +9713,7 @@ function AdminConsole({ basePath, className }) {
 				className: "mb-4 flex border-b border-zinc-200",
 				children: topTabs.map((t) => /* @__PURE__ */ jsx(NavLink, {
 					to: `${basePath}/${t.id}`,
-					className: ({ isActive }) => `px-4 py-2 text-sm font-medium ${isActive ? "border-b-2 border-blue-600 text-blue-700" : "text-zinc-700"}`,
+					className: ({ isActive }) => `px-4 py-2 text-sm font-medium no-underline ${isActive ? "border-b-2 border-blue-600 text-blue-700" : "text-zinc-700"}`,
 					children: t.label
 				}, t.id))
 			}), /* @__PURE__ */ jsxs(Routes, { children: [

@@ -57,7 +57,7 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
           <label className="block text-xs">
             Up to units (blank = ∞)
             <input
-              className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
               placeholder="e.g. 10"
               value={row.upToUnits}
               onChange={(e) => updateRow(idx, { upToUnits: e.target.value })}
@@ -67,7 +67,7 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
             {STRINGS.meters.unitPriceMicroCents}
             <input
               required
-              className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
               value={row.unitPriceMicroCents}
               onChange={(e) => updateRow(idx, { unitPriceMicroCents: e.target.value })}
             />
@@ -75,7 +75,7 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
           <label className="block text-xs">
             Flat fee (cents)
             <input
-              className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
               placeholder="optional"
               value={row.flatFeeCents}
               onChange={(e) => updateRow(idx, { flatFeeCents: e.target.value })}

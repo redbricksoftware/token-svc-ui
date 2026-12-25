@@ -69,32 +69,32 @@ export function OrgCreditBalanceCard({ orgId, className }: OrgCreditBalanceCardP
       <dl className="mt-2 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.billingMode}</dt>
-          <dd className="font-medium">{d.billingMode}</dd>
+          <dd className="m-0 font-medium">{d.billingMode}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.allotment}</dt>
-          <dd className="font-medium">{d.allotmentCredits}</dd>
+          <dd className="m-0 font-medium">{d.allotmentCredits}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.granted}</dt>
-          <dd className="font-medium">{d.grantedCredits}</dd>
+          <dd className="m-0 font-medium">{d.grantedCredits}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.spent}</dt>
-          <dd className="font-medium">{d.spentCredits}</dd>
+          <dd className="m-0 font-medium">{d.spentCredits}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.remaining}</dt>
-          <dd className="font-medium">{d.remainingCredits}</dd>
+          <dd className="m-0 font-medium">{d.remainingCredits}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">{STRINGS.credits.effectiveLimit}</dt>
-          <dd className="font-medium">{d.effectiveLimitCredits}</dd>
+          <dd className="m-0 font-medium">{d.effectiveLimitCredits}</dd>
         </div>
         {d.overageCapCredits !== null && (
           <div>
             <dt className="text-xs text-zinc-500">{STRINGS.credits.overageCap}</dt>
-            <dd className="font-medium">{d.overageCapCredits}</dd>
+            <dd className="m-0 font-medium">{d.overageCapCredits}</dd>
           </div>
         )}
       </dl>

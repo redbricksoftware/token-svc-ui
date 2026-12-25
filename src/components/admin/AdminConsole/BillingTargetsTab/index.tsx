@@ -162,13 +162,13 @@ export function BillingTargetsTab() {
         <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={(e) => void handleSubmit(e)}>
           <label className="block text-xs">
             {STRINGS.fields.name}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.targets.orgId}
             <input
               disabled={editingTargetId !== null}
-              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
               value={orgId}
               onChange={(e) => setOrgId(e.target.value)}
             />
@@ -177,7 +177,7 @@ export function BillingTargetsTab() {
             {STRINGS.targets.type}
             <select
               disabled={editingTargetId !== null}
-              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
               value={type}
               onChange={(e) => {
                 const next = e.target.value as BillingTargetTypeENUM;
@@ -192,7 +192,7 @@ export function BillingTargetsTab() {
           </label>
           <label className="block text-xs">
             {STRINGS.targets.cadence}
-            <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cadence} onChange={(e) => setCadence(e.target.value as BillingTargetCadenceENUM)}>
+            <select className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cadence} onChange={(e) => setCadence(e.target.value as BillingTargetCadenceENUM)}>
               {Object.values(BillingTargetCadenceENUM).map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}

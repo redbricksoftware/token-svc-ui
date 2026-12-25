@@ -89,7 +89,7 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             <label className="text-xs">
               Header
               <input
-                className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
+                className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
                 value={col.header}
                 onChange={(e) => updateCol(idx, { header: e.target.value })}
               />
@@ -97,7 +97,7 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             <label className="text-xs">
               Source field
               <select
-                className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
+                className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
                 value={col.source}
                 onChange={(e) => updateCol(idx, { source: e.target.value })}
               >
@@ -109,7 +109,7 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             <label className="text-xs">
               Transform
               <select
-                className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
+                className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2"
                 value={col.transform ?? MappingTransformENUM.IDENTITY}
                 onChange={(e) => updateCol(idx, { transform: e.target.value as MappingTransformENUM })}
               >

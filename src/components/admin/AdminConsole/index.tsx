@@ -36,7 +36,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
               key={t.id}
               to={`${basePath}/${t.id}`}
               className={({ isActive }) =>
-                `px-4 py-2 text-sm font-medium ${isActive ? 'border-b-2 border-blue-600 text-blue-700' : 'text-zinc-700'}`
+                `px-4 py-2 text-sm font-medium no-underline ${isActive ? 'border-b-2 border-blue-600 text-blue-700' : 'text-zinc-700'}`
               }
             >
               {t.label}

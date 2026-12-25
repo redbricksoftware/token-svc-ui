@@ -44,8 +44,20 @@ Captured with the preflight-free `@redbricksoftware/token-svc-ui/styles.css` bun
 ### Admin Console — Model Catalog
 ![Admin Console — Model Catalog](./docs/screenshots/admin-catalog.png)
 
+### Admin Console — Credit Pricing
+![Admin Console — Credit Pricing](./docs/screenshots/admin-credit-pricing.png)
+
+### Admin Console — Billable Meters & Tier Builder
+![Admin Console — Billable Meters & Tier Builder](./docs/screenshots/admin-meters.png)
+
+### Admin Console — Billing Submission Targets
+![Admin Console — Billing Submission Targets](./docs/screenshots/admin-billing-targets.png)
+
 ### Admin Console — Billing Exports
 ![Admin Console — Billing Exports](./docs/screenshots/admin-billing-exports.png)
+
+### Org Widget — Credit Balance & Soft-Cap Warnings
+![Org Widget — Credit Balance & Soft-Cap Warnings](./docs/screenshots/org-credit-balance.png)
 
 ### Org Widgets — Cost Estimator & Usage History
 ![Org Widgets — Cost Estimator & Usage History](./docs/screenshots/org-widgets.png)

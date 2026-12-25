@@ -69,11 +69,11 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
       <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreate(e)}>
         <label className="block text-xs">
           {STRINGS.credits.version}
-          <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={version} onChange={(e) => setVersion(e.target.value)} />
+          <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={version} onChange={(e) => setVersion(e.target.value)} />
         </label>
         <label className="block text-xs">
           {STRINGS.meters.pricingModel}
-          <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModelENUM)}>
+          <select className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModelENUM)}>
             <option value={PricingModelENUM.PER_UNIT}>PER_UNIT</option>
             <option value={PricingModelENUM.PACKAGE}>PACKAGE</option>
             <option value={PricingModelENUM.GRADUATED}>GRADUATED</option>
@@ -82,12 +82,12 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
         </label>
         <label className="block text-xs">
           {STRINGS.meters.unitPriceMicroCents}
-          <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unitPriceMicroCents} onChange={(e) => setUnitPriceMicroCents(e.target.value)} />
+          <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unitPriceMicroCents} onChange={(e) => setUnitPriceMicroCents(e.target.value)} />
         </label>
         {pricingModel === PricingModelENUM.PACKAGE && (
           <label className="block text-xs">
             {STRINGS.meters.packageSizeMicro}
-            <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={packageSizeMicro} onChange={(e) => setPackageSizeMicro(e.target.value)} />
+            <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={packageSizeMicro} onChange={(e) => setPackageSizeMicro(e.target.value)} />
           </label>
         )}
         {(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && (
@@ -191,19 +191,19 @@ export function MetersTab() {
         <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreate(e)}>
           <label className="block text-xs">
             {STRINGS.fields.slug}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.fields.displayName}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.meters.unit}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unit} onChange={(e) => setUnit(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={unit} onChange={(e) => setUnit(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.meters.aggregation}
-            <select className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={aggregation} onChange={(e) => setAggregation(e.target.value as MeterAggregationENUM)}>
+            <select className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={aggregation} onChange={(e) => setAggregation(e.target.value as MeterAggregationENUM)}>
               {Object.values(MeterAggregationENUM).map((a) => (
                 <option key={a} value={a}>{a}</option>
               ))}

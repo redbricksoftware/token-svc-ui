@@ -237,47 +237,47 @@ export function CreditPricingTab() {
         <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreateCard(e)}>
           <label className="block text-xs">
             {STRINGS.fields.slug}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.version}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={version} onChange={(e) => setVersion(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={version} onChange={(e) => setVersion(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.llmSlug}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={llmSlug} onChange={(e) => setLlmSlug(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={llmSlug} onChange={(e) => setLlmSlug(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.modelSlug}
-            <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={modelSlug} onChange={(e) => setModelSlug(e.target.value)} />
+            <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={modelSlug} onChange={(e) => setModelSlug(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.inPerCredit}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={inPerCredit} onChange={(e) => setInPerCredit(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={inPerCredit} onChange={(e) => setInPerCredit(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.outPerCredit}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={outPerCredit} onChange={(e) => setOutPerCredit(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={outPerCredit} onChange={(e) => setOutPerCredit(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.cacheReadPerCredit}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheReadPerCredit} onChange={(e) => setCacheReadPerCredit(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheReadPerCredit} onChange={(e) => setCacheReadPerCredit(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.cacheWritePerCredit}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheWritePerCredit} onChange={(e) => setCacheWritePerCredit(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={cacheWritePerCredit} onChange={(e) => setCacheWritePerCredit(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.marginTargetBps}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginTargetBps} onChange={(e) => setMarginTargetBps(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginTargetBps} onChange={(e) => setMarginTargetBps(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.credits.marginFloorBps}
-            <input required inputMode="numeric" className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginFloorBps} onChange={(e) => setMarginFloorBps(e.target.value)} />
+            <input required inputMode="numeric" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={marginFloorBps} onChange={(e) => setMarginFloorBps(e.target.value)} />
           </label>
           <label className="col-span-2 block text-xs">
             {STRINGS.credits.rateChangeNote}
-            <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={rateChangeNote} onChange={(e) => setRateChangeNote(e.target.value)} />
+            <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={rateChangeNote} onChange={(e) => setRateChangeNote(e.target.value)} />
           </label>
           <div className="col-span-2 sm:col-span-4">
             <Button type="submit" disabled={createCard.isPending}>
@@ -401,8 +401,8 @@ export function CreditPricingTab() {
                 <th scope="col">{groupBy}</th>
                 <th scope="col" className="text-right">{STRINGS.usage.eventCount}</th>
                 <th scope="col" className="text-right">{STRINGS.usage.creditsUsed}</th>
-                <th scope="col" className="text-right">{STRINGS.credits.revenue} ({STRINGS.catalog.microCents})</th>
-                <th scope="col" className="text-right">{STRINGS.credits.providerCost} ({STRINGS.catalog.microCents})</th>
+                <th scope="col" className="text-right">{STRINGS.credits.revenue} <span className="normal-case">({STRINGS.catalog.microCents})</span></th>
+                <th scope="col" className="text-right">{STRINGS.credits.providerCost} <span className="normal-case">({STRINGS.catalog.microCents})</span></th>
                 <th scope="col" className="text-right">{STRINGS.credits.realizedMargin}</th>
               </tr>
             </thead>
