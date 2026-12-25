@@ -77,7 +77,7 @@ describe('applyStringsOverride — every namespace', () => {
    */
   const shippedNamespaces: (keyof Strings)[] = [
     'cta', 'state', 'credits', 'apiKey', 'errors', 'nav', 'fields',
-    'money', 'placeholders', 'usage', 'catalog', 'billing', 'system',
+    'money', 'placeholders', 'usage', 'catalog', 'billing', 'system', 'wizard',
   ];
 
   afterEach(() => {

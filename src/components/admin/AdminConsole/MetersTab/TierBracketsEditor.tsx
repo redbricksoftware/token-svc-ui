@@ -1,21 +1,14 @@
 import type { PricingTierDTO } from '../../../../types';
+import { decimalToMicroString } from '../../../../money/usdConfig';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
+
+export { decimalToMicroString };
 
 export interface TierDraftRow {
   upToUnits: string;
   unitPriceMicroCents: string;
   flatFeeCents: string;
-}
-
-export function decimalToMicroString(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(trimmed);
-  if (!match) return null;
-  const whole = BigInt(match[1]!);
-  const frac = BigInt((match[2] ?? '').padEnd(6, '0'));
-  return (whole * 1_000_000n + frac).toString();
 }
 
 export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
