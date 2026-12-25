@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { OrgCreditBalanceCard } from '../../../../org/OrgCreditBalanceCard';
+import { useOrgCreditBalance } from '../../../../../hooks/org/useOrgCreditBalance';
 import { useOrgCreditPolicy } from '../../../../../hooks/admin/useOrgCreditPolicy';
 import { useUpdateOrgCreditPolicy } from '../../../../../hooks/admin/useUpdateOrgCreditPolicy';
 import { useSetOrgCreditMetering } from '../../../../../hooks/admin/useSetOrgCreditMetering';
@@ -292,6 +293,7 @@ function CreditPolicyForm({
 export function CreditsSubTab({ orgId }: { orgId: string }) {
   const { config } = useTokenSvc();
   const isBff = config.apiStyle === 'bff';
+  const balance = useOrgCreditBalance(orgId);
   const policy = useOrgCreditPolicy(orgId);
   const peg = useCreditPeg();
   const activePeg = peg.data?.creditValueMicroCents ?? null;
@@ -321,7 +323,8 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   const [capThresholds, setCapThresholds] = useState('');
   const [capEnforceHard, setCapEnforceHard] = useState(false);
 
-  const [metered, setMetered] = useState(true);
+  const [meteredDraft, setMeteredDraft] = useState<boolean | null>(null);
+  const effectiveMetered = meteredDraft ?? (balance.data ? balance.data.configured : true);
   const [meteringReason, setMeteringReason] = useState('');
   const [meteringMsg, setMeteringMsg] = useState<string | null>(null);
   const [meteringErr, setMeteringErr] = useState<string | null>(null);
@@ -336,8 +339,9 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
     setMeteringErr(null);
     setMeteringMsg(null);
     try {
-      await setMetering.mutateAsync({ metered, reason: meteringReason.trim() });
+      await setMetering.mutateAsync({ metered: effectiveMetered, reason: meteringReason.trim() });
       setMeteringReason('');
+      setMeteredDraft(null);
       setMeteringMsg(STRINGS.state.saved);
     } catch (err) {
       setMeteringErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -401,14 +405,32 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
       </Card>
 
       <Card>
-        <CardTitle>{STRINGS.credits.meteringTitle}</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>{STRINGS.credits.meteringTitle}</CardTitle>
+          {balance.data && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                balance.data.configured
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-blue-100 text-blue-800'
+              }`}
+            >
+              {balance.data.configured ? STRINGS.credits.metered : 'Unmetered (exempt)'}
+            </span>
+          )}
+        </div>
+        {balance.data && !balance.data.configured && (
+          <p className="mt-1 mb-3 text-xs text-zinc-600">
+            Credit metering and blocking are bypassed for this organization; usage is still tracked.
+          </p>
+        )}
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => void handleMeteringSubmit(e)}>
           <label className="block text-sm">
             {STRINGS.fields.status}
             <select
               className="mt-1 block h-9 rounded-md border border-zinc-300 px-3"
-              value={metered ? 'metered' : 'unmetered'}
-              onChange={(e) => setMetered(e.target.value === 'metered')}
+              value={effectiveMetered ? 'metered' : 'unmetered'}
+              onChange={(e) => setMeteredDraft(e.target.value === 'metered')}
             >
               <option value="metered">{STRINGS.credits.metered}</option>
               <option value="unmetered">{STRINGS.credits.unmetered}</option>
@@ -518,8 +540,8 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
               <tr>
                 <th scope="col">{STRINGS.fields.when}</th>
                 <th scope="col">{STRINGS.credits.source}</th>
-                <th scope="col" className="text-right">{STRINGS.credits.amountCredits}</th>
-                <th scope="col">{STRINGS.credits.reason}</th>
+                <th scope="col" className="pr-4 text-right">{STRINGS.credits.amountCredits}</th>
+                <th scope="col" className="pl-4">{STRINGS.credits.reason}</th>
               </tr>
             </thead>
             <tbody>
@@ -527,12 +549,12 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                 <tr key={g.id} className="border-t border-zinc-200">
                   <td className="py-1">{new Date(g.createdAt).toLocaleString()}</td>
                   <td>{g.source}</td>
-                  <td className="text-right">
+                  <td className="pr-4 text-right">
                     {activePeg
                       ? `${centsToUsdDisplay(creditsToUsdCents(g.amountCredits, activePeg))} (${g.amountCredits} credits)`
                       : g.amountCredits}
                   </td>
-                  <td>{typeof g.metadata?.reason === 'string' ? g.metadata.reason : '—'}</td>
+                  <td className="pl-4">{typeof g.metadata?.reason === 'string' ? g.metadata.reason : '—'}</td>
                 </tr>
               ))}
             </tbody>

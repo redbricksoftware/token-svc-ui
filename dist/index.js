@@ -1525,15 +1525,16 @@ function OrgCreditBalanceCard({ orgId, className }) {
 		})]
 	});
 	const d = balance.data;
-	const statusText = d.canProceed ? STRINGS.credits.canProceed : STRINGS.credits.blocked(d.boundWindow ?? null);
+	const statusText = !d.configured ? "Unmetered (exempt)" : d.canProceed ? STRINGS.credits.canProceed : STRINGS.credits.blocked(d.boundWindow ?? null);
+	const badgeClass = !d.configured ? "bg-blue-100 text-blue-800" : d.canProceed ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
 	return /* @__PURE__ */ jsxs(Card, {
 		className,
 		children: [
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex items-center justify-between gap-2",
 				children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.balanceTitle }), /* @__PURE__ */ jsxs("span", {
-					className: `rounded-full px-2 py-0.5 text-xs font-medium ${d.canProceed ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`,
-					children: [statusText, !d.canProceed && d.blockedBy ? ` (${d.blockedBy})` : ""]
+					className: `rounded-full px-2 py-0.5 text-xs font-medium ${badgeClass}`,
+					children: [statusText, d.configured && !d.canProceed && d.blockedBy ? ` (${d.blockedBy})` : ""]
 				})]
 			}),
 			(d.softCapExceeded || d.warnings && d.warnings.length > 0) && /* @__PURE__ */ jsxs("div", {
@@ -3120,6 +3121,7 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 function CreditsSubTab({ orgId }) {
 	const { config } = useTokenSvc();
 	const isBff = config.apiStyle === "bff";
+	const balance = useOrgCreditBalance(orgId);
 	const policy = useOrgCreditPolicy(orgId);
 	const activePeg = useCreditPeg().data?.creditValueMicroCents ?? null;
 	const setMetering = useSetOrgCreditMetering(orgId);
@@ -3145,7 +3147,8 @@ function CreditsSubTab({ orgId }) {
 	const [capDimVal, setCapDimVal] = useState("");
 	const [capThresholds, setCapThresholds] = useState("");
 	const [capEnforceHard, setCapEnforceHard] = useState(false);
-	const [metered, setMetered] = useState(true);
+	const [meteredDraft, setMeteredDraft] = useState(null);
+	const effectiveMetered = meteredDraft ?? (balance.data ? balance.data.configured : true);
 	const [meteringReason, setMeteringReason] = useState("");
 	const [meteringMsg, setMeteringMsg] = useState(null);
 	const [meteringErr, setMeteringErr] = useState(null);
@@ -3159,10 +3162,11 @@ function CreditsSubTab({ orgId }) {
 		setMeteringMsg(null);
 		try {
 			await setMetering.mutateAsync({
-				metered,
+				metered: effectiveMetered,
 				reason: meteringReason.trim()
 			});
 			setMeteringReason("");
+			setMeteredDraft(null);
 			setMeteringMsg(STRINGS.state.saved);
 		} catch (err) {
 			setMeteringErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -3220,7 +3224,17 @@ function CreditsSubTab({ orgId }) {
 				}, `${orgId}:${policy.dataUpdatedAt}`)
 			] }),
 			/* @__PURE__ */ jsxs(Card, { children: [
-				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }), balance.data && /* @__PURE__ */ jsx("span", {
+						className: `rounded-full px-2 py-0.5 text-xs font-medium ${balance.data.configured ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}`,
+						children: balance.data.configured ? STRINGS.credits.metered : "Unmetered (exempt)"
+					})]
+				}),
+				balance.data && !balance.data.configured && /* @__PURE__ */ jsx("p", {
+					className: "mt-1 mb-3 text-xs text-zinc-600",
+					children: "Credit metering and blocking are bypassed for this organization; usage is still tracked."
+				}),
 				/* @__PURE__ */ jsxs("form", {
 					className: "flex flex-wrap items-end gap-3",
 					onSubmit: (e) => void handleMeteringSubmit(e),
@@ -3229,8 +3243,8 @@ function CreditsSubTab({ orgId }) {
 							className: "block text-sm",
 							children: [STRINGS.fields.status, /* @__PURE__ */ jsxs("select", {
 								className: "mt-1 block h-9 rounded-md border border-zinc-300 px-3",
-								value: metered ? "metered" : "unmetered",
-								onChange: (e) => setMetered(e.target.value === "metered"),
+								value: effectiveMetered ? "metered" : "unmetered",
+								onChange: (e) => setMeteredDraft(e.target.value === "metered"),
 								children: [/* @__PURE__ */ jsx("option", {
 									value: "metered",
 									children: STRINGS.credits.metered
@@ -3366,11 +3380,12 @@ function CreditsSubTab({ orgId }) {
 							}),
 							/* @__PURE__ */ jsx("th", {
 								scope: "col",
-								className: "text-right",
+								className: "pr-4 text-right",
 								children: STRINGS.credits.amountCredits
 							}),
 							/* @__PURE__ */ jsx("th", {
 								scope: "col",
+								className: "pl-4",
 								children: STRINGS.credits.reason
 							})
 						] })
@@ -3383,10 +3398,13 @@ function CreditsSubTab({ orgId }) {
 							}),
 							/* @__PURE__ */ jsx("td", { children: g.source }),
 							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
+								className: "pr-4 text-right",
 								children: activePeg ? `${centsToUsdDisplay(creditsToUsdCents(g.amountCredits, activePeg))} (${g.amountCredits} credits)` : g.amountCredits
 							}),
-							/* @__PURE__ */ jsx("td", { children: typeof g.metadata?.reason === "string" ? g.metadata.reason : "—" })
+							/* @__PURE__ */ jsx("td", {
+								className: "pl-4",
+								children: typeof g.metadata?.reason === "string" ? g.metadata.reason : "—"
+							})
 						]
 					}, g.id)) })]
 				}),

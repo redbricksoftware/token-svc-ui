@@ -31,21 +31,24 @@ export function OrgCreditBalanceCard({ orgId, className }: OrgCreditBalanceCardP
   }
 
   const d = balance.data;
-  const statusText = d.canProceed
-    ? STRINGS.credits.canProceed
-    : STRINGS.credits.blocked(d.boundWindow ?? null);
+  const statusText = !d.configured
+    ? 'Unmetered (exempt)'
+    : d.canProceed
+      ? STRINGS.credits.canProceed
+      : STRINGS.credits.blocked(d.boundWindow ?? null);
+  const badgeClass = !d.configured
+    ? 'bg-blue-100 text-blue-800'
+    : d.canProceed
+      ? 'bg-green-100 text-green-800'
+      : 'bg-red-100 text-red-800';
 
   return (
     <Card className={className}>
       <div className="flex items-center justify-between gap-2">
         <CardTitle>{STRINGS.credits.balanceTitle}</CardTitle>
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-            d.canProceed ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-          }`}
-        >
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badgeClass}`}>
           {statusText}
-          {!d.canProceed && d.blockedBy ? ` (${d.blockedBy})` : ''}
+          {d.configured && !d.canProceed && d.blockedBy ? ` (${d.blockedBy})` : ''}
         </span>
       </div>
       {(d.softCapExceeded || (d.warnings && d.warnings.length > 0)) && (

@@ -341,4 +341,31 @@ describe('CreditsSubTab', () => {
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
     expect(feePosted).toBe(false);
   });
+
+  it('hydrates Unmetered (exempt) status and select from live balance response on refresh', async () => {
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: false,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '0',
+          grantedCredits: '0',
+          spentCredits: '0',
+          remainingCredits: '0',
+          overageCapCredits: null,
+          effectiveLimitCredits: '0',
+        }),
+      ),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    expect((await screen.findAllByText('Unmetered (exempt)')).length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByText(/Credit metering and blocking are bypassed for this organization/i),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(STRINGS.fields.status)).toHaveValue('unmetered');
+  });
 });

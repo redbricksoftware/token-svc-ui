@@ -63,4 +63,27 @@ describe('OrgCreditBalanceCard', () => {
     expect(banner).toHaveTextContent(/DAILY_WARNING/);
     expect(banner).toHaveTextContent(/850 \/ 800/);
   });
+
+  it('shows Unmetered (exempt) badge when configured is false', async () => {
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: false,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '0',
+          grantedCredits: '0',
+          spentCredits: '0',
+          remainingCredits: '0',
+          overageCapCredits: null,
+          effectiveLimitCredits: '0',
+        }),
+      ),
+    );
+    renderWithProviders(<OrgCreditBalanceCard orgId="o1" />);
+    expect(await screen.findByText('Unmetered (exempt)')).toBeInTheDocument();
+    expect(screen.queryByText(/Within your credit balance/i)).not.toBeInTheDocument();
+  });
 });
