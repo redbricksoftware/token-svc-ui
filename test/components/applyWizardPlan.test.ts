@@ -21,9 +21,12 @@ import {
   ChargeCadenceENUM,
   ChargeKindENUM,
   CreditBillingPeriodENUM,
+  CreditRateCardStatusENUM,
   MeterAggregationENUM,
   MeterCapWindowENUM,
+  MeterRateCardStatusENUM,
   PricingModelENUM,
+  TokenApiKeyScopeENUM,
 } from '../../src/types';
 
 function makeMockApi(): { api: WizardApiClients; calls: string[] } {
@@ -65,7 +68,7 @@ function makeMockApi(): { api: WizardApiClients; calls: string[] } {
         id: `crc-${body.slug}-${body.version}`,
         slug: body.slug,
         version: body.version,
-        status: 'DRAFT',
+        status: CreditRateCardStatusENUM.DRAFT,
         llmSlug: body.llmSlug,
         modelSlug: body.modelSlug,
         inPerCredit: body.inPerCredit,
@@ -108,11 +111,15 @@ function makeMockApi(): { api: WizardApiClients; calls: string[] } {
         meterId,
         orgId: null,
         version: body.version,
-        status: 'DRAFT',
+        status: MeterRateCardStatusENUM.DRAFT,
         pricingModel: body.pricingModel,
         currency: 'USD',
-        unitPriceMicroCents: body.unitPriceMicroCents,
+        unitPriceMicroCents: body.unitPriceMicroCents ?? '0',
         packageSizeMicro: body.packageSizeMicro ?? null,
+        includedQuantityMicro: '0',
+        includedQuantityDecimal: '0',
+        minimumChargeCents: body.minimumChargeCents ?? null,
+        maximumChargeCents: body.maximumChargeCents ?? null,
         tiers: body.tiers ?? null,
         effectiveFrom: '2026-12-25T00:00:00Z',
         publishedAt: null,
@@ -144,8 +151,25 @@ function makeMockApi(): { api: WizardApiClients; calls: string[] } {
       return {
         id: 'org-acme',
         name: body.name,
+        emailRecipients: [],
+        currency: 'USD',
+        isActive: true,
+        billingExportDayOfMonth: 1,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      };
+    }),
+    updateOrg: vi.fn(async (orgId, body) => {
+      calls.push(`updateOrg:${orgId}:day${body.billingExportDayOfMonth ?? ''}`);
+      return {
+        id: orgId,
+        name: body.name ?? 'Acme Startup',
+        emailRecipients: [],
+        currency: 'USD',
         isActive: true,
         billingExportDayOfMonth: body.billingExportDayOfMonth ?? 1,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
       };
     }),
     assignOrgPlan: vi.fn(async (orgId, body) => {
@@ -162,8 +186,9 @@ function makeMockApi(): { api: WizardApiClients; calls: string[] } {
         id: 'key-1',
         keyPrefix: 'tok_live_abc',
         name: body.name,
-        scope: 'WRITE',
+        scope: TokenApiKeyScopeENUM.ORG,
         plaintext: 'tok_live_secret_123',
+        createdAt: '2026-12-25T00:00:00Z',
       };
     }),
   };
@@ -431,7 +456,16 @@ describe('applyWizardPlan', () => {
     let failOrg = true;
     vi.mocked(api.createOrg).mockImplementation(async (body) => {
       if (failOrg) throw new Error('Server exploded');
-      return { id: 'org-retry', name: body.name, isActive: true, billingExportDayOfMonth: 1 };
+      return {
+        id: 'org-retry',
+        name: body.name,
+        emailRecipients: [],
+        currency: 'USD',
+        isActive: true,
+        billingExportDayOfMonth: 1,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      };
     });
 
     let savedExec = createEmptyExecutionState();
@@ -494,5 +528,36 @@ describe('applyWizardPlan', () => {
       }),
     ).not.toThrow();
     spy.mockRestore();
+  });
+
+  it('calls updateOrg when new organization specifies billingExportDayOfMonth in 2..28', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'reuse',
+        sourcePlanId: 'plan-1',
+        slug: 'starter',
+        name: 'Starter',
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'new',
+        newOrgName: 'Globex',
+        billingExportDayOfMonth: '15',
+      },
+    };
+    const { api, calls } = makeMockApi();
+    await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(calls).toContain('createOrg:Globex');
+    expect(calls).toContain('updateOrg:org-acme:day15');
   });
 });

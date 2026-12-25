@@ -36,6 +36,7 @@ import {
   type PublishCreditRateCardDTO,
   type SetCreditPegDTO,
   type SetModelPriceDTO,
+  type UpdateOrgDTO,
 } from '../../../../types';
 import { tierRowsToDtos } from '../MetersTab/TierBracketsEditor';
 import type {
@@ -59,6 +60,7 @@ export interface WizardApiClients {
   publishMeterRateCard: (id: string) => Promise<unknown>;
   createPlan: (body: CreatePlanDTO) => Promise<PlanDTO>;
   createOrg: (body: CreateOrgDTO) => Promise<OrgRowDTO>;
+  updateOrg?: (orgId: string, body: UpdateOrgDTO) => Promise<OrgRowDTO>;
   assignOrgPlan: (orgId: string, body: AssignOrgPlanDTO) => Promise<unknown>;
   createCreditGrant: (orgId: string, body: CreateCreditGrantDTO) => Promise<unknown>;
   createOrgApiKey: (orgId: string, body: CreateOrgApiKeyDTO) => Promise<OrgApiKeyIssuedDTO>;
@@ -607,7 +609,6 @@ export async function applyWizardPlan(args: {
           () =>
             api.createOrg({
               name: draft.clientAssignment.newOrgName.trim(),
-              billingExportDayOfMonth: Number(draft.clientAssignment.billingExportDayOfMonth) || 1,
             }),
           (val, next) => {
             next.createdIds.orgId = val.id;
@@ -616,6 +617,24 @@ export async function applyWizardPlan(args: {
         );
         if (!res.ok) return { execution: exec, failedItem: res.failed };
         orgId = res.value.id;
+      }
+
+      const exportDay = Number(draft.clientAssignment.billingExportDayOfMonth);
+      if (
+        orgId &&
+        api.updateOrg &&
+        Number.isInteger(exportDay) &&
+        exportDay >= 2 &&
+        exportDay <= 28 &&
+        exec.items.orgBillingDay?.status !== 'done'
+      ) {
+        const res = await runItem(
+          'orgBillingDay',
+          `Set billing export day to ${exportDay}`,
+          () => api.updateOrg!(orgId!, { billingExportDayOfMonth: exportDay }),
+          () => {},
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
       }
     }
 
