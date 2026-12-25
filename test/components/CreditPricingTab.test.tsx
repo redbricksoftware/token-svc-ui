@@ -82,6 +82,8 @@ describe('CreditPricingTab', () => {
     expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.credits.subCentPegNote)).toBeInTheDocument();
     expect(await screen.findByText('std-claude@1.0')).toBeInTheDocument();
+    expect(screen.getByText(/Client rates \(\$ \/ 1M\)/)).toBeInTheDocument();
+    expect(screen.getByText(/in \$4\.50 · out \$22\.50/)).toBeInTheDocument();
     expect(await screen.findByText('1.50 credits')).toBeInTheDocument();
     expect(screen.getByText('$2.03')).toBeInTheDocument();
     expect(screen.getByText('$1.35')).toBeInTheDocument();

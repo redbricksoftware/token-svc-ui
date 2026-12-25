@@ -21,6 +21,7 @@ import {
   markupPctToBps,
   microCentsToUsdDisplay,
   parseUsdToCents,
+  tokensPerCreditToUsdPer1M,
   usdParseErrorMessage,
   usdPer1MToTokensPerCredit,
 } from '../../../../money/usdConfig';
@@ -460,6 +461,7 @@ export function CreditPricingTab() {
               <tr>
                 <th scope="col">{STRINGS.fields.slug}</th>
                 <th scope="col">{STRINGS.fields.model}</th>
+                <th scope="col">Client rates ($ / 1M)</th>
                 <th scope="col">{STRINGS.fields.status}</th>
                 <th scope="col" className="text-right">{STRINGS.credits.blendedMargin}</th>
                 <th scope="col" className="text-right">Actions</th>
@@ -473,6 +475,11 @@ export function CreditPricingTab() {
                   </td>
                   <td>
                     {c.llmSlug}/{c.modelSlug}
+                  </td>
+                  <td className="text-xs text-zinc-600">
+                    {activePegMicroCents
+                      ? `in ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, activePegMicroCents))} · out ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, activePegMicroCents))} · cr ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, activePegMicroCents))} · cw ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, activePegMicroCents))}`
+                      : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`}
                   </td>
                   <td>{c.status}</td>
                   <td className="text-right">{formatMarginReadout(c.computedBlendedMarginBps)}</td>

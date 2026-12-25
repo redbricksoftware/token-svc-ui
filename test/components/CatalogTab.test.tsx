@@ -260,6 +260,47 @@ describe('CatalogTab / ModelsView', () => {
     expect(screen.getByLabelText(STRINGS.fields.model)).toHaveValue('bedrock');
   });
 
+  it('shows provider pill and current vendor cost (or No vendor cost) in Models list', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
+        HttpResponse.json({ items: LLM_ITEMS }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-priced',
+              llmId: 'l1',
+              slug: 'claude-opus-5-6',
+              displayName: 'Claude Opus 5.6',
+              isActive: true,
+              currentPrice: {
+                inputMicroCentsPerToken: '500',
+                outputMicroCentsPerToken: '1000',
+                cacheReadMicroCentsPerToken: '100',
+                cacheWriteMicroCentsPerToken: '625',
+                currency: 'USD',
+                effectiveFrom: '2026-01-01T00:00:00Z',
+              },
+            },
+            {
+              id: 'm-unpriced',
+              llmId: 'l1',
+              slug: 'claude-haiku',
+              displayName: 'Claude Haiku',
+              isActive: true,
+              currentPrice: null,
+            },
+          ],
+        }),
+      ),
+    );
+
+    renderAdminConsole('/admin/token-svc/catalog/models');
+    expect(await screen.findByText(/in \$5\.00 · out \$10\.00 · cr \$1\.00 · cw \$6\.25 \/ 1M/)).toBeInTheDocument();
+    expect(screen.getByText('No vendor cost')).toBeInTheDocument();
+  });
+
   it('surfaces submit error alert on 409 create-model failure', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>

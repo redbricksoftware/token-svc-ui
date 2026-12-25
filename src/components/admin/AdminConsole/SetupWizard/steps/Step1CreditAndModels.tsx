@@ -923,6 +923,25 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                       </div>
                     </div>
 
+                    {!sel && (m.price || (m.card && effectivePegMicroCents)) && (
+                      <p className="mt-1 text-xs text-zinc-500">
+                        {m.price && (
+                          <span>
+                            Vendor: in {centsToUsdDisplay(m.price.inputMicroCentsPerToken)} · out {centsToUsdDisplay(m.price.outputMicroCentsPerToken)} · cr {centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken)} · cw {centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken)} / 1M
+                          </span>
+                        )}
+                        {m.price && m.card && effectivePegMicroCents && ' · '}
+                        {m.card && effectivePegMicroCents && (
+                          <span>
+                            Client: in {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))} · out {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))} / 1M
+                            {effectivePegMicroCents === activePegMicroCents && m.card.computedBlendedMarginBps !== null
+                              ? ` (${formatMarginReadout(m.card.computedBlendedMarginBps)})`
+                              : ''}
+                          </span>
+                        )}
+                      </p>
+                    )}
+
                     {sel && m.card && effectivePegMicroCents && (
                       <p className="mt-1 text-xs text-zinc-600">
                         Current rate ({m.card.slug}@{m.card.version}): in {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))} / 1M · out {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))} / 1M

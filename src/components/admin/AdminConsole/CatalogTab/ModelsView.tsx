@@ -4,6 +4,7 @@ import { useCatalogLlms } from '../../../../hooks/admin/useCatalogLlms';
 import { useCatalogModels } from '../../../../hooks/admin/useCatalogModels';
 import { useCreateModel } from '../../../../hooks/admin/useCreateModel';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import { centsToUsdDisplay, microCentsToUsdDisplay } from '../../../../money/usdConfig';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
@@ -36,6 +37,26 @@ export function ModelsView({ basePath }: { basePath: string }) {
   };
 
   const modelRows = models.data?.items ?? [];
+  const llmById = new Map((llms.data?.items ?? []).map((l) => [l.id, l]));
+
+  function formatVendorPrice(price: NonNullable<(typeof modelRows)[number]['currentPrice']>): string {
+    const parts = [
+      `in ${centsToUsdDisplay(price.inputMicroCentsPerToken)}`,
+      `out ${centsToUsdDisplay(price.outputMicroCentsPerToken)}`,
+      `cr ${centsToUsdDisplay(price.cacheReadMicroCentsPerToken)}`,
+      `cw ${centsToUsdDisplay(price.cacheWriteMicroCentsPerToken)}`,
+    ];
+    let summary = `${parts.join(' · ')} / 1M`;
+    const extras: string[] = [];
+    if (price.audioSecondMicroCents && price.audioSecondMicroCents !== '0') {
+      extras.push(`audio ${microCentsToUsdDisplay(price.audioSecondMicroCents)}/s`);
+    }
+    if (price.charMicroCents && price.charMicroCents !== '0') {
+      extras.push(`chars ${centsToUsdDisplay(price.charMicroCents)}/1M`);
+    }
+    if (extras.length > 0) summary += ` · ${extras.join(' · ')}`;
+    return summary;
+  }
 
   return (
     <Card>
@@ -101,14 +122,30 @@ export function ModelsView({ basePath }: { basePath: string }) {
       )}
       {!models.isPending && !models.isError && modelRows.length > 0 && (
         <ul className="divide-y divide-zinc-200">
-          {modelRows.map((m) => (
-            <li key={m.id} className="py-2">
-              <NavLink to={`${basePath}/models/${m.id}`} className="text-sm hover:underline">
-                <code className="text-xs">{m.slug}</code> · {m.displayName}
-              </NavLink>
-              {!m.isActive && <span className="ml-2 text-xs text-zinc-500">{STRINGS.state.retired}</span>}
-            </li>
-          ))}
+          {modelRows.map((m) => {
+            const providerLabel =
+              m.llm?.displayName ?? llmById.get((m as { llmId?: string }).llmId ?? '')?.displayName;
+            return (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {providerLabel && (
+                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600">
+                      {providerLabel}
+                    </span>
+                  )}
+                  <NavLink to={`${basePath}/models/${m.id}`} className="text-sm hover:underline">
+                    <code className="text-xs">{m.slug}</code> · {m.displayName}
+                  </NavLink>
+                  {!m.isActive && <span className="text-xs text-zinc-500">{STRINGS.state.retired}</span>}
+                </div>
+                <span className="text-xs text-zinc-600">
+                  {m.currentPrice ? formatVendorPrice(m.currentPrice) : (
+                    <span className="text-zinc-400">No vendor cost</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </Card>

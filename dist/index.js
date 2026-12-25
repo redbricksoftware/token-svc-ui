@@ -10142,6 +10142,31 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 												})]
 											})]
 										}),
+										!sel && (m.price || m.card && effectivePegMicroCents) && /* @__PURE__ */ jsxs("p", {
+											className: "mt-1 text-xs text-zinc-500",
+											children: [
+												m.price && /* @__PURE__ */ jsxs("span", { children: [
+													"Vendor: in ",
+													centsToUsdDisplay(m.price.inputMicroCentsPerToken),
+													" · out ",
+													centsToUsdDisplay(m.price.outputMicroCentsPerToken),
+													" · cr ",
+													centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken),
+													" · cw ",
+													centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken),
+													" / 1M"
+												] }),
+												m.price && m.card && effectivePegMicroCents && " · ",
+												m.card && effectivePegMicroCents && /* @__PURE__ */ jsxs("span", { children: [
+													"Client: in ",
+													centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents)),
+													" · out ",
+													centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents)),
+													" / 1M",
+													effectivePegMicroCents === activePegMicroCents && m.card.computedBlendedMarginBps !== null ? ` (${formatMarginReadout(m.card.computedBlendedMarginBps)})` : ""
+												] })
+											]
+										}),
 										sel && m.card && effectivePegMicroCents && /* @__PURE__ */ jsxs("p", {
 											className: "mt-1 text-xs text-zinc-600",
 											children: [
@@ -13278,6 +13303,20 @@ function ModelsView({ basePath }) {
 		}
 	};
 	const modelRows = models.data?.items ?? [];
+	const llmById = new Map((llms.data?.items ?? []).map((l) => [l.id, l]));
+	function formatVendorPrice(price) {
+		let summary = `${[
+			`in ${centsToUsdDisplay(price.inputMicroCentsPerToken)}`,
+			`out ${centsToUsdDisplay(price.outputMicroCentsPerToken)}`,
+			`cr ${centsToUsdDisplay(price.cacheReadMicroCentsPerToken)}`,
+			`cw ${centsToUsdDisplay(price.cacheWriteMicroCentsPerToken)}`
+		].join(" · ")} / 1M`;
+		const extras = [];
+		if (price.audioSecondMicroCents && price.audioSecondMicroCents !== "0") extras.push(`audio ${microCentsToUsdDisplay(price.audioSecondMicroCents)}/s`);
+		if (price.charMicroCents && price.charMicroCents !== "0") extras.push(`chars ${centsToUsdDisplay(price.charMicroCents)}/1M`);
+		if (extras.length > 0) summary += ` · ${extras.join(" · ")}`;
+		return summary;
+	}
 	return /* @__PURE__ */ jsxs(Card, { children: [
 		/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.catalog.modelsTitle }),
 		/* @__PURE__ */ jsxs("div", {
@@ -13358,24 +13397,43 @@ function ModelsView({ basePath }) {
 		}),
 		!models.isPending && !models.isError && modelRows.length > 0 && /* @__PURE__ */ jsx("ul", {
 			className: "divide-y divide-zinc-200",
-			children: modelRows.map((m) => /* @__PURE__ */ jsxs("li", {
-				className: "py-2",
-				children: [/* @__PURE__ */ jsxs(NavLink, {
-					to: `${basePath}/models/${m.id}`,
-					className: "text-sm hover:underline",
-					children: [
-						/* @__PURE__ */ jsx("code", {
-							className: "text-xs",
-							children: m.slug
-						}),
-						" · ",
-						m.displayName
-					]
-				}), !m.isActive && /* @__PURE__ */ jsx("span", {
-					className: "ml-2 text-xs text-zinc-500",
-					children: STRINGS.state.retired
-				})]
-			}, m.id))
+			children: modelRows.map((m) => {
+				const providerLabel = m.llm?.displayName ?? llmById.get(m.llmId ?? "")?.displayName;
+				return /* @__PURE__ */ jsxs("li", {
+					className: "flex flex-wrap items-center justify-between gap-2 py-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							providerLabel && /* @__PURE__ */ jsx("span", {
+								className: "rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600",
+								children: providerLabel
+							}),
+							/* @__PURE__ */ jsxs(NavLink, {
+								to: `${basePath}/models/${m.id}`,
+								className: "text-sm hover:underline",
+								children: [
+									/* @__PURE__ */ jsx("code", {
+										className: "text-xs",
+										children: m.slug
+									}),
+									" · ",
+									m.displayName
+								]
+							}),
+							!m.isActive && /* @__PURE__ */ jsx("span", {
+								className: "text-xs text-zinc-500",
+								children: STRINGS.state.retired
+							})
+						]
+					}), /* @__PURE__ */ jsx("span", {
+						className: "text-xs text-zinc-600",
+						children: m.currentPrice ? formatVendorPrice(m.currentPrice) : /* @__PURE__ */ jsx("span", {
+							className: "text-zinc-400",
+							children: "No vendor cost"
+						})
+					})]
+				}, m.id);
+			})
 		})
 	] });
 }
@@ -14440,6 +14498,13 @@ function entitlementsToRows(map) {
 		value: String(val)
 	}));
 }
+function formatCadenceShort(cadence) {
+	if (cadence === "MONTHLY") return "/mo";
+	if (cadence === "QUARTERLY") return "/qtr";
+	if (cadence === "ANNUAL" || cadence === "ANNUALLY") return "/yr";
+	if (cadence === "ONE_TIME") return " once";
+	return ` ${cadence.toLowerCase()}`;
+}
 function PlansTab() {
 	const plans = usePlans();
 	const meters = useMeters();
@@ -15204,8 +15269,18 @@ function PlansTab() {
 								children: p.slug
 							}),
 							/* @__PURE__ */ jsx("td", { children: p.name }),
-							/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` : "—" }),
-							/* @__PURE__ */ jsx("td", { children: p.feeDefaults.length }),
+							/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", { children: activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` }), (p.creditPolicyDefaults.billingMode || p.creditPolicyDefaults.billingPeriod) && /* @__PURE__ */ jsxs("span", {
+								className: "ml-1 text-xs text-zinc-500",
+								children: [
+									"· ",
+									p.creditPolicyDefaults.billingMode?.toLowerCase() ?? "",
+									p.creditPolicyDefaults.billingPeriod ? formatCadenceShort(p.creditPolicyDefaults.billingPeriod) : ""
+								]
+							})] }) : "—" }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-xs text-zinc-600",
+								children: p.feeDefaults.length > 0 ? p.feeDefaults.map((f) => `${centsToUsdDisplay(BigInt(f.amountCents))}${formatCadenceShort(f.cadence)}`).join(", ") : "—"
+							}),
 							/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
 							/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
 							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
@@ -15846,6 +15921,10 @@ function CreditPricingTab() {
 							}),
 							/* @__PURE__ */ jsx("th", {
 								scope: "col",
+								children: "Client rates ($ / 1M)"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
 								children: STRINGS.fields.status
 							}),
 							/* @__PURE__ */ jsx("th", {
@@ -15875,6 +15954,10 @@ function CreditPricingTab() {
 								"/",
 								c.modelSlug
 							] }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-xs text-zinc-600",
+								children: activePegMicroCents ? `in ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, activePegMicroCents))} · out ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, activePegMicroCents))} · cr ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, activePegMicroCents))} · cw ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, activePegMicroCents))}` : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`
+							}),
 							/* @__PURE__ */ jsx("td", { children: c.status }),
 							/* @__PURE__ */ jsx("td", {
 								className: "text-right",

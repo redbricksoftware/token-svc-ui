@@ -162,6 +162,8 @@ describe('SetupWizard Step1CreditAndModels', () => {
     renderWithProviders(<Step1Harness onNext={onNext} />);
 
     expect(await screen.findByText('Claude Opus 5.6')).toBeInTheDocument();
+    expect(screen.getByText(/Vendor: in \$5\.00 · out \$10\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Client: in \$10\.00 · out \$20\.00 \/ 1M/)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.wizard.badgeReady)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.wizard.badgeNeedsPricing)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.wizard.badgeNeedsCost)).toBeInTheDocument();

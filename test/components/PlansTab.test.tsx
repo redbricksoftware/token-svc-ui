@@ -292,6 +292,8 @@ describe('PlansTab', () => {
 
     renderWithProviders(<PlansTab />);
     expect(await screen.findByText('Pro Full')).toBeInTheDocument();
+    expect(screen.getByText('$29.00/mo')).toBeInTheDocument();
+    expect(screen.getByText(/prepaid\/mo/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'View setup' }));
 
     expect(await screen.findByText(/Restricted to 1 allowed model/i)).toBeInTheDocument();

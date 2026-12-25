@@ -70,6 +70,14 @@ function entitlementsToRows(map: Record<string, EntitlementValue>): EntitlementD
   }));
 }
 
+function formatCadenceShort(cadence: string): string {
+  if (cadence === 'MONTHLY') return '/mo';
+  if (cadence === 'QUARTERLY') return '/qtr';
+  if (cadence === 'ANNUAL' || cadence === 'ANNUALLY') return '/yr';
+  if (cadence === 'ONE_TIME') return ' once';
+  return ` ${cadence.toLowerCase()}`;
+}
+
 export function PlansTab() {
   const plans = usePlans();
   const meters = useMeters();
@@ -779,13 +787,33 @@ export function PlansTab() {
                       <td className="py-1 font-mono text-xs">{p.slug}</td>
                       <td>{p.name}</td>
                       <td>
-                        {p.creditPolicyDefaults?.allotmentCredits
-                          ? activePeg
-                            ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg))
-                            : `${p.creditPolicyDefaults.allotmentCredits} credits`
+                        {p.creditPolicyDefaults?.allotmentCredits ? (
+                          <div>
+                            <span>
+                              {activePeg
+                                ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg))
+                                : `${p.creditPolicyDefaults.allotmentCredits} credits`}
+                            </span>
+                            {(p.creditPolicyDefaults.billingMode || p.creditPolicyDefaults.billingPeriod) && (
+                              <span className="ml-1 text-xs text-zinc-500">
+                                · {p.creditPolicyDefaults.billingMode?.toLowerCase() ?? ''}
+                                {p.creditPolicyDefaults.billingPeriod
+                                  ? formatCadenceShort(p.creditPolicyDefaults.billingPeriod)
+                                  : ''}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="text-xs text-zinc-600">
+                        {p.feeDefaults.length > 0
+                          ? p.feeDefaults
+                              .map((f) => `${centsToUsdDisplay(BigInt(f.amountCents))}${formatCadenceShort(f.cadence)}`)
+                              .join(', ')
                           : '—'}
                       </td>
-                      <td>{p.feeDefaults.length}</td>
                       <td>{p.meterCapDefaults.length}</td>
                       <td>{Object.keys(p.entitlements).length}</td>
                       <td>
