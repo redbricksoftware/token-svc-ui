@@ -1,0 +1,401 @@
+import { useId, useState } from 'react';
+import { NavLink } from 'react-router';
+import { useTokenSvcOrgs } from '../../../../../hooks/admin/useTokenSvcOrgs';
+import { UsdInput } from '../../../../shared/UsdInput';
+import { Button } from '../../../../shared/ui/Button';
+import { Card, CardTitle } from '../../../../shared/ui/Card';
+import { STRINGS } from '../../../../../strings';
+import { effectivePlanAllowedModelsMode } from '../applyWizardPlan';
+import type {
+  WizardClientAssignmentDraft,
+  WizardDraft,
+  WizardExecutionState,
+  WizardStep,
+} from '../types';
+
+export interface Step5ReviewAndAssignProps {
+  draft: WizardDraft;
+  execution: WizardExecutionState;
+  activePegMicroCents: string | null;
+  actorUserId: string;
+  onActorUserIdChange?: (value: string) => void;
+  isApplying: boolean;
+  issuedApiKeyPlaintext?: string;
+  onChange: (patch: Partial<WizardDraft>) => void;
+  onBack: () => void;
+  onJumpToStep: (step: WizardStep) => void;
+  onApply: () => void;
+  onReset: () => void;
+  basePath?: string;
+}
+
+function Badge({ label, tone }: { label: string; tone: 'gray' | 'blue' | 'emerald' | 'amber' }) {
+  const cls =
+    tone === 'emerald'
+      ? 'bg-emerald-100 text-emerald-800'
+      : tone === 'blue'
+        ? 'bg-blue-100 text-blue-800'
+        : tone === 'amber'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-zinc-200 text-zinc-700';
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>;
+}
+
+export function Step5ReviewAndAssign({
+  draft,
+  execution,
+  activePegMicroCents,
+  actorUserId,
+  onActorUserIdChange,
+  isApplying,
+  issuedApiKeyPlaintext,
+  onChange,
+  onBack,
+  onJumpToStep,
+  onApply,
+  onReset,
+  basePath,
+}: Step5ReviewAndAssignProps) {
+  const uid = useId();
+  const orgs = useTokenSvcOrgs();
+  const [copied, setCopied] = useState(false);
+
+  const ca = draft.clientAssignment;
+  function patchClient(patch: Partial<WizardClientAssignmentDraft>) {
+    onChange({ clientAssignment: { ...ca, ...patch } });
+  }
+
+  const execItems = Object.values(execution.items);
+  const failedItem = execItems.find((i) => i.status === 'failed');
+  const hasDone = execItems.some((i) => i.status === 'done');
+  const isComplete = hasDone && !failedItem && !isApplying && execItems.every((i) => i.status === 'done');
+
+  const allowedMode = effectivePlanAllowedModelsMode(draft);
+  const effectivePegExists = Boolean(activePegMicroCents || (draft.pegMode === 'set' && draft.pendingPegUsd.trim()));
+
+  async function handleCopy() {
+    if (!issuedApiKeyPlaintext) return;
+    try {
+      await navigator.clipboard.writeText(issuedApiKeyPlaintext);
+      setCopied(true);
+    } catch {
+      // Ignore clipboard failures in restricted browsers.
+    }
+  }
+
+  if (isComplete) {
+    return (
+      <div className="space-y-4">
+        <Card>
+          <CardTitle>{STRINGS.wizard.completeTitle}</CardTitle>
+          <p className="mb-3 text-sm text-zinc-600">{STRINGS.wizard.completeSubtitle}</p>
+
+          {issuedApiKeyPlaintext && (
+            <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
+              <div className="mb-1 font-semibold">{STRINGS.apiKey.plaintextOnce}</div>
+              <code className="break-all">{issuedApiKeyPlaintext}</code>
+              <div className="mt-2">
+                <Button type="button" size="sm" variant="secondary" onClick={() => void handleCopy()}>
+                  {copied ? STRINGS.cta.copied : STRINGS.cta.copy}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <ul className="divide-y divide-zinc-200 text-sm">
+            {execItems.map((item) => (
+              <li key={item.key} className="flex items-center justify-between py-1.5">
+                <span>{item.label}</span>
+                <Badge label="Done" tone="emerald" />
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {basePath && (
+              <>
+                <NavLink
+                  to={`${basePath}/plans`}
+                  className="inline-flex h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium text-zinc-800 no-underline hover:bg-zinc-50"
+                >
+                  Open Plans
+                </NavLink>
+                {execution.createdIds.orgId && (
+                  <NavLink
+                    to={`${basePath}/orgs/${execution.createdIds.orgId}`}
+                    className="inline-flex h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium text-zinc-800 no-underline hover:bg-zinc-50"
+                  >
+                    Open Organization
+                  </NavLink>
+                )}
+              </>
+            )}
+            <Button type="button" onClick={onReset}>
+              {STRINGS.wizard.startAnother}
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardTitle>Review Summary</CardTitle>
+        <div className="space-y-3 text-sm">
+          {draft.pegMode === 'set' && draft.pendingPegUsd.trim() && (
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Credit value: <strong>${draft.pendingPegUsd} / credit</strong></span>
+              <Badge label={STRINGS.wizard.badgeWillCreate} tone="blue" />
+            </div>
+          )}
+
+          {draft.selectedModels.map((m) => (
+            <div key={m.modelId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>
+              <Badge
+                label={
+                  m.mode === 'reuse'
+                    ? STRINGS.wizard.badgeReusing
+                    : m.mode === 'reprice'
+                      ? STRINGS.wizard.badgeWillReprice
+                      : STRINGS.wizard.badgeWillPublish
+                }
+                tone={m.mode === 'reuse' ? 'gray' : m.mode === 'reprice' ? 'amber' : 'blue'}
+              />
+            </div>
+          ))}
+
+          {draft.newModels.map((m) => (
+            <div key={m.tempId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Model: <strong>{m.modelDisplayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>
+              <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
+            </div>
+          ))}
+
+          {draft.selectedMeterSlugs.map((slug) => (
+            <div key={slug} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Meter: <span className="font-mono">{slug}</span></span>
+              <Badge label={STRINGS.wizard.badgeReusing} tone="gray" />
+            </div>
+          ))}
+
+          {draft.newMeters.map((m) => (
+            <div key={m.tempId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Meter: <strong>{m.displayName}</strong> ({m.slug} · {m.pricingModel})</span>
+              <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
+            </div>
+          ))}
+
+          <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+            <span>
+              Plan: <strong>{draft.plan.name || draft.plan.slug}</strong>
+              {draft.plan.mode !== 'reuse' && draft.plan.includeCreditDefaults
+                ? ` · $${draft.plan.allotmentUsd} ${draft.plan.billingMode.toLowerCase()}`
+                : ''}
+            </span>
+            <Badge
+              label={draft.plan.mode === 'reuse' ? STRINGS.wizard.badgeReusing : STRINGS.wizard.badgeWillCreate}
+              tone={draft.plan.mode === 'reuse' ? 'gray' : 'blue'}
+            />
+          </div>
+
+          {draft.plan.mode !== 'reuse' && draft.caps.length > 0 && (
+            <p className="text-xs text-zinc-600">{draft.caps.length} meter cap default(s) included on this plan.</p>
+          )}
+
+          {allowedMode === 'needs_choice' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+              <span>{STRINGS.wizard.allowedModelsReuseNotice}</span>
+              <Button type="button" size="sm" variant="secondary" onClick={() => onJumpToStep(3)}>
+                Go to Step 3
+              </Button>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      <Card>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={ca.enabled}
+            onChange={(e) => patchClient({ enabled: e.target.checked })}
+          />
+          Assign this plan to a client now (optional)
+        </label>
+
+        {ca.enabled && (
+          <div className="mt-4 space-y-3">
+            <div className="flex gap-4 text-sm">
+              <label className="inline-flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name={`${uid}-org-mode`}
+                  checked={ca.mode === 'existing'}
+                  onChange={() => patchClient({ mode: 'existing' })}
+                />
+                Existing client
+              </label>
+              <label className="inline-flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name={`${uid}-org-mode`}
+                  checked={ca.mode === 'new'}
+                  onChange={() => patchClient({ mode: 'new' })}
+                />
+                New client
+              </label>
+            </div>
+
+            {ca.mode === 'existing' ? (
+              <label className="block max-w-md text-xs">
+                Organization
+                <select
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                  value={ca.existingOrgId}
+                  onChange={(e) => patchClient({ existingOrgId: e.target.value })}
+                >
+                  <option value="">Select organization…</option>
+                  {(orgs.data?.pages.flatMap((p) => p.items) ?? []).map((o) => (
+                    <option key={o.id} value={o.id}>{o.name}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs">
+                  Client name
+                  <input
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                    value={ca.newOrgName}
+                    onChange={(e) => patchClient({ newOrgName: e.target.value })}
+                  />
+                </label>
+                <label className="block text-xs">
+                  {STRINGS.fields.billingDay}
+                  <input
+                    type="number"
+                    min={1}
+                    max={28}
+                    className="mt-1 box-border block h-9 w-32 rounded-md border border-zinc-300 px-2 text-sm"
+                    value={ca.billingExportDayOfMonth}
+                    onChange={(e) => patchClient({ billingExportDayOfMonth: e.target.value })}
+                  />
+                </label>
+              </div>
+            )}
+
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={ca.applyDefaults}
+                onChange={(e) => patchClient({ applyDefaults: e.target.checked })}
+              />
+              {STRINGS.plans.applyDefaults}
+            </label>
+
+            {draft.saveAllowedModels && draft.plan.mode === 'reuse' && (
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={ca.applyAllowedModelsAsClientOverride}
+                  onChange={(e) => patchClient({ applyAllowedModelsAsClientOverride: e.target.checked })}
+                />
+                {STRINGS.wizard.applyAllowedModelsAsOverride}
+              </label>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-3 sm:grid-cols-3">
+              <div className="block text-xs">
+                <label htmlFor={`${uid}-grant-usd`} className="block">One-time promo credit ($)</label>
+                <UsdInput
+                  id={`${uid}-grant-usd`}
+                  disabled={!effectivePegExists}
+                  className="mt-1"
+                  placeholder="Optional"
+                  value={ca.grantAmountUsd}
+                  onChange={(v) => patchClient({ grantAmountUsd: v })}
+                />
+                {!effectivePegExists && (
+                  <span className="mt-0.5 block text-amber-700">Set a credit value in Step 1 first.</span>
+                )}
+              </div>
+              <label className="block text-xs">
+                Grant reason
+                <input
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                  value={ca.grantReason}
+                  onChange={(e) => patchClient({ grantReason: e.target.value })}
+                />
+              </label>
+              <label className="block text-xs">
+                {STRINGS.credits.actorUserId}
+                <input
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs"
+                  value={actorUserId}
+                  onChange={(e) => onActorUserIdChange?.(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3">
+              <label className="inline-flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={ca.issueApiKey}
+                  onChange={(e) => patchClient({ issueApiKey: e.target.checked })}
+                />
+                Issue client API key
+              </label>
+              {ca.issueApiKey && (
+                <input
+                  aria-label={STRINGS.fields.keyLabel}
+                  className="h-9 rounded-md border border-zinc-300 px-2 text-sm"
+                  value={ca.apiKeyLabel}
+                  onChange={(e) => patchClient({ apiKeyLabel: e.target.value })}
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      {execItems.length > 0 && (
+        <Card>
+          <CardTitle>Execution Progress</CardTitle>
+          <ul className="divide-y divide-zinc-200 text-sm">
+            {execItems.map((item) => (
+              <li key={item.key} className="flex items-center justify-between py-1.5">
+                <span>{item.label}</span>
+                <Badge
+                  label={item.status}
+                  tone={item.status === 'done' ? 'emerald' : item.status === 'failed' ? 'amber' : 'blue'}
+                />
+              </li>
+            ))}
+          </ul>
+          {failedItem && (
+            <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">
+              Failed at <strong>{failedItem.label}</strong>: {failedItem.error}
+            </p>
+          )}
+        </Card>
+      )}
+
+      <div className="flex justify-between">
+        <Button type="button" variant="secondary" disabled={isApplying} onClick={onBack}>
+          {STRINGS.wizard.back}
+        </Button>
+        <Button type="button" disabled={isApplying} onClick={onApply}>
+          {isApplying
+            ? STRINGS.wizard.applying
+            : failedItem
+              ? STRINGS.wizard.retryRemaining
+              : STRINGS.wizard.apply}
+        </Button>
+      </div>
+    </div>
+  );
+}
