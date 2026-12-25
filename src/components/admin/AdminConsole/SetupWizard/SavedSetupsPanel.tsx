@@ -176,6 +176,11 @@ export function SavedSetupsPanel({
                                   </span>
                                 </div>
                               )}
+                              {(m.extraRateCards ?? []).map((extra) => (
+                                <div key={extra.tempId} className="mt-1 text-blue-800">
+                                  Profile <span className="font-mono">{extra.slug}</span>: {formatQuadUsd(extra.rate)}
+                                </div>
+                              ))}
                             </li>
                           ))}
                           {d.newModels.map((m) => (

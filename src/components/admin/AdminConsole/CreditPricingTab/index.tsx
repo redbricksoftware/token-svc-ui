@@ -380,9 +380,11 @@ export function CreditPricingTab() {
           </p>
         )}
 
+        <p className="mb-3 text-xs text-zinc-600">{STRINGS.credits.rateCardSlugHint}</p>
+
         <form className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" onSubmit={(e) => void handleCreateCard(e)}>
           <label className="block text-xs">
-            {STRINGS.fields.slug}
+            {STRINGS.credits.rateCardSlugLabel}
             <input required className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={slug} onChange={(e) => setSlug(e.target.value)} />
           </label>
           <label className="block text-xs">

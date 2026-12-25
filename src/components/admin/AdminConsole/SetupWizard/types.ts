@@ -32,6 +32,15 @@ export interface WizardClientRateDraft {
   floorMarkupPct: string;
   pricingMode?: 'flat_markup' | 'custom';
   flatMarkupPct?: string;
+  rateCardSlug?: string;
+}
+
+export interface WizardProfileRateCardDraft {
+  tempId: string;
+  slug: string;
+  label?: string;
+  existingVersion?: string;
+  rate: WizardClientRateDraft;
 }
 
 export interface WizardModelSelection {
@@ -44,6 +53,7 @@ export interface WizardModelSelection {
   existingRateCardSlug?: string;
   providerCostDraft?: WizardProviderCostDraft;
   clientRateDraft?: WizardClientRateDraft;
+  extraRateCards?: WizardProfileRateCardDraft[];
 }
 
 export interface WizardNewModelDraft {

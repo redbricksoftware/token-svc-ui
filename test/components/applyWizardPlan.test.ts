@@ -760,4 +760,77 @@ describe('applyWizardPlan', () => {
       cacheWriteMicroCentsPerToken: '625',
     });
   });
+
+  it('creates and publishes extra pricing profiles on a reused model and honors custom rateCardSlug on new models', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      newModels: [
+        {
+          tempId: 'nm-chat',
+          llmMode: 'existing',
+          llmSlug: 'openai',
+          llmDisplayName: 'OpenAI',
+          modelSlug: 'gpt-5-mini',
+          modelDisplayName: 'GPT-5 Mini',
+          providerCost: { inUsd: '0.25', outUsd: '1.00', cacheReadUsd: '0.05', cacheWriteUsd: '0.30' },
+          clientRate: {
+            inUsd: '0.50',
+            outUsd: '2.00',
+            cacheReadUsd: '0.10',
+            cacheWriteUsd: '0.60',
+            targetMarkupPct: '50',
+            floorMarkupPct: '20',
+            rateCardSlug: 'chat-gpt5-mini',
+          },
+        },
+      ],
+      selectedModels: [
+        {
+          modelId: 'm-opus',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reuse',
+          extraRateCards: [
+            {
+              tempId: 'prof-doc',
+              slug: 'doc-agent-opus',
+              label: 'Doc Agent',
+              rate: {
+                inUsd: '15.00',
+                outUsd: '30.00',
+                cacheReadUsd: '3.00',
+                cacheWriteUsd: '18.75',
+                targetMarkupPct: '50',
+                floorMarkupPct: '20',
+                rateCardSlug: 'doc-agent-opus',
+              },
+            },
+          ],
+        },
+      ],
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'skip',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem).toBeUndefined();
+    expect(api.createCreditRateCard).toHaveBeenCalledTimes(2);
+    expect(api.createCreditRateCard).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: 'chat-gpt5-mini', version: '1.0', modelSlug: 'gpt-5-mini' }),
+    );
+    expect(api.createCreditRateCard).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: 'doc-agent-opus', version: '1.0', modelSlug: 'claude-opus-5-6' }),
+    );
+    expect(api.publishCreditRateCard).toHaveBeenCalledTimes(2);
+  });
 });

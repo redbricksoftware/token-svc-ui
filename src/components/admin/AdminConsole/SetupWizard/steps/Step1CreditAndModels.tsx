@@ -32,6 +32,7 @@ import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
 import { planToCloneDraft } from '../planHelpers';
+import { PricingProfileEditor } from './PricingProfileEditor';
 import type {
   WizardClientRateDraft,
   WizardDraft,
@@ -39,6 +40,7 @@ import type {
   WizardNewModelDraft,
   WizardNewProviderDraft,
   WizardPlanDraft,
+  WizardProfileRateCardDraft,
   WizardProviderCostDraft,
 } from '../types';
 
@@ -262,6 +264,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
   const [editingCostModelIds, setEditingCostModelIds] = useState<Record<string, boolean>>({});
   const [costEditErrors, setCostEditErrors] = useState<Record<string, string | null>>({});
+  const [addingProfileModelIds, setAddingProfileModelIds] = useState<Record<string, boolean>>({});
   const [showAddProvider, setShowAddProvider] = useState(false);
   const [providerNameInput, setProviderNameInput] = useState('');
   const [providerSlugInput, setProviderSlugInput] = useState('');
@@ -322,27 +325,33 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     return map;
   }, [publicModels.data?.items, adminModels.data?.items]);
 
-  const cardByModelKey = useMemo(() => {
-    const map = new Map<string, CreditRateCardDTO>();
+  const cardsByModelKey = useMemo(() => {
+    const map = new Map<string, CreditRateCardDTO[]>();
+    const bestByModelAndSlug = new Map<string, CreditRateCardDTO>();
     for (const c of cards) {
-      const key = `${c.llmSlug}/${c.modelSlug}`;
-      const existing = map.get(key);
+      const slugKey = `${c.llmSlug}/${c.modelSlug}::${c.slug}`;
+      const existing = bestByModelAndSlug.get(slugKey);
       if (!existing) {
-        map.set(key, c);
+        bestByModelAndSlug.set(slugKey, c);
         continue;
       }
       const nextTs = c.publishedAt ?? c.createdAt;
       const existingTs = existing.publishedAt ?? existing.createdAt;
       if (nextTs >= existingTs) {
-        map.set(key, c);
+        bestByModelAndSlug.set(slugKey, c);
       }
+    }
+    for (const c of bestByModelAndSlug.values()) {
+      const modelKey = `${c.llmSlug}/${c.modelSlug}`;
+      if (!map.has(modelKey)) map.set(modelKey, []);
+      map.get(modelKey)!.push(c);
     }
     return map;
   }, [cards]);
 
   const modelsByProvider = useMemo(() => {
     const llmById = new Map(llmItems.map((l) => [l.id, l]));
-    const groups = new Map<string, { slug: string; name: string; isNew?: boolean; models: Array<{ id: string; slug: string; displayName: string; llmSlug: string; price?: PublicModelPriceDTO; card?: CreditRateCardDTO }> }>();
+    const groups = new Map<string, { slug: string; name: string; isNew?: boolean; models: Array<{ id: string; slug: string; displayName: string; llmSlug: string; price?: PublicModelPriceDTO; card?: CreditRateCardDTO; cards: CreditRateCardDTO[] }> }>();
     for (const np of stagedProviders) {
       if (!groups.has(np.slug)) {
         groups.set(np.slug, { slug: np.slug, name: np.displayName, isNew: true, models: [] });
@@ -357,19 +366,21 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       if (!groups.has(llmSlug)) {
         groups.set(llmSlug, { slug: llmSlug, name: llmName, models: [] });
       }
+      const modelCards = cardsByModelKey.get(`${llmSlug}/${m.slug}`) ?? [];
       groups.get(llmSlug)!.models.push({
         id: m.id,
         slug: m.slug,
         displayName: m.displayName,
         llmSlug,
         price: priceByModelId.get(m.id),
-        card: cardByModelKey.get(`${llmSlug}/${m.slug}`),
+        card: modelCards[0],
+        cards: modelCards,
       });
     }
     const all = Array.from(groups.values());
     if (selectedProviderSlugs.length === 0) return all;
     return all.filter((g) => selectedProviderSlugs.includes(g.slug));
-  }, [adminModels.data?.items, llmItems, stagedProviders, selectedProviderSlugs, priceByModelId, cardByModelKey]);
+  }, [adminModels.data?.items, llmItems, stagedProviders, selectedProviderSlugs, priceByModelId, cardsByModelKey]);
 
   const allProviderOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -405,11 +416,16 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
         const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
         if (costErr) return costErr;
       }
-      if (sel.mode === 'reuse') continue;
       const price = priceByModelId.get(sel.modelId);
       const costDraft = sel.providerCostDraft ?? (price ? priceToCostDraft(price) : undefined);
-      const err = validateRateDraft(costDraft, sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
-      if (err) return err;
+      if (sel.mode !== 'reuse') {
+        const err = validateRateDraft(costDraft, sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
+        if (err) return err;
+      }
+      for (const extra of sel.extraRateCards ?? []) {
+        const err = validateRateDraft(costDraft, extra.rate, effectivePegMicroCents, `${sel.displayName} (${extra.slug})`);
+        if (err) return err;
+      }
     }
     for (const nm of draft.newModels) {
       if (!nm.llmSlug.trim() || !nm.modelSlug.trim()) {
@@ -942,6 +958,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                             {effectivePegMicroCents === activePegMicroCents && m.card.computedBlendedMarginBps !== null
                               ? ` (${formatMarginReadout(m.card.computedBlendedMarginBps)})`
                               : ''}
+                            {m.cards.length > 1 && ` · ${m.cards.length} profiles live`}
                           </span>
                         )}
                       </p>
@@ -1140,50 +1157,134 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                           )}
                         </div>
 
-                        {!sel.clientRateDraft && m.card && (
+                        {m.cards.length > 0 && !sel.clientRateDraft && (
                           <div className="space-y-2 rounded-md border border-blue-200 bg-blue-50/30 p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-semibold text-zinc-800">
-                                  2. Client pricing (what you charge customers — $ / 1M tokens)
-                                </span>
-                                <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 ring-1 ring-zinc-200">
-                                  v{m.card.version}
-                                </span>
-                              </div>
+                              <span className="text-xs font-semibold text-zinc-800">
+                                2. Client pricing (what you charge customers — $ / 1M tokens)
+                              </span>
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="secondary"
                                 onClick={() =>
-                                  updateSelected(m.id, {
-                                    mode: 'reprice',
-                                    clientRateDraft: cardToClientRateDraft(m.card!, effectivePegMicroCents, costForSel),
-                                  })
+                                  setAddingProfileModelIds((prev) => ({
+                                    ...prev,
+                                    [m.id]: !prev[m.id],
+                                  }))
                                 }
                               >
-                                Edit client pricing
+                                {addingProfileModelIds[m.id] ? STRINGS.cta.cancel : STRINGS.wizard.addPricingProfile}
                               </Button>
                             </div>
-                            {effectivePegMicroCents ? (
-                              <p className="text-xs text-zinc-700">
-                                Input <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                Output <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                Cache read <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheReadPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                Cache write <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheWritePerCredit, effectivePegMicroCents))}</strong>{' '}
-                                <span className="text-zinc-500">/ 1M tokens</span>
-                                {effectivePegMicroCents !== activePegMicroCents ? (
-                                  <span className="ml-2 text-amber-700">· markup shifts after ratio update</span>
-                                ) : m.card.computedBlendedMarginBps !== null ? (
-                                  <span className="ml-2 font-medium text-emerald-700">
-                                    · {formatMarginReadout(m.card.computedBlendedMarginBps)}
-                                  </span>
-                                ) : null}
-                              </p>
-                            ) : (
-                              <p className="text-xs text-zinc-500">
-                                Set a credit-to-currency ratio above to preview USD / 1M rates.
-                              </p>
+                            <p className="text-[11px] text-zinc-600">{STRINGS.wizard.pricingProfileHint}</p>
+
+                            <div className="space-y-2">
+                              {m.cards.map((c) => (
+                                <div key={c.id} className="rounded border border-blue-100 bg-white p-2.5">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <code className="text-xs font-semibold text-zinc-900">{c.slug}</code>
+                                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
+                                        v{c.version}
+                                      </span>
+                                    </div>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="secondary"
+                                      onClick={() =>
+                                        updateSelected(m.id, {
+                                          mode: 'reprice',
+                                          existingRateCardSlug: c.slug,
+                                          existingRateCardVersion: c.version,
+                                          clientRateDraft: {
+                                            ...cardToClientRateDraft(c, effectivePegMicroCents, costForSel),
+                                            rateCardSlug: c.slug,
+                                          },
+                                        })
+                                      }
+                                    >
+                                      Edit client pricing
+                                    </Button>
+                                  </div>
+                                  {effectivePegMicroCents ? (
+                                    <p className="mt-1 text-xs text-zinc-700">
+                                      Input <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                      Output <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                      Cache read <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                      Cache write <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents))}</strong>{' '}
+                                      <span className="text-zinc-500">/ 1M tokens</span>
+                                      {effectivePegMicroCents !== activePegMicroCents ? (
+                                        <span className="ml-2 text-amber-700">· markup shifts after ratio update</span>
+                                      ) : c.computedBlendedMarginBps !== null ? (
+                                        <span className="ml-2 font-medium text-emerald-700">
+                                          · {formatMarginReadout(c.computedBlendedMarginBps)}
+                                        </span>
+                                      ) : null}
+                                    </p>
+                                  ) : (
+                                    <p className="mt-1 text-xs text-zinc-500">
+                                      Set a credit-to-currency ratio above to preview USD / 1M rates.
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+
+                            {(sel.extraRateCards ?? []).length > 0 && (
+                              <div className="space-y-1.5 border-t border-blue-200 pt-2">
+                                {(sel.extraRateCards ?? []).map((extra: WizardProfileRateCardDraft) => (
+                                  <div
+                                    key={extra.tempId}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-white px-2.5 py-2 text-xs"
+                                  >
+                                    <div>
+                                      <code className="font-semibold text-zinc-900">{extra.slug}</code>
+                                      {extra.label && <span className="ml-1.5 text-zinc-600">({extra.label})</span>}
+                                      <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800">
+                                        Will publish v1.0
+                                      </span>
+                                      <div className="mt-0.5 text-zinc-600">
+                                        in ${extra.rate.inUsd} · out ${extra.rate.outUsd} · cr ${extra.rate.cacheReadUsd} · cw ${extra.rate.cacheWriteUsd} / 1M
+                                      </div>
+                                    </div>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        updateSelected(m.id, {
+                                          extraRateCards: (sel.extraRateCards ?? []).filter((x) => x.tempId !== extra.tempId),
+                                        })
+                                      }
+                                    >
+                                      {STRINGS.targets.remove}
+                                    </Button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {addingProfileModelIds[m.id] && (
+                              <PricingProfileEditor
+                                modelDisplayName={m.displayName}
+                                cost={costForSel}
+                                pegMicroCents={effectivePegMicroCents}
+                                existingSlugs={[
+                                  ...m.cards.map((c) => c.slug),
+                                  ...(sel.extraRateCards ?? []).map((x) => x.slug),
+                                ]}
+                                onAdd={(profile) => {
+                                  updateSelected(m.id, {
+                                    extraRateCards: [...(sel.extraRateCards ?? []), profile],
+                                  });
+                                  setAddingProfileModelIds((prev) => ({ ...prev, [m.id]: false }));
+                                }}
+                                onCancel={() =>
+                                  setAddingProfileModelIds((prev) => ({ ...prev, [m.id]: false }))
+                                }
+                              />
                             )}
                           </div>
                         )}
@@ -1200,9 +1301,14 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                   <span className="text-xs font-semibold text-zinc-800">
                                     2. Client pricing (what you charge customers)
                                   </span>
-                                  {sel.mode === 'reprice' && m.card && (
+                                  {sel.mode === 'reprice' && sel.existingRateCardSlug && (
+                                    <code className="rounded bg-white px-1.5 py-0.5 text-[10px] text-zinc-700 ring-1 ring-zinc-200">
+                                      {sel.existingRateCardSlug}
+                                    </code>
+                                  )}
+                                  {sel.mode === 'reprice' && sel.existingRateCardVersion && (
                                     <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800">
-                                      Will publish as v{bumpVersionString(m.card.version)}
+                                      Will publish as v{bumpVersionString(sel.existingRateCardVersion)}
                                     </span>
                                   )}
                                 </div>
@@ -1413,6 +1519,84 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                 </div>
                                 <p className="text-[11px] text-zinc-500">{STRINGS.wizard.guardrailsNote}</p>
                               </div>
+
+                              {sel.mode === 'configure' && (
+                                <div className="space-y-2 border-t border-zinc-200 pt-2">
+                                  <div className="flex flex-wrap items-end justify-between gap-2">
+                                    <label className="block max-w-xs flex-1 text-xs">
+                                      {STRINGS.credits.rateCardSlugLabel}
+                                      <input
+                                        placeholder={`${m.llmSlug}-${m.slug}-card`}
+                                        className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs"
+                                        value={rate.rateCardSlug ?? ''}
+                                        onChange={(e) =>
+                                          updateSelected(m.id, {
+                                            clientRateDraft: { ...rate, rateCardSlug: e.target.value },
+                                          })
+                                        }
+                                      />
+                                    </label>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="secondary"
+                                      onClick={() =>
+                                        setAddingProfileModelIds((prev) => ({
+                                          ...prev,
+                                          [m.id]: !prev[m.id],
+                                        }))
+                                      }
+                                    >
+                                      {addingProfileModelIds[m.id] ? STRINGS.cta.cancel : STRINGS.wizard.addPricingProfile}
+                                    </Button>
+                                  </div>
+                                  {(sel.extraRateCards ?? []).map((extra: WizardProfileRateCardDraft) => (
+                                    <div
+                                      key={extra.tempId}
+                                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-white px-2.5 py-2 text-xs"
+                                    >
+                                      <div>
+                                        <code className="font-semibold text-zinc-900">{extra.slug}</code>
+                                        <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800">
+                                          Will publish v1.0
+                                        </span>
+                                      </div>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() =>
+                                          updateSelected(m.id, {
+                                            extraRateCards: (sel.extraRateCards ?? []).filter((x) => x.tempId !== extra.tempId),
+                                          })
+                                        }
+                                      >
+                                        {STRINGS.targets.remove}
+                                      </Button>
+                                    </div>
+                                  ))}
+                                  {addingProfileModelIds[m.id] && (
+                                    <PricingProfileEditor
+                                      modelDisplayName={m.displayName}
+                                      cost={costForSel}
+                                      pegMicroCents={effectivePegMicroCents}
+                                      existingSlugs={[
+                                        rate.rateCardSlug?.trim() || `${m.llmSlug}-${m.slug}-card`,
+                                        ...(sel.extraRateCards ?? []).map((x) => x.slug),
+                                      ]}
+                                      onAdd={(profile) => {
+                                        updateSelected(m.id, {
+                                          extraRateCards: [...(sel.extraRateCards ?? []), profile],
+                                        });
+                                        setAddingProfileModelIds((prev) => ({ ...prev, [m.id]: false }));
+                                      }}
+                                      onCancel={() =>
+                                        setAddingProfileModelIds((prev) => ({ ...prev, [m.id]: false }))
+                                      }
+                                    />
+                                  )}
+                                </div>
+                              )}
                             </div>
                           );
                         })()}
@@ -1723,6 +1907,19 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                       </div>
                     </div>
                   )}
+
+                  <div className="space-y-2 border-t border-zinc-200 pt-2">
+                    <label className="block max-w-xs text-xs">
+                      {STRINGS.credits.rateCardSlugLabel}
+                      <input
+                        placeholder="Optional (defaults to provider-model-card)"
+                        className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs"
+                        value={newRate.rateCardSlug ?? ''}
+                        onChange={(e) => setNewRate((prev) => ({ ...prev, rateCardSlug: e.target.value }))}
+                      />
+                    </label>
+                    <p className="text-[11px] text-zinc-500">{STRINGS.wizard.pricingProfileHint}</p>
+                  </div>
 
                   <div className="space-y-2 border-t border-zinc-200 pt-2">
                     <span className="block text-xs font-medium text-zinc-700">

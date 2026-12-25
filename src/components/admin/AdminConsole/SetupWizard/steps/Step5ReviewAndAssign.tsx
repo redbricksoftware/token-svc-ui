@@ -176,33 +176,45 @@ export function Step5ReviewAndAssign({
           ))}
 
           {draft.selectedModels.map((m) => (
-            <div key={m.modelId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
-              <span>
-                Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})
-                {m.providerCostDraft && (
-                  <span className="ml-1 text-xs text-zinc-500">· updating vendor cost</span>
-                )}
-              </span>
-              <Badge
-                label={
-                  m.mode === 'reuse'
-                    ? m.providerCostDraft
-                      ? 'Will update cost'
-                      : STRINGS.wizard.badgeReusing
-                    : m.mode === 'reprice'
-                      ? STRINGS.wizard.badgeWillReprice
-                      : STRINGS.wizard.badgeWillPublish
-                }
-                tone={
-                  m.mode === 'reuse'
-                    ? m.providerCostDraft
-                      ? 'blue'
-                      : 'gray'
-                    : m.mode === 'reprice'
-                      ? 'amber'
-                      : 'blue'
-                }
-              />
+            <div key={m.modelId} className="space-y-1 border-b border-zinc-100 pb-2">
+              <div className="flex items-center justify-between">
+                <span>
+                  Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})
+                  {m.providerCostDraft && (
+                    <span className="ml-1 text-xs text-zinc-500">· updating vendor cost</span>
+                  )}
+                </span>
+                <Badge
+                  label={
+                    m.mode === 'reuse'
+                      ? m.providerCostDraft
+                        ? 'Will update cost'
+                        : (m.extraRateCards?.length ?? 0) > 0
+                          ? 'Will add profile'
+                          : STRINGS.wizard.badgeReusing
+                      : m.mode === 'reprice'
+                        ? STRINGS.wizard.badgeWillReprice
+                        : STRINGS.wizard.badgeWillPublish
+                  }
+                  tone={
+                    m.mode === 'reuse'
+                      ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0
+                        ? 'blue'
+                        : 'gray'
+                      : m.mode === 'reprice'
+                        ? 'amber'
+                        : 'blue'
+                  }
+                />
+              </div>
+              {(m.extraRateCards ?? []).map((extra) => (
+                <div key={extra.tempId} className="flex items-center justify-between pl-4 text-xs text-zinc-700">
+                  <span>
+                    Pricing profile: <span className="font-mono font-medium">{extra.slug}</span> ({m.llmSlug}/{m.modelSlug})
+                  </span>
+                  <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
+                </div>
+              ))}
             </div>
           ))}
 

@@ -119,7 +119,7 @@ describe('CreditPricingTab', () => {
     renderWithProviders(<CreditPricingTab />);
     expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.slug), 'opus-std');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.rateCardSlugLabel), 'opus-std');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.llmSlug), 'anthropic');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.modelSlug), 'claude-opus-5-6');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.inPerCredit), '10.00');
@@ -225,7 +225,7 @@ describe('CreditPricingTab', () => {
     renderWithProviders(<CreditPricingTab />);
     expect(await screen.findByText(/\$0\.01 \/ credit/)).toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText(STRINGS.fields.slug), 'promo');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.rateCardSlugLabel), 'promo');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.llmSlug), 'anthropic');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.modelSlug), 'claude-opus-5-6');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.inPerCredit), '3.00');

@@ -116,6 +116,8 @@ declare const DEFAULT_STRINGS: {
         readonly groupBy: "Group by";
         readonly llmSlug: "Provider slug";
         readonly modelSlug: "Model slug";
+        readonly rateCardSlugLabel: "Profile / rate card slug (rateCardSlug)";
+        readonly rateCardSlugHint: "Create multiple live pricing profiles per model (e.g. ai-assistant-opus, doc-agent-opus) and pass rateCardSlug from your app.";
         readonly version: "Version";
         readonly source: "Source";
     };
@@ -401,6 +403,8 @@ declare const DEFAULT_STRINGS: {
         readonly pricingModeFlat: "Flat % markup";
         readonly pricingModeCustom: "Custom per-token rates (Advanced)";
         readonly guardrailsNote: "Guardrails check safety before publishing; they do not change the client rates above.";
+        readonly addPricingProfile: "+ Add pricing profile";
+        readonly pricingProfileHint: "Your app passes rateCardSlug on usage requests to bill each feature/agent at its own rate while keeping other profiles live.";
         readonly pegBlastRadiusWarning: "Changing the credit-to-currency ratio shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.";
         readonly saveAllowedModels: "Save selected models to this plan's allowedModels entitlement";
         readonly allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or apply allowedModels as a per-client override in Step 5.";

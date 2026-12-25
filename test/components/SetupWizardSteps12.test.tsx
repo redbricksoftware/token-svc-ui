@@ -343,6 +343,78 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(screen.queryByText('Will update (on Step 5)')).not.toBeInTheDocument();
     expect(screen.getAllByText('$10.00').length).toBeGreaterThanOrEqual(2);
   });
+
+  it('shows multiple published pricing profiles per model and supports adding a new profile inline', async () => {
+    seedCatalogAndCards();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc-assist',
+              slug: 'ai-assistant-opus',
+              version: '1.0',
+              status: 'PUBLISHED',
+              llmSlug: 'anthropic',
+              modelSlug: 'claude-opus-5-6',
+              inPerCredit: 1000,
+              outPerCredit: 500,
+              cacheReadPerCredit: 3333,
+              cacheWritePerCredit: 800,
+              marginTargetBps: 15000,
+              marginFloorBps: 12000,
+              computedBlendedMarginBps: 20000,
+              modelPriceIdAtPublish: 'p1',
+              rateChangeNote: null,
+              publishedAt: '2026-06-01T00:00:00Z',
+              publishedBy: null,
+              createdAt: '2026-06-01T00:00:00Z',
+              revision: 2,
+            },
+            {
+              id: 'rc-doc',
+              slug: 'doc-agent-opus',
+              version: '2.1',
+              status: 'PUBLISHED',
+              llmSlug: 'anthropic',
+              modelSlug: 'claude-opus-5-6',
+              inPerCredit: 500,
+              outPerCredit: 250,
+              cacheReadPerCredit: 2000,
+              cacheWritePerCredit: 500,
+              marginTargetBps: 15000,
+              marginFloorBps: 12000,
+              computedBlendedMarginBps: 30000,
+              modelPriceIdAtPublish: 'p1',
+              rateChangeNote: null,
+              publishedAt: '2026-06-02T00:00:00Z',
+              publishedBy: null,
+              createdAt: '2026-06-02T00:00:00Z',
+              revision: 3,
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<Step1Harness />);
+    expect(await screen.findByText(/2 profiles live/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
+    expect(screen.getByText('ai-assistant-opus')).toBeInTheDocument();
+    expect(screen.getByText('doc-agent-opus')).toBeInTheDocument();
+
+    // Add a third profile inline
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.addPricingProfile }));
+    await userEvent.type(screen.getByLabelText('Profile name'), 'Batch Summarizer');
+    expect(screen.getByLabelText(STRINGS.credits.rateCardSlugLabel)).toHaveValue('batch-summarizer');
+    await userEvent.click(screen.getByRole('button', { name: '+200% (3x)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add profile' }));
+
+    expect(await screen.findByText('batch-summarizer')).toBeInTheDocument();
+    expect(screen.getByText('Will publish v1.0')).toBeInTheDocument();
+  });
 });
 
 describe('SetupWizard Step2Meters', () => {

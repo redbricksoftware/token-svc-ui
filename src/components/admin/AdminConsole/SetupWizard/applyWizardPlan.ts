@@ -357,7 +357,7 @@ export async function applyWizardPlan(args: {
       if (!res.ok) return { execution: exec, failedItem: res.failed };
     }
 
-    const rcSlug = `${llmSlug}-${modelSlug}-card`;
+    const rcSlug = nm.clientRate.rateCardSlug?.trim() || `${llmSlug}-${modelSlug}-card`;
     const rcKey = `crc:${modelKey}`;
     let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
     let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -420,14 +420,12 @@ export async function applyWizardPlan(args: {
       }
     }
 
-    if (sel.mode === 'reuse') continue;
-
-    if (sel.clientRateDraft) {
+    if (sel.mode !== 'reuse' && sel.clientRateDraft) {
+      const rcSlug = sel.clientRateDraft.rateCardSlug?.trim() || sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
       const version =
-        sel.mode === 'reprice' && sel.existingRateCardVersion
+        sel.mode === 'reprice' && sel.existingRateCardVersion && rcSlug === sel.existingRateCardSlug
           ? bumpVersionString(sel.existingRateCardVersion)
           : '1.0';
-      const rcSlug = sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
       const rcKey = `crc:${modelKey}`;
       let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
       let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -437,7 +435,7 @@ export async function applyWizardPlan(args: {
             key: rcKey,
             label: `Create rate card for ${sel.modelSlug}`,
             status: 'failed',
-            error: 'Credit value ($ / credit) is required before creating token rate cards.',
+            error: 'Credit-to-currency ratio ($ / credit) is required before creating token rate cards.',
           };
           const next = cloneExec(exec);
           next.items[rcKey] = failed;
@@ -467,6 +465,57 @@ export async function applyWizardPlan(args: {
         const res = await runItem(
           pubKey,
           `Publish rate card ${rcSlug}@${version}`,
+          () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }),
+          () => {},
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+      }
+    }
+
+    for (const extra of sel.extraRateCards ?? []) {
+      const extraSlug = extra.slug.trim();
+      if (!extraSlug) continue;
+      const extraVersion = extra.existingVersion ? bumpVersionString(extra.existingVersion) : '1.0';
+      const extraKey = `${modelKey}:${extraSlug}`;
+      const rcKey = `crc:${extraKey}`;
+      let rcId = exec.createdIds.rateCardIdsByKey[extraKey];
+      let rcRev = exec.createdIds.rateCardRevisionsByKey[extraKey] ?? 1;
+      if (exec.items[rcKey]?.status !== 'done' || !rcId) {
+        if (!effectivePeg) {
+          const failed: WizardExecItemRecord = {
+            key: rcKey,
+            label: `Create pricing profile ${extraSlug}`,
+            status: 'failed',
+            error: 'Credit-to-currency ratio ($ / credit) is required before creating token rate cards.',
+          };
+          const next = cloneExec(exec);
+          next.items[rcKey] = failed;
+          emit(next);
+          return { execution: exec, failedItem: failed };
+        }
+        const res = await runItem(
+          rcKey,
+          `Create pricing profile ${extraSlug}@${extraVersion}`,
+          () =>
+            api.createCreditRateCard(
+              buildCreditRateCardPayload(extraSlug, extraVersion, sel.llmSlug, sel.modelSlug, extra.rate, effectivePeg!),
+            ),
+          (val, next) => {
+            next.createdIds.rateCardIdsByKey[extraKey] = val.id;
+            next.createdIds.rateCardRevisionsByKey[extraKey] = val.revision;
+            next.items[rcKey]!.createdId = val.id;
+          },
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+        rcId = res.value.id;
+        rcRev = res.value.revision;
+      }
+
+      const pubKey = `crc-pub:${extraKey}`;
+      if (exec.items[pubKey]?.status !== 'done') {
+        const res = await runItem(
+          pubKey,
+          `Publish pricing profile ${extraSlug}@${extraVersion}`,
           () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }),
           () => {},
         );

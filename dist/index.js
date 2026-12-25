@@ -247,6 +247,8 @@ var DEFAULT_STRINGS = {
 		groupBy: "Group by",
 		llmSlug: "Provider slug",
 		modelSlug: "Model slug",
+		rateCardSlugLabel: "Profile / rate card slug (rateCardSlug)",
+		rateCardSlugHint: "Create multiple live pricing profiles per model (e.g. ai-assistant-opus, doc-agent-opus) and pass rateCardSlug from your app.",
 		version: "Version",
 		source: "Source"
 	},
@@ -530,6 +532,8 @@ var DEFAULT_STRINGS = {
 		pricingModeFlat: "Flat % markup",
 		pricingModeCustom: "Custom per-token rates (Advanced)",
 		guardrailsNote: "Guardrails check safety before publishing; they do not change the client rates above.",
+		addPricingProfile: "+ Add pricing profile",
+		pricingProfileHint: "Your app passes rateCardSlug on usage requests to bill each feature/agent at its own rate while keeping other profiles live.",
 		pegBlastRadiusWarning: "Changing the credit-to-currency ratio shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.",
 		saveAllowedModels: "Save selected models to this plan's allowedModels entitlement",
 		allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or apply allowedModels as a per-client override in Step 5.",
@@ -4922,7 +4926,7 @@ async function applyWizardPlan(args) {
 				failedItem: res.failed
 			};
 		}
-		const rcSlug = `${llmSlug}-${modelSlug}-card`;
+		const rcSlug = nm.clientRate.rateCardSlug?.trim() || `${llmSlug}-${modelSlug}-card`;
 		const rcKey = `crc:${modelKey}`;
 		let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
 		let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -4975,10 +4979,9 @@ async function applyWizardPlan(args) {
 				};
 			}
 		}
-		if (sel.mode === "reuse") continue;
-		if (sel.clientRateDraft) {
-			const version = sel.mode === "reprice" && sel.existingRateCardVersion ? bumpVersionString(sel.existingRateCardVersion) : "1.0";
-			const rcSlug = sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
+		if (sel.mode !== "reuse" && sel.clientRateDraft) {
+			const rcSlug = sel.clientRateDraft.rateCardSlug?.trim() || sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
+			const version = sel.mode === "reprice" && sel.existingRateCardVersion && rcSlug === sel.existingRateCardSlug ? bumpVersionString(sel.existingRateCardVersion) : "1.0";
 			const rcKey = `crc:${modelKey}`;
 			let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
 			let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -4988,7 +4991,7 @@ async function applyWizardPlan(args) {
 						key: rcKey,
 						label: `Create rate card for ${sel.modelSlug}`,
 						status: "failed",
-						error: "Credit value ($ / credit) is required before creating token rate cards."
+						error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
 					};
 					const next = cloneExec(exec);
 					next.items[rcKey] = failed;
@@ -5013,6 +5016,51 @@ async function applyWizardPlan(args) {
 			const pubKey = `crc-pub:${modelKey}`;
 			if (exec.items[pubKey]?.status !== "done") {
 				const res = await runItem(pubKey, `Publish rate card ${rcSlug}@${version}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
+				if (!res.ok) return {
+					execution: exec,
+					failedItem: res.failed
+				};
+			}
+		}
+		for (const extra of sel.extraRateCards ?? []) {
+			const extraSlug = extra.slug.trim();
+			if (!extraSlug) continue;
+			const extraVersion = extra.existingVersion ? bumpVersionString(extra.existingVersion) : "1.0";
+			const extraKey = `${modelKey}:${extraSlug}`;
+			const rcKey = `crc:${extraKey}`;
+			let rcId = exec.createdIds.rateCardIdsByKey[extraKey];
+			let rcRev = exec.createdIds.rateCardRevisionsByKey[extraKey] ?? 1;
+			if (exec.items[rcKey]?.status !== "done" || !rcId) {
+				if (!effectivePeg) {
+					const failed = {
+						key: rcKey,
+						label: `Create pricing profile ${extraSlug}`,
+						status: "failed",
+						error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
+					};
+					const next = cloneExec(exec);
+					next.items[rcKey] = failed;
+					emit(next);
+					return {
+						execution: exec,
+						failedItem: failed
+					};
+				}
+				const res = await runItem(rcKey, `Create pricing profile ${extraSlug}@${extraVersion}`, () => api.createCreditRateCard(buildCreditRateCardPayload(extraSlug, extraVersion, sel.llmSlug, sel.modelSlug, extra.rate, effectivePeg)), (val, next) => {
+					next.createdIds.rateCardIdsByKey[extraKey] = val.id;
+					next.createdIds.rateCardRevisionsByKey[extraKey] = val.revision;
+					next.items[rcKey].createdId = val.id;
+				});
+				if (!res.ok) return {
+					execution: exec,
+					failedItem: res.failed
+				};
+				rcId = res.value.id;
+				rcRev = res.value.revision;
+			}
+			const pubKey = `crc-pub:${extraKey}`;
+			if (exec.items[pubKey]?.status !== "done") {
+				const res = await runItem(pubKey, `Publish pricing profile ${extraSlug}@${extraVersion}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
 				if (!res.ok) return {
 					execution: exec,
 					failedItem: res.failed
@@ -5498,7 +5546,19 @@ function SavedSetupsPanel({ setups, onLoad, onDelete, onClose }) {
 												"%)"
 											]
 										})
-									] })
+									] }),
+									(m.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
+										className: "mt-1 text-blue-800",
+										children: [
+											"Profile ",
+											/* @__PURE__ */ jsx("span", {
+												className: "font-mono",
+												children: extra.slug
+											}),
+											": ",
+											formatQuadUsd(extra.rate)
+										]
+									}, extra.tempId))
 								]
 							}, m.modelId)), d.newModels.map((m) => /* @__PURE__ */ jsxs("li", {
 								className: "rounded border border-zinc-200 bg-white p-2",
@@ -5657,6 +5717,320 @@ function planToCloneDraft(plan, activePegMicroCents) {
 		})),
 		entitlements: entitlementsToDrafts(plan.entitlements ?? {})
 	};
+}
+// src/components/admin/AdminConsole/SetupWizard/steps/PricingProfileEditor.tsx
+var MARKUP_PRESETS$1 = [
+	["+50% (1.5x)", "50"],
+	["+100% (2x)", "100"],
+	["+200% (3x)", "200"]
+];
+var TOKEN_FIELDS$1 = [
+	["inUsd", "Input"],
+	["outUsd", "Output"],
+	["cacheReadUsd", "Cache read"],
+	["cacheWriteUsd", "Cache write"]
+];
+function applyMarkup(rawUsd, markupPct) {
+	const parsed = parseUsdToCents(rawUsd);
+	if ("error" in parsed || !Number.isFinite(markupPct) || markupPct < 0) return "";
+	const bps = BigInt(markupPctToBps(markupPct));
+	return centsToUsdInput(roundDivBigInt(parsed.cents * bps, 10000n));
+}
+function computeRates(cost, markupPctStr) {
+	const num = markupPctStr.trim() === "" ? NaN : Number(markupPctStr);
+	if (!cost || !Number.isFinite(num) || num < 0) return {
+		inUsd: "",
+		outUsd: "",
+		cacheReadUsd: "",
+		cacheWriteUsd: ""
+	};
+	return {
+		inUsd: applyMarkup(cost.inUsd, num),
+		outUsd: applyMarkup(cost.outUsd, num),
+		cacheReadUsd: applyMarkup(cost.cacheReadUsd, num),
+		cacheWriteUsd: applyMarkup(cost.cacheWriteUsd, num)
+	};
+}
+function formatMultiplier$1(markupPctStr) {
+	const num = markupPctStr.trim() === "" ? NaN : Number(markupPctStr);
+	if (!Number.isFinite(num) || num < 0) return null;
+	return `${(1 + num / 100).toFixed(2).replace(/\.00$/, ".0").replace(/(\.\d)0$/, "$1")}x vendor cost`;
+}
+function validateProfileRate(cost, rate, pegMicroCents, label) {
+	if (!pegMicroCents) return `${label}: Set a credit-to-currency ratio ($ / credit) first.`;
+	if (rate.pricingMode === "flat_markup") {
+		const flatNum = (rate.flatMarkupPct ?? "").trim() === "" ? NaN : Number(rate.flatMarkupPct);
+		if (!Number.isFinite(flatNum) || flatNum < 0) return `${label}: Enter a valid non-negative flat markup %.`;
+	}
+	const targetNum = rate.targetMarkupPct.trim() === "" ? NaN : Number(rate.targetMarkupPct);
+	const floorNum = rate.floorMarkupPct.trim() === "" ? NaN : Number(rate.floorMarkupPct);
+	if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) return `${label}: Enter valid margin guardrail percentages.`;
+	if (targetNum < floorNum) return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
+	const floorBps = markupPctToBps(floorNum);
+	for (const [k, name] of TOKEN_FIELDS$1) {
+		const clientRaw = rate[k];
+		if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
+		const parsedClient = parseUsdToCents(clientRaw);
+		if ("error" in parsedClient) return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
+		const conv = usdPer1MToTokensPerCredit(clientRaw, pegMicroCents);
+		if ("error" in conv) {
+			if (conv.error === "EXCEEDS_PEG") return `${label} (${name}): ${STRINGS.money.exceedsPeg}`;
+			if (conv.error === "ZERO_RATE") return `${label} (${name}): Rate must be greater than $0.00.`;
+			return `${label} (${name}): ${STRINGS.money.notANumber}`;
+		}
+		const costRaw = cost?.[k];
+		if (costRaw?.trim()) {
+			const parsedCost = parseUsdToCents(costRaw);
+			if (!("error" in parsedCost) && parsedCost.cents > 0n) {
+				if (conv.effectiveCentsPer1M * 10000n < parsedCost.cents * BigInt(floorBps)) return `${label} (${name}): Effective client rate (${centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M) is below the ${floorNum}% minimum margin floor.`;
+			}
+		}
+	}
+	return null;
+}
+function PricingProfileEditor({ modelDisplayName, cost, pegMicroCents, existingSlugs, onAdd, onCancel }) {
+	const uid = useId();
+	const [label, setLabel] = useState("");
+	const [slug, setSlug] = useState("");
+	const [slugEdited, setSlugEdited] = useState(false);
+	const [rate, setRate] = useState(() => ({
+		...computeRates(cost, "100"),
+		targetMarkupPct: "50",
+		floorMarkupPct: "20",
+		pricingMode: "flat_markup",
+		flatMarkupPct: "100"
+	}));
+	const [error, setError] = useState(null);
+	const mode = rate.pricingMode ?? "flat_markup";
+	const flatPct = rate.flatMarkupPct ?? "100";
+	const multText = formatMultiplier$1(flatPct);
+	function handleSubmit() {
+		setError(null);
+		const resolvedSlug = (slug.trim() || slugify(label)).trim();
+		if (!resolvedSlug) {
+			setError("Enter a profile name or slug.");
+			return;
+		}
+		if (existingSlugs.includes(resolvedSlug)) {
+			setError(`Profile slug "${resolvedSlug}" already exists on this model.`);
+			return;
+		}
+		const err = validateProfileRate(cost, rate, pegMicroCents, `${modelDisplayName} (${resolvedSlug})`);
+		if (err) {
+			setError(err);
+			return;
+		}
+		onAdd({
+			tempId: `prof-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+			slug: resolvedSlug,
+			label: label.trim() || void 0,
+			rate: {
+				...rate,
+				rateCardSlug: resolvedSlug
+			}
+		});
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-3 rounded-md border border-blue-300 bg-white p-3",
+		children: [
+			/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("span", {
+				className: "text-xs font-semibold text-zinc-800",
+				children: ["New pricing profile for ", modelDisplayName]
+			}), /* @__PURE__ */ jsx("p", {
+				className: "mt-0.5 text-[11px] text-zinc-600",
+				children: STRINGS.wizard.pricingProfileHint
+			})] }),
+			/* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+				children: [/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: ["Profile name", /* @__PURE__ */ jsx("input", {
+						placeholder: "e.g. Document Processing Agent",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						value: label,
+						onChange: (e) => {
+							const next = e.target.value;
+							setLabel(next);
+							if (!slugEdited) setSlug(slugify(next));
+						}
+					})]
+				}), /* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
+						placeholder: "e.g. doc-agent-opus",
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs",
+						value: slug,
+						onChange: (e) => {
+							setSlugEdited(true);
+							setSlug(e.target.value);
+						}
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap gap-3 text-xs",
+				children: [/* @__PURE__ */ jsxs("label", {
+					className: "inline-flex items-center gap-1.5",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "radio",
+						name: `${uid}-mode`,
+						checked: mode === "flat_markup",
+						onChange: () => setRate((prev) => ({
+							...prev,
+							pricingMode: "flat_markup",
+							flatMarkupPct: flatPct,
+							...computeRates(cost, flatPct)
+						}))
+					}), STRINGS.wizard.pricingModeFlat]
+				}), /* @__PURE__ */ jsxs("label", {
+					className: "inline-flex items-center gap-1.5",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "radio",
+						name: `${uid}-mode`,
+						checked: mode === "custom",
+						onChange: () => setRate((prev) => ({
+							...prev,
+							pricingMode: "custom"
+						}))
+					}), STRINGS.wizard.pricingModeCustom]
+				})]
+			}),
+			mode === "flat_markup" ? /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-end gap-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Profile markup over vendor cost (%)", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm",
+								value: flatPct,
+								onChange: (e) => {
+									const nextPct = e.target.value;
+									setRate((prev) => ({
+										...prev,
+										pricingMode: "flat_markup",
+										flatMarkupPct: nextPct,
+										...computeRates(cost, nextPct)
+									}));
+								}
+							})]
+						}),
+						multText && /* @__PURE__ */ jsxs("span", {
+							className: "pb-2 text-xs font-medium text-blue-700",
+							children: ["= ", multText]
+						}),
+						/* @__PURE__ */ jsx("div", {
+							className: "flex flex-wrap gap-1 pb-1",
+							children: MARKUP_PRESETS$1.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: flatPct === pct ? "primary" : "secondary",
+								onClick: () => setRate((prev) => ({
+									...prev,
+									pricingMode: "flat_markup",
+									flatMarkupPct: pct,
+									...computeRates(cost, pct)
+								})),
+								children: lbl
+							}, lbl))
+						})
+					]
+				}), /* @__PURE__ */ jsx("div", {
+					className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+					children: TOKEN_FIELDS$1.map(([k, lbl]) => {
+						const parsedCost = cost?.[k] ? parseUsdToCents(cost[k]) : null;
+						const parsedClient = rate[k] ? parseUsdToCents(rate[k]) : null;
+						return /* @__PURE__ */ jsxs("div", {
+							className: "rounded border border-zinc-200 bg-zinc-50 p-2 text-xs",
+							children: [/* @__PURE__ */ jsx("div", {
+								className: "font-medium text-zinc-700",
+								children: lbl
+							}), /* @__PURE__ */ jsxs("div", {
+								className: "mt-0.5",
+								children: [
+									parsedCost && !("error" in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : "—",
+									" → ",
+									/* @__PURE__ */ jsx("strong", { children: parsedClient && !("error" in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : "—" }),
+									/* @__PURE__ */ jsx("span", {
+										className: "text-zinc-500",
+										children: " / 1M"
+									})
+								]
+							})]
+						}, k);
+					})
+				})]
+			}) : /* @__PURE__ */ jsx("div", {
+				className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+				children: TOKEN_FIELDS$1.map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
+					className: "text-xs",
+					children: [/* @__PURE__ */ jsxs("label", {
+						htmlFor: `${uid}-${k}`,
+						className: "block",
+						children: [
+							"Profile ",
+							lbl,
+							" ($ / 1M)"
+						]
+					}), /* @__PURE__ */ jsx(UsdInput, {
+						id: `${uid}-${k}`,
+						className: "mt-1",
+						value: rate[k],
+						onChange: (v) => setRate((prev) => ({
+							...prev,
+							pricingMode: "custom",
+							[k]: v
+						}))
+					})]
+				}, k))
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-2 gap-2 sm:w-96",
+				children: [/* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+						value: rate.targetMarkupPct,
+						onChange: (e) => setRate((prev) => ({
+							...prev,
+							targetMarkupPct: e.target.value
+						}))
+					})]
+				}), /* @__PURE__ */ jsxs("label", {
+					className: "block text-xs",
+					children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+						value: rate.floorMarkupPct,
+						onChange: (e) => setRate((prev) => ({
+							...prev,
+							floorMarkupPct: e.target.value
+						}))
+					})]
+				})]
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "text-xs text-red-700",
+				children: error
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex gap-2",
+				children: [/* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					onClick: handleSubmit,
+					children: "Add profile"
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "ghost",
+					onClick: onCancel,
+					children: STRINGS.cta.cancel
+				})]
+			})
+		]
+	});
 }
 // src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels.tsx
 var MARKUP_PRESETS = [
@@ -5848,6 +6222,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
 	const [editingCostModelIds, setEditingCostModelIds] = useState({});
 	const [costEditErrors, setCostEditErrors] = useState({});
+	const [addingProfileModelIds, setAddingProfileModelIds] = useState({});
 	const [showAddProvider, setShowAddProvider] = useState(false);
 	const [providerNameInput, setProviderNameInput] = useState("");
 	const [providerSlugInput, setProviderSlugInput] = useState("");
@@ -5899,16 +6274,22 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		for (const m of adminModels.data?.items ?? []) if (m.currentPrice && !map.has(m.id)) map.set(m.id, m.currentPrice);
 		return map;
 	}, [publicModels.data?.items, adminModels.data?.items]);
-	const cardByModelKey = useMemo(() => {
+	const cardsByModelKey = useMemo(() => {
 		const map = /* @__PURE__ */ new Map();
+		const bestByModelAndSlug = /* @__PURE__ */ new Map();
 		for (const c of cards) {
-			const key = `${c.llmSlug}/${c.modelSlug}`;
-			const existing = map.get(key);
+			const slugKey = `${c.llmSlug}/${c.modelSlug}::${c.slug}`;
+			const existing = bestByModelAndSlug.get(slugKey);
 			if (!existing) {
-				map.set(key, c);
+				bestByModelAndSlug.set(slugKey, c);
 				continue;
 			}
-			if ((c.publishedAt ?? c.createdAt) >= (existing.publishedAt ?? existing.createdAt)) map.set(key, c);
+			if ((c.publishedAt ?? c.createdAt) >= (existing.publishedAt ?? existing.createdAt)) bestByModelAndSlug.set(slugKey, c);
+		}
+		for (const c of bestByModelAndSlug.values()) {
+			const modelKey = `${c.llmSlug}/${c.modelSlug}`;
+			if (!map.has(modelKey)) map.set(modelKey, []);
+			map.get(modelKey).push(c);
 		}
 		return map;
 	}, [cards]);
@@ -5932,13 +6313,15 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 				name: llmName,
 				models: []
 			});
+			const modelCards = cardsByModelKey.get(`${llmSlug}/${m.slug}`) ?? [];
 			groups.get(llmSlug).models.push({
 				id: m.id,
 				slug: m.slug,
 				displayName: m.displayName,
 				llmSlug,
 				price: priceByModelId.get(m.id),
-				card: cardByModelKey.get(`${llmSlug}/${m.slug}`)
+				card: modelCards[0],
+				cards: modelCards
 			});
 		}
 		const all = Array.from(groups.values());
@@ -5950,7 +6333,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		stagedProviders,
 		selectedProviderSlugs,
 		priceByModelId,
-		cardByModelKey
+		cardsByModelKey
 	]);
 	const allProviderOptions = useMemo(() => {
 		const seen = /* @__PURE__ */ new Set();
@@ -5987,10 +6370,16 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 				const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
 				if (costErr) return costErr;
 			}
-			if (sel.mode === "reuse") continue;
 			const price = priceByModelId.get(sel.modelId);
-			const err = validateRateDraft(sel.providerCostDraft ?? (price ? priceToCostDraft(price) : void 0), sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
-			if (err) return err;
+			const costDraft = sel.providerCostDraft ?? (price ? priceToCostDraft(price) : void 0);
+			if (sel.mode !== "reuse") {
+				const err = validateRateDraft(costDraft, sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
+				if (err) return err;
+			}
+			for (const extra of sel.extraRateCards ?? []) {
+				const err = validateRateDraft(costDraft, extra.rate, effectivePegMicroCents, `${sel.displayName} (${extra.slug})`);
+				if (err) return err;
+			}
 		}
 		for (const nm of draft.newModels) {
 			if (!nm.llmSlug.trim() || !nm.modelSlug.trim()) return "New model requires a provider and model slug.";
@@ -6546,7 +6935,8 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 													" · out ",
 													centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents)),
 													" / 1M",
-													effectivePegMicroCents === activePegMicroCents && m.card.computedBlendedMarginBps !== null ? ` (${formatMarginReadout(m.card.computedBlendedMarginBps)})` : ""
+													effectivePegMicroCents === activePegMicroCents && m.card.computedBlendedMarginBps !== null ? ` (${formatMarginReadout(m.card.computedBlendedMarginBps)})` : "",
+													m.cards.length > 1 && ` · ${m.cards.length} profiles live`
 												] })
 											]
 										}),
@@ -6766,63 +7156,157 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 															children: "No vendor cost recorded yet."
 														})]
 													}),
-													!sel.clientRateDraft && m.card && /* @__PURE__ */ jsxs("div", {
+													m.cards.length > 0 && !sel.clientRateDraft && /* @__PURE__ */ jsxs("div", {
 														className: "space-y-2 rounded-md border border-blue-200 bg-blue-50/30 p-3",
-														children: [/* @__PURE__ */ jsxs("div", {
-															className: "flex flex-wrap items-center justify-between gap-2",
-															children: [/* @__PURE__ */ jsxs("div", {
-																className: "flex flex-wrap items-center gap-2",
+														children: [
+															/* @__PURE__ */ jsxs("div", {
+																className: "flex flex-wrap items-center justify-between gap-2",
 																children: [/* @__PURE__ */ jsx("span", {
 																	className: "text-xs font-semibold text-zinc-800",
 																	children: "2. Client pricing (what you charge customers — $ / 1M tokens)"
-																}), /* @__PURE__ */ jsxs("span", {
-																	className: "rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 ring-1 ring-zinc-200",
-																	children: ["v", m.card.version]
+																}), /* @__PURE__ */ jsx(Button, {
+																	type: "button",
+																	size: "sm",
+																	variant: "secondary",
+																	onClick: () => setAddingProfileModelIds((prev) => ({
+																		...prev,
+																		[m.id]: !prev[m.id]
+																	})),
+																	children: addingProfileModelIds[m.id] ? STRINGS.cta.cancel : STRINGS.wizard.addPricingProfile
 																})]
-															}), /* @__PURE__ */ jsx(Button, {
-																type: "button",
-																size: "sm",
-																variant: "secondary",
-																onClick: () => updateSelected(m.id, {
-																	mode: "reprice",
-																	clientRateDraft: cardToClientRateDraft(m.card, effectivePegMicroCents, costForSel)
-																}),
-																children: "Edit client pricing"
-															})]
-														}), effectivePegMicroCents ? /* @__PURE__ */ jsxs("p", {
-															className: "text-xs text-zinc-700",
-															children: [
-																"Input ",
-																/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents)) }),
-																" ·",
-																" ",
-																"Output ",
-																/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents)) }),
-																" ·",
-																" ",
-																"Cache read ",
-																/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheReadPerCredit, effectivePegMicroCents)) }),
-																" ·",
-																" ",
-																"Cache write ",
-																/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheWritePerCredit, effectivePegMicroCents)) }),
-																" ",
-																/* @__PURE__ */ jsx("span", {
-																	className: "text-zinc-500",
-																	children: "/ 1M tokens"
-																}),
-																effectivePegMicroCents !== activePegMicroCents ? /* @__PURE__ */ jsx("span", {
-																	className: "ml-2 text-amber-700",
-																	children: "· markup shifts after ratio update"
-																}) : m.card.computedBlendedMarginBps !== null ? /* @__PURE__ */ jsxs("span", {
-																	className: "ml-2 font-medium text-emerald-700",
-																	children: ["· ", formatMarginReadout(m.card.computedBlendedMarginBps)]
-																}) : null
-															]
-														}) : /* @__PURE__ */ jsx("p", {
-															className: "text-xs text-zinc-500",
-															children: "Set a credit-to-currency ratio above to preview USD / 1M rates."
-														})]
+															}),
+															/* @__PURE__ */ jsx("p", {
+																className: "text-[11px] text-zinc-600",
+																children: STRINGS.wizard.pricingProfileHint
+															}),
+															/* @__PURE__ */ jsx("div", {
+																className: "space-y-2",
+																children: m.cards.map((c) => /* @__PURE__ */ jsxs("div", {
+																	className: "rounded border border-blue-100 bg-white p-2.5",
+																	children: [/* @__PURE__ */ jsxs("div", {
+																		className: "flex flex-wrap items-center justify-between gap-2",
+																		children: [/* @__PURE__ */ jsxs("div", {
+																			className: "flex flex-wrap items-center gap-2",
+																			children: [/* @__PURE__ */ jsx("code", {
+																				className: "text-xs font-semibold text-zinc-900",
+																				children: c.slug
+																			}), /* @__PURE__ */ jsxs("span", {
+																				className: "rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600",
+																				children: ["v", c.version]
+																			})]
+																		}), /* @__PURE__ */ jsx(Button, {
+																			type: "button",
+																			size: "sm",
+																			variant: "secondary",
+																			onClick: () => updateSelected(m.id, {
+																				mode: "reprice",
+																				existingRateCardSlug: c.slug,
+																				existingRateCardVersion: c.version,
+																				clientRateDraft: {
+																					...cardToClientRateDraft(c, effectivePegMicroCents, costForSel),
+																					rateCardSlug: c.slug
+																				}
+																			}),
+																			children: "Edit client pricing"
+																		})]
+																	}), effectivePegMicroCents ? /* @__PURE__ */ jsxs("p", {
+																		className: "mt-1 text-xs text-zinc-700",
+																		children: [
+																			"Input ",
+																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents)) }),
+																			" ·",
+																			" ",
+																			"Output ",
+																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents)) }),
+																			" ·",
+																			" ",
+																			"Cache read ",
+																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents)) }),
+																			" ·",
+																			" ",
+																			"Cache write ",
+																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents)) }),
+																			" ",
+																			/* @__PURE__ */ jsx("span", {
+																				className: "text-zinc-500",
+																				children: "/ 1M tokens"
+																			}),
+																			effectivePegMicroCents !== activePegMicroCents ? /* @__PURE__ */ jsx("span", {
+																				className: "ml-2 text-amber-700",
+																				children: "· markup shifts after ratio update"
+																			}) : c.computedBlendedMarginBps !== null ? /* @__PURE__ */ jsxs("span", {
+																				className: "ml-2 font-medium text-emerald-700",
+																				children: ["· ", formatMarginReadout(c.computedBlendedMarginBps)]
+																			}) : null
+																		]
+																	}) : /* @__PURE__ */ jsx("p", {
+																		className: "mt-1 text-xs text-zinc-500",
+																		children: "Set a credit-to-currency ratio above to preview USD / 1M rates."
+																	})]
+																}, c.id))
+															}),
+															(sel.extraRateCards ?? []).length > 0 && /* @__PURE__ */ jsx("div", {
+																className: "space-y-1.5 border-t border-blue-200 pt-2",
+																children: (sel.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
+																	className: "flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-white px-2.5 py-2 text-xs",
+																	children: [/* @__PURE__ */ jsxs("div", { children: [
+																		/* @__PURE__ */ jsx("code", {
+																			className: "font-semibold text-zinc-900",
+																			children: extra.slug
+																		}),
+																		extra.label && /* @__PURE__ */ jsxs("span", {
+																			className: "ml-1.5 text-zinc-600",
+																			children: [
+																				"(",
+																				extra.label,
+																				")"
+																			]
+																		}),
+																		/* @__PURE__ */ jsx("span", {
+																			className: "ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
+																			children: "Will publish v1.0"
+																		}),
+																		/* @__PURE__ */ jsxs("div", {
+																			className: "mt-0.5 text-zinc-600",
+																			children: [
+																				"in $",
+																				extra.rate.inUsd,
+																				" · out $",
+																				extra.rate.outUsd,
+																				" · cr $",
+																				extra.rate.cacheReadUsd,
+																				" · cw $",
+																				extra.rate.cacheWriteUsd,
+																				" / 1M"
+																			]
+																		})
+																	] }), /* @__PURE__ */ jsx(Button, {
+																		type: "button",
+																		size: "sm",
+																		variant: "ghost",
+																		onClick: () => updateSelected(m.id, { extraRateCards: (sel.extraRateCards ?? []).filter((x) => x.tempId !== extra.tempId) }),
+																		children: STRINGS.targets.remove
+																	})]
+																}, extra.tempId))
+															}),
+															addingProfileModelIds[m.id] && /* @__PURE__ */ jsx(PricingProfileEditor, {
+																modelDisplayName: m.displayName,
+																cost: costForSel,
+																pegMicroCents: effectivePegMicroCents,
+																existingSlugs: [...m.cards.map((c) => c.slug), ...(sel.extraRateCards ?? []).map((x) => x.slug)],
+																onAdd: (profile) => {
+																	updateSelected(m.id, { extraRateCards: [...sel.extraRateCards ?? [], profile] });
+																	setAddingProfileModelIds((prev) => ({
+																		...prev,
+																		[m.id]: false
+																	}));
+																},
+																onCancel: () => setAddingProfileModelIds((prev) => ({
+																	...prev,
+																	[m.id]: false
+																}))
+															})
+														]
 													}),
 													sel.clientRateDraft && (() => {
 														const rate = sel.clientRateDraft;
@@ -6836,13 +7320,20 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																	className: "flex flex-wrap items-center justify-between gap-2",
 																	children: [/* @__PURE__ */ jsxs("div", {
 																		className: "flex flex-wrap items-center gap-2",
-																		children: [/* @__PURE__ */ jsx("span", {
-																			className: "text-xs font-semibold text-zinc-800",
-																			children: "2. Client pricing (what you charge customers)"
-																		}), sel.mode === "reprice" && m.card && /* @__PURE__ */ jsxs("span", {
-																			className: "rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
-																			children: ["Will publish as v", bumpVersionString(m.card.version)]
-																		})]
+																		children: [
+																			/* @__PURE__ */ jsx("span", {
+																				className: "text-xs font-semibold text-zinc-800",
+																				children: "2. Client pricing (what you charge customers)"
+																			}),
+																			sel.mode === "reprice" && sel.existingRateCardSlug && /* @__PURE__ */ jsx("code", {
+																				className: "rounded bg-white px-1.5 py-0.5 text-[10px] text-zinc-700 ring-1 ring-zinc-200",
+																				children: sel.existingRateCardSlug
+																			}),
+																			sel.mode === "reprice" && sel.existingRateCardVersion && /* @__PURE__ */ jsxs("span", {
+																				className: "rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
+																				children: ["Will publish as v", bumpVersionString(sel.existingRateCardVersion)]
+																			})
+																		]
 																	}), /* @__PURE__ */ jsxs("div", {
 																		className: "flex flex-wrap items-center gap-3 text-xs",
 																		children: [
@@ -7051,6 +7542,68 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																		/* @__PURE__ */ jsx("p", {
 																			className: "text-[11px] text-zinc-500",
 																			children: STRINGS.wizard.guardrailsNote
+																		})
+																	]
+																}),
+																sel.mode === "configure" && /* @__PURE__ */ jsxs("div", {
+																	className: "space-y-2 border-t border-zinc-200 pt-2",
+																	children: [
+																		/* @__PURE__ */ jsxs("div", {
+																			className: "flex flex-wrap items-end justify-between gap-2",
+																			children: [/* @__PURE__ */ jsxs("label", {
+																				className: "block max-w-xs flex-1 text-xs",
+																				children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
+																					placeholder: `${m.llmSlug}-${m.slug}-card`,
+																					className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs",
+																					value: rate.rateCardSlug ?? "",
+																					onChange: (e) => updateSelected(m.id, { clientRateDraft: {
+																						...rate,
+																						rateCardSlug: e.target.value
+																					} })
+																				})]
+																			}), /* @__PURE__ */ jsx(Button, {
+																				type: "button",
+																				size: "sm",
+																				variant: "secondary",
+																				onClick: () => setAddingProfileModelIds((prev) => ({
+																					...prev,
+																					[m.id]: !prev[m.id]
+																				})),
+																				children: addingProfileModelIds[m.id] ? STRINGS.cta.cancel : STRINGS.wizard.addPricingProfile
+																			})]
+																		}),
+																		(sel.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
+																			className: "flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-white px-2.5 py-2 text-xs",
+																			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("code", {
+																				className: "font-semibold text-zinc-900",
+																				children: extra.slug
+																			}), /* @__PURE__ */ jsx("span", {
+																				className: "ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
+																				children: "Will publish v1.0"
+																			})] }), /* @__PURE__ */ jsx(Button, {
+																				type: "button",
+																				size: "sm",
+																				variant: "ghost",
+																				onClick: () => updateSelected(m.id, { extraRateCards: (sel.extraRateCards ?? []).filter((x) => x.tempId !== extra.tempId) }),
+																				children: STRINGS.targets.remove
+																			})]
+																		}, extra.tempId)),
+																		addingProfileModelIds[m.id] && /* @__PURE__ */ jsx(PricingProfileEditor, {
+																			modelDisplayName: m.displayName,
+																			cost: costForSel,
+																			pegMicroCents: effectivePegMicroCents,
+																			existingSlugs: [rate.rateCardSlug?.trim() || `${m.llmSlug}-${m.slug}-card`, ...(sel.extraRateCards ?? []).map((x) => x.slug)],
+																			onAdd: (profile) => {
+																				updateSelected(m.id, { extraRateCards: [...sel.extraRateCards ?? [], profile] });
+																				setAddingProfileModelIds((prev) => ({
+																					...prev,
+																					[m.id]: false
+																				}));
+																			},
+																			onCancel: () => setAddingProfileModelIds((prev) => ({
+																				...prev,
+																				[m.id]: false
+																			}))
 																		})
 																	]
 																})
@@ -7384,6 +7937,24 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 													]
 												}, k);
 											})
+										})]
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "space-y-2 border-t border-zinc-200 pt-2",
+										children: [/* @__PURE__ */ jsxs("label", {
+											className: "block max-w-xs text-xs",
+											children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
+												placeholder: "Optional (defaults to provider-model-card)",
+												className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs",
+												value: newRate.rateCardSlug ?? "",
+												onChange: (e) => setNewRate((prev) => ({
+													...prev,
+													rateCardSlug: e.target.value
+												}))
+											})]
+										}), /* @__PURE__ */ jsx("p", {
+											className: "text-[11px] text-zinc-500",
+											children: STRINGS.wizard.pricingProfileHint
 										})]
 									}),
 									/* @__PURE__ */ jsxs("div", {
@@ -8958,23 +9529,43 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 						})]
 					}, np.slug)),
 					draft.selectedModels.map((m) => /* @__PURE__ */ jsxs("div", {
-						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							"Model: ",
-							/* @__PURE__ */ jsx("strong", { children: m.displayName }),
-							" (",
-							m.llmSlug,
-							"/",
-							m.modelSlug,
-							")",
-							m.providerCostDraft && /* @__PURE__ */ jsx("span", {
-								className: "ml-1 text-xs text-zinc-500",
-								children: "· updating vendor cost"
-							})
-						] }), /* @__PURE__ */ jsx(Badge, {
-							label: m.mode === "reuse" ? m.providerCostDraft ? "Will update cost" : STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
-							tone: m.mode === "reuse" ? m.providerCostDraft ? "blue" : "gray" : m.mode === "reprice" ? "amber" : "blue"
-						})]
+						className: "space-y-1 border-b border-zinc-100 pb-2",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ jsxs("span", { children: [
+								"Model: ",
+								/* @__PURE__ */ jsx("strong", { children: m.displayName }),
+								" (",
+								m.llmSlug,
+								"/",
+								m.modelSlug,
+								")",
+								m.providerCostDraft && /* @__PURE__ */ jsx("span", {
+									className: "ml-1 text-xs text-zinc-500",
+									children: "· updating vendor cost"
+								})
+							] }), /* @__PURE__ */ jsx(Badge, {
+								label: m.mode === "reuse" ? m.providerCostDraft ? "Will update cost" : (m.extraRateCards?.length ?? 0) > 0 ? "Will add profile" : STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
+								tone: m.mode === "reuse" ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0 ? "blue" : "gray" : m.mode === "reprice" ? "amber" : "blue"
+							})]
+						}), (m.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between pl-4 text-xs text-zinc-700",
+							children: [/* @__PURE__ */ jsxs("span", { children: [
+								"Pricing profile: ",
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono font-medium",
+									children: extra.slug
+								}),
+								" (",
+								m.llmSlug,
+								"/",
+								m.modelSlug,
+								")"
+							] }), /* @__PURE__ */ jsx(Badge, {
+								label: STRINGS.wizard.badgeWillPublish,
+								tone: "blue"
+							})]
+						}, extra.tempId))]
 					}, m.modelId)),
 					draft.newModels.map((m) => /* @__PURE__ */ jsxs("div", {
 						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
@@ -12161,13 +12752,17 @@ function CreditPricingTab() {
 					role: "status",
 					children: STRINGS.credits.setPegFirst
 				}),
+				/* @__PURE__ */ jsx("p", {
+					className: "mb-3 text-xs text-zinc-600",
+					children: STRINGS.credits.rateCardSlugHint
+				}),
 				/* @__PURE__ */ jsxs("form", {
 					className: "mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4",
 					onSubmit: (e) => void handleCreateCard(e),
 					children: [
 						/* @__PURE__ */ jsxs("label", {
 							className: "block text-xs",
-							children: [STRINGS.fields.slug, /* @__PURE__ */ jsx("input", {
+							children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
 								required: true,
 								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: slug,
