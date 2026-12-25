@@ -171,17 +171,19 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(await screen.findByText(STRINGS.wizard.pegBlastRadiusWarning)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
 
-    // Select Ready model and toggle Reprice
+    // Select Ready model and verify vendor cost is visible, then toggle Reprice
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
+    expect(screen.getByText(/1\. Vendor cost/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit vendor cost/i })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Reprice/i }));
     expect(await screen.findByText(/Will reprice as v1\.1/i)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: '2x' }));
+    await userEvent.click(screen.getByRole('button', { name: '+100% (2x)' }));
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('hard-blocks Next when client pricing is below the minimum markup floor', async () => {
+  it('hard-blocks Next when client pricing is below the minimum margin floor', async () => {
     seedCatalogAndCards();
     const onNext = vi.fn();
     renderWithProviders(<Step1Harness onNext={onNext} />);
@@ -189,12 +191,20 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await screen.findByText('Claude Sonnet');
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Sonnet/i }));
 
-    // Provider cost for Claude Sonnet input is $3.00 / 1M; set client rate to $2.00 / 1M (below 20% floor)
-    const inInput = await screen.findByLabelText(/Claude Sonnet.*Input/i);
+    // Flat % markup mode: enter 10% (below 20% minimum margin floor)
+    const flatInput = await screen.findByLabelText(/Claude Sonnet flat markup %/i);
+    await userEvent.clear(flatInput);
+    await userEvent.type(flatInput, '10');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/minimum margin floor/i);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+
+    // Switch to Custom per-token rates (Advanced) and set client input below floor
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.pricingModeCustom }));
+    const inInput = await screen.findByLabelText(/Claude Sonnet Input/i);
     await userEvent.clear(inInput);
     await userEvent.type(inInput, '2.00');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/minimum markup/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/minimum margin floor/i);
     expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
     expect(onNext).not.toHaveBeenCalled();
   });
@@ -213,10 +223,35 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await userEvent.type(screen.getByLabelText(/New model cost output/i), '5.00');
     await userEvent.type(screen.getByLabelText(/New model cost cache read/i), '0.30');
     await userEvent.type(screen.getByLabelText(/New model cost cache write/i), '1.50');
-    await userEvent.click(screen.getByRole('button', { name: /Apply 2x/i }));
+    await userEvent.click(screen.getByRole('button', { name: '+100% (2x)' }));
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports adding a provider in AI Providers card, filtering, and staging a model under it', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    expect(await screen.findByText(STRINGS.wizard.providersTitle)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add provider/i }));
+    await userEvent.type(screen.getByLabelText(/New provider name/i), 'AWS Bedrock');
+    expect(screen.getByLabelText(/New provider slug/i)).toHaveValue('aws-bedrock');
+    await userEvent.click(screen.getByRole('button', { name: 'Add provider' }));
+
+    expect(await screen.findByText('No catalog models under AWS Bedrock yet.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /AWS Bedrock/i }));
+    expect(screen.queryByText('Claude Opus 5.6')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add model for AWS Bedrock/i }));
+    await userEvent.type(screen.getByLabelText(/Model name/i), 'Claude Opus 5.6');
+    await userEvent.type(screen.getByLabelText(/New model cost input/i), '6.00');
+    await userEvent.type(screen.getByLabelText(/New model cost output/i), '12.00');
+    await userEvent.type(screen.getByLabelText(/New model cost cache read/i), '1.00');
+    await userEvent.type(screen.getByLabelText(/New model cost cache write/i), '7.00');
+    await userEvent.click(screen.getByRole('button', { name: /Add model to setup/i }));
+
+    expect(await screen.findByText(/aws-bedrock\/claude-opus-5-6/)).toBeInTheDocument();
   });
 
   it('rejects blank provider cost when adding a new model', async () => {
@@ -228,13 +263,14 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await userEvent.click(screen.getByRole('radio', { name: /New provider/i }));
     await userEvent.type(screen.getByLabelText(/Provider name/i), 'Google');
     await userEvent.type(screen.getByLabelText(/Model name/i), 'Gemini');
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.pricingModeCustom }));
     await userEvent.type(screen.getByLabelText(/New model client input/i), '1.00');
     await userEvent.type(screen.getByLabelText(/New model client output/i), '2.00');
     await userEvent.type(screen.getByLabelText(/New model client cache read/i), '0.50');
     await userEvent.type(screen.getByLabelText(/New model client cache write/i), '1.00');
     await userEvent.click(screen.getByRole('button', { name: /Add model to setup/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/provider cost/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/vendor cost/i);
   });
 
   it('hides stale backend markup when credit peg is changed on a Ready model', async () => {

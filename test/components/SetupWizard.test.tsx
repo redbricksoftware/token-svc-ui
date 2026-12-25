@@ -93,7 +93,7 @@ describe('SetupWizard integration', () => {
     await userEvent.type(screen.getByLabelText(/New model cost output/i), '10.00');
     await userEvent.type(screen.getByLabelText(/New model cost cache read/i), '1.00');
     await userEvent.type(screen.getByLabelText(/New model cost cache write/i), '6.25');
-    await userEvent.click(screen.getByRole('button', { name: /Apply 2x/i }));
+    await userEvent.click(screen.getByRole('button', { name: '+100% (2x)' }));
     await userEvent.click(screen.getByRole('button', { name: /Add model to setup/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 

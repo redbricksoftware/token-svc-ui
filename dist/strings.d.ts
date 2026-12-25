@@ -97,8 +97,8 @@ declare const DEFAULT_STRINGS: {
         readonly outPerCredit: "Output ($ / 1M tokens)";
         readonly cacheReadPerCredit: "Cache read ($ / 1M tokens)";
         readonly cacheWritePerCredit: "Cache write ($ / 1M tokens)";
-        readonly marginTargetBps: "Target markup (%)";
-        readonly marginFloorBps: "Minimum markup (%)";
+        readonly marginTargetBps: "Target margin alert (%)";
+        readonly marginFloorBps: "Minimum margin floor (%)";
         readonly setPegFirst: "Set a credit-to-currency ratio ($ / credit) above before creating token rate cards.";
         readonly belowFloorWarning: "Warning: one or more token rates fall below your minimum markup floor.";
         readonly rateChangeNote: "Rate change note";
@@ -114,7 +114,7 @@ declare const DEFAULT_STRINGS: {
         readonly providerCost: "Provider cost";
         readonly realizedMargin: "Realized margin";
         readonly groupBy: "Group by";
-        readonly llmSlug: "LLM slug";
+        readonly llmSlug: "Provider slug";
         readonly modelSlug: "Model slug";
         readonly version: "Version";
         readonly source: "Source";
@@ -221,10 +221,10 @@ declare const DEFAULT_STRINGS: {
         readonly unknownEvents: "Unpriced";
     };
     readonly catalog: {
-        readonly llmsTitle: "LLMs";
+        readonly llmsTitle: "Providers";
         readonly modelsTitle: "Models";
         readonly priceHistory: "Price history";
-        readonly pickLlm: "Pick LLM…";
+        readonly pickLlm: "Pick provider…";
         readonly current: "— current —";
         readonly microCents: "µ¢";
         readonly currencyIso: "Enter a 3-letter ISO currency code.";
@@ -396,6 +396,11 @@ declare const DEFAULT_STRINGS: {
         readonly modeClonePlan: "Clone & customize existing plan";
         readonly modeSkipPlan: "Catalog & pricing only (no plan)";
         readonly skipPlanNotice: "Only credit-to-currency ratio, AI models, rate cards, and meters will be applied. No plan will be created or assigned.";
+        readonly providersTitle: "AI Providers";
+        readonly providersSubtitle: "Select which hosting providers (e.g. Anthropic, AWS Bedrock, Google Vertex) you use, or add a new one. The same model can have different vendor costs and client rates per provider.";
+        readonly pricingModeFlat: "Flat % markup";
+        readonly pricingModeCustom: "Custom per-token rates (Advanced)";
+        readonly guardrailsNote: "Guardrails check safety before publishing; they do not change the client rates above.";
         readonly pegBlastRadiusWarning: "Changing the credit-to-currency ratio shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.";
         readonly saveAllowedModels: "Save selected models to this plan's allowedModels entitlement";
         readonly allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or apply allowedModels as a per-client override in Step 5.";

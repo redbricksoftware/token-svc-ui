@@ -168,6 +168,13 @@ export function Step5ReviewAndAssign({
             </div>
           )}
 
+          {(draft.newProviders ?? []).map((np) => (
+            <div key={np.slug} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>Provider: <strong>{np.displayName}</strong> ({np.slug})</span>
+              <Badge label={STRINGS.wizard.badgeWillCreate} tone="blue" />
+            </div>
+          ))}
+
           {draft.selectedModels.map((m) => (
             <div key={m.modelId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
               <span>Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>

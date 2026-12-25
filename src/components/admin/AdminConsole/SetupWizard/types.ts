@@ -18,6 +18,11 @@ export interface WizardProviderCostDraft {
   cacheWriteUsd: string;
 }
 
+export interface WizardNewProviderDraft {
+  slug: string;
+  displayName: string;
+}
+
 export interface WizardClientRateDraft {
   inUsd: string;
   outUsd: string;
@@ -25,6 +30,8 @@ export interface WizardClientRateDraft {
   cacheWriteUsd: string;
   targetMarkupPct: string;
   floorMarkupPct: string;
+  pricingMode?: 'flat_markup' | 'custom';
+  flatMarkupPct?: string;
 }
 
 export interface WizardModelSelection {
@@ -129,6 +136,8 @@ export interface WizardClientAssignmentDraft {
 export interface WizardDraft {
   pegMode: 'keep' | 'set';
   pendingPegUsd: string;
+  selectedProviderSlugs?: string[];
+  newProviders?: WizardNewProviderDraft[];
   selectedModels: WizardModelSelection[];
   newModels: WizardNewModelDraft[];
   saveAllowedModels: boolean;
@@ -173,6 +182,8 @@ export function createEmptyDraft(): WizardDraft {
   return {
     pegMode: 'keep',
     pendingPegUsd: '',
+    selectedProviderSlugs: [],
+    newProviders: [],
     selectedModels: [],
     newModels: [],
     saveAllowedModels: false,

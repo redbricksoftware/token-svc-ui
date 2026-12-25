@@ -37,14 +37,45 @@ import type {
   WizardDraft,
   WizardModelSelection,
   WizardNewModelDraft,
+  WizardNewProviderDraft,
   WizardPlanDraft,
   WizardProviderCostDraft,
 } from '../types';
 
-function multiplyUsdPer1M(rawUsd: string, multiplierTenths: bigint): string {
+const MARKUP_PRESETS: Array<[string, string]> = [
+  ['+50% (1.5x)', '50'],
+  ['+100% (2x)', '100'],
+  ['+200% (3x)', '200'],
+];
+
+const TOKEN_FIELDS: Array<['inUsd' | 'outUsd' | 'cacheReadUsd' | 'cacheWriteUsd', string]> = [
+  ['inUsd', 'Input'],
+  ['outUsd', 'Output'],
+  ['cacheReadUsd', 'Cache read'],
+  ['cacheWriteUsd', 'Cache write'],
+];
+
+function applyMarkupPctToUsdPer1M(rawUsd: string, markupPct: number): string {
   const parsed = parseUsdToCents(rawUsd);
-  if ('error' in parsed) return '';
-  return centsToUsdInput(roundDivBigInt(parsed.cents * multiplierTenths, 10n));
+  if ('error' in parsed || !Number.isFinite(markupPct) || markupPct < 0) return '';
+  const bps = BigInt(markupPctToBps(markupPct));
+  return centsToUsdInput(roundDivBigInt(parsed.cents * bps, 10_000n));
+}
+
+function computeRatesFromMarkup(
+  cost: WizardProviderCostDraft | undefined,
+  markupPctStr: string,
+): { inUsd: string; outUsd: string; cacheReadUsd: string; cacheWriteUsd: string } {
+  const num = markupPctStr.trim() === '' ? NaN : Number(markupPctStr);
+  if (!cost || !Number.isFinite(num) || num < 0) {
+    return { inUsd: '', outUsd: '', cacheReadUsd: '', cacheWriteUsd: '' };
+  }
+  return {
+    inUsd: applyMarkupPctToUsdPer1M(cost.inUsd, num),
+    outUsd: applyMarkupPctToUsdPer1M(cost.outUsd, num),
+    cacheReadUsd: applyMarkupPctToUsdPer1M(cost.cacheReadUsd, num),
+    cacheWriteUsd: applyMarkupPctToUsdPer1M(cost.cacheWriteUsd, num),
+  };
 }
 
 function priceToCostDraft(price: PublicModelPriceDTO): WizardProviderCostDraft {
@@ -57,21 +88,19 @@ function priceToCostDraft(price: PublicModelPriceDTO): WizardProviderCostDraft {
 }
 
 function makeDefaultClientRate(cost?: WizardProviderCostDraft): WizardClientRateDraft {
-  if (!cost) {
-    return { inUsd: '', outUsd: '', cacheReadUsd: '', cacheWriteUsd: '', targetMarkupPct: '50', floorMarkupPct: '20' };
-  }
+  const flatMarkupPct = '100';
+  const derived = computeRatesFromMarkup(cost, flatMarkupPct);
   return {
-    inUsd: multiplyUsdPer1M(cost.inUsd, 20n),
-    outUsd: multiplyUsdPer1M(cost.outUsd, 20n),
-    cacheReadUsd: multiplyUsdPer1M(cost.cacheReadUsd, 20n),
-    cacheWriteUsd: multiplyUsdPer1M(cost.cacheWriteUsd, 20n),
+    ...derived,
     targetMarkupPct: '50',
     floorMarkupPct: '20',
+    pricingMode: 'flat_markup',
+    flatMarkupPct,
   };
 }
 
 function validateProviderCostDraft(cost: WizardProviderCostDraft | undefined, label: string): string | null {
-  if (!cost) return `${label}: Provider cost is required.`;
+  if (!cost) return `${label}: Vendor cost is required.`;
   const entries: Array<[string, string]> = [
     ['Input', cost.inUsd],
     ['Output', cost.outUsd],
@@ -79,7 +108,7 @@ function validateProviderCostDraft(cost: WizardProviderCostDraft | undefined, la
     ['Cache write', cost.cacheWriteUsd],
   ];
   for (const [name, raw] of entries) {
-    if (!raw.trim()) return `${label}: ${name} provider cost is required.`;
+    if (!raw.trim()) return `${label}: ${name} vendor cost is required.`;
     const parsed = parseUsdToCents(raw);
     if ('error' in parsed) {
       return `${label} (${name} cost): ${usdParseErrorMessage(parsed.error)}`;
@@ -96,13 +125,20 @@ function validateRateDraft(
 ): string | null {
   if (!rate) return null;
   if (!pegMicroCents) return `${label}: Set a credit-to-currency ratio ($ / credit) first.`;
+  if (rate.pricingMode === 'flat_markup') {
+    const flatRaw = rate.flatMarkupPct ?? '';
+    const flatNum = flatRaw.trim() === '' ? NaN : Number(flatRaw);
+    if (!Number.isFinite(flatNum) || flatNum < 0) {
+      return `${label}: Enter a valid non-negative flat markup %.`;
+    }
+  }
   const targetNum = rate.targetMarkupPct.trim() === '' ? NaN : Number(rate.targetMarkupPct);
   const floorNum = rate.floorMarkupPct.trim() === '' ? NaN : Number(rate.floorMarkupPct);
   if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) {
-    return `${label}: Enter valid markup percentages.`;
+    return `${label}: Enter valid margin guardrail percentages.`;
   }
   if (targetNum < floorNum) {
-    return `${label}: Target markup % must be greater than or equal to minimum markup %.`;
+    return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
   }
   const floorBps = markupPctToBps(floorNum);
 
@@ -129,12 +165,18 @@ function validateRateDraft(
       const parsedCost = parseUsdToCents(costRaw);
       if (!('error' in parsedCost) && parsedCost.cents > 0n) {
         if (conv.effectiveCentsPer1M * 10_000n < parsedCost.cents * BigInt(floorBps)) {
-          return `${label} (${name}): Effective client rate (${centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M) is below the ${floorNum}% minimum markup floor.`;
+          return `${label} (${name}): Effective client rate (${centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M) is below the ${floorNum}% minimum margin floor.`;
         }
       }
     }
   }
   return null;
+}
+
+function formatMultiplier(markupPctStr: string): string | null {
+  const num = markupPctStr.trim() === '' ? NaN : Number(markupPctStr);
+  if (!Number.isFinite(num) || num < 0) return null;
+  return `${(1 + num / 100).toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1')}x vendor cost`;
 }
 
 function TokenRateHint({ rawUsd, pegMicroCents }: { rawUsd: string; pegMicroCents: string | null }) {
@@ -194,6 +236,11 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const plans = usePlans();
 
   const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
+  const [showAddProvider, setShowAddProvider] = useState(false);
+  const [providerNameInput, setProviderNameInput] = useState('');
+  const [providerSlugInput, setProviderSlugInput] = useState('');
+  const [providerSlugEdited, setProviderSlugEdited] = useState(false);
+  const [providerFormError, setProviderFormError] = useState<string | null>(null);
   const [showNewModel, setShowNewModel] = useState(false);
   const [newLlmMode, setNewLlmMode] = useState<'existing' | 'new'>('existing');
   const [newLlmSlug, setNewLlmSlug] = useState('');
@@ -215,6 +262,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     cacheWriteUsd: '',
     targetMarkupPct: '50',
     floorMarkupPct: '20',
+    pricingMode: 'flat_markup',
+    flatMarkupPct: '100',
   });
   const [newModelError, setNewModelError] = useState<string | null>(null);
 
@@ -225,6 +274,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       : activePegMicroCents;
 
   const llmItems = useMemo(() => llms.data?.items ?? [], [llms.data?.items]);
+  const stagedProviders = useMemo(() => draft.newProviders ?? [], [draft.newProviders]);
+  const selectedProviderSlugs = useMemo(() => draft.selectedProviderSlugs ?? [], [draft.selectedProviderSlugs]);
   const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
   const planList = plans.data?.items ?? [];
   const p = draft.plan;
@@ -265,7 +316,12 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
 
   const modelsByProvider = useMemo(() => {
     const llmById = new Map(llmItems.map((l) => [l.id, l]));
-    const groups = new Map<string, { slug: string; name: string; models: Array<{ id: string; slug: string; displayName: string; llmSlug: string; price?: PublicModelPriceDTO; card?: CreditRateCardDTO }> }>();
+    const groups = new Map<string, { slug: string; name: string; isNew?: boolean; models: Array<{ id: string; slug: string; displayName: string; llmSlug: string; price?: PublicModelPriceDTO; card?: CreditRateCardDTO }> }>();
+    for (const np of stagedProviders) {
+      if (!groups.has(np.slug)) {
+        groups.set(np.slug, { slug: np.slug, name: np.displayName, isNew: true, models: [] });
+      }
+    }
     for (const m of adminModels.data?.items ?? []) {
       if (!m.isActive) continue;
       const raw = m as { id: string; slug: string; displayName: string; llmId?: string; llmSlug?: string };
@@ -284,8 +340,26 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
         card: cardByModelKey.get(`${llmSlug}/${m.slug}`),
       });
     }
-    return Array.from(groups.values());
-  }, [adminModels.data?.items, llmItems, priceByModelId, cardByModelKey]);
+    const all = Array.from(groups.values());
+    if (selectedProviderSlugs.length === 0) return all;
+    return all.filter((g) => selectedProviderSlugs.includes(g.slug));
+  }, [adminModels.data?.items, llmItems, stagedProviders, selectedProviderSlugs, priceByModelId, cardByModelKey]);
+
+  const allProviderOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Array<{ slug: string; displayName: string; isNew: boolean }> = [];
+    for (const l of llmItems) {
+      if (seen.has(l.slug)) continue;
+      seen.add(l.slug);
+      out.push({ slug: l.slug, displayName: l.displayName, isNew: false });
+    }
+    for (const np of stagedProviders) {
+      if (seen.has(np.slug)) continue;
+      seen.add(np.slug);
+      out.push({ slug: np.slug, displayName: np.displayName, isNew: true });
+    }
+    return out;
+  }, [llmItems, stagedProviders]);
 
   const validationError = useMemo(() => {
     if (draft.pegMode === 'set') {
@@ -301,11 +375,11 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       }
     }
     for (const sel of draft.selectedModels) {
-      if (sel.mode === 'reuse') continue;
       if (sel.providerCostDraft) {
         const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
         if (costErr) return costErr;
       }
+      if (sel.mode === 'reuse') continue;
       const price = priceByModelId.get(sel.modelId);
       const costDraft = sel.providerCostDraft ?? (price ? priceToCostDraft(price) : undefined);
       const err = validateRateDraft(costDraft, sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
@@ -359,9 +433,57 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     });
   }
 
+  function toggleProviderFilter(slug: string) {
+    const next = selectedProviderSlugs.includes(slug)
+      ? selectedProviderSlugs.filter((s) => s !== slug)
+      : [...selectedProviderSlugs, slug];
+    onChange({ selectedProviderSlugs: next });
+  }
+
+  function handleAddProvider() {
+    setProviderFormError(null);
+    const displayName = providerNameInput.trim();
+    const slug = (providerSlugInput.trim() || slugify(displayName)).trim();
+    if (!displayName || !slug) {
+      setProviderFormError('Enter a provider name and slug.');
+      return;
+    }
+    if (allProviderOptions.some((o) => o.slug === slug)) {
+      setProviderFormError(`Provider "${slug}" already exists.`);
+      return;
+    }
+    const nextNew: WizardNewProviderDraft[] = [...stagedProviders, { slug, displayName }];
+    const nextSelected = selectedProviderSlugs.length > 0 ? [...selectedProviderSlugs, slug] : selectedProviderSlugs;
+    onChange({ newProviders: nextNew, selectedProviderSlugs: nextSelected });
+    setProviderNameInput('');
+    setProviderSlugInput('');
+    setProviderSlugEdited(false);
+    setShowAddProvider(false);
+  }
+
+  function handleRemoveStagedProvider(slug: string) {
+    onChange({
+      newProviders: stagedProviders.filter((p) => p.slug !== slug),
+      selectedProviderSlugs: selectedProviderSlugs.filter((s) => s !== slug),
+      newModels: draft.newModels.filter((nm) => nm.llmSlug !== slug),
+    });
+  }
+
+  function openNewModelForProvider(slug: string) {
+    const staged = stagedProviders.find((sp) => sp.slug === slug);
+    setNewLlmMode('existing');
+    setNewLlmSlug(slug);
+    setNewLlmName(staged?.displayName ?? '');
+    setNewModelError(null);
+    setShowNewModel(true);
+  }
+
   function handleAddNewModel() {
     setNewModelError(null);
+    const stagedMatch = newLlmMode === 'existing' ? stagedProviders.find((sp) => sp.slug === newLlmSlug) : undefined;
     const resolvedLlmSlug = newLlmMode === 'existing' ? newLlmSlug : (newLlmSlug.trim() || slugify(newLlmName));
+    const resolvedLlmMode: 'existing' | 'new' = stagedMatch ? 'new' : newLlmMode;
+    const resolvedLlmName = stagedMatch ? stagedMatch.displayName : (newLlmName.trim() || resolvedLlmSlug);
     const resolvedModelSlug = newModelSlug.trim() || slugify(newModelName);
     if (!resolvedLlmSlug || !resolvedModelSlug) {
       setNewModelError('Enter a provider and model name.');
@@ -379,9 +501,9 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     }
     const item: WizardNewModelDraft = {
       tempId: `nm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      llmMode: newLlmMode,
+      llmMode: resolvedLlmMode,
       llmSlug: resolvedLlmSlug,
-      llmDisplayName: newLlmName.trim() || resolvedLlmSlug,
+      llmDisplayName: resolvedLlmName,
       modelSlug: resolvedModelSlug,
       modelDisplayName: newModelName.trim() || resolvedModelSlug,
       providerCost: { ...newCost },
@@ -392,7 +514,16 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     setNewModelSlug('');
     setNewModelSlugEdited(false);
     setNewCost({ inUsd: '', outUsd: '', cacheReadUsd: '', cacheWriteUsd: '' });
-    setNewRate({ inUsd: '', outUsd: '', cacheReadUsd: '', cacheWriteUsd: '', targetMarkupPct: '50', floorMarkupPct: '20' });
+    setNewRate({
+      inUsd: '',
+      outUsd: '',
+      cacheReadUsd: '',
+      cacheWriteUsd: '',
+      targetMarkupPct: '50',
+      floorMarkupPct: '20',
+      pricingMode: 'flat_markup',
+      flatMarkupPct: '100',
+    });
     setShowNewModel(false);
   }
 
@@ -596,6 +727,108 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       </Card>
 
       <Card>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle>{STRINGS.wizard.providersTitle}</CardTitle>
+            <p className="mt-1 text-xs text-zinc-600">{STRINGS.wizard.providersSubtitle}</p>
+          </div>
+          <Button type="button" size="sm" variant="secondary" onClick={() => setShowAddProvider((v) => !v)}>
+            {showAddProvider ? STRINGS.cta.cancel : '+ Add provider'}
+          </Button>
+        </div>
+
+        {allProviderOptions.length === 0 ? (
+          <p className="text-xs text-zinc-500">No providers yet. Click &ldquo;+ Add provider&rdquo; to add Anthropic, OpenAI, AWS Bedrock, Google Vertex, etc.</p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            {allProviderOptions.map((prov) => {
+              const checked = selectedProviderSlugs.includes(prov.slug);
+              return (
+                <div
+                  key={prov.slug}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
+                    checked ? 'border-blue-500 bg-blue-50 text-blue-900' : 'border-zinc-300 bg-white text-zinc-700'
+                  }`}
+                >
+                  <label className="inline-flex cursor-pointer items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleProviderFilter(prov.slug)}
+                    />
+                    <span className="font-medium">{prov.displayName}</span>
+                  </label>
+                  {prov.isNew && (
+                    <>
+                      <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-800">
+                        {STRINGS.wizard.badgeWillCreate}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Remove provider ${prov.displayName}`}
+                        className="ml-0.5 cursor-pointer text-zinc-500 hover:text-red-600"
+                        onClick={() => handleRemoveStagedProvider(prov.slug)}
+                      >
+                        ×
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            {selectedProviderSlugs.length > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => onChange({ selectedProviderSlugs: [] })}
+              >
+                Show all providers
+              </Button>
+            )}
+          </div>
+        )}
+
+        {showAddProvider && (
+          <div className="mt-3 space-y-2 rounded-md border border-blue-200 bg-blue-50/40 p-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="block text-xs">
+                New provider name
+                <input
+                  placeholder="e.g. AWS Bedrock"
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                  value={providerNameInput}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    setProviderNameInput(name);
+                    if (!providerSlugEdited) setProviderSlugInput(slugify(name));
+                  }}
+                />
+              </label>
+              <label className="block text-xs">
+                New provider slug
+                <input
+                  placeholder="e.g. aws-bedrock"
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                  value={providerSlugInput}
+                  onChange={(e) => {
+                    setProviderSlugEdited(true);
+                    setProviderSlugInput(e.target.value);
+                  }}
+                />
+              </label>
+            </div>
+            {providerFormError && (
+              <p role="alert" className="text-xs text-red-700">{providerFormError}</p>
+            )}
+            <Button type="button" size="sm" onClick={handleAddProvider}>
+              Add provider
+            </Button>
+          </div>
+        )}
+      </Card>
+
+      <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <CardTitle>AI Models</CardTitle>
           <Button type="button" size="sm" variant="secondary" onClick={() => setShowNewModel((v) => !v)}>
@@ -610,7 +843,31 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
         <div className="space-y-4">
           {modelsByProvider.map((group) => (
             <div key={group.slug} className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{group.name}</h4>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  {group.name}
+                  {group.isNew && (
+                    <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium normal-case text-blue-800">
+                      {STRINGS.wizard.badgeWillCreate}
+                    </span>
+                  )}
+                </h4>
+                {group.models.length === 0 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => openNewModelForProvider(group.slug)}
+                  >
+                    + Add model for {group.name}
+                  </Button>
+                )}
+              </div>
+              {group.models.length === 0 && (
+                <p className="rounded-md border border-dashed border-zinc-200 px-3 py-2 text-xs text-zinc-500">
+                  No catalog models under {group.name} yet.
+                </p>
+              )}
               {group.models.map((m) => {
                 const sel = draft.selectedModels.find((s) => s.modelId === m.id);
                 const isReady = Boolean(m.price && m.card);
@@ -681,127 +938,324 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                       </p>
                     )}
 
-                    {sel && (sel.mode === 'configure' || sel.mode === 'reprice') && (
+                    {sel && (
                       <div className="mt-3 space-y-3 border-t border-zinc-200 pt-3">
-                        {sel.providerCostDraft && (
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-zinc-700">Provider cost ($ / 1M tokens)</span>
-                              <LazyPriceProbe
-                                modelId={m.id}
-                                onLoaded={(cost) =>
-                                  updateSelected(m.id, {
-                                    providerCostDraft: cost,
-                                    clientRateDraft: sel.clientRateDraft ?? makeDefaultClientRate(cost),
-                                  })
-                                }
-                              />
+                        <div className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-zinc-800">
+                              1. Vendor cost (what {group.name} charges you — $ / 1M tokens)
+                            </span>
+                            <div className="flex items-center gap-2">
+                              {m.price && !sel.providerCostDraft && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() =>
+                                    updateSelected(m.id, {
+                                      providerCostDraft: priceToCostDraft(m.price!),
+                                    })
+                                  }
+                                >
+                                  Edit vendor cost
+                                </Button>
+                              )}
+                              {m.price && sel.providerCostDraft && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    const origCost = priceToCostDraft(m.price!);
+                                    const nextRate =
+                                      sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
+                                        ? {
+                                            ...sel.clientRateDraft,
+                                            ...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                          }
+                                        : sel.clientRateDraft;
+                                    updateSelected(m.id, {
+                                      providerCostDraft: undefined,
+                                      clientRateDraft: nextRate,
+                                    });
+                                  }}
+                                >
+                                  Cancel cost edit
+                                </Button>
+                              )}
+                              {!m.price && sel.providerCostDraft && (
+                                <LazyPriceProbe
+                                  modelId={m.id}
+                                  onLoaded={(cost) => {
+                                    const nextRate = sel.clientRateDraft
+                                      ? sel.clientRateDraft.pricingMode !== 'custom'
+                                        ? {
+                                            ...sel.clientRateDraft,
+                                            ...computeRatesFromMarkup(cost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                          }
+                                        : sel.clientRateDraft
+                                      : makeDefaultClientRate(cost);
+                                    updateSelected(m.id, {
+                                      providerCostDraft: cost,
+                                      clientRateDraft: nextRate,
+                                    });
+                                  }}
+                                />
+                              )}
                             </div>
+                          </div>
+
+                          {m.price && !sel.providerCostDraft ? (
+                            <p className="text-xs text-zinc-700">
+                              Input <strong>{centsToUsdDisplay(m.price.inputMicroCentsPerToken)}</strong> ·{' '}
+                              Output <strong>{centsToUsdDisplay(m.price.outputMicroCentsPerToken)}</strong> ·{' '}
+                              Cache read <strong>{centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken)}</strong> ·{' '}
+                              Cache write <strong>{centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken)}</strong>{' '}
+                              <span className="text-zinc-500">/ 1M tokens</span>
+                            </p>
+                          ) : sel.providerCostDraft ? (
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                              {(['inUsd', 'outUsd', 'cacheReadUsd', 'cacheWriteUsd'] as const).map((k) => (
+                              {TOKEN_FIELDS.map(([k, lbl]) => (
                                 <div key={k} className="text-xs">
                                   <label htmlFor={`${uid}-${m.id}-cost-${k}`} className="block">
-                                    {m.displayName} Cost {k.replace('Usd', '')}
+                                    {m.displayName} Cost {lbl}
                                   </label>
                                   <UsdInput
                                     id={`${uid}-${m.id}-cost-${k}`}
                                     className="mt-1"
                                     value={sel.providerCostDraft![k]}
-                                    onChange={(v) =>
+                                    onChange={(v) => {
+                                      const nextCost = { ...sel.providerCostDraft!, [k]: v };
+                                      const nextRate =
+                                        sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
+                                          ? {
+                                              ...sel.clientRateDraft,
+                                              ...computeRatesFromMarkup(nextCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                            }
+                                          : sel.clientRateDraft;
                                       updateSelected(m.id, {
-                                        providerCostDraft: { ...sel.providerCostDraft!, [k]: v },
-                                      })
-                                    }
+                                        providerCostDraft: nextCost,
+                                        clientRateDraft: nextRate,
+                                      });
+                                    }}
                                   />
                                 </div>
                               ))}
                             </div>
-                          </div>
-                        )}
+                          ) : (
+                            <p className="text-xs text-zinc-500">No vendor cost recorded yet.</p>
+                          )}
+                        </div>
 
-                        {sel.clientRateDraft && (
-                          <div className="space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-medium text-zinc-700">Client rate ($ / 1M tokens)</span>
-                              {costForSel && (
-                                <div className="flex gap-1">
-                                  {([['1.5x', 15n], ['2x', 20n], ['3x', 30n]] as const).map(([lbl, mult]) => (
-                                    <Button
-                                      key={lbl}
-                                      type="button"
-                                      size="sm"
-                                      variant="secondary"
-                                      onClick={() =>
+                        {sel.clientRateDraft && (() => {
+                          const rate = sel.clientRateDraft!;
+                          const mode = rate.pricingMode ?? 'custom';
+                          const flatPct = rate.flatMarkupPct ?? '100';
+                          const multText = formatMultiplier(flatPct);
+                          return (
+                            <div className="space-y-3 rounded-md border border-blue-200 bg-blue-50/30 p-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-zinc-800">
+                                  2. Client pricing (what you charge customers)
+                                </span>
+                                <div className="flex flex-wrap gap-3 text-xs">
+                                  <label className="inline-flex items-center gap-1.5">
+                                    <input
+                                      type="radio"
+                                      name={`${uid}-${m.id}-pricing-mode`}
+                                      checked={mode === 'flat_markup'}
+                                      onChange={() =>
                                         updateSelected(m.id, {
                                           clientRateDraft: {
-                                            ...sel.clientRateDraft!,
-                                            inUsd: multiplyUsdPer1M(costForSel.inUsd, mult),
-                                            outUsd: multiplyUsdPer1M(costForSel.outUsd, mult),
-                                            cacheReadUsd: multiplyUsdPer1M(costForSel.cacheReadUsd, mult),
-                                            cacheWriteUsd: multiplyUsdPer1M(costForSel.cacheWriteUsd, mult),
+                                            ...rate,
+                                            pricingMode: 'flat_markup',
+                                            flatMarkupPct: flatPct,
+                                            ...computeRatesFromMarkup(costForSel, flatPct),
                                           },
                                         })
                                       }
-                                    >
-                                      {lbl}
-                                    </Button>
-                                  ))}
+                                    />
+                                    {STRINGS.wizard.pricingModeFlat}
+                                  </label>
+                                  <label className="inline-flex items-center gap-1.5">
+                                    <input
+                                      type="radio"
+                                      name={`${uid}-${m.id}-pricing-mode`}
+                                      checked={mode === 'custom'}
+                                      onChange={() =>
+                                        updateSelected(m.id, {
+                                          clientRateDraft: { ...rate, pricingMode: 'custom' },
+                                        })
+                                      }
+                                    />
+                                    {STRINGS.wizard.pricingModeCustom}
+                                  </label>
+                                </div>
+                              </div>
+
+                              {mode === 'flat_markup' ? (
+                                <div className="space-y-2">
+                                  <div className="flex flex-wrap items-end gap-3">
+                                    <label className="block text-xs">
+                                      Markup over vendor cost (%)
+                                      <input
+                                        aria-label={`${m.displayName} flat markup %`}
+                                        className="mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                                        value={flatPct}
+                                        onChange={(e) => {
+                                          const nextPct = e.target.value;
+                                          updateSelected(m.id, {
+                                            clientRateDraft: {
+                                              ...rate,
+                                              pricingMode: 'flat_markup',
+                                              flatMarkupPct: nextPct,
+                                              ...computeRatesFromMarkup(costForSel, nextPct),
+                                            },
+                                          });
+                                        }}
+                                      />
+                                    </label>
+                                    {multText && (
+                                      <span className="pb-2 text-xs font-medium text-blue-700">= {multText}</span>
+                                    )}
+                                    <div className="flex flex-wrap gap-1 pb-1">
+                                      {MARKUP_PRESETS.map(([lbl, pct]) => (
+                                        <Button
+                                          key={lbl}
+                                          type="button"
+                                          size="sm"
+                                          variant={flatPct === pct ? 'primary' : 'secondary'}
+                                          onClick={() =>
+                                            updateSelected(m.id, {
+                                              clientRateDraft: {
+                                                ...rate,
+                                                pricingMode: 'flat_markup',
+                                                flatMarkupPct: pct,
+                                                ...computeRatesFromMarkup(costForSel, pct),
+                                              },
+                                            })
+                                          }
+                                        >
+                                          {lbl}
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {TOKEN_FIELDS.map(([k, lbl]) => {
+                                      const costVal = costForSel?.[k];
+                                      const clientVal = rate[k];
+                                      const parsedCost = costVal ? parseUsdToCents(costVal) : null;
+                                      const parsedClient = clientVal ? parseUsdToCents(clientVal) : null;
+                                      return (
+                                        <div key={k} className="rounded border border-zinc-200 bg-white p-2 text-xs">
+                                          <div className="font-medium text-zinc-700">{lbl}</div>
+                                          <div className="mt-0.5 text-zinc-900">
+                                            {parsedCost && !('error' in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : '—'}
+                                            {' → '}
+                                            <strong>
+                                              {parsedClient && !('error' in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : '—'}
+                                            </strong>
+                                            <span className="text-zinc-500"> / 1M</span>
+                                          </div>
+                                          <TokenRateHint rawUsd={clientVal} pegMicroCents={effectivePegMicroCents} />
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="space-y-2">
+                                  {costForSel && (
+                                    <div className="flex flex-wrap justify-end gap-1">
+                                      {MARKUP_PRESETS.map(([lbl, pct]) => (
+                                        <Button
+                                          key={lbl}
+                                          type="button"
+                                          size="sm"
+                                          variant="secondary"
+                                          onClick={() =>
+                                            updateSelected(m.id, {
+                                              clientRateDraft: {
+                                                ...rate,
+                                                pricingMode: 'custom',
+                                                flatMarkupPct: pct,
+                                                ...computeRatesFromMarkup(costForSel, pct),
+                                              },
+                                            })
+                                          }
+                                        >
+                                          {lbl}
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  )}
+                                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {TOKEN_FIELDS.map(([k, lbl]) => {
+                                      const parsedCost = costForSel?.[k] ? parseUsdToCents(costForSel[k]) : null;
+                                      return (
+                                        <div key={k} className="text-xs">
+                                          <label htmlFor={`${uid}-${m.id}-rate-${k}`} className="block">
+                                            {m.displayName} {lbl} ($ / 1M)
+                                          </label>
+                                          <UsdInput
+                                            id={`${uid}-${m.id}-rate-${k}`}
+                                            className="mt-1"
+                                            value={rate[k]}
+                                            onChange={(v) =>
+                                              updateSelected(m.id, {
+                                                clientRateDraft: { ...rate, pricingMode: 'custom', [k]: v },
+                                              })
+                                            }
+                                          />
+                                          {parsedCost && !('error' in parsedCost) && (
+                                            <span className="mt-0.5 block text-[11px] text-zinc-500">
+                                              Vendor: {centsToUsdDisplay(parsedCost.cents)}
+                                            </span>
+                                          )}
+                                          <TokenRateHint rawUsd={rate[k]} pegMicroCents={effectivePegMicroCents} />
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
                                 </div>
                               )}
-                            </div>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                              {([
-                                ['inUsd', 'Input'],
-                                ['outUsd', 'Output'],
-                                ['cacheReadUsd', 'Cache read'],
-                                ['cacheWriteUsd', 'Cache write'],
-                              ] as const).map(([k, lbl]) => (
-                                <div key={k} className="text-xs">
-                                  <label htmlFor={`${uid}-${m.id}-rate-${k}`} className="block">
-                                    {m.displayName} {lbl} ($ / 1M)
+
+                              <div className="space-y-2 border-t border-zinc-200 pt-2">
+                                <span className="block text-xs font-medium text-zinc-700">
+                                  Margin guardrails (publish safety checks)
+                                </span>
+                                <div className="grid grid-cols-2 gap-2 sm:w-96">
+                                  <label className="block text-xs">
+                                    {STRINGS.credits.marginTargetBps}
+                                    <input
+                                      className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                                      value={rate.targetMarkupPct}
+                                      onChange={(e) =>
+                                        updateSelected(m.id, {
+                                          clientRateDraft: { ...rate, targetMarkupPct: e.target.value },
+                                        })
+                                      }
+                                    />
                                   </label>
-                                  <UsdInput
-                                    id={`${uid}-${m.id}-rate-${k}`}
-                                    className="mt-1"
-                                    value={sel.clientRateDraft![k]}
-                                    onChange={(v) =>
-                                      updateSelected(m.id, {
-                                        clientRateDraft: { ...sel.clientRateDraft!, [k]: v },
-                                      })
-                                    }
-                                  />
-                                  <TokenRateHint rawUsd={sel.clientRateDraft![k]} pegMicroCents={effectivePegMicroCents} />
+                                  <label className="block text-xs">
+                                    {STRINGS.credits.marginFloorBps}
+                                    <input
+                                      className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                                      value={rate.floorMarkupPct}
+                                      onChange={(e) =>
+                                        updateSelected(m.id, {
+                                          clientRateDraft: { ...rate, floorMarkupPct: e.target.value },
+                                        })
+                                      }
+                                    />
+                                  </label>
                                 </div>
-                              ))}
+                                <p className="text-[11px] text-zinc-500">{STRINGS.wizard.guardrailsNote}</p>
+                              </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 sm:w-80">
-                              <label className="block text-xs">
-                                {STRINGS.credits.marginTargetBps}
-                                <input
-                                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                                  value={sel.clientRateDraft.targetMarkupPct}
-                                  onChange={(e) =>
-                                    updateSelected(m.id, {
-                                      clientRateDraft: { ...sel.clientRateDraft!, targetMarkupPct: e.target.value },
-                                    })
-                                  }
-                                />
-                              </label>
-                              <label className="block text-xs">
-                                {STRINGS.credits.marginFloorBps}
-                                <input
-                                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                                  value={sel.clientRateDraft.floorMarkupPct}
-                                  onChange={(e) =>
-                                    updateSelected(m.id, {
-                                      clientRateDraft: { ...sel.clientRateDraft!, floorMarkupPct: e.target.value },
-                                    })
-                                  }
-                                />
-                              </label>
-                            </div>
-                          </div>
-                        )}
+                          );
+                        })()}
                       </div>
                     )}
                   </div>
@@ -864,8 +1318,10 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                     onChange={(e) => setNewLlmSlug(e.target.value)}
                   >
                     <option value="">{STRINGS.catalog.pickLlm}</option>
-                    {llmItems.map((l) => (
-                      <option key={l.id} value={l.slug}>{l.displayName}</option>
+                    {allProviderOptions.map((l) => (
+                      <option key={l.slug} value={l.slug}>
+                        {l.displayName}{l.isNew ? ' (new)' : ''}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -918,85 +1374,222 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                 />
               </label>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {([
-                ['inUsd', 'New model cost input'],
-                ['outUsd', 'New model cost output'],
-                ['cacheReadUsd', 'New model cost cache read'],
-                ['cacheWriteUsd', 'New model cost cache write'],
-              ] as const).map(([k, lbl]) => (
-                <div key={k} className="text-xs">
-                  <label htmlFor={`${uid}-new-cost-${k}`} className="block">{lbl}</label>
-                  <UsdInput
-                    id={`${uid}-new-cost-${k}`}
-                    className="mt-1"
-                    value={newCost[k]}
-                    onChange={(v) => setNewCost((prev) => ({ ...prev, [k]: v }))}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-zinc-700">Client rate ($ / 1M tokens)</span>
-              <div className="flex gap-1">
-                {([['Apply 1.5x', 15n], ['Apply 2x', 20n], ['Apply 3x', 30n]] as const).map(([lbl, mult]) => (
-                  <Button
-                    key={lbl}
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      setNewRate((prev) => ({
-                        ...prev,
-                        inUsd: multiplyUsdPer1M(newCost.inUsd, mult),
-                        outUsd: multiplyUsdPer1M(newCost.outUsd, mult),
-                        cacheReadUsd: multiplyUsdPer1M(newCost.cacheReadUsd, mult),
-                        cacheWriteUsd: multiplyUsdPer1M(newCost.cacheWriteUsd, mult),
-                      }))
-                    }
-                  >
-                    {lbl}
-                  </Button>
+            <div className="space-y-2 rounded-md border border-zinc-200 bg-white p-3">
+              <span className="block text-xs font-semibold text-zinc-800">
+                1. Vendor cost (what the provider charges you — $ / 1M tokens)
+              </span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {([
+                  ['inUsd', 'New model cost input'],
+                  ['outUsd', 'New model cost output'],
+                  ['cacheReadUsd', 'New model cost cache read'],
+                  ['cacheWriteUsd', 'New model cost cache write'],
+                ] as const).map(([k, lbl]) => (
+                  <div key={k} className="text-xs">
+                    <label htmlFor={`${uid}-new-cost-${k}`} className="block">{lbl}</label>
+                    <UsdInput
+                      id={`${uid}-new-cost-${k}`}
+                      className="mt-1"
+                      value={newCost[k]}
+                      onChange={(v) => {
+                        const nextCost = { ...newCost, [k]: v };
+                        setNewCost(nextCost);
+                        if ((newRate.pricingMode ?? 'flat_markup') === 'flat_markup') {
+                          setNewRate((prev) => ({
+                            ...prev,
+                            ...computeRatesFromMarkup(nextCost, prev.flatMarkupPct ?? '100'),
+                          }));
+                        }
+                      }}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {([
-                ['inUsd', 'New model client input'],
-                ['outUsd', 'New model client output'],
-                ['cacheReadUsd', 'New model client cache read'],
-                ['cacheWriteUsd', 'New model client cache write'],
-              ] as const).map(([k, lbl]) => (
-                <div key={k} className="text-xs">
-                  <label htmlFor={`${uid}-new-rate-${k}`} className="block">{lbl}</label>
-                  <UsdInput
-                    id={`${uid}-new-rate-${k}`}
-                    className="mt-1"
-                    value={newRate[k]}
-                    onChange={(v) => setNewRate((prev) => ({ ...prev, [k]: v }))}
-                  />
-                  <TokenRateHint rawUsd={newRate[k]} pegMicroCents={effectivePegMicroCents} />
+
+            {(() => {
+              const mode = newRate.pricingMode ?? 'flat_markup';
+              const flatPct = newRate.flatMarkupPct ?? '100';
+              const multText = formatMultiplier(flatPct);
+              return (
+                <div className="space-y-3 rounded-md border border-blue-200 bg-white p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-800">
+                      2. Client pricing (what you charge customers)
+                    </span>
+                    <div className="flex flex-wrap gap-3 text-xs">
+                      <label className="inline-flex items-center gap-1.5">
+                        <input
+                          type="radio"
+                          name={`${uid}-new-pricing-mode`}
+                          checked={mode === 'flat_markup'}
+                          onChange={() =>
+                            setNewRate((prev) => ({
+                              ...prev,
+                              pricingMode: 'flat_markup',
+                              flatMarkupPct: flatPct,
+                              ...computeRatesFromMarkup(newCost, flatPct),
+                            }))
+                          }
+                        />
+                        {STRINGS.wizard.pricingModeFlat}
+                      </label>
+                      <label className="inline-flex items-center gap-1.5">
+                        <input
+                          type="radio"
+                          name={`${uid}-new-pricing-mode`}
+                          checked={mode === 'custom'}
+                          onChange={() => setNewRate((prev) => ({ ...prev, pricingMode: 'custom' }))}
+                        />
+                        {STRINGS.wizard.pricingModeCustom}
+                      </label>
+                    </div>
+                  </div>
+
+                  {mode === 'flat_markup' ? (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-end gap-3">
+                        <label className="block text-xs">
+                          Markup over vendor cost (%)
+                          <input
+                            aria-label="New model flat markup %"
+                            className="mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                            value={flatPct}
+                            onChange={(e) => {
+                              const nextPct = e.target.value;
+                              setNewRate((prev) => ({
+                                ...prev,
+                                pricingMode: 'flat_markup',
+                                flatMarkupPct: nextPct,
+                                ...computeRatesFromMarkup(newCost, nextPct),
+                              }));
+                            }}
+                          />
+                        </label>
+                        {multText && (
+                          <span className="pb-2 text-xs font-medium text-blue-700">= {multText}</span>
+                        )}
+                        <div className="flex flex-wrap gap-1 pb-1">
+                          {MARKUP_PRESETS.map(([lbl, pct]) => (
+                            <Button
+                              key={lbl}
+                              type="button"
+                              size="sm"
+                              variant={flatPct === pct ? 'primary' : 'secondary'}
+                              onClick={() =>
+                                setNewRate((prev) => ({
+                                  ...prev,
+                                  pricingMode: 'flat_markup',
+                                  flatMarkupPct: pct,
+                                  ...computeRatesFromMarkup(newCost, pct),
+                                }))
+                              }
+                            >
+                              {lbl}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {TOKEN_FIELDS.map(([k, lbl]) => {
+                          const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
+                          const parsedClient = newRate[k] ? parseUsdToCents(newRate[k]) : null;
+                          return (
+                            <div key={k} className="rounded border border-zinc-200 bg-zinc-50 p-2 text-xs">
+                              <div className="font-medium text-zinc-700">{lbl}</div>
+                              <div className="mt-0.5 text-zinc-900">
+                                {parsedCost && !('error' in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : '—'}
+                                {' → '}
+                                <strong>
+                                  {parsedClient && !('error' in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : '—'}
+                                </strong>
+                                <span className="text-zinc-500"> / 1M</span>
+                              </div>
+                              <TokenRateHint rawUsd={newRate[k]} pegMicroCents={effectivePegMicroCents} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap justify-end gap-1">
+                        {MARKUP_PRESETS.map(([lbl, pct]) => (
+                          <Button
+                            key={lbl}
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() =>
+                              setNewRate((prev) => ({
+                                ...prev,
+                                pricingMode: 'custom',
+                                flatMarkupPct: pct,
+                                ...computeRatesFromMarkup(newCost, pct),
+                              }))
+                            }
+                          >
+                            {lbl}
+                          </Button>
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {([
+                          ['inUsd', 'New model client input'],
+                          ['outUsd', 'New model client output'],
+                          ['cacheReadUsd', 'New model client cache read'],
+                          ['cacheWriteUsd', 'New model client cache write'],
+                        ] as const).map(([k, lbl]) => {
+                          const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
+                          return (
+                            <div key={k} className="text-xs">
+                              <label htmlFor={`${uid}-new-rate-${k}`} className="block">{lbl}</label>
+                              <UsdInput
+                                id={`${uid}-new-rate-${k}`}
+                                className="mt-1"
+                                value={newRate[k]}
+                                onChange={(v) => setNewRate((prev) => ({ ...prev, pricingMode: 'custom', [k]: v }))}
+                              />
+                              {parsedCost && !('error' in parsedCost) && (
+                                <span className="mt-0.5 block text-[11px] text-zinc-500">
+                                  Vendor: {centsToUsdDisplay(parsedCost.cents)}
+                                </span>
+                              )}
+                              <TokenRateHint rawUsd={newRate[k]} pegMicroCents={effectivePegMicroCents} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-zinc-200 pt-2">
+                    <span className="block text-xs font-medium text-zinc-700">
+                      Margin guardrails (publish safety checks)
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 sm:w-96">
+                      <label className="block text-xs">
+                        {STRINGS.credits.marginTargetBps}
+                        <input
+                          className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                          value={newRate.targetMarkupPct}
+                          onChange={(e) => setNewRate((prev) => ({ ...prev, targetMarkupPct: e.target.value }))}
+                        />
+                      </label>
+                      <label className="block text-xs">
+                        {STRINGS.credits.marginFloorBps}
+                        <input
+                          className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                          value={newRate.floorMarkupPct}
+                          onChange={(e) => setNewRate((prev) => ({ ...prev, floorMarkupPct: e.target.value }))}
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[11px] text-zinc-500">{STRINGS.wizard.guardrailsNote}</p>
+                  </div>
                 </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:w-80">
-              <label className="block text-xs">
-                {STRINGS.credits.marginTargetBps}
-                <input
-                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={newRate.targetMarkupPct}
-                  onChange={(e) => setNewRate((prev) => ({ ...prev, targetMarkupPct: e.target.value }))}
-                />
-              </label>
-              <label className="block text-xs">
-                {STRINGS.credits.marginFloorBps}
-                <input
-                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={newRate.floorMarkupPct}
-                  onChange={(e) => setNewRate((prev) => ({ ...prev, floorMarkupPct: e.target.value }))}
-                />
-              </label>
-            </div>
+              );
+            })()}
             {newModelError && (
               <p role="alert" className="text-xs text-red-700">{newModelError}</p>
             )}

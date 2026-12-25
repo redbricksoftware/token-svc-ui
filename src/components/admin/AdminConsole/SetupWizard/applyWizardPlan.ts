@@ -290,7 +290,25 @@ export async function applyWizardPlan(args: {
     }
   }
 
-  // 2. New LLMs, new models, provider prices, credit rate cards
+  // 2. New providers, new models, provider prices, credit rate cards
+  for (const np of draft.newProviders ?? []) {
+    const slug = np.slug.trim();
+    if (!slug) continue;
+    const llmKey = `llm:${slug}`;
+    if (exec.items[llmKey]?.status !== 'done') {
+      const res = await runItem(
+        llmKey,
+        `Create provider ${np.displayName.trim() || slug}`,
+        () => api.createLlm({ slug, displayName: np.displayName.trim() || slug }),
+        (val, next) => {
+          next.createdIds.llmIdsBySlug[slug] = val.id;
+          next.items[llmKey]!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+  }
+
   for (const nm of draft.newModels) {
     const llmSlug = nm.llmSlug.trim();
     const modelSlug = nm.modelSlug.trim();
@@ -388,20 +406,21 @@ export async function applyWizardPlan(args: {
 
   for (const sel of draft.selectedModels) {
     const modelKey = `${sel.llmSlug}/${sel.modelSlug}`;
-    if (sel.mode === 'reuse') continue;
 
     if (sel.providerCostDraft) {
       const pKey = `price:${modelKey}`;
       if (exec.items[pKey]?.status !== 'done') {
         const res = await runItem(
           pKey,
-          `Set provider cost for ${sel.displayName}`,
+          `Set vendor cost for ${sel.displayName}`,
           () => api.setModelPrice(sel.modelId, buildProviderPricePayload(sel.providerCostDraft!)),
           () => {},
         );
         if (!res.ok) return { execution: exec, failedItem: res.failed };
       }
     }
+
+    if (sel.mode === 'reuse') continue;
 
     if (sel.clientRateDraft) {
       const version =

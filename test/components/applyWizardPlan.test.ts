@@ -709,4 +709,55 @@ describe('applyWizardPlan', () => {
     expect(api.assignOrgPlan).not.toHaveBeenCalled();
     expect(api.createOrg).toHaveBeenCalledWith({ name: 'CatalogOnly Co' });
   });
+
+  it('persists edited vendor cost on a reused model and creates staged providers once', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      newProviders: [{ slug: 'aws-bedrock', displayName: 'AWS Bedrock' }],
+      newModels: [
+        {
+          tempId: 'nm-br',
+          llmMode: 'new',
+          llmSlug: 'aws-bedrock',
+          llmDisplayName: 'AWS Bedrock',
+          modelSlug: 'claude-opus-5-6',
+          modelDisplayName: 'Claude Opus 5.6',
+          providerCost: { inUsd: '6.00', outUsd: '12.00', cacheReadUsd: '1.00', cacheWriteUsd: '7.00' },
+          clientRate: { inUsd: '12.00', outUsd: '24.00', cacheReadUsd: '2.00', cacheWriteUsd: '14.00', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+      selectedModels: [
+        {
+          modelId: 'm-existing',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reuse',
+          providerCostDraft: { inUsd: '5.00', outUsd: '12.00', cacheReadUsd: '1.00', cacheWriteUsd: '6.25' },
+        },
+      ],
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'skip',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem).toBeUndefined();
+    expect(api.createLlm).toHaveBeenCalledTimes(1);
+    expect(api.createLlm).toHaveBeenCalledWith({ slug: 'aws-bedrock', displayName: 'AWS Bedrock' });
+    expect(api.setModelPrice).toHaveBeenCalledWith('m-existing', {
+      inputMicroCentsPerToken: '500',
+      outputMicroCentsPerToken: '1200',
+      cacheReadMicroCentsPerToken: '100',
+      cacheWriteMicroCentsPerToken: '625',
+    });
+  });
 });

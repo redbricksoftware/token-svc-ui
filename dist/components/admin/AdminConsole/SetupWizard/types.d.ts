@@ -7,6 +7,10 @@ export interface WizardProviderCostDraft {
     cacheReadUsd: string;
     cacheWriteUsd: string;
 }
+export interface WizardNewProviderDraft {
+    slug: string;
+    displayName: string;
+}
 export interface WizardClientRateDraft {
     inUsd: string;
     outUsd: string;
@@ -14,6 +18,8 @@ export interface WizardClientRateDraft {
     cacheWriteUsd: string;
     targetMarkupPct: string;
     floorMarkupPct: string;
+    pricingMode?: 'flat_markup' | 'custom';
+    flatMarkupPct?: string;
 }
 export interface WizardModelSelection {
     modelId: string;
@@ -109,6 +115,8 @@ export interface WizardClientAssignmentDraft {
 export interface WizardDraft {
     pegMode: 'keep' | 'set';
     pendingPegUsd: string;
+    selectedProviderSlugs?: string[];
+    newProviders?: WizardNewProviderDraft[];
     selectedModels: WizardModelSelection[];
     newModels: WizardNewModelDraft[];
     saveAllowedModels: boolean;
