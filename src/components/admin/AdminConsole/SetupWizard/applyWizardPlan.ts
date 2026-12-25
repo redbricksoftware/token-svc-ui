@@ -1,0 +1,698 @@
+import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import {
+  bumpVersionString,
+  decimalToMicroString,
+  markupPctToBps,
+  usdPer1MToMicroCentsPerToken,
+  usdPer1MToTokensPerCredit,
+  usdToCentsString,
+  usdToCreditsString,
+  usdToMicroCentsString,
+} from '../../../../money/usdConfig';
+import {
+  PricingModelENUM,
+  type AssignOrgPlanDTO,
+  type CreateCreditGrantDTO,
+  type CreateCreditRateCardDTO,
+  type CreateLlmDTO,
+  type CreateMeterDTO,
+  type CreateMeterRateCardDTO,
+  type CreateModelDTO,
+  type CreateOrgApiKeyDTO,
+  type CreateOrgDTO,
+  type CreatePlanDTO,
+  type CreditRateCardDTO,
+  type EntitlementValue,
+  type LlmRowDTO,
+  type MeterDTO,
+  type MeterRateCardDTO,
+  type ModelPriceRowDTO,
+  type ModelRowDTO,
+  type OrgApiKeyIssuedDTO,
+  type OrgRowDTO,
+  type PlanDTO,
+  type PlanFeeDefaultDTO,
+  type PlanMeterCapDefaultDTO,
+  type PublishCreditRateCardDTO,
+  type SetCreditPegDTO,
+  type SetModelPriceDTO,
+} from '../../../../types';
+import { tierRowsToDtos } from '../MetersTab/TierBracketsEditor';
+import type {
+  WizardClientRateDraft,
+  WizardDraft,
+  WizardEntitlementDraft,
+  WizardExecItemRecord,
+  WizardExecutionState,
+  WizardProviderCostDraft,
+} from './types';
+
+export interface WizardApiClients {
+  setPeg: (body: SetCreditPegDTO) => Promise<{ creditValueMicroCents: string }>;
+  createLlm: (body: CreateLlmDTO) => Promise<LlmRowDTO>;
+  createModel: (body: CreateModelDTO) => Promise<ModelRowDTO>;
+  setModelPrice: (modelId: string, body: SetModelPriceDTO) => Promise<ModelPriceRowDTO>;
+  createCreditRateCard: (body: CreateCreditRateCardDTO) => Promise<CreditRateCardDTO>;
+  publishCreditRateCard: (id: string, body: PublishCreditRateCardDTO) => Promise<unknown>;
+  createMeter: (body: CreateMeterDTO) => Promise<MeterDTO>;
+  createMeterRateCard: (meterId: string, body: CreateMeterRateCardDTO) => Promise<MeterRateCardDTO>;
+  publishMeterRateCard: (id: string) => Promise<unknown>;
+  createPlan: (body: CreatePlanDTO) => Promise<PlanDTO>;
+  createOrg: (body: CreateOrgDTO) => Promise<OrgRowDTO>;
+  assignOrgPlan: (orgId: string, body: AssignOrgPlanDTO) => Promise<unknown>;
+  createCreditGrant: (orgId: string, body: CreateCreditGrantDTO) => Promise<unknown>;
+  createOrgApiKey: (orgId: string, body: CreateOrgApiKeyDTO) => Promise<OrgApiKeyIssuedDTO>;
+}
+
+export function buildAllowedModelsValue(draft: WizardDraft): string {
+  const keys = [
+    ...draft.selectedModels.map((m) => `${m.llmSlug}/${m.modelSlug}`),
+    ...draft.newModels.map((m) => `${m.llmSlug.trim()}/${m.modelSlug.trim()}`),
+  ].filter((k) => k !== '/' && !k.startsWith('/') && !k.endsWith('/'));
+  return Array.from(new Set(keys)).join(',');
+}
+
+export function effectivePlanAllowedModelsMode(
+  draft: WizardDraft,
+): 'none' | 'plan_entitlement' | 'client_override' | 'needs_choice' {
+  if (!draft.saveAllowedModels) return 'none';
+  if (draft.plan.mode !== 'reuse') return 'plan_entitlement';
+  if (draft.clientAssignment.enabled && draft.clientAssignment.applyAllowedModelsAsClientOverride) {
+    return 'client_override';
+  }
+  return 'needs_choice';
+}
+
+function parseEntitlementDrafts(rows: WizardEntitlementDraft[]): Record<string, EntitlementValue> {
+  const out: Record<string, EntitlementValue> = {};
+  for (const r of rows) {
+    const key = r.key.trim();
+    if (!key) continue;
+    if (r.kind === 'boolean') out[key] = r.value === 'true';
+    else if (r.kind === 'number') {
+      const n = Number(r.value);
+      if (Number.isFinite(n)) out[key] = n;
+    } else {
+      out[key] = r.value;
+    }
+  }
+  return out;
+}
+
+function parseThresholds(raw: string): number[] {
+  return raw
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
+}
+
+function buildProviderPricePayload(cost: WizardProviderCostDraft): SetModelPriceDTO {
+  const inMicro = usdPer1MToMicroCentsPerToken(cost.inUsd);
+  const outMicro = usdPer1MToMicroCentsPerToken(cost.outUsd);
+  const crMicro = usdPer1MToMicroCentsPerToken(cost.cacheReadUsd);
+  const cwMicro = usdPer1MToMicroCentsPerToken(cost.cacheWriteUsd);
+  if (!inMicro || !outMicro || !crMicro || !cwMicro) {
+    throw new Error('Invalid provider cost USD / 1M values.');
+  }
+  return {
+    inputMicroCentsPerToken: inMicro,
+    outputMicroCentsPerToken: outMicro,
+    cacheReadMicroCentsPerToken: crMicro,
+    cacheWriteMicroCentsPerToken: cwMicro,
+  };
+}
+
+function buildCreditRateCardPayload(
+  slug: string,
+  version: string,
+  llmSlug: string,
+  modelSlug: string,
+  rate: WizardClientRateDraft,
+  pegMicroCents: string,
+): CreateCreditRateCardDTO {
+  const rIn = usdPer1MToTokensPerCredit(rate.inUsd, pegMicroCents);
+  const rOut = usdPer1MToTokensPerCredit(rate.outUsd, pegMicroCents);
+  const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd, pegMicroCents);
+  const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd, pegMicroCents);
+  if ('error' in rIn || 'error' in rOut || 'error' in rCr || 'error' in rCw) {
+    throw new Error('Invalid client token rates for current credit peg.');
+  }
+  const targetMarkup = Number(rate.targetMarkupPct || '50');
+  const floorMarkup = Number(rate.floorMarkupPct || '20');
+  return {
+    slug,
+    version,
+    llmSlug,
+    modelSlug,
+    inPerCredit: rIn.tokensPerCredit,
+    outPerCredit: rOut.tokensPerCredit,
+    cacheReadPerCredit: rCr.tokensPerCredit,
+    cacheWritePerCredit: rCw.tokensPerCredit,
+    marginTargetBps: markupPctToBps(targetMarkup),
+    marginFloorBps: markupPctToBps(floorMarkup),
+  };
+}
+
+function makeIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `wiz-grant-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function errorMessage(err: unknown): string {
+  const parsed = parseTokenSvcError(err);
+  if (parsed.message) return parsed.message;
+  if (err instanceof Error && err.message) return err.message;
+  return 'Request failed';
+}
+
+function cloneExec(exec: WizardExecutionState): WizardExecutionState {
+  return {
+    ...exec,
+    items: { ...exec.items },
+    createdIds: {
+      ...exec.createdIds,
+      llmIdsBySlug: { ...exec.createdIds.llmIdsBySlug },
+      modelIdsByKey: { ...exec.createdIds.modelIdsByKey },
+      rateCardIdsByKey: { ...exec.createdIds.rateCardIdsByKey },
+      rateCardRevisionsByKey: { ...exec.createdIds.rateCardRevisionsByKey },
+      meterIdsBySlug: { ...exec.createdIds.meterIdsBySlug },
+      meterRateCardIdsBySlug: { ...exec.createdIds.meterRateCardIdsBySlug },
+    },
+  };
+}
+
+export async function applyWizardPlan(args: {
+  draft: WizardDraft;
+  execution: WizardExecutionState;
+  activePegMicroCents: string | null;
+  actorUserId: string;
+  api: WizardApiClients;
+  onProgress: (nextExec: WizardExecutionState) => void;
+}): Promise<{
+  execution: WizardExecutionState;
+  issuedApiKeyPlaintext?: string;
+  failedItem?: WizardExecItemRecord;
+}> {
+  const { draft, actorUserId, api, onProgress } = args;
+  let exec = cloneExec(args.execution);
+  let effectivePeg = args.activePegMicroCents;
+  let issuedApiKeyPlaintext: string | undefined;
+
+  function emit(next: WizardExecutionState) {
+    exec = next;
+    onProgress(next);
+  }
+
+  async function runItem<T>(
+    key: string,
+    label: string,
+    fn: () => Promise<T>,
+    onSuccess: (val: T, next: WizardExecutionState) => void,
+  ): Promise<{ ok: true; value: T } | { ok: false; failed: WizardExecItemRecord }> {
+    const running = cloneExec(exec);
+    running.items[key] = { key, label, status: 'running' };
+    emit(running);
+    try {
+      const value = await fn();
+      const done = cloneExec(exec);
+      done.items[key] = { key, label, status: 'done' };
+      onSuccess(value, done);
+      emit(done);
+      return { ok: true, value };
+    } catch (err) {
+      const failedRecord: WizardExecItemRecord = {
+        key,
+        label,
+        status: 'failed',
+        error: errorMessage(err),
+      };
+      const failed = cloneExec(exec);
+      failed.items[key] = failedRecord;
+      emit(failed);
+      return { ok: false, failed: failedRecord };
+    }
+  }
+
+  // 1. Credit peg
+  if (draft.pegMode === 'set' && draft.pendingPegUsd.trim()) {
+    const pegMicro = usdToMicroCentsString(draft.pendingPegUsd);
+    if (!pegMicro || BigInt(pegMicro) < 1_000_000n) {
+      const failed: WizardExecItemRecord = {
+        key: 'peg',
+        label: 'Set credit value',
+        status: 'failed',
+        error: 'Credit value must be at least $0.01.',
+      };
+      const next = cloneExec(exec);
+      next.items.peg = failed;
+      emit(next);
+      return { execution: exec, failedItem: failed };
+    }
+    effectivePeg = pegMicro;
+    if (exec.items.peg?.status !== 'done') {
+      const res = await runItem(
+        'peg',
+        `Set credit value to $${draft.pendingPegUsd} / credit`,
+        () => api.setPeg({ creditValueMicroCents: pegMicro, effectiveFrom: new Date().toISOString() }),
+        (_v, next) => {
+          next.createdIds.pegSet = true;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+  }
+
+  // 2. New LLMs, new models, provider prices, credit rate cards
+  for (const nm of draft.newModels) {
+    const llmSlug = nm.llmSlug.trim();
+    const modelSlug = nm.modelSlug.trim();
+    const modelKey = `${llmSlug}/${modelSlug}`;
+
+    if (nm.llmMode === 'new') {
+      const llmKey = `llm:${llmSlug}`;
+      if (exec.items[llmKey]?.status !== 'done') {
+        const res = await runItem(
+          llmKey,
+          `Create provider ${nm.llmDisplayName || llmSlug}`,
+          () => api.createLlm({ slug: llmSlug, displayName: nm.llmDisplayName.trim() || llmSlug }),
+          (val, next) => {
+            next.createdIds.llmIdsBySlug[llmSlug] = val.id;
+            next.items[llmKey]!.createdId = val.id;
+          },
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+      }
+    }
+
+    const mKey = `model:${modelKey}`;
+    let modelId = exec.createdIds.modelIdsByKey[modelKey];
+    if (exec.items[mKey]?.status !== 'done' || !modelId) {
+      const res = await runItem(
+        mKey,
+        `Create model ${nm.modelDisplayName || modelSlug}`,
+        () => api.createModel({ llmSlug, slug: modelSlug, displayName: nm.modelDisplayName.trim() || modelSlug }),
+        (val, next) => {
+          next.createdIds.modelIdsByKey[modelKey] = val.id;
+          next.items[mKey]!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      modelId = res.value.id;
+    }
+
+    const pKey = `price:${modelKey}`;
+    if (exec.items[pKey]?.status !== 'done') {
+      const res = await runItem(
+        pKey,
+        `Set provider cost for ${nm.modelDisplayName || modelSlug}`,
+        () => api.setModelPrice(modelId, buildProviderPricePayload(nm.providerCost)),
+        () => {},
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+
+    const rcSlug = `${modelSlug}-card`;
+    const rcKey = `crc:${modelKey}`;
+    let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
+    let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
+    if (exec.items[rcKey]?.status !== 'done' || !rcId) {
+      if (!effectivePeg) {
+        const failed: WizardExecItemRecord = {
+          key: rcKey,
+          label: `Create rate card for ${modelSlug}`,
+          status: 'failed',
+          error: 'Credit value ($ / credit) is required before creating token rate cards.',
+        };
+        const next = cloneExec(exec);
+        next.items[rcKey] = failed;
+        emit(next);
+        return { execution: exec, failedItem: failed };
+      }
+      const res = await runItem(
+        rcKey,
+        `Create client rate card ${rcSlug}@1.0`,
+        () =>
+          api.createCreditRateCard(
+            buildCreditRateCardPayload(rcSlug, '1.0', llmSlug, modelSlug, nm.clientRate, effectivePeg!),
+          ),
+        (val, next) => {
+          next.createdIds.rateCardIdsByKey[modelKey] = val.id;
+          next.createdIds.rateCardRevisionsByKey[modelKey] = val.revision;
+          next.items[rcKey]!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      rcId = res.value.id;
+      rcRev = res.value.revision;
+    }
+
+    const pubKey = `crc-pub:${modelKey}`;
+    if (exec.items[pubKey]?.status !== 'done') {
+      const res = await runItem(
+        pubKey,
+        `Publish client rate card ${rcSlug}@1.0`,
+        () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }),
+        () => {},
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+  }
+
+  for (const sel of draft.selectedModels) {
+    const modelKey = `${sel.llmSlug}/${sel.modelSlug}`;
+    if (sel.mode === 'reuse') continue;
+
+    if (sel.providerCostDraft) {
+      const pKey = `price:${modelKey}`;
+      if (exec.items[pKey]?.status !== 'done') {
+        const res = await runItem(
+          pKey,
+          `Set provider cost for ${sel.displayName}`,
+          () => api.setModelPrice(sel.modelId, buildProviderPricePayload(sel.providerCostDraft!)),
+          () => {},
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+      }
+    }
+
+    if (sel.clientRateDraft) {
+      const version =
+        sel.mode === 'reprice' && sel.existingRateCardVersion
+          ? bumpVersionString(sel.existingRateCardVersion)
+          : '1.0';
+      const rcSlug = sel.existingRateCardSlug || `${sel.modelSlug}-card`;
+      const rcKey = `crc:${modelKey}`;
+      let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
+      let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
+      if (exec.items[rcKey]?.status !== 'done' || !rcId) {
+        if (!effectivePeg) {
+          const failed: WizardExecItemRecord = {
+            key: rcKey,
+            label: `Create rate card for ${sel.modelSlug}`,
+            status: 'failed',
+            error: 'Credit value ($ / credit) is required before creating token rate cards.',
+          };
+          const next = cloneExec(exec);
+          next.items[rcKey] = failed;
+          emit(next);
+          return { execution: exec, failedItem: failed };
+        }
+        const res = await runItem(
+          rcKey,
+          `${sel.mode === 'reprice' ? 'Reprice' : 'Create'} rate card ${rcSlug}@${version}`,
+          () =>
+            api.createCreditRateCard(
+              buildCreditRateCardPayload(rcSlug, version, sel.llmSlug, sel.modelSlug, sel.clientRateDraft!, effectivePeg!),
+            ),
+          (val, next) => {
+            next.createdIds.rateCardIdsByKey[modelKey] = val.id;
+            next.createdIds.rateCardRevisionsByKey[modelKey] = val.revision;
+            next.items[rcKey]!.createdId = val.id;
+          },
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+        rcId = res.value.id;
+        rcRev = res.value.revision;
+      }
+
+      const pubKey = `crc-pub:${modelKey}`;
+      if (exec.items[pubKey]?.status !== 'done') {
+        const res = await runItem(
+          pubKey,
+          `Publish rate card ${rcSlug}@${version}`,
+          () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }),
+          () => {},
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+      }
+    }
+  }
+
+  // 3. New meters + rate cards + publish
+  for (const m of draft.newMeters) {
+    const slug = m.slug.trim();
+    const mKey = `meter:${slug}`;
+    let meterId = exec.createdIds.meterIdsBySlug[slug];
+    if (exec.items[mKey]?.status !== 'done' || !meterId) {
+      const res = await runItem(
+        mKey,
+        `Create meter ${m.displayName || slug}`,
+        () =>
+          api.createMeter({
+            slug,
+            displayName: m.displayName.trim() || slug,
+            unit: m.unit.trim() || 'unit',
+            aggregation: m.aggregation,
+          }),
+        (val, next) => {
+          next.createdIds.meterIdsBySlug[slug] = val.id;
+          next.items[mKey]!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      meterId = res.value.id;
+    }
+
+    const rcKey = `mrc:${slug}`;
+    let mrcId = exec.createdIds.meterRateCardIdsBySlug[slug];
+    if (exec.items[rcKey]?.status !== 'done' || !mrcId) {
+      const res = await runItem(
+        rcKey,
+        `Create meter rate card for ${slug}`,
+        () => {
+          const isTiered =
+            m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
+          const unitMicro = usdToMicroCentsString(m.unitPriceUsd || '0') ?? '0';
+          const pkgMicro =
+            m.pricingModel === PricingModelENUM.PACKAGE && m.packageSize.trim()
+              ? decimalToMicroString(m.packageSize)
+              : null;
+          const minCents = m.minChargeUsd.trim() ? usdToCentsString(m.minChargeUsd) : null;
+          const maxCents = m.maxChargeUsd.trim() ? usdToCentsString(m.maxChargeUsd) : null;
+          return api.createMeterRateCard(meterId, {
+            version: '1.0',
+            pricingModel: m.pricingModel,
+            unitPriceMicroCents: unitMicro,
+            packageSizeMicro: pkgMicro,
+            ...(m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {}),
+            minimumChargeCents: minCents,
+            maximumChargeCents: maxCents,
+            tiers: isTiered ? tierRowsToDtos(m.tiers) : null,
+          });
+        },
+        (val, next) => {
+          next.createdIds.meterRateCardIdsBySlug[slug] = val.id;
+          next.items[rcKey]!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      mrcId = res.value.id;
+    }
+
+    const pubKey = `mrc-pub:${slug}`;
+    if (exec.items[pubKey]?.status !== 'done') {
+      const res = await runItem(
+        pubKey,
+        `Publish meter rate card for ${slug}`,
+        () => api.publishMeterRateCard(mrcId),
+        () => {},
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+  }
+
+  // 4. Plan
+  let planId: string | undefined =
+    draft.plan.mode === 'reuse' ? draft.plan.sourcePlanId : exec.createdIds.planId;
+  const allowedModelsValue = buildAllowedModelsValue(draft);
+  const allowedMode = effectivePlanAllowedModelsMode(draft);
+
+  if (draft.plan.mode !== 'reuse') {
+    if (exec.items.plan?.status !== 'done' || !planId) {
+      const res = await runItem(
+        'plan',
+        `Create plan ${draft.plan.name || draft.plan.slug}`,
+        () => {
+          let creditPolicyDefaults: CreatePlanDTO['creditPolicyDefaults'] = null;
+          if (draft.plan.includeCreditDefaults) {
+            if (!effectivePeg) {
+              throw new Error('Credit value ($ / credit) is required for USD credit defaults.');
+            }
+            creditPolicyDefaults = {
+              billingMode: draft.plan.billingMode,
+              billingPeriod: draft.plan.billingPeriod,
+              allotmentCredits: usdToCreditsString(draft.plan.allotmentUsd || '0', effectivePeg) ?? '0',
+              overageCapCredits: draft.plan.overageCapUsd.trim()
+                ? usdToCreditsString(draft.plan.overageCapUsd, effectivePeg)
+                : null,
+              rolloverPercent: Number(draft.plan.rolloverPercent) || 0,
+              thresholdPercents: parseThresholds(draft.plan.thresholdPercentsRaw),
+              ...(draft.plan.dailyWarningUsd.trim()
+                ? { dailyWarningCredits: usdToCreditsString(draft.plan.dailyWarningUsd, effectivePeg) }
+                : {}),
+              ...(draft.plan.dailyCutoffUsd.trim()
+                ? { dailyCutoffCredits: usdToCreditsString(draft.plan.dailyCutoffUsd, effectivePeg) }
+                : {}),
+              ...(draft.plan.weeklyWarningUsd.trim()
+                ? { weeklyWarningCredits: usdToCreditsString(draft.plan.weeklyWarningUsd, effectivePeg) }
+                : {}),
+              ...(draft.plan.weeklyCutoffUsd.trim()
+                ? { weeklyCutoffCredits: usdToCreditsString(draft.plan.weeklyCutoffUsd, effectivePeg) }
+                : {}),
+            };
+          }
+
+          const feeDefaults: PlanFeeDefaultDTO[] = draft.plan.fees
+            .filter((f) => f.sku.trim() && f.name.trim())
+            .map((f) => ({
+              kind: f.kind,
+              cadence: f.cadence,
+              sku: f.sku.trim(),
+              name: f.name.trim(),
+              amountCents: usdToCentsString(f.amountUsd || '0') ?? '0',
+            }));
+
+          const meterCapDefaults: PlanMeterCapDefaultDTO[] = draft.caps
+            .filter((c) => c.meterSlug.trim() && (c.softCap.trim() || c.hardCap.trim()))
+            .map((c) => ({
+              meterSlug: c.meterSlug.trim(),
+              window: c.window,
+              softCap: c.softCap.trim() || null,
+              hardCap: c.hardCap.trim() || null,
+              ...(c.dimensionKey.trim() ? { dimensionKey: c.dimensionKey.trim() } : {}),
+              ...(c.dimensionValue.trim() ? { dimensionValue: c.dimensionValue.trim() } : {}),
+              thresholdPercents: parseThresholds(c.thresholdPercentsRaw),
+              enforceHardCap: c.enforceHardCap,
+            }));
+
+          const entitlements = parseEntitlementDrafts(draft.plan.entitlements);
+          if (allowedMode === 'plan_entitlement' && allowedModelsValue) {
+            entitlements.allowedModels = allowedModelsValue;
+          }
+
+          return api.createPlan({
+            slug: draft.plan.slug.trim(),
+            name: draft.plan.name.trim(),
+            description: draft.plan.description.trim() || null,
+            creditPolicyDefaults,
+            feeDefaults,
+            meterCapDefaults,
+            entitlements,
+          });
+        },
+        (val, next) => {
+          next.createdIds.planId = val.id;
+          next.items.plan!.createdId = val.id;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      planId = res.value.id;
+    }
+  }
+
+  // 5. Optional client assignment
+  if (draft.clientAssignment.enabled) {
+    let orgId: string | undefined =
+      draft.clientAssignment.mode === 'existing'
+        ? draft.clientAssignment.existingOrgId
+        : exec.createdIds.orgId;
+
+    if (draft.clientAssignment.mode === 'new') {
+      if (exec.items.org?.status !== 'done' || !orgId) {
+        const res = await runItem(
+          'org',
+          `Create organization ${draft.clientAssignment.newOrgName}`,
+          () =>
+            api.createOrg({
+              name: draft.clientAssignment.newOrgName.trim(),
+              billingExportDayOfMonth: Number(draft.clientAssignment.billingExportDayOfMonth) || 1,
+            }),
+          (val, next) => {
+            next.createdIds.orgId = val.id;
+            next.items.org!.createdId = val.id;
+          },
+        );
+        if (!res.ok) return { execution: exec, failedItem: res.failed };
+        orgId = res.value.id;
+      }
+    }
+
+    if (orgId && planId && exec.items.assignPlan?.status !== 'done') {
+      const overrides = parseEntitlementDrafts(draft.clientAssignment.entitlementOverrides);
+      if (allowedMode === 'client_override' && allowedModelsValue) {
+        overrides.allowedModels = allowedModelsValue;
+      }
+      const res = await runItem(
+        'assignPlan',
+        'Assign plan to organization',
+        () =>
+          api.assignOrgPlan(orgId!, {
+            planId,
+            applyDefaults: draft.clientAssignment.applyDefaults,
+            ...(Object.keys(overrides).length > 0 ? { entitlementOverrides: overrides } : {}),
+          }),
+        (_v, next) => {
+          next.createdIds.planAssigned = true;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+
+    if (orgId && draft.clientAssignment.grantAmountUsd.trim() && exec.items.grant?.status !== 'done') {
+      if (!exec.grantIdempotencyKey) {
+        const withKey = cloneExec(exec);
+        withKey.grantIdempotencyKey = makeIdempotencyKey();
+        emit(withKey);
+      }
+      if (!effectivePeg) {
+        const failed: WizardExecItemRecord = {
+          key: 'grant',
+          label: 'Issue promotional credit grant',
+          status: 'failed',
+          error: 'Credit value ($ / credit) is required to issue a USD credit grant.',
+        };
+        const next = cloneExec(exec);
+        next.items.grant = failed;
+        emit(next);
+        return { execution: exec, failedItem: failed };
+      }
+      const credits = usdToCreditsString(draft.clientAssignment.grantAmountUsd, effectivePeg);
+      const idempotencyKey = exec.grantIdempotencyKey!;
+      const res = await runItem(
+        'grant',
+        `Issue $${draft.clientAssignment.grantAmountUsd} promo credit grant`,
+        () => {
+          if (!credits) throw new Error('Invalid promo credit grant amount.');
+          return api.createCreditGrant(orgId!, {
+            amountCredits: credits,
+            reason: draft.clientAssignment.grantReason.trim() || 'Setup wizard onboarding grant',
+            actorUserId,
+            idempotencyKey,
+          });
+        },
+        (_v, next) => {
+          next.createdIds.grantIssued = true;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+    }
+
+    if (orgId && draft.clientAssignment.issueApiKey && exec.items.apiKey?.status !== 'done') {
+      const label = draft.clientAssignment.apiKeyLabel.trim() || 'production-app';
+      const res = await runItem(
+        'apiKey',
+        `Issue API key "${label}"`,
+        () => api.createOrgApiKey(orgId!, { name: label }),
+        (_v, next) => {
+          next.createdIds.apiKeyIssued = true;
+        },
+      );
+      if (!res.ok) return { execution: exec, failedItem: res.failed };
+      issuedApiKeyPlaintext = res.value.plaintext;
+    }
+  }
+
+  return { execution: exec, issuedApiKeyPlaintext };
+}

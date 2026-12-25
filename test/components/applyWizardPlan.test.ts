@@ -1,0 +1,498 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  applyWizardPlan,
+  buildAllowedModelsValue,
+  effectivePlanAllowedModelsMode,
+  type WizardApiClients,
+} from '../../src/components/admin/AdminConsole/SetupWizard/applyWizardPlan';
+import {
+  clearWizardState,
+  loadWizardState,
+  saveWizardState,
+  wizardStorageKey,
+} from '../../src/components/admin/AdminConsole/SetupWizard/storage';
+import {
+  createEmptyDraft,
+  createEmptyExecutionState,
+  type WizardDraft,
+} from '../../src/components/admin/AdminConsole/SetupWizard/types';
+import {
+  BillingModeENUM,
+  ChargeCadenceENUM,
+  ChargeKindENUM,
+  CreditBillingPeriodENUM,
+  MeterAggregationENUM,
+  MeterCapWindowENUM,
+  PricingModelENUM,
+} from '../../src/types';
+
+function makeMockApi(): { api: WizardApiClients; calls: string[] } {
+  const calls: string[] = [];
+  const api: WizardApiClients = {
+    setPeg: vi.fn(async (body) => {
+      calls.push(`setPeg:${body.creditValueMicroCents}`);
+      return { creditValueMicroCents: body.creditValueMicroCents };
+    }),
+    createLlm: vi.fn(async (body) => {
+      calls.push(`createLlm:${body.slug}`);
+      return { id: `llm-${body.slug}`, slug: body.slug, displayName: body.displayName };
+    }),
+    createModel: vi.fn(async (body) => {
+      calls.push(`createModel:${body.llmSlug}/${body.slug}`);
+      return {
+        id: `model-${body.slug}`,
+        llmId: `llm-${body.llmSlug}`,
+        slug: body.slug,
+        displayName: body.displayName,
+        isActive: true,
+        retiredAt: null,
+      };
+    }),
+    setModelPrice: vi.fn(async (modelId, body) => {
+      calls.push(`setModelPrice:${modelId}:${body.inputMicroCentsPerToken}`);
+      return {
+        id: `price-${modelId}`,
+        modelId,
+        ...body,
+        currency: 'USD',
+        effectiveFrom: '2026-12-25T00:00:00Z',
+        effectiveTo: null,
+      };
+    }),
+    createCreditRateCard: vi.fn(async (body) => {
+      calls.push(`createCreditRateCard:${body.slug}@${body.version}`);
+      return {
+        id: `crc-${body.slug}-${body.version}`,
+        slug: body.slug,
+        version: body.version,
+        status: 'DRAFT',
+        llmSlug: body.llmSlug,
+        modelSlug: body.modelSlug,
+        inPerCredit: body.inPerCredit,
+        outPerCredit: body.outPerCredit,
+        cacheReadPerCredit: body.cacheReadPerCredit,
+        cacheWritePerCredit: body.cacheWritePerCredit,
+        marginTargetBps: body.marginTargetBps ?? 15000,
+        marginFloorBps: body.marginFloorBps ?? 12000,
+        computedBlendedMarginBps: null,
+        modelPriceIdAtPublish: null,
+        rateChangeNote: null,
+        publishedAt: null,
+        publishedBy: null,
+        createdAt: '2026-12-25T00:00:00Z',
+        revision: 1,
+      };
+    }),
+    publishCreditRateCard: vi.fn(async (id, body) => {
+      calls.push(`publishCreditRateCard:${id}:rev${body.expectedRevision}`);
+      return { id, status: 'PUBLISHED' };
+    }),
+    createMeter: vi.fn(async (body) => {
+      calls.push(`createMeter:${body.slug}`);
+      return {
+        id: `meter-${body.slug}`,
+        slug: body.slug,
+        displayName: body.displayName,
+        unit: body.unit,
+        aggregation: body.aggregation,
+        description: null,
+        isActive: true,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      };
+    }),
+    createMeterRateCard: vi.fn(async (meterId, body) => {
+      calls.push(`createMeterRateCard:${meterId}@${body.version}`);
+      return {
+        id: `mrc-${meterId}-${body.version}`,
+        meterId,
+        orgId: null,
+        version: body.version,
+        status: 'DRAFT',
+        pricingModel: body.pricingModel,
+        currency: 'USD',
+        unitPriceMicroCents: body.unitPriceMicroCents,
+        packageSizeMicro: body.packageSizeMicro ?? null,
+        tiers: body.tiers ?? null,
+        effectiveFrom: '2026-12-25T00:00:00Z',
+        publishedAt: null,
+        createdAt: '2026-12-25T00:00:00Z',
+      };
+    }),
+    publishMeterRateCard: vi.fn(async (id) => {
+      calls.push(`publishMeterRateCard:${id}`);
+      return { id, status: 'PUBLISHED' };
+    }),
+    createPlan: vi.fn(async (body) => {
+      calls.push(`createPlan:${body.slug}`);
+      return {
+        id: `plan-${body.slug}`,
+        slug: body.slug,
+        name: body.name,
+        description: body.description ?? null,
+        isActive: true,
+        creditPolicyDefaults: body.creditPolicyDefaults ?? null,
+        feeDefaults: body.feeDefaults ?? [],
+        meterCapDefaults: body.meterCapDefaults ?? [],
+        entitlements: body.entitlements ?? {},
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      };
+    }),
+    createOrg: vi.fn(async (body) => {
+      calls.push(`createOrg:${body.name}`);
+      return {
+        id: 'org-acme',
+        name: body.name,
+        isActive: true,
+        billingExportDayOfMonth: body.billingExportDayOfMonth ?? 1,
+      };
+    }),
+    assignOrgPlan: vi.fn(async (orgId, body) => {
+      calls.push(`assignOrgPlan:${orgId}:${body.planId ?? body.planSlug}`);
+      return { ok: true };
+    }),
+    createCreditGrant: vi.fn(async (orgId, body) => {
+      calls.push(`createCreditGrant:${orgId}:${body.amountCredits}:${body.idempotencyKey}`);
+      return { id: 'grant-1' };
+    }),
+    createOrgApiKey: vi.fn(async (orgId, body) => {
+      calls.push(`createOrgApiKey:${orgId}:${body.name}`);
+      return {
+        id: 'key-1',
+        keyPrefix: 'tok_live_abc',
+        name: body.name,
+        scope: 'WRITE',
+        plaintext: 'tok_live_secret_123',
+      };
+    }),
+  };
+  return { api, calls };
+}
+
+describe('applyWizardPlan', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
+  it('executes full dependency order and returns plaintext API key in memory only', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      pegMode: 'set',
+      pendingPegUsd: '0.01',
+      saveAllowedModels: true,
+      newModels: [
+        {
+          tempId: 'nm-1',
+          llmMode: 'new',
+          llmSlug: 'anthropic',
+          llmDisplayName: 'Anthropic',
+          modelSlug: 'claude-opus-5-6',
+          modelDisplayName: 'Claude Opus 5.6',
+          providerCost: { inUsd: '5.00', outUsd: '10.00', cacheReadUsd: '1.00', cacheWriteUsd: '6.25' },
+          clientRate: { inUsd: '10.00', outUsd: '20.00', cacheReadUsd: '3.00', cacheWriteUsd: '12.50', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+      newMeters: [
+        {
+          tempId: 'mtr-1',
+          slug: 'api-calls',
+          displayName: 'API Calls',
+          unit: 'call',
+          aggregation: MeterAggregationENUM.SUM,
+          pricingModel: PricingModelENUM.PACKAGE,
+          unitPriceUsd: '5.00',
+          packageSize: '1000',
+          includedQuantity: '1000',
+          minChargeUsd: '',
+          maxChargeUsd: '',
+          tiers: [],
+        },
+      ],
+      plan: {
+        mode: 'create',
+        slug: 'starter',
+        name: 'Starter Plan',
+        description: 'Starter tier',
+        includeCreditDefaults: true,
+        billingMode: BillingModeENUM.PREPAID,
+        billingPeriod: CreditBillingPeriodENUM.MONTHLY,
+        allotmentUsd: '50.00',
+        overageCapUsd: '',
+        rolloverPercent: '0',
+        thresholdPercentsRaw: '80,95',
+        dailyWarningUsd: '10.00',
+        dailyCutoffUsd: '20.00',
+        weeklyWarningUsd: '',
+        weeklyCutoffUsd: '',
+        fees: [
+          {
+            kind: ChargeKindENUM.BASE_FEE,
+            cadence: ChargeCadenceENUM.MONTHLY,
+            sku: 'platform:starter',
+            name: 'Base fee',
+            amountUsd: '29.00',
+          },
+        ],
+        entitlements: [{ key: 'maxSeats', kind: 'number', value: '5' }],
+      },
+      caps: [
+        {
+          meterSlug: 'api-calls',
+          window: MeterCapWindowENUM.MONTH,
+          softCap: '8000',
+          hardCap: '10000',
+          dimensionKey: '',
+          dimensionValue: '',
+          thresholdPercentsRaw: '75,90',
+          enforceHardCap: true,
+        },
+      ],
+      clientAssignment: {
+        enabled: true,
+        mode: 'new',
+        existingOrgId: '',
+        newOrgName: 'Acme Startup',
+        billingExportDayOfMonth: '1',
+        applyDefaults: true,
+        applyAllowedModelsAsClientOverride: false,
+        entitlementOverrides: [],
+        grantAmountUsd: '25.00',
+        grantReason: 'Promo',
+        issueApiKey: true,
+        apiKeyLabel: 'production-app',
+      },
+    };
+
+    const { api, calls } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+
+    expect(res.failedItem).toBeUndefined();
+    expect(res.issuedApiKeyPlaintext).toBe('tok_live_secret_123');
+    expect(calls[0]).toBe('setPeg:1000000');
+    expect(calls[1]).toBe('createLlm:anthropic');
+    expect(calls[2]).toBe('createModel:anthropic/claude-opus-5-6');
+    expect(calls[3]).toBe('setModelPrice:model-claude-opus-5-6:500');
+    expect(calls[4]).toBe('createCreditRateCard:claude-opus-5-6-card@1.0');
+    expect(calls[5]).toBe('publishCreditRateCard:crc-claude-opus-5-6-card-1.0:rev1');
+    expect(calls[6]).toBe('createMeter:api-calls');
+    expect(calls[7]).toBe('createMeterRateCard:meter-api-calls@1.0');
+    expect(calls[8]).toBe('publishMeterRateCard:mrc-meter-api-calls-1.0');
+    expect(calls[9]).toBe('createPlan:starter');
+    expect(calls[10]).toBe('createOrg:Acme Startup');
+    expect(calls[11]).toBe('assignOrgPlan:org-acme:plan-starter');
+    expect(calls[12]).toMatch(/^createCreditGrant:org-acme:2500:/);
+    expect(calls[13]).toBe('createOrgApiKey:org-acme:production-app');
+
+    expect(api.createPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entitlements: {
+          maxSeats: 5,
+          allowedModels: 'anthropic/claude-opus-5-6',
+        },
+        feeDefaults: [expect.objectContaining({ amountCents: '2900' })],
+        creditPolicyDefaults: expect.objectContaining({
+          allotmentCredits: '5000',
+          dailyWarningCredits: '1000',
+          dailyCutoffCredits: '2000',
+        }),
+      }),
+    );
+  });
+
+  it('reprices Ready model by creating and publishing a bumped rate card version', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedModels: [
+        {
+          modelId: 'm-1',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reprice',
+          existingRateCardVersion: '1.0',
+          existingRateCardSlug: 'opus-rate',
+          clientRateDraft: {
+            inUsd: '10.00',
+            outUsd: '20.00',
+            cacheReadUsd: '3.00',
+            cacheWriteUsd: '12.50',
+            targetMarkupPct: '50',
+            floorMarkupPct: '20',
+          },
+        },
+      ],
+    };
+
+    const { api } = makeMockApi();
+    await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+
+    expect(api.createCreditRateCard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: 'opus-rate',
+        version: '1.1',
+        inPerCredit: 1000,
+      }),
+    );
+    expect(api.publishCreditRateCard).toHaveBeenCalled();
+  });
+
+  it('handles Reuse as-is + allowedModels via per-client override without creating/patching plan', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      saveAllowedModels: true,
+      selectedModels: [
+        {
+          modelId: 'm-1',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reuse',
+        },
+      ],
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'reuse',
+        sourcePlanId: 'plan-existing',
+        slug: 'existing-plan',
+        name: 'Existing Plan',
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'existing',
+        existingOrgId: 'org-1',
+        applyAllowedModelsAsClientOverride: true,
+        entitlementOverrides: [{ key: 'maxSeats', kind: 'number', value: '40' }],
+      },
+    };
+
+    expect(buildAllowedModelsValue(draft)).toBe('anthropic/claude-opus-5-6');
+    expect(effectivePlanAllowedModelsMode(draft)).toBe('client_override');
+
+    const { api } = makeMockApi();
+    await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+
+    expect(api.createPlan).not.toHaveBeenCalled();
+    expect(api.assignOrgPlan).toHaveBeenCalledWith(
+      'org-1',
+      expect.objectContaining({
+        planId: 'plan-existing',
+        entitlementOverrides: {
+          maxSeats: 40,
+          allowedModels: 'anthropic/claude-opus-5-6',
+        },
+      }),
+    );
+  });
+
+  it('supports reload-safe idempotent retry skipping completed steps and reusing grantIdempotencyKey', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'create',
+        slug: 'retry-plan',
+        name: 'Retry Plan',
+        includeCreditDefaults: false,
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'new',
+        newOrgName: 'Retry Org',
+        grantAmountUsd: '10.00',
+        grantReason: 'Welcome',
+      },
+    };
+
+    const { api } = makeMockApi();
+    let failOrg = true;
+    vi.mocked(api.createOrg).mockImplementation(async (body) => {
+      if (failOrg) throw new Error('Server exploded');
+      return { id: 'org-retry', name: body.name, isActive: true, billingExportDayOfMonth: 1 };
+    });
+
+    let savedExec = createEmptyExecutionState();
+    const first = await applyWizardPlan({
+      draft,
+      execution: savedExec,
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: (next) => {
+        savedExec = next;
+        saveWizardState('http://test.local/api', { draft, execution: next, step: 5 });
+      },
+    });
+
+    expect(first.failedItem?.key).toBe('org');
+    expect(api.createPlan).toHaveBeenCalledTimes(1);
+
+    // Simulate reload
+    const restored = loadWizardState('http://test.local/api');
+    expect(restored?.execution.createdIds.planId).toBe('plan-retry-plan');
+
+    // Retry with org succeeding
+    failOrg = false;
+    const second = await applyWizardPlan({
+      draft: restored!.draft,
+      execution: restored!.execution,
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+
+    expect(second.failedItem).toBeUndefined();
+    expect(api.createPlan).toHaveBeenCalledTimes(1);
+    expect(api.assignOrgPlan).toHaveBeenCalledWith('org-retry', expect.objectContaining({ planId: 'plan-retry-plan' }));
+  });
+
+  it('persists and clears sessionStorage safely and never fails when storage throws', () => {
+    const key = wizardStorageKey('http://test.local/api');
+    expect(key).toBe('token-svc-ui:setup-wizard:http://test.local/api');
+
+    saveWizardState('http://test.local/api', {
+      draft: createEmptyDraft(),
+      execution: createEmptyExecutionState(),
+      step: 2,
+    });
+    expect(loadWizardState('http://test.local/api')?.step).toBe(2);
+    clearWizardState('http://test.local/api');
+    expect(loadWizardState('http://test.local/api')).toBeNull();
+
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceeded');
+    });
+    expect(() =>
+      saveWizardState('http://test.local/api', {
+        draft: createEmptyDraft(),
+        execution: createEmptyExecutionState(),
+        step: 1,
+      }),
+    ).not.toThrow();
+    spy.mockRestore();
+  });
+});
