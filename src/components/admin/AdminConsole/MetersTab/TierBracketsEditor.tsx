@@ -1,5 +1,10 @@
 import type { PricingTierDTO } from '../../../../types';
-import { decimalToMicroString } from '../../../../money/usdConfig';
+import {
+  decimalToMicroString,
+  usdToCentsString,
+  usdToMicroCentsString,
+} from '../../../../money/usdConfig';
+import { UsdInput } from '../../../shared/UsdInput';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
 
@@ -7,16 +12,19 @@ export { decimalToMicroString };
 
 export interface TierDraftRow {
   upToUnits: string;
-  unitPriceMicroCents: string;
-  flatFeeCents: string;
+  unitPriceUsd: string;
+  flatFeeUsd: string;
 }
 
 export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
-  return rows.map((r) => ({
-    upToUnitsMicro: decimalToMicroString(r.upToUnits),
-    unitPriceMicroCents: r.unitPriceMicroCents.trim() || '0',
-    ...(r.flatFeeCents.trim() ? { flatFeeCents: r.flatFeeCents.trim() } : {}),
-  }));
+  return rows.map((r) => {
+    const flatCents = r.flatFeeUsd.trim() ? usdToCentsString(r.flatFeeUsd) : null;
+    return {
+      upToUnitsMicro: decimalToMicroString(r.upToUnits),
+      unitPriceMicroCents: usdToMicroCentsString(r.unitPriceUsd || '0') ?? '0',
+      ...(flatCents ? { flatFeeCents: flatCents } : {}),
+    };
+  });
 }
 
 export interface TierBracketsEditorProps {
@@ -34,7 +42,7 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
   }
 
   function addRow() {
-    onChange([...rows, { upToUnits: '', unitPriceMicroCents: '0', flatFeeCents: '' }]);
+    onChange([...rows, { upToUnits: '', unitPriceUsd: '0.00', flatFeeUsd: '' }]);
   }
 
   return (
@@ -50,30 +58,36 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
           <label className="block text-xs">
             Up to units (blank = ∞)
             <input
-              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-xs"
               placeholder="e.g. 10"
               value={row.upToUnits}
               onChange={(e) => updateRow(idx, { upToUnits: e.target.value })}
             />
           </label>
-          <label className="block text-xs">
-            {STRINGS.meters.unitPriceMicroCents}
-            <input
+          <div className="block text-xs">
+            <label htmlFor={`tier-unit-${idx}`} className="block">
+              {STRINGS.meters.unitPriceMicroCents}
+            </label>
+            <UsdInput
+              id={`tier-unit-${idx}`}
               required
-              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-              value={row.unitPriceMicroCents}
-              onChange={(e) => updateRow(idx, { unitPriceMicroCents: e.target.value })}
+              className="mt-1"
+              value={row.unitPriceUsd}
+              onChange={(val) => updateRow(idx, { unitPriceUsd: val })}
             />
-          </label>
-          <label className="block text-xs">
-            Flat fee (cents)
-            <input
-              className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+          </div>
+          <div className="block text-xs">
+            <label htmlFor={`tier-flat-${idx}`} className="block">
+              Flat fee ($)
+            </label>
+            <UsdInput
+              id={`tier-flat-${idx}`}
+              className="mt-1"
               placeholder="optional"
-              value={row.flatFeeCents}
-              onChange={(e) => updateRow(idx, { flatFeeCents: e.target.value })}
+              value={row.flatFeeUsd}
+              onChange={(val) => updateRow(idx, { flatFeeUsd: val })}
             />
-          </label>
+          </div>
           <div className="flex items-end">
             <Button type="button" size="sm" variant="ghost" onClick={() => removeRow(idx)}>
               {STRINGS.targets.remove}

@@ -5,6 +5,7 @@ import { useUpdateOrgCreditPolicy } from '../../../../../hooks/admin/useUpdateOr
 import { useSetOrgCreditMetering } from '../../../../../hooks/admin/useSetOrgCreditMetering';
 import { useOrgCreditGrants } from '../../../../../hooks/admin/useOrgCreditGrants';
 import { useCreateOrgCreditGrant } from '../../../../../hooks/admin/useCreateOrgCreditGrant';
+import { useCreditPeg } from '../../../../../hooks/admin/useCreditPeg';
 import {
   useCreateOrgFeeSchedule,
   useCreateOrgMeterCap,
@@ -15,6 +16,13 @@ import {
 } from '../../../../../hooks/admin/useFeesAndCaps';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
 import {
+  centsToUsdDisplay,
+  centsToUsdInput,
+  creditsToUsdCents,
+  usdToCentsString,
+  usdToCreditsString,
+} from '../../../../../money/usdConfig';
+import {
   BillingModeENUM,
   ChargeCadenceENUM,
   ChargeKindENUM,
@@ -22,6 +30,7 @@ import {
   MeterCapWindowENUM,
   type CreditPolicyDTO,
 } from '../../../../../types';
+import { UsdInput } from '../../../../shared/UsdInput';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { LoadMore } from '../../../../shared/LoadMore';
@@ -36,8 +45,20 @@ function makeIdempotencyKey(): string {
   return `grant-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPolicy: CreditPolicyDTO | undefined }) {
+function CreditPolicyForm({
+  orgId,
+  initialPolicy,
+  activePeg,
+}: {
+  orgId: string;
+  initialPolicy: CreditPolicyDTO | undefined;
+  activePeg: string | null;
+}) {
   const updatePolicy = useUpdateOrgCreditPolicy(orgId);
+  const toUsd = (raw: string | null | undefined) => {
+    if (!raw || !activePeg) return '';
+    return centsToUsdInput(creditsToUsdCents(raw, activePeg));
+  };
   const [billingMode, setBillingMode] = useState<BillingModeENUM>(initialPolicy?.billingMode ?? BillingModeENUM.PREPAID);
   const [billingPeriod, setBillingPeriod] = useState<CreditBillingPeriodENUM>(initialPolicy?.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY);
   const [allotmentCredits, setAllotmentCredits] = useState(initialPolicy?.allotmentCredits ?? '0');
@@ -48,8 +69,27 @@ function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPoli
   const [weeklyCutoffCredits, setWeeklyCutoffCredits] = useState(initialPolicy?.weeklyCutoffCredits ?? '');
   const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? '');
   const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? '');
+  const [policyUsd, setPolicyUsd] = useState({
+    allotment: toUsd(initialPolicy?.allotmentCredits ?? '0'),
+    overage: toUsd(initialPolicy?.overageCapCredits),
+    dailyCutoff: toUsd(initialPolicy?.dailyCutoffCredits),
+    weeklyCutoff: toUsd(initialPolicy?.weeklyCutoffCredits),
+    dailyWarning: toUsd(initialPolicy?.dailyWarningCredits),
+    weeklyWarning: toUsd(initialPolicy?.weeklyWarningCredits),
+  });
+  const [dirtyUsd, setDirtyUsd] = useState<Record<string, boolean>>({});
   const [policyMsg, setPolicyMsg] = useState<string | null>(null);
   const [policyErr, setPolicyErr] = useState<string | null>(null);
+
+  function resolveField(key: keyof typeof policyUsd, rawFallback: string, allowNull: boolean): string | null {
+    if (!activePeg || !dirtyUsd[key]) {
+      const trimmed = rawFallback.trim();
+      return trimmed === '' ? (allowNull ? null : '0') : trimmed;
+    }
+    const v = policyUsd[key].trim();
+    if (v === '') return allowNull ? null : '0';
+    return usdToCreditsString(v, activePeg) ?? (allowNull ? null : '0');
+  }
 
   async function handlePolicySubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,20 +105,37 @@ function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPoli
       await updatePolicy.mutateAsync({
         billingMode,
         billingPeriod,
-        allotmentCredits: allotmentCredits.trim() || '0',
-        overageCapCredits: overageCapCredits.trim() === '' ? null : overageCapCredits.trim(),
+        allotmentCredits: resolveField('allotment', allotmentCredits, false) ?? '0',
+        overageCapCredits: resolveField('overage', overageCapCredits, true),
         rolloverPercent: Number(rolloverPercent) || 0,
         thresholdPercents: parsedThresholds,
-        dailyCutoffCredits: dailyCutoffCredits.trim() === '' ? null : dailyCutoffCredits.trim(),
-        weeklyCutoffCredits: weeklyCutoffCredits.trim() === '' ? null : weeklyCutoffCredits.trim(),
-        dailyWarningCredits: dailyWarningCredits.trim() === '' ? null : dailyWarningCredits.trim(),
-        weeklyWarningCredits: weeklyWarningCredits.trim() === '' ? null : weeklyWarningCredits.trim(),
+        dailyCutoffCredits: resolveField('dailyCutoff', dailyCutoffCredits, true),
+        weeklyCutoffCredits: resolveField('weeklyCutoff', weeklyCutoffCredits, true),
+        dailyWarningCredits: resolveField('dailyWarning', dailyWarningCredits, true),
+        weeklyWarningCredits: resolveField('weeklyWarning', weeklyWarningCredits, true),
       });
       setPolicyMsg(STRINGS.state.saved);
+      setDirtyUsd({});
     } catch (err) {
       setPolicyErr(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
   }
+
+  const usdFields: Array<{
+    key: keyof typeof policyUsd;
+    label: string;
+    rawLabel: string;
+    rawValue: string;
+    setRaw: (v: string) => void;
+    placeholder?: string;
+  }> = [
+    { key: 'allotment', label: STRINGS.credits.allotment, rawLabel: STRINGS.credits.allotmentCredits, rawValue: allotmentCredits, setRaw: setAllotmentCredits },
+    { key: 'overage', label: STRINGS.credits.overageCap, rawLabel: STRINGS.credits.overageCapCredits, rawValue: overageCapCredits, setRaw: setOverageCapCredits, placeholder: 'Unlimited' },
+    { key: 'dailyCutoff', label: STRINGS.credits.dailyCutoff, rawLabel: STRINGS.credits.dailyCutoffCredits, rawValue: dailyCutoffCredits, setRaw: setDailyCutoffCredits, placeholder: 'None' },
+    { key: 'weeklyCutoff', label: STRINGS.credits.weeklyCutoff, rawLabel: STRINGS.credits.weeklyCutoffCredits, rawValue: weeklyCutoffCredits, setRaw: setWeeklyCutoffCredits, placeholder: 'None' },
+    { key: 'dailyWarning', label: STRINGS.credits.dailyWarning, rawLabel: STRINGS.credits.dailyWarningCredits, rawValue: dailyWarningCredits, setRaw: setDailyWarningCredits, placeholder: 'None' },
+    { key: 'weeklyWarning', label: STRINGS.credits.weeklyWarning, rawLabel: STRINGS.credits.weeklyWarningCredits, rawValue: weeklyWarningCredits, setRaw: setWeeklyWarningCredits, placeholder: 'None' },
+  ];
 
   return (
     <form className="grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={(e) => void handlePolicySubmit(e)}>
@@ -105,22 +162,37 @@ function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPoli
           <option value={CreditBillingPeriodENUM.ANNUALLY}>ANNUALLY</option>
         </select>
       </label>
-      <label className="block text-sm">
-        {STRINGS.credits.allotment}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={allotmentCredits}
-          onChange={(e) => setAllotmentCredits(e.target.value)}
-        />
-      </label>
-      <label className="block text-sm">
-        {STRINGS.credits.overageCap}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={overageCapCredits}
-          onChange={(e) => setOverageCapCredits(e.target.value)}
-        />
-      </label>
+      {usdFields.slice(0, 2).map((f) =>
+        activePeg ? (
+          <div key={f.key} className="block text-sm">
+            <label htmlFor={`policy-${f.key}`} className="block">{f.label}</label>
+            <UsdInput
+              id={`policy-${f.key}`}
+              className="mt-1"
+              placeholder={f.placeholder}
+              value={policyUsd[f.key]}
+              onChange={(v) => {
+                setPolicyUsd((prev) => ({ ...prev, [f.key]: v }));
+                setDirtyUsd((prev) => ({ ...prev, [f.key]: true }));
+              }}
+            />
+            {policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && (
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                = {BigInt(usdToCreditsString(policyUsd[f.key], activePeg)!).toLocaleString('en-US')} credits
+              </span>
+            )}
+          </div>
+        ) : (
+          <label key={f.key} className="block text-sm">
+            {f.rawLabel}
+            <input
+              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
+              value={f.rawValue}
+              onChange={(e) => f.setRaw(e.target.value)}
+            />
+          </label>
+        ),
+      )}
       <label className="block text-sm">
         {STRINGS.credits.rolloverPercent}
         <input
@@ -137,38 +209,37 @@ function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPoli
           onChange={(e) => setThresholdPercents(e.target.value)}
         />
       </label>
-      <label className="block text-sm">
-        {STRINGS.credits.dailyCutoff}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={dailyCutoffCredits}
-          onChange={(e) => setDailyCutoffCredits(e.target.value)}
-        />
-      </label>
-      <label className="block text-sm">
-        {STRINGS.credits.weeklyCutoff}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={weeklyCutoffCredits}
-          onChange={(e) => setWeeklyCutoffCredits(e.target.value)}
-        />
-      </label>
-      <label className="block text-sm">
-        {STRINGS.credits.dailyWarning}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={dailyWarningCredits}
-          onChange={(e) => setDailyWarningCredits(e.target.value)}
-        />
-      </label>
-      <label className="block text-sm">
-        {STRINGS.credits.weeklyWarning}
-        <input
-          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-          value={weeklyWarningCredits}
-          onChange={(e) => setWeeklyWarningCredits(e.target.value)}
-        />
-      </label>
+      {usdFields.slice(2).map((f) =>
+        activePeg ? (
+          <div key={f.key} className="block text-sm">
+            <label htmlFor={`policy-${f.key}`} className="block">{f.label}</label>
+            <UsdInput
+              id={`policy-${f.key}`}
+              className="mt-1"
+              placeholder={f.placeholder}
+              value={policyUsd[f.key]}
+              onChange={(v) => {
+                setPolicyUsd((prev) => ({ ...prev, [f.key]: v }));
+                setDirtyUsd((prev) => ({ ...prev, [f.key]: true }));
+              }}
+            />
+            {policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && (
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                = {BigInt(usdToCreditsString(policyUsd[f.key], activePeg)!).toLocaleString('en-US')} credits
+              </span>
+            )}
+          </div>
+        ) : (
+          <label key={f.key} className="block text-sm">
+            {f.rawLabel}
+            <input
+              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
+              value={f.rawValue}
+              onChange={(e) => f.setRaw(e.target.value)}
+            />
+          </label>
+        ),
+      )}
       <div className="sm:col-span-2">
         <Button type="submit" disabled={updatePolicy.isPending}>
           {updatePolicy.isPending ? STRINGS.state.saving : STRINGS.cta.save}
@@ -186,6 +257,8 @@ function CreditPolicyForm({ orgId, initialPolicy }: { orgId: string; initialPoli
 
 export function CreditsSubTab({ orgId }: { orgId: string }) {
   const policy = useOrgCreditPolicy(orgId);
+  const peg = useCreditPeg();
+  const activePeg = peg.data?.creditValueMicroCents ?? null;
   const setMetering = useSetOrgCreditMetering(orgId);
   const grants = useOrgCreditGrants(orgId);
   const createGrant = useCreateOrgCreditGrant(orgId);
@@ -200,7 +273,7 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   const [feeCadence, setFeeCadence] = useState<ChargeCadenceENUM>(ChargeCadenceENUM.MONTHLY);
   const [feeSku, setFeeSku] = useState('');
   const [feeName, setFeeName] = useState('');
-  const [feeAmountCents, setFeeAmountCents] = useState('');
+  const [feeAmountUsd, setFeeAmountUsd] = useState('');
 
   const [capMeterSlug, setCapMeterSlug] = useState('');
   const [capWindow, setCapWindow] = useState<MeterCapWindowENUM>(MeterCapWindowENUM.MONTH);
@@ -237,9 +310,16 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   async function handleGrantSubmit(e: FormEvent) {
     e.preventDefault();
     setGrantErr(null);
+    const resolvedAmount = activePeg
+      ? usdToCreditsString(grantAmount, activePeg, { allowNegative: true })
+      : grantAmount.trim();
+    if (!resolvedAmount) {
+      setGrantErr(STRINGS.money.notANumber);
+      return;
+    }
     try {
       await createGrant.mutateAsync({
-        amountCredits: grantAmount.trim(),
+        amountCredits: resolvedAmount,
         reason: grantReason.trim(),
         actorUserId: actorUserId.trim(),
         idempotencyKey: makeIdempotencyKey(),
@@ -267,9 +347,10 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
         )}
         {!policy.isPending && (
           <CreditPolicyForm
-            key={`${orgId}:${policy.dataUpdatedAt}`}
+            key={`${orgId}:${policy.dataUpdatedAt}:${activePeg ?? 'nopeg'}`}
             orgId={orgId}
             initialPolicy={policy.data}
+            activePeg={activePeg}
           />
         )}
       </Card>
@@ -312,15 +393,36 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
       <Card>
         <CardTitle>{STRINGS.credits.grantsTitle}</CardTitle>
         <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" onSubmit={(e) => void handleGrantSubmit(e)}>
-          <label className="block text-sm">
-            {STRINGS.credits.amountCredits}
-            <input
-              required
-              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-              value={grantAmount}
-              onChange={(e) => setGrantAmount(e.target.value)}
-            />
-          </label>
+          {activePeg ? (
+            <div className="block text-sm">
+              <label htmlFor="grant-amount-usd" className="block">
+                {STRINGS.credits.amountCredits}
+              </label>
+              <UsdInput
+                id="grant-amount-usd"
+                required
+                allowNegative
+                className="mt-1"
+                value={grantAmount}
+                onChange={setGrantAmount}
+              />
+              {grantAmount.trim() && usdToCreditsString(grantAmount, activePeg, { allowNegative: true }) !== null && (
+                <span className="mt-0.5 block text-xs text-zinc-500">
+                  = {BigInt(usdToCreditsString(grantAmount, activePeg, { allowNegative: true })!).toLocaleString('en-US')} credits
+                </span>
+              )}
+            </div>
+          ) : (
+            <label className="block text-sm">
+              {STRINGS.credits.amountCreditsRaw}
+              <input
+                required
+                className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
+                value={grantAmount}
+                onChange={(e) => setGrantAmount(e.target.value)}
+              />
+            </label>
+          )}
           <label className="block text-sm">
             {STRINGS.credits.reason}
             <input
@@ -375,7 +477,11 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                 <tr key={g.id} className="border-t border-zinc-200">
                   <td className="py-1">{new Date(g.createdAt).toLocaleString()}</td>
                   <td>{g.source}</td>
-                  <td className="text-right">{g.amountCredits}</td>
+                  <td className="text-right">
+                    {activePeg
+                      ? `${centsToUsdDisplay(creditsToUsdCents(g.amountCredits, activePeg))} (${g.amountCredits} credits)`
+                      : g.amountCredits}
+                  </td>
                   <td>{typeof g.metadata?.reason === 'string' ? g.metadata.reason : '—'}</td>
                 </tr>
               ))}
@@ -391,19 +497,21 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
           className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5"
           onSubmit={(e) => {
             e.preventDefault();
+            const cents = usdToCentsString(feeAmountUsd);
+            if (!cents) return;
             void createFee
               .mutateAsync({
                 kind: feeKind,
                 cadence: feeCadence,
                 sku: feeSku.trim(),
                 name: feeName.trim(),
-                amountCents: feeAmountCents.trim(),
+                amountCents: cents,
                 effectiveFrom: new Date().toISOString(),
               })
               .then(() => {
                 setFeeSku('');
                 setFeeName('');
-                setFeeAmountCents('');
+                setFeeAmountUsd('');
               });
           }}
         >
@@ -419,7 +527,13 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
           <input required placeholder={STRINGS.meters.sku} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={feeSku} onChange={(e) => setFeeSku(e.target.value)} />
           <input required placeholder={STRINGS.fields.name} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={feeName} onChange={(e) => setFeeName(e.target.value)} />
           <div className="flex gap-1">
-            <input required placeholder={STRINGS.meters.amountCents} className="h-9 w-full rounded-md border border-zinc-300 px-2 text-xs" value={feeAmountCents} onChange={(e) => setFeeAmountCents(e.target.value)} />
+            <UsdInput
+              required
+              ariaLabel={STRINGS.meters.amountCents}
+              placeholder="0.00"
+              value={feeAmountUsd}
+              onChange={setFeeAmountUsd}
+            />
             <Button type="submit" size="sm" disabled={createFee.isPending}>{STRINGS.meters.addFee}</Button>
           </div>
         </form>
@@ -433,7 +547,7 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                   <td className="py-1 font-mono text-xs">{f.sku}</td>
                   <td>{f.name}</td>
                   <td>{f.kind} / {f.cadence}</td>
-                  <td className="text-right">{f.amountCents}¢</td>
+                  <td className="text-right">{centsToUsdDisplay(f.amountCents)}</td>
                   <td className="text-right">
                     <Button size="sm" variant="ghost" type="button" onClick={() => void deleteFee.mutateAsync(f.id)}>
                       {STRINGS.cta.delete}

@@ -60,15 +60,16 @@ describe('PlansTab', () => {
     await userEvent.type(screen.getByLabelText(STRINGS.plans.slug), 'pro');
     await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Pro Plan');
 
-    // Enable credit defaults
+    // Enable credit defaults (default MSW peg = $0.01/credit -> $50.00 = 5,000 credits)
     await userEvent.click(screen.getByLabelText(STRINGS.plans.creditDefaultsTitle));
+    expect(await screen.findByText(/= 5,000 credits/)).toBeInTheDocument();
 
-    // Add fee default
+    // Add fee default in USD
     await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.addFeeDefault }));
     await userEvent.type(screen.getByLabelText('Fee SKU 1'), 'platform:pro');
     await userEvent.type(screen.getByLabelText('Fee name 1'), 'Pro Base Fee');
-    await userEvent.clear(screen.getByLabelText('Fee cents 1'));
-    await userEvent.type(screen.getByLabelText('Fee cents 1'), '9900');
+    await userEvent.clear(screen.getByLabelText('Fee amount 1'));
+    await userEvent.type(screen.getByLabelText('Fee amount 1'), '99.00');
 
     // Add meter cap default
     await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.addCapDefault }));
@@ -112,5 +113,17 @@ describe('PlansTab', () => {
     expect(await screen.findByText('Pro Plan')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.cta.delete }));
     await waitFor(() => expect(deletedId).toBe('p1'));
+  });
+
+  it('falls back to raw credit inputs when no credit peg is configured', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json(null),
+      ),
+    );
+    renderWithProviders(<PlansTab />);
+    await userEvent.click(await screen.findByLabelText(STRINGS.plans.creditDefaultsTitle));
+    expect(await screen.findByLabelText(STRINGS.credits.allotmentCredits)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.credits.noPegConfigured)).toBeInTheDocument();
   });
 });

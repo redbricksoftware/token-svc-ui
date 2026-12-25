@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,25 @@ import { MetersTab } from '../../src/components/admin/AdminConsole/MetersTab';
 import { STRINGS } from '../../src/strings';
 
 describe('MetersTab', () => {
+  beforeEach(() => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/rating/cross-org-summary', () =>
+        HttpResponse.json({
+          from: '2026-06-01T00:00:00Z',
+          to: '2026-07-01T00:00:00Z',
+          orgCount: 0,
+          llmTotalCents: '0',
+          meterTotalCents: '0',
+          feeTotalCents: '0',
+          totalCents: '0',
+          totalUsd: '$0.00',
+          totalCreditsMicro: '0',
+          orgs: [],
+        }),
+      ),
+    );
+  });
+
   it('lists meters and simulates a rate card', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/meters', () =>
@@ -154,8 +173,8 @@ describe('MetersTab', () => {
     await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricingModel), 'GRADUATED');
     expect(await screen.findByText('Tier brackets')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(STRINGS.meters.includedQuantity), '10');
-    await userEvent.type(screen.getByLabelText(STRINGS.meters.minChargeCents), '500');
-    await userEvent.type(screen.getByLabelText(STRINGS.meters.maxChargeCents), '2000');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.minChargeCents), '5.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.maxChargeCents), '20.00');
     const firstUpTo = screen.getByPlaceholderText('e.g. 10');
     await userEvent.type(firstUpTo, '10.5');
     await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));

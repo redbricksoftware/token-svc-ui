@@ -11,6 +11,7 @@ import {
   useUpdateBillingTarget,
 } from '../../../../hooks/admin/useBillingTargets';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import { centsToUsdDisplay } from '../../../../money/usdConfig';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import {
   BillingTargetCadenceENUM,
@@ -347,7 +348,7 @@ export function BillingTargetsTab() {
                     <td className="py-1">{s.status}</td>
                     <td>{s.externalRef ?? '—'}</td>
                     <td className="text-right">{s.lineCount}</td>
-                    <td className="text-right">{s.totalCents}</td>
+                    <td className="text-right">{centsToUsdDisplay(s.totalCents)}</td>
                     <td className="py-1 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-1">
                         {hasOutput && (

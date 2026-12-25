@@ -192,6 +192,7 @@ describe('BillingTargetsTab', () => {
     // Submit target, inspect submission error & output, download CSV, and replay
     await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.submit }));
     expect(submitted).toBe(true);
+    expect(await screen.findByText('$150.00')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.inspect }));
     expect(await screen.findByText('Upstream 502')).toBeInTheDocument();
     expect(screen.getByText(/meter:seats/)).toBeInTheDocument();

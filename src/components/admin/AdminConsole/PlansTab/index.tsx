@@ -6,7 +6,15 @@ import {
   useUpdatePlan,
 } from '../../../../hooks/admin/usePlans';
 import { useMeters } from '../../../../hooks/admin/useMeters';
+import { useCreditPeg } from '../../../../hooks/admin/useCreditPeg';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
+import {
+  centsToUsdDisplay,
+  centsToUsdInput,
+  creditsToUsdCents,
+  usdToCentsString,
+  usdToCreditsString,
+} from '../../../../money/usdConfig';
 import {
   BillingModeENUM,
   ChargeCadenceENUM,
@@ -18,6 +26,7 @@ import {
   type PlanFeeDefaultDTO,
   type PlanMeterCapDefaultDTO,
 } from '../../../../types';
+import { UsdInput } from '../../../shared/UsdInput';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
@@ -26,6 +35,10 @@ interface EntitlementDraftRow {
   key: string;
   kind: 'boolean' | 'number' | 'string';
   value: string;
+}
+
+interface FeeDraftRow extends Omit<PlanFeeDefaultDTO, 'amountCents'> {
+  amountUsd: string;
 }
 
 function parseEntitlementRows(rows: EntitlementDraftRow[]): Record<string, EntitlementValue> {
@@ -56,6 +69,8 @@ function entitlementsToRows(map: Record<string, EntitlementValue>): EntitlementD
 export function PlansTab() {
   const plans = usePlans();
   const meters = useMeters();
+  const peg = useCreditPeg();
+  const activePeg = peg.data?.creditValueMicroCents ?? null;
   const createPlan = useCreatePlan();
   const updatePlan = useUpdatePlan();
   const deletePlan = useDeletePlan();
@@ -71,10 +86,12 @@ export function PlansTab() {
   const [billingPeriod, setBillingPeriod] = useState<CreditBillingPeriodENUM>(CreditBillingPeriodENUM.MONTHLY);
   const [allotmentCredits, setAllotmentCredits] = useState('5000');
   const [overageCapCredits, setOverageCapCredits] = useState('');
+  const [allotmentUsd, setAllotmentUsd] = useState('50.00');
+  const [overageCapUsd, setOverageCapUsd] = useState('');
   const [rolloverPercent, setRolloverPercent] = useState('0');
   const [thresholdPercentsRaw, setThresholdPercentsRaw] = useState('80,95');
 
-  const [feeDefaults, setFeeDefaults] = useState<PlanFeeDefaultDTO[]>([]);
+  const [feeDefaults, setFeeDefaults] = useState<FeeDraftRow[]>([]);
   const [capDefaults, setCapDefaults] = useState<PlanMeterCapDefaultDTO[]>([]);
   const [entitlementRows, setEntitlementRows] = useState<EntitlementDraftRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +108,8 @@ export function PlansTab() {
     setBillingPeriod(CreditBillingPeriodENUM.MONTHLY);
     setAllotmentCredits('5000');
     setOverageCapCredits('');
+    setAllotmentUsd('50.00');
+    setOverageCapUsd('');
     setRolloverPercent('0');
     setThresholdPercentsRaw('80,95');
     setFeeDefaults([]);
@@ -108,14 +127,29 @@ export function PlansTab() {
       setIncludeCreditDefaults(true);
       setBillingMode(plan.creditPolicyDefaults.billingMode ?? BillingModeENUM.PREPAID);
       setBillingPeriod(plan.creditPolicyDefaults.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY);
-      setAllotmentCredits(plan.creditPolicyDefaults.allotmentCredits ?? '0');
-      setOverageCapCredits(plan.creditPolicyDefaults.overageCapCredits ?? '');
+      const rawAllot = plan.creditPolicyDefaults.allotmentCredits ?? '0';
+      const rawOverage = plan.creditPolicyDefaults.overageCapCredits ?? '';
+      setAllotmentCredits(rawAllot);
+      setOverageCapCredits(rawOverage);
+      if (activePeg) {
+        setAllotmentUsd(centsToUsdInput(creditsToUsdCents(rawAllot, activePeg)));
+        setOverageCapUsd(rawOverage ? centsToUsdInput(creditsToUsdCents(rawOverage, activePeg)) : '');
+      }
       setRolloverPercent(String(plan.creditPolicyDefaults.rolloverPercent ?? 0));
       setThresholdPercentsRaw((plan.creditPolicyDefaults.thresholdPercents ?? [80, 95]).join(','));
     } else {
       setIncludeCreditDefaults(false);
     }
-    setFeeDefaults(plan.feeDefaults ?? []);
+    setFeeDefaults(
+      (plan.feeDefaults ?? []).map((f) => ({
+        kind: f.kind,
+        cadence: f.cadence,
+        sku: f.sku,
+        name: f.name,
+        ...(f.currency ? { currency: f.currency } : {}),
+        amountUsd: centsToUsdInput(f.amountCents),
+      })),
+    );
     setCapDefaults(plan.meterCapDefaults ?? []);
     setEntitlementRows(entitlementsToRows(plan.entitlements ?? {}));
     setError(null);
@@ -130,18 +164,41 @@ export function PlansTab() {
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
 
+    const resolvedAllotment = activePeg
+      ? (usdToCreditsString(allotmentUsd || '0', activePeg) ?? '0')
+      : (allotmentCredits.trim() || '0');
+    const resolvedOverage = activePeg
+      ? (overageCapUsd.trim() ? usdToCreditsString(overageCapUsd, activePeg) : null)
+      : (overageCapCredits.trim() ? overageCapCredits.trim() : null);
+
     const creditPolicyDefaults = includeCreditDefaults
       ? {
           billingMode,
           billingPeriod,
-          allotmentCredits: allotmentCredits.trim() || '0',
-          overageCapCredits: overageCapCredits.trim() ? overageCapCredits.trim() : null,
+          allotmentCredits: resolvedAllotment,
+          overageCapCredits: resolvedOverage,
           rolloverPercent: Number(rolloverPercent) || 0,
           thresholdPercents: parsedThresholds,
         }
       : null;
 
-    const cleanFees = feeDefaults.filter((f) => f.sku.trim() && f.name.trim());
+    const cleanFees: PlanFeeDefaultDTO[] = [];
+    for (const f of feeDefaults) {
+      if (!f.sku.trim() || !f.name.trim()) continue;
+      const cents = usdToCentsString(f.amountUsd || '0');
+      if (cents === null) {
+        setError(STRINGS.money.tooManyDecimals);
+        return;
+      }
+      cleanFees.push({
+        kind: f.kind,
+        cadence: f.cadence,
+        sku: f.sku.trim(),
+        name: f.name.trim(),
+        amountCents: cents,
+        ...(f.currency ? { currency: f.currency } : {}),
+      });
+    }
     const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
     const entitlements = parseEntitlementRows(entitlementRows);
 
@@ -258,22 +315,59 @@ export function PlansTab() {
                     <option value={CreditBillingPeriodENUM.ANNUALLY}>ANNUALLY</option>
                   </select>
                 </label>
-                <label className="block text-xs">
-                  {STRINGS.credits.allotment}
-                  <input
-                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                    value={allotmentCredits}
-                    onChange={(e) => setAllotmentCredits(e.target.value)}
-                  />
-                </label>
-                <label className="block text-xs">
-                  {STRINGS.credits.overageCap}
-                  <input
-                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                    value={overageCapCredits}
-                    onChange={(e) => setOverageCapCredits(e.target.value)}
-                  />
-                </label>
+                {activePeg ? (
+                  <>
+                    <div className="block text-xs">
+                      <label htmlFor="plan-allotment-usd" className="block">{STRINGS.credits.allotment}</label>
+                      <UsdInput
+                        id="plan-allotment-usd"
+                        className="mt-1"
+                        value={allotmentUsd}
+                        onChange={setAllotmentUsd}
+                      />
+                      {usdToCreditsString(allotmentUsd || '0', activePeg) !== null && (
+                        <span className="mt-0.5 block text-xs text-zinc-500">
+                          = {BigInt(usdToCreditsString(allotmentUsd || '0', activePeg)!).toLocaleString('en-US')} credits
+                        </span>
+                      )}
+                    </div>
+                    <div className="block text-xs">
+                      <label htmlFor="plan-overage-usd" className="block">{STRINGS.credits.overageCap}</label>
+                      <UsdInput
+                        id="plan-overage-usd"
+                        className="mt-1"
+                        placeholder="Unlimited"
+                        value={overageCapUsd}
+                        onChange={setOverageCapUsd}
+                      />
+                      {overageCapUsd.trim() && usdToCreditsString(overageCapUsd, activePeg) !== null && (
+                        <span className="mt-0.5 block text-xs text-zinc-500">
+                          = {BigInt(usdToCreditsString(overageCapUsd, activePeg)!).toLocaleString('en-US')} credits
+                        </span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="col-span-2 text-xs text-amber-700 sm:col-span-3">{STRINGS.credits.noPegConfigured}</p>
+                    <label className="block text-xs">
+                      {STRINGS.credits.allotmentCredits}
+                      <input
+                        className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                        value={allotmentCredits}
+                        onChange={(e) => setAllotmentCredits(e.target.value)}
+                      />
+                    </label>
+                    <label className="block text-xs">
+                      {STRINGS.credits.overageCapCredits}
+                      <input
+                        className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                        value={overageCapCredits}
+                        onChange={(e) => setOverageCapCredits(e.target.value)}
+                      />
+                    </label>
+                  </>
+                )}
                 <label className="block text-xs">
                   {STRINGS.credits.rolloverPercent}
                   <input
@@ -312,7 +406,7 @@ export function PlansTab() {
                       cadence: ChargeCadenceENUM.MONTHLY,
                       sku: '',
                       name: '',
-                      amountCents: '0',
+                      amountUsd: '',
                     },
                   ])
                 }
@@ -368,16 +462,15 @@ export function PlansTab() {
                     setFeeDefaults((prev) => prev.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row)))
                   }
                 />
-                <input
-                  aria-label={`Fee cents ${idx + 1}`}
-                  placeholder="Cents"
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                  value={f.amountCents}
-                  onChange={(e) =>
+                <UsdInput
+                  ariaLabel={`Fee amount ${idx + 1}`}
+                  placeholder="0.00"
+                  value={f.amountUsd}
+                  onChange={(raw) => {
                     setFeeDefaults((prev) =>
-                      prev.map((row, i) => (i === idx ? { ...row, amountCents: e.target.value } : row)),
-                    )
-                  }
+                      prev.map((row, i) => (i === idx ? { ...row, amountUsd: raw } : row)),
+                    );
+                  }}
                 />
                 <Button
                   type="button"
@@ -640,7 +733,13 @@ export function PlansTab() {
                 <tr key={p.id} className="border-t border-zinc-200">
                   <td className="py-1 font-mono text-xs">{p.slug}</td>
                   <td>{p.name}</td>
-                  <td>{p.creditPolicyDefaults?.allotmentCredits ?? '—'}</td>
+                  <td>
+                    {p.creditPolicyDefaults?.allotmentCredits
+                      ? activePeg
+                        ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg))
+                        : `${p.creditPolicyDefaults.allotmentCredits} credits`
+                      : '—'}
+                  </td>
                   <td>{p.feeDefaults.length}</td>
                   <td>{p.meterCapDefaults.length}</td>
                   <td>{Object.keys(p.entitlements).length}</td>

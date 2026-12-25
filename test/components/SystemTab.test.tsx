@@ -144,4 +144,40 @@ describe('SystemTab — renders data from {items} envelope', () => {
       expect(screen.getByText(/last used/i)).toBeInTheDocument();
     });
   });
+
+  it('formats cross-org summary LLM, meter, and fee totals in USD', async () => {
+    seedSystem();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/rating/cross-org-summary', () =>
+        HttpResponse.json({
+          from: '2026-12-01T00:00:00Z',
+          to: '2027-01-01T00:00:00Z',
+          orgCount: 1,
+          llmTotalCents: '1250',
+          meterTotalCents: '3400',
+          feeTotalCents: '2900',
+          totalCents: '7550',
+          totalUsd: '$75.50',
+          totalCreditsMicro: '0',
+          orgs: [
+            {
+              orgId: 'o1',
+              orgName: 'Acme',
+              llmTotalCents: '1250',
+              meterTotalCents: '3400',
+              feeTotalCents: '2900',
+              totalCents: '7550',
+              totalUsd: '$75.50',
+              totalCreditsMicro: '0',
+            },
+          ],
+        }),
+      ),
+    );
+
+    renderWithProviders(<SystemTab />);
+    expect((await screen.findAllByText('$12.50')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('$34.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('$29.00').length).toBeGreaterThanOrEqual(1);
+  });
 });

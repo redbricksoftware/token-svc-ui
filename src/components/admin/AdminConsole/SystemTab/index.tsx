@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTokenSvc } from '../../../../provider/tokenSvcContext';
 import { useCrossOrgRatingSummary } from '../../../../hooks/admin/useMeterAnalytics';
+import { centsToUsdDisplay } from '../../../../money/usdConfig';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { cacheKeys } from '../../../../hooks/cacheKeys';
@@ -126,9 +127,9 @@ export function SystemTab() {
                 {STRINGS.fields.total}: <strong className="text-zinc-900">{crossOrg.data.totalUsd}</strong>
               </span>
               <span>Orgs: {crossOrg.data.orgCount}</span>
-              <span>LLM: {crossOrg.data.llmTotalCents}¢</span>
-              <span>Meters: {crossOrg.data.meterTotalCents}¢</span>
-              <span>Fees: {crossOrg.data.feeTotalCents}¢</span>
+              <span>LLM: {centsToUsdDisplay(crossOrg.data.llmTotalCents)}</span>
+              <span>Meters: {centsToUsdDisplay(crossOrg.data.meterTotalCents)}</span>
+              <span>Fees: {centsToUsdDisplay(crossOrg.data.feeTotalCents)}</span>
             </div>
             {crossOrg.data.orgs.length === 0 ? (
               <p className="text-sm text-zinc-500">No organizations in this period.</p>
@@ -137,9 +138,9 @@ export function SystemTab() {
                 <thead className="text-left text-xs uppercase text-zinc-500">
                   <tr>
                     <th scope="col">{STRINGS.fields.org}</th>
-                    <th scope="col" className="text-right">LLM (¢)</th>
-                    <th scope="col" className="text-right">Meters (¢)</th>
-                    <th scope="col" className="text-right">Fees (¢)</th>
+                    <th scope="col" className="text-right">LLM</th>
+                    <th scope="col" className="text-right">Meters</th>
+                    <th scope="col" className="text-right">Fees</th>
                     <th scope="col" className="text-right">{STRINGS.fields.total}</th>
                   </tr>
                 </thead>
@@ -147,9 +148,9 @@ export function SystemTab() {
                   {crossOrg.data.orgs.map((row) => (
                     <tr key={row.orgId} className="border-t border-zinc-200">
                       <td className="py-1 font-medium">{row.orgName}</td>
-                      <td className="text-right">{row.llmTotalCents}</td>
-                      <td className="text-right">{row.meterTotalCents}</td>
-                      <td className="text-right">{row.feeTotalCents}</td>
+                      <td className="text-right">{centsToUsdDisplay(row.llmTotalCents)}</td>
+                      <td className="text-right">{centsToUsdDisplay(row.meterTotalCents)}</td>
+                      <td className="text-right">{centsToUsdDisplay(row.feeTotalCents)}</td>
                       <td className="text-right font-medium">{row.totalUsd}</td>
                     </tr>
                   ))}

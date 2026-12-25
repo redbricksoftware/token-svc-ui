@@ -11,7 +11,8 @@ describe('CreditsSubTab', () => {
   it('renders balance, updates policy, toggles metering, and issues grant', async () => {
     let policyPatched = false;
     let meteringPut = false;
-    let grantPosted = false;
+    let grantBody: Record<string, unknown> | null = null;
+    let feeBody: Record<string, unknown> | null = null;
 
     server.use(
       http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
@@ -50,8 +51,8 @@ describe('CreditsSubTab', () => {
         meteringPut = true;
         return HttpResponse.json({ metered: true, changed: false });
       }),
-      http.post('http://test.local/api/admin/token-svc/orgs/o1/credit/grants', async () => {
-        grantPosted = true;
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/credit/grants', async ({ request }) => {
+        grantBody = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json({
           id: 'g1',
           orgId: 'o1',
@@ -63,6 +64,22 @@ describe('CreditsSubTab', () => {
           metadata: { reason: 'bonus' },
           idempotencyKey: 'k1',
           createdAt: '2026-06-01T00:00:00Z',
+        });
+      }),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/fee-schedules', async ({ request }) => {
+        feeBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 'f1',
+          orgId: 'o1',
+          kind: 'BASE_FEE',
+          cadence: 'MONTHLY',
+          sku: 'base',
+          name: 'Base',
+          amountCents: '2900',
+          currency: 'USD',
+          effectiveFrom: '2026-06-01T00:00:00Z',
+          effectiveTo: null,
+          isActive: true,
         });
       }),
     );
@@ -78,10 +95,16 @@ describe('CreditsSubTab', () => {
     await userEvent.click(saveButtons[1]!);
     await waitFor(() => expect(meteringPut).toBe(true));
 
-    await userEvent.type(screen.getByLabelText(STRINGS.credits.amountCredits), '250');
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.amountCredits), '2.50');
     await userEvent.type(screen.getAllByLabelText(STRINGS.credits.reason)[1]!, 'bonus');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.issueGrant }));
-    await waitFor(() => expect(grantPosted).toBe(true));
+    await waitFor(() => expect(grantBody).toMatchObject({ amountCredits: '250', reason: 'bonus' }));
+
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.sku), 'base');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.fields.name), 'Base');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.amountCents), '29.00');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.addFee }));
+    await waitFor(() => expect(feeBody).toMatchObject({ amountCents: '2900', sku: 'base' }));
   });
 
   it('creates a meter cap with thresholdPercents and enforceHardCap', async () => {
