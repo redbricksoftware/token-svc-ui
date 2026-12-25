@@ -6,6 +6,7 @@ export declare const cacheKeys: {
         readonly org: (id: string) => readonly ["tokenSvc", "admin", "orgs", string];
         readonly apiKeys: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "api-keys"];
         readonly webhooks: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "webhooks"];
+        readonly webhookDeliveries: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "webhook-deliveries"];
         readonly usage: (orgId: string, range: {
             from: string;
             to: string;

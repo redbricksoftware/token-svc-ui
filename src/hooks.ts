@@ -12,6 +12,7 @@ export * from './hooks/admin/useCreateOrgApiKey';
 export * from './hooks/admin/useRevokeOrgApiKey';
 export * from './hooks/admin/useOrgWebhooks';
 export * from './hooks/admin/useUpdateOrgWebhooks';
+export * from './hooks/admin/useOrgWebhookDeliveries';
 export * from './hooks/admin/useCatalogLlms';
 export * from './hooks/admin/useCatalogModels';
 export * from './hooks/admin/useCreateLlm';

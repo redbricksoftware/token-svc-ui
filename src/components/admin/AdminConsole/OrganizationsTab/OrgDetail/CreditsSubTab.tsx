@@ -208,6 +208,8 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   const [capHard, setCapHard] = useState('');
   const [capDimKey, setCapDimKey] = useState('');
   const [capDimVal, setCapDimVal] = useState('');
+  const [capThresholds, setCapThresholds] = useState('');
+  const [capEnforceHard, setCapEnforceHard] = useState(false);
 
   const [metered, setMetered] = useState(true);
   const [meteringReason, setMeteringReason] = useState('');
@@ -450,6 +452,10 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
           className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-6"
           onSubmit={(e) => {
             e.preventDefault();
+            const parsedThresholds = capThresholds
+              .split(',')
+              .map((s) => Number(s.trim()))
+              .filter((n) => Number.isFinite(n) && n >= 1 && n <= 100);
             void createCap
               .mutateAsync({
                 meterSlug: capMeterSlug.trim(),
@@ -458,6 +464,8 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                 hardCap: capHard.trim() || null,
                 dimensionKey: capDimKey.trim() || null,
                 dimensionValue: capDimVal.trim() || null,
+                ...(parsedThresholds.length > 0 ? { thresholdPercents: parsedThresholds } : {}),
+                ...(capEnforceHard ? { enforceHardCap: true } : {}),
               })
               .then(() => {
                 setCapMeterSlug('');
@@ -465,20 +473,37 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                 setCapHard('');
                 setCapDimKey('');
                 setCapDimVal('');
+                setCapThresholds('');
+                setCapEnforceHard(false);
               });
           }}
         >
-          <input required placeholder={STRINGS.meters.meterSlug} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capMeterSlug} onChange={(e) => setCapMeterSlug(e.target.value)} />
-          <select aria-label={STRINGS.meters.window} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capWindow} onChange={(e) => setCapWindow(e.target.value as MeterCapWindowENUM)}>
+          <input required placeholder={STRINGS.meters.meterSlug} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capMeterSlug} onChange={(e) => setCapMeterSlug(e.target.value)} />
+          <select aria-label={STRINGS.meters.window} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capWindow} onChange={(e) => setCapWindow(e.target.value as MeterCapWindowENUM)}>
             {Object.values(MeterCapWindowENUM).map((w) => (
               <option key={w} value={w}>{w}</option>
             ))}
           </select>
-          <input placeholder={STRINGS.meters.softCap} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capSoft} onChange={(e) => setCapSoft(e.target.value)} />
-          <input placeholder={STRINGS.meters.hardCap} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capHard} onChange={(e) => setCapHard(e.target.value)} />
-          <input placeholder={STRINGS.meters.dimensionKey} className="h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capDimKey} onChange={(e) => setCapDimKey(e.target.value)} />
-          <div className="flex gap-1">
-            <input placeholder={STRINGS.meters.dimensionValue} className="h-9 w-full rounded-md border border-zinc-300 px-2 text-xs" value={capDimVal} onChange={(e) => setCapDimVal(e.target.value)} />
+          <input placeholder={STRINGS.meters.softCap} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capSoft} onChange={(e) => setCapSoft(e.target.value)} />
+          <input placeholder={STRINGS.meters.hardCap} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capHard} onChange={(e) => setCapHard(e.target.value)} />
+          <input placeholder={STRINGS.meters.dimensionKey} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capDimKey} onChange={(e) => setCapDimKey(e.target.value)} />
+          <input placeholder={STRINGS.meters.dimensionValue} className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs" value={capDimVal} onChange={(e) => setCapDimVal(e.target.value)} />
+          <input
+            aria-label={STRINGS.meters.thresholdPercents}
+            placeholder="75, 90"
+            className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs sm:col-span-2"
+            value={capThresholds}
+            onChange={(e) => setCapThresholds(e.target.value)}
+          />
+          <label className="inline-flex items-center gap-2 text-xs sm:col-span-3">
+            <input
+              type="checkbox"
+              checked={capEnforceHard}
+              onChange={(e) => setCapEnforceHard(e.target.checked)}
+            />
+            {STRINGS.meters.enforceHardCap}
+          </label>
+          <div className="flex justify-end">
             <Button type="submit" size="sm" disabled={createCap.isPending}>{STRINGS.meters.addCap}</Button>
           </div>
         </form>
@@ -492,7 +517,11 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                   <td className="py-1 font-medium">{c.meterSlug}</td>
                   <td>{c.window}</td>
                   <td>{c.dimensionKey ? `${c.dimensionKey}=${c.dimensionValue}` : 'org'}</td>
-                  <td className="text-right">{c.softCapMicro ?? '—'} / {c.hardCapMicro ?? '—'}</td>
+                  <td className="text-right">
+                    {c.softCapMicro ?? '—'} / {c.hardCapMicro ?? '—'}
+                    {c.thresholdPercents && c.thresholdPercents.length > 0 ? ` (${c.thresholdPercents.join(', ')}%)` : ''}
+                    {c.enforceHardCap ? ` · ${STRINGS.meters.enforced}` : ''}
+                  </td>
                   <td className="text-right">
                     <Button size="sm" variant="ghost" type="button" onClick={() => void deleteCap.mutateAsync(c.id)}>
                       {STRINGS.cta.delete}

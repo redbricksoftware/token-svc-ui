@@ -267,6 +267,9 @@ const DEFAULT_STRINGS = {
     hardCap: 'Hard cap',
     dimensionKey: 'Dimension key',
     dimensionValue: 'Dimension value',
+    thresholdPercents: 'Thresholds (%)',
+    enforceHardCap: 'Enforce hard cap (429)',
+    enforced: 'Enforced',
   },
   targets: {
     title: 'Billing submission targets',
@@ -300,6 +303,18 @@ const DEFAULT_STRINGS = {
     orgId: 'Org ID',
     externalRef: 'External ref',
     lines: 'Lines',
+  },
+  webhooks: {
+    eventFilterLabel: 'Alert event filter',
+    eventFilterHint: 'Leave all unchecked to deliver every alert event type.',
+    sendTest: 'Send test webhook',
+    sendingTest: 'Sending…',
+    deliveriesTitle: 'Recent webhook deliveries',
+    eventType: 'Event type',
+    httpStatus: 'HTTP',
+    latency: 'Latency',
+    payload: 'Payload',
+    replay: 'Replay',
   },
 } as const;
 

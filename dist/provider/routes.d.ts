@@ -6,6 +6,9 @@ export interface TokenSvcRoutes {
     adminOrgApiKeys: (orgId: string) => string;
     adminOrgApiKey: (orgId: string, keyId: string) => string;
     adminOrgWebhooks: (orgId: string) => string;
+    adminOrgWebhookDeliveries: (orgId: string) => string;
+    adminOrgWebhookDeliveryReplay: (orgId: string, deliveryId: string) => string;
+    adminOrgWebhookTest: (orgId: string) => string;
     adminOrgUsage: (orgId: string) => string;
     adminOrgUsageRollups: (orgId: string) => string;
     adminOrgUsageBreakdown: (orgId: string) => string;

@@ -83,4 +83,64 @@ describe('CreditsSubTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.issueGrant }));
     await waitFor(() => expect(grantPosted).toBe(true));
   });
+
+  it('creates a meter cap with thresholdPercents and enforceHardCap', async () => {
+    let capBody: unknown = null;
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: true,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '500',
+          grantedCredits: '500',
+          spentCredits: '100',
+          remainingCredits: '400',
+          overageCapCredits: null,
+          effectiveLimitCredits: '500',
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/meter-caps', async ({ request }) => {
+        capBody = await request.json();
+        return HttpResponse.json({
+          id: 'cap-1',
+          orgId: 'o1',
+          meterSlug: 'outcomes',
+          window: 'MONTH',
+          dimensionKey: null,
+          dimensionValue: null,
+          softCapMicro: '8000000',
+          hardCapMicro: '10000000',
+          thresholdPercents: [75, 90],
+          enforceHardCap: true,
+          isActive: true,
+          createdAt: '2026-12-25T00:00:00Z',
+          updatedAt: '2026-12-25T00:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    await screen.findByText(/Within your credit balance/i);
+
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.meterSlug), 'outcomes');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.softCap), '8');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.hardCap), '10');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.thresholdPercents), '75, 90');
+    await userEvent.click(screen.getByLabelText(STRINGS.meters.enforceHardCap));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.addCap }));
+
+    await waitFor(() =>
+      expect(capBody).toMatchObject({
+        meterSlug: 'outcomes',
+        window: 'MONTH',
+        softCap: '8',
+        hardCap: '10',
+        thresholdPercents: [75, 90],
+        enforceHardCap: true,
+      }),
+    );
+  });
 });

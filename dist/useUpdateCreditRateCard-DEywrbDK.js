@@ -14,6 +14,9 @@ var DIRECT_ROUTES = {
 	adminOrgApiKeys: (orgId) => `/v1/admin/organizations/${enc(orgId)}/api-keys`,
 	adminOrgApiKey: (orgId, keyId) => `/v1/admin/organizations/${enc(orgId)}/api-keys/${enc(keyId)}`,
 	adminOrgWebhooks: (orgId) => `/v1/admin/organizations/${enc(orgId)}/webhooks`,
+	adminOrgWebhookDeliveries: (orgId) => `/v1/admin/organizations/${enc(orgId)}/webhooks/deliveries`,
+	adminOrgWebhookDeliveryReplay: (orgId, deliveryId) => `/v1/admin/organizations/${enc(orgId)}/webhooks/deliveries/${enc(deliveryId)}/replay`,
+	adminOrgWebhookTest: (orgId) => `/v1/admin/organizations/${enc(orgId)}/webhooks/test`,
 	adminOrgUsage: (orgId) => `/v1/admin/organizations/${enc(orgId)}/usage`,
 	adminOrgUsageRollups: (orgId) => `/v1/admin/usage/${enc(orgId)}/rollups`,
 	adminOrgUsageBreakdown: (orgId) => `/v1/admin/usage/${enc(orgId)}/breakdown`,
@@ -77,6 +80,9 @@ var BFF_ROUTES = {
 	adminOrgApiKeys: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/api-keys`,
 	adminOrgApiKey: (orgId, keyId) => `/admin/token-svc/orgs/${enc(orgId)}/api-keys/${enc(keyId)}`,
 	adminOrgWebhooks: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/webhooks`,
+	adminOrgWebhookDeliveries: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/webhooks/deliveries`,
+	adminOrgWebhookDeliveryReplay: (orgId, deliveryId) => `/admin/token-svc/orgs/${enc(orgId)}/webhooks/deliveries/${enc(deliveryId)}/replay`,
+	adminOrgWebhookTest: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/webhooks/test`,
 	adminOrgUsage: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/usage`,
 	adminOrgUsageRollups: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/usage/rollups`,
 	adminOrgUsageBreakdown: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/usage/breakdown`,
@@ -211,6 +217,13 @@ var cacheKeys = {
 			"orgs",
 			orgId,
 			"webhooks"
+		],
+		webhookDeliveries: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"webhook-deliveries"
 		],
 		usage: (orgId, range) => [
 			"tokenSvc",
@@ -717,6 +730,48 @@ function useUpdateOrgWebhooks(orgId) {
 			return (await http.put(routes.adminOrgWebhooks(orgId), input)).data;
 		},
 		onSuccess: () => qc.invalidateQueries({ queryKey: cacheKeys.admin.webhooks(orgId) })
+	});
+}
+// src/hooks/admin/useOrgWebhookDeliveries.ts
+function useOrgWebhookDeliveriesInfinite(orgId, filters) {
+	const { http, routes } = useTokenSvc();
+	const limit = filters?.limit ?? 20;
+	return useInfiniteQuery({
+		enabled: Boolean(orgId),
+		queryKey: [
+			...cacheKeys.admin.webhookDeliveries(orgId ?? ""),
+			filters?.eventType ?? "all",
+			filters?.status ?? "all",
+			limit
+		],
+		initialPageParam: void 0,
+		queryFn: async ({ pageParam }) => (await http.get(routes.adminOrgWebhookDeliveries(orgId ?? ""), { params: {
+			limit,
+			...pageParam ? { cursor: pageParam } : {},
+			...filters?.eventType ? { eventType: filters.eventType } : {},
+			...filters?.status ? { status: filters.status } : {}
+		} })).data,
+		getNextPageParam: (lastPage) => lastPage.nextCursor ?? void 0
+	});
+}
+function useReplayOrgWebhookDelivery(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (deliveryId) => (await http.post(routes.adminOrgWebhookDeliveryReplay(orgId, deliveryId), {})).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.webhookDeliveries(orgId) });
+		}
+	});
+}
+function useTestOrgWebhook(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (body) => (await http.post(routes.adminOrgWebhookTest(orgId), body ?? {})).data,
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.webhookDeliveries(orgId) });
+		}
 	});
 }
 // src/hooks/admin/useOrgCreditPolicy.ts
@@ -1391,6 +1446,6 @@ function useUpdateCreditRateCard() {
 		}
 	});
 }
-export { useSetOrgCreditMetering as $, useSetModelPrice as A, useSubmitMeterEvent as B, useMeterRateCards as C, resolveTokenSvcRoutes as Ct, useSimulateMeterRateCard as D, useRetireMeterRateCard as E, useDownloadExportCsv as F, useCreateOrgFeeSchedule as G, useAdminUsageBreakdown as H, useTriggerBillingExport as I, useDeleteOrgMeterCap as J, useCreateOrgMeterCap as K, useBillingExportRuns as L, useCatalogModels as M, useCreateLlm as N, useUpdateMeter as O, useCatalogLlms as P, useOrgCreditGrants as Q, useOrgMeterEvents as R, useCreateMeterRateCard as S, DIRECT_ROUTES as St, usePublishMeterRateCard as T, useAdminUsageRollups as U, useVoidMeterEvent as V, useAdminUsage as W, useOrgMeterCaps as X, useOrgFeeSchedules as Y, useCreateOrgCreditGrant as Z, useCreateCreditRateCard as _, cacheKeys as _t, useCreateBillingTarget as a, useCreateOrgApiKey as at, useCreditPeg as b, useTokenSvc as bt, usePreviewBillingTarget as c, useTokenSvcOrg as ct, useUpdateBillingTarget as d, useDownloadUsageCsv as dt, useUpdateOrgCreditPolicy as et, useCreditReconciliation as f, useOrgUsage as ft, useDeleteCreditRateCard as g, useOrgCreditEstimate as gt, usePublishCreditRateCard as h, useOrgCreditBalance as ht, useBillingTargets as i, useRevokeOrgApiKey as it, useCreateModel as j, useModelPriceHistory as k, useReplayBillingSubmission as l, useCreateOrg as lt, useRetireCreditRateCard as m, usePublicCatalogLlms as mt, useBillingSubmissions as n, useUpdateOrgWebhooks as nt, useDeleteBillingTarget as o, useOrgApiKeys as ot, useCreditRateCardMarginReadout as p, usePublicCatalogModels as pt, useDeleteOrgFeeSchedule as q, useBillingSubmissionsInfinite as r, useOrgWebhooks as rt, useDownloadSubmissionCsv as s, useUpdateOrg as st, useUpdateCreditRateCard as t, useOrgCreditPolicy as tt, useSubmitBillingTarget as u, useTokenSvcOrgs as ut, useCreditRateCards as v, parseTokenSvcError as vt, useMeters as w, useCreateMeter as x, BFF_ROUTES as xt, useSetCreditPeg as y, TokenSvcContext as yt, useOrgRatingSummary as z };
+export { useSetOrgCreditMetering as $, useSetModelPrice as A, useSubmitMeterEvent as B, useMeterRateCards as C, useTokenSvc as Ct, useSimulateMeterRateCard as D, useRetireMeterRateCard as E, resolveTokenSvcRoutes as Et, useDownloadExportCsv as F, useCreateOrgFeeSchedule as G, useAdminUsageBreakdown as H, useTriggerBillingExport as I, useDeleteOrgMeterCap as J, useCreateOrgMeterCap as K, useBillingExportRuns as L, useCatalogModels as M, useCreateLlm as N, useUpdateMeter as O, useCatalogLlms as P, useOrgCreditGrants as Q, useOrgMeterEvents as R, useCreateMeterRateCard as S, TokenSvcContext as St, usePublishMeterRateCard as T, DIRECT_ROUTES as Tt, useAdminUsageRollups as U, useVoidMeterEvent as V, useAdminUsage as W, useOrgMeterCaps as X, useOrgFeeSchedules as Y, useCreateOrgCreditGrant as Z, useCreateCreditRateCard as _, usePublicCatalogLlms as _t, useCreateBillingTarget as a, useUpdateOrgWebhooks as at, useCreditPeg as b, cacheKeys as bt, usePreviewBillingTarget as c, useCreateOrgApiKey as ct, useUpdateBillingTarget as d, useTokenSvcOrg as dt, useUpdateOrgCreditPolicy as et, useCreditReconciliation as f, useCreateOrg as ft, useDeleteCreditRateCard as g, usePublicCatalogModels as gt, usePublishCreditRateCard as h, useOrgUsage as ht, useBillingTargets as i, useTestOrgWebhook as it, useCreateModel as j, useModelPriceHistory as k, useReplayBillingSubmission as l, useOrgApiKeys as lt, useRetireCreditRateCard as m, useDownloadUsageCsv as mt, useBillingSubmissions as n, useOrgWebhookDeliveriesInfinite as nt, useDeleteBillingTarget as o, useOrgWebhooks as ot, useCreditRateCardMarginReadout as p, useTokenSvcOrgs as pt, useDeleteOrgFeeSchedule as q, useBillingSubmissionsInfinite as r, useReplayOrgWebhookDelivery as rt, useDownloadSubmissionCsv as s, useRevokeOrgApiKey as st, useUpdateCreditRateCard as t, useOrgCreditPolicy as tt, useSubmitBillingTarget as u, useUpdateOrg as ut, useCreditRateCards as v, useOrgCreditBalance as vt, useMeters as w, BFF_ROUTES as wt, useCreateMeter as x, parseTokenSvcError as xt, useSetCreditPeg as y, useOrgCreditEstimate as yt, useOrgRatingSummary as z };
 
-//# sourceMappingURL=useUpdateCreditRateCard-Cepuibc8.js.map
+//# sourceMappingURL=useUpdateCreditRateCard-DEywrbDK.js.map

@@ -1,1 +1,1 @@
-{"version":3,"file":"WebhooksSubTab.d.ts","sourceRoot":"","sources":["../../../../../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/WebhooksSubTab.tsx"],"names":[],"mappings":"AAUA,wBAAgB,cAAc,CAAC,EAAE,KAAK,EAAE,EAAE;IAAE,KAAK,EAAE,MAAM,CAAA;CAAE,+BA0G1D"}
+{"version":3,"file":"WebhooksSubTab.d.ts","sourceRoot":"","sources":["../../../../../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/WebhooksSubTab.tsx"],"names":[],"mappings":"AAwBA,wBAAgB,cAAc,CAAC,EAAE,KAAK,EAAE,EAAE;IAAE,KAAK,EAAE,MAAM,CAAA;CAAE,+BAoQ1D"}

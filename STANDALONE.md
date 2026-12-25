@@ -32,7 +32,8 @@ Standalone org widgets: `<OrgCreditBalanceCard orgId={...} />` (renders an acces
 
 - Meters & events: `useMeters`, `useCreateMeter`, `useMeterRateCards`, `useCreateMeterRateCard`, `usePublishMeterRateCard`, `useRetireMeterRateCard`, `useSimulateMeterRateCard`, `useOrgMeterEvents`, `useSubmitMeterEvent`, `useVoidMeterEvent`, `useOrgRatingSummary`
 - Fees & caps: `useOrgFeeSchedules`, `useOrgMeterCaps` (plus create/update/delete mutations)
-- Billing targets: `useBillingTargets`, `useCreateBillingTarget`, `useDeleteBillingTarget`, `usePreviewBillingTarget`, `useSubmitBillingTarget`, `useBillingSubmissions`, `useReplayBillingSubmission`, `useDownloadSubmissionCsv`
+- Billing targets: `useBillingTargets`, `useCreateBillingTarget`, `useUpdateBillingTarget`, `useDeleteBillingTarget`, `usePreviewBillingTarget`, `useSubmitBillingTarget`, `useBillingSubmissions`, `useBillingSubmissionsInfinite`, `useReplayBillingSubmission`, `useDownloadSubmissionCsv`
+- Webhook observability: `useOrgWebhookDeliveriesInfinite`, `useReplayOrgWebhookDelivery`, `useTestOrgWebhook`
 - Credits & pricing: `useCreditPeg`, `useSetCreditPeg`, `useCreditRateCards`, `useCreateCreditRateCard`, `useUpdateCreditRateCard`, `useDeleteCreditRateCard`, `usePublishCreditRateCard`, `useRetireCreditRateCard`, `useCreditRateCardMarginReadout`, `useCreditReconciliation`, `useOrgCreditPolicy`, `useUpdateOrgCreditPolicy`, `useOrgCreditGrants`, `useCreateOrgCreditGrant`, `useSetOrgCreditMetering`, `useOrgCreditBalance`
 
 ---

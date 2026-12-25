@@ -189,3 +189,115 @@ describe('WebhooksSubTab — removing a webhook (token-svc-ui-001-08)', () => {
     expect(putBodies[0]).toMatchObject({ alertWebhookUrl: null, billingWebhookUrl: null, emailRecipients: ['ops@example.com'] });
   });
 });
+
+describe('WebhooksSubTab — event filter, test ping, delivery log & replay', () => {
+  it('saves alertEventFilter, sends test webhook, inspects & replays delivery, and loads next page', async () => {
+    let savedFilter: unknown = null;
+    let testCalled = false;
+    let replayed = false;
+
+    server.use(
+      http.get(WEBHOOKS_URL, () => HttpResponse.json(webhooksPayload)),
+      http.put(WEBHOOKS_URL, async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        savedFilter = body.alertEventFilter;
+        return HttpResponse.json({ ...webhooksPayload, alertEventFilter: body.alertEventFilter });
+      }),
+      http.post(`${WEBHOOKS_URL}/test`, () => {
+        testCalled = true;
+        return HttpResponse.json({
+          delivered: true,
+          delivery: {
+            id: 'del-test',
+            orgId: 'o1',
+            eventId: 'test_1',
+            eventType: 'webhook.test',
+            url: 'https://hooks.example.com/alert',
+            status: 'DELIVERED',
+            httpStatus: 200,
+            latencyMs: 42,
+            attempts: 1,
+            errorMessage: null,
+            payload: { eventType: 'webhook.test', message: 'ok' },
+            deliveredAt: '2026-12-25T00:00:00Z',
+            createdAt: '2026-12-25T00:00:00Z',
+          },
+        });
+      }),
+      http.get(`${WEBHOOKS_URL}/deliveries`, ({ request }) => {
+        const url = new URL(request.url);
+        if (url.searchParams.get('cursor') === 'c2') {
+          return HttpResponse.json({
+            items: [
+              {
+                id: 'del-2',
+                orgId: 'o1',
+                eventId: 'evt_2',
+                eventType: 'credit.threshold_reached',
+                url: 'https://hooks.example.com/alert',
+                status: 'FAILED',
+                httpStatus: 502,
+                latencyMs: 120,
+                attempts: 1,
+                errorMessage: 'Upstream 502',
+                payload: { eventType: 'credit.threshold_reached', percent: 75 },
+                deliveredAt: null,
+                createdAt: '2026-12-24T00:00:00Z',
+              },
+            ],
+            nextCursor: null,
+          });
+        }
+        return HttpResponse.json({
+          items: [
+            {
+              id: 'del-1',
+              orgId: 'o1',
+              eventId: 'evt_1',
+              eventType: 'meter.soft_cap_reached',
+              url: 'https://hooks.example.com/alert',
+              status: 'DELIVERED',
+              httpStatus: 200,
+              latencyMs: 35,
+              attempts: 1,
+              errorMessage: null,
+              payload: { eventType: 'meter.soft_cap_reached', meterSlug: 'outcomes' },
+              deliveredAt: '2026-12-25T00:00:00Z',
+              createdAt: '2026-12-25T00:00:00Z',
+            },
+          ],
+          nextCursor: 'c2',
+        });
+      }),
+      http.post(`${WEBHOOKS_URL}/deliveries/del-1/replay`, () => {
+        replayed = true;
+        return HttpResponse.json({ id: 'del-1', status: 'DELIVERED', attempts: 2 });
+      }),
+    );
+
+    renderWithProviders(<WebhooksSubTab orgId="o1" />);
+    expect(await screen.findByRole('cell', { name: 'meter.soft_cap_reached' })).toBeInTheDocument();
+
+    // Check event filter checkbox and save
+    await userEvent.click(screen.getByLabelText('meter.hard_cap_reached'));
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(savedFilter).toEqual(['meter.hard_cap_reached']));
+
+    // Send test webhook
+    await userEvent.click(screen.getByRole('button', { name: /send test webhook/i }));
+    expect(await screen.findByText('Delivered (200)')).toBeInTheDocument();
+    expect(testCalled).toBe(true);
+
+    // Inspect payload
+    await userEvent.click(screen.getByRole('button', { name: /inspect/i }));
+    expect(screen.getByText(/"outcomes"/)).toBeInTheDocument();
+
+    // Replay delivery
+    await userEvent.click(screen.getByRole('button', { name: /replay/i }));
+    await waitFor(() => expect(replayed).toBe(true));
+
+    // Load page 2
+    await userEvent.click(screen.getByRole('button', { name: /load more/i }));
+    expect(await screen.findByRole('cell', { name: 'credit.threshold_reached' })).toBeInTheDocument();
+  });
+});

@@ -75,6 +75,9 @@ export const defaultHandlers = [
   http.get(`${baseUrl}/admin/token-svc/orgs/:orgId/meter-caps`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),
+  http.get(`${baseUrl}/admin/token-svc/orgs/:orgId/webhooks/deliveries`, () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
   http.get(`${baseUrl}/admin/token-svc/billing-targets`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),

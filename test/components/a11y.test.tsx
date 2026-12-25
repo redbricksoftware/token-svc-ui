@@ -12,6 +12,7 @@ import { CreditsSubTab } from '../../src/components/admin/AdminConsole/Organizat
 import { CreditPricingTab } from '../../src/components/admin/AdminConsole/CreditPricingTab';
 import { MetersTab } from '../../src/components/admin/AdminConsole/MetersTab';
 import { BillingTargetsTab } from '../../src/components/admin/AdminConsole/BillingTargetsTab';
+import { WebhooksSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/WebhooksSubTab';
 import React from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
@@ -124,6 +125,49 @@ describe('a11y smoke', () => {
   it('BillingTargetsTab has no detectable axe violations', async () => {
     const { container } = renderWithProviders(<BillingTargetsTab />);
     await waitFor(() => expect(screen.getByText(/Billing submission targets/i)).toBeInTheDocument());
+    const result = await axe.run(container);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('WebhooksSubTab has no detectable axe violations (with deliveries)', async () => {
+    server.use(
+      http.get(`${BASE}/admin/token-svc/orgs/o1/webhooks`, () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          alertWebhookUrl: 'https://hooks.example.com/alert',
+          alertWebhookConfigured: true,
+          alertEventFilter: ['meter.soft_cap_reached'],
+          billingWebhookUrl: null,
+          billingWebhookConfigured: false,
+          emailRecipients: ['ops@example.com'],
+          billingExportDayOfMonth: 1,
+        }),
+      ),
+      http.get(`${BASE}/admin/token-svc/orgs/o1/webhooks/deliveries`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'del-1',
+              orgId: 'o1',
+              eventId: 'evt_1',
+              eventType: 'meter.soft_cap_reached',
+              url: 'https://hooks.example.com/alert',
+              status: 'DELIVERED',
+              httpStatus: 200,
+              latencyMs: 35,
+              attempts: 1,
+              errorMessage: null,
+              payload: { eventType: 'meter.soft_cap_reached' },
+              deliveredAt: '2026-12-25T00:00:00Z',
+              createdAt: '2026-12-25T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+    const { container } = renderWithProviders(<WebhooksSubTab orgId="o1" />);
+    await waitFor(() => expect(screen.getByText('Recent webhook deliveries')).toBeInTheDocument());
     const result = await axe.run(container);
     expect(result.violations).toEqual([]);
   });

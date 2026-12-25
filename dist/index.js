@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useSetOrgCreditMetering, A as useSetModelPrice, B as useSubmitMeterEvent, C as useMeterRateCards, Ct as resolveTokenSvcRoutes, D as useSimulateMeterRateCard, E as useRetireMeterRateCard, F as useDownloadExportCsv, G as useCreateOrgFeeSchedule, H as useAdminUsageBreakdown, I as useTriggerBillingExport, J as useDeleteOrgMeterCap, K as useCreateOrgMeterCap, L as useBillingExportRuns, M as useCatalogModels, N as useCreateLlm, O as useUpdateMeter, P as useCatalogLlms, Q as useOrgCreditGrants, R as useOrgMeterEvents, S as useCreateMeterRateCard, St as DIRECT_ROUTES, T as usePublishMeterRateCard, U as useAdminUsageRollups, V as useVoidMeterEvent, W as useAdminUsage, X as useOrgMeterCaps, Y as useOrgFeeSchedules, Z as useCreateOrgCreditGrant, _ as useCreateCreditRateCard, _t as cacheKeys, a as useCreateBillingTarget, at as useCreateOrgApiKey, b as useCreditPeg, bt as useTokenSvc, c as usePreviewBillingTarget, ct as useTokenSvcOrg, d as useUpdateBillingTarget, dt as useDownloadUsageCsv, et as useUpdateOrgCreditPolicy, f as useCreditReconciliation, ft as useOrgUsage, g as useDeleteCreditRateCard, gt as useOrgCreditEstimate, h as usePublishCreditRateCard, ht as useOrgCreditBalance, i as useBillingTargets, it as useRevokeOrgApiKey, j as useCreateModel, k as useModelPriceHistory, l as useReplayBillingSubmission, lt as useCreateOrg, m as useRetireCreditRateCard, mt as usePublicCatalogLlms, n as useBillingSubmissions, nt as useUpdateOrgWebhooks, o as useDeleteBillingTarget, ot as useOrgApiKeys, p as useCreditRateCardMarginReadout, pt as usePublicCatalogModels, q as useDeleteOrgFeeSchedule, r as useBillingSubmissionsInfinite, rt as useOrgWebhooks, s as useDownloadSubmissionCsv, st as useUpdateOrg, t as useUpdateCreditRateCard, tt as useOrgCreditPolicy, u as useSubmitBillingTarget, ut as useTokenSvcOrgs, v as useCreditRateCards, vt as parseTokenSvcError, w as useMeters, x as useCreateMeter, xt as BFF_ROUTES, y as useSetCreditPeg, yt as TokenSvcContext, z as useOrgRatingSummary } from "./useUpdateCreditRateCard-Cepuibc8.js";
+import { $ as useSetOrgCreditMetering, A as useSetModelPrice, B as useSubmitMeterEvent, C as useMeterRateCards, Ct as useTokenSvc, D as useSimulateMeterRateCard, E as useRetireMeterRateCard, Et as resolveTokenSvcRoutes, F as useDownloadExportCsv, G as useCreateOrgFeeSchedule, H as useAdminUsageBreakdown, I as useTriggerBillingExport, J as useDeleteOrgMeterCap, K as useCreateOrgMeterCap, L as useBillingExportRuns, M as useCatalogModels, N as useCreateLlm, O as useUpdateMeter, P as useCatalogLlms, Q as useOrgCreditGrants, R as useOrgMeterEvents, S as useCreateMeterRateCard, St as TokenSvcContext, T as usePublishMeterRateCard, Tt as DIRECT_ROUTES, U as useAdminUsageRollups, V as useVoidMeterEvent, W as useAdminUsage, X as useOrgMeterCaps, Y as useOrgFeeSchedules, Z as useCreateOrgCreditGrant, _ as useCreateCreditRateCard, _t as usePublicCatalogLlms, a as useCreateBillingTarget, at as useUpdateOrgWebhooks, b as useCreditPeg, bt as cacheKeys, c as usePreviewBillingTarget, ct as useCreateOrgApiKey, d as useUpdateBillingTarget, dt as useTokenSvcOrg, et as useUpdateOrgCreditPolicy, f as useCreditReconciliation, ft as useCreateOrg, g as useDeleteCreditRateCard, gt as usePublicCatalogModels, h as usePublishCreditRateCard, ht as useOrgUsage, i as useBillingTargets, it as useTestOrgWebhook, j as useCreateModel, k as useModelPriceHistory, l as useReplayBillingSubmission, lt as useOrgApiKeys, m as useRetireCreditRateCard, mt as useDownloadUsageCsv, n as useBillingSubmissions, nt as useOrgWebhookDeliveriesInfinite, o as useDeleteBillingTarget, ot as useOrgWebhooks, p as useCreditRateCardMarginReadout, pt as useTokenSvcOrgs, q as useDeleteOrgFeeSchedule, r as useBillingSubmissionsInfinite, rt as useReplayOrgWebhookDelivery, s as useDownloadSubmissionCsv, st as useRevokeOrgApiKey, t as useUpdateCreditRateCard, tt as useOrgCreditPolicy, u as useSubmitBillingTarget, ut as useUpdateOrg, v as useCreditRateCards, vt as useOrgCreditBalance, w as useMeters, wt as BFF_ROUTES, x as useCreateMeter, xt as parseTokenSvcError, y as useSetCreditPeg, yt as useOrgCreditEstimate, z as useOrgRatingSummary } from "./useUpdateCreditRateCard-DEywrbDK.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -363,7 +363,10 @@ var DEFAULT_STRINGS = {
 		softCap: "Soft cap",
 		hardCap: "Hard cap",
 		dimensionKey: "Dimension key",
-		dimensionValue: "Dimension value"
+		dimensionValue: "Dimension value",
+		thresholdPercents: "Thresholds (%)",
+		enforceHardCap: "Enforce hard cap (429)",
+		enforced: "Enforced"
 	},
 	targets: {
 		title: "Billing submission targets",
@@ -397,6 +400,18 @@ var DEFAULT_STRINGS = {
 		orgId: "Org ID",
 		externalRef: "External ref",
 		lines: "Lines"
+	},
+	webhooks: {
+		eventFilterLabel: "Alert event filter",
+		eventFilterHint: "Leave all unchecked to deliver every alert event type.",
+		sendTest: "Send test webhook",
+		sendingTest: "Sending…",
+		deliveriesTitle: "Recent webhook deliveries",
+		eventType: "Event type",
+		httpStatus: "HTTP",
+		latency: "Latency",
+		payload: "Payload",
+		replay: "Replay"
 	}
 };
 /**
@@ -823,6 +838,26 @@ var MappingTransformENUM;
 	MappingTransformENUM["STRING"] = "STRING";
 	MappingTransformENUM["NUMBER"] = "NUMBER";
 })(MappingTransformENUM || (MappingTransformENUM = {}));
+var WebhookEventTypeENUM;
+(function(WebhookEventTypeENUM) {
+	WebhookEventTypeENUM["CREDIT_THRESHOLD_REACHED"] = "credit.threshold_reached";
+	WebhookEventTypeENUM["CREDIT_SOFT_CAP_REACHED"] = "credit.soft_cap_reached";
+	WebhookEventTypeENUM["CREDIT_HARD_CAP_REACHED"] = "credit.hard_cap_reached";
+	WebhookEventTypeENUM["CREDIT_VELOCITY_CUTOFF_REACHED"] = "credit.velocity_cutoff_reached";
+	WebhookEventTypeENUM["CREDIT_OVERAGE_STARTED"] = "credit.overage_started";
+	WebhookEventTypeENUM["CREDIT_OVERAGE_CAP_REACHED"] = "credit.overage_cap_reached";
+	WebhookEventTypeENUM["CREDIT_OVERAGE_CLOSED"] = "credit.overage_closed";
+	WebhookEventTypeENUM["METER_THRESHOLD_REACHED"] = "meter.threshold_reached";
+	WebhookEventTypeENUM["METER_SOFT_CAP_REACHED"] = "meter.soft_cap_reached";
+	WebhookEventTypeENUM["METER_HARD_CAP_REACHED"] = "meter.hard_cap_reached";
+	WebhookEventTypeENUM["WEBHOOK_TEST"] = "webhook.test";
+})(WebhookEventTypeENUM || (WebhookEventTypeENUM = {}));
+var WebhookDeliveryStatusENUM;
+(function(WebhookDeliveryStatusENUM) {
+	WebhookDeliveryStatusENUM["DELIVERED"] = "DELIVERED";
+	WebhookDeliveryStatusENUM["FAILED"] = "FAILED";
+	WebhookDeliveryStatusENUM["SKIPPED"] = "SKIPPED";
+})(WebhookDeliveryStatusENUM || (WebhookDeliveryStatusENUM = {}));
 // node_modules/clsx/dist/clsx.mjs
 function r(e) {
 	var t, f, n = "";
@@ -5301,10 +5336,17 @@ function KeysSubTab({ orgId }) {
 	] });
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/WebhooksSubTab.tsx
+var ALL_ALERT_EVENTS = Object.values(WebhookEventTypeENUM).filter((e) => e !== WebhookEventTypeENUM.WEBHOOK_TEST);
 function WebhooksSubTab({ orgId }) {
 	const cfg = useOrgWebhooks(orgId);
 	const update = useUpdateOrgWebhooks(orgId);
+	const deliveries = useOrgWebhookDeliveriesInfinite(orgId);
+	const replay = useReplayOrgWebhookDelivery(orgId);
+	const testWebhook = useTestOrgWebhook(orgId);
 	const [submitError, setSubmitError] = useState(null);
+	const [testResult, setTestResult] = useState(null);
+	const [inspectedDeliveryId, setInspectedDeliveryId] = useState(null);
+	const [selectedEventsDraft, setSelectedEventsDraft] = useState(null);
 	const { register, handleSubmit, reset, setValue, formState } = useForm({ values: cfg.data ? {
 		alertWebhookUrl: cfg.data.alertWebhookUrl ?? void 0,
 		billingWebhookUrl: cfg.data.billingWebhookUrl ?? void 0,
@@ -5320,14 +5362,22 @@ function WebhooksSubTab({ orgId }) {
 		role: "alert",
 		children: STRINGS.state.networkError
 	})] });
+	const activeFilter = selectedEventsDraft !== null ? selectedEventsDraft : cfg.data.alertEventFilter ?? [];
+	const filterDirty = selectedEventsDraft !== null;
+	function toggleEvent(ev) {
+		const next = activeFilter.includes(ev) ? activeFilter.filter((item) => item !== ev) : [...activeFilter, ev];
+		setSelectedEventsDraft(next);
+	}
 	const onSubmit = handleSubmit(async (vals) => {
 		setSubmitError(null);
 		try {
 			await update.mutateAsync({
 				...vals,
 				alertWebhookUrl: vals.alertWebhookUrl?.trim() || null,
-				billingWebhookUrl: vals.billingWebhookUrl?.trim() || null
+				billingWebhookUrl: vals.billingWebhookUrl?.trim() || null,
+				...selectedEventsDraft !== null ? { alertEventFilter: selectedEventsDraft.length > 0 ? selectedEventsDraft : null } : {}
 			});
+			setSelectedEventsDraft(null);
 			reset({
 				...vals,
 				alertWebhookSecret: void 0,
@@ -5345,68 +5395,231 @@ function WebhooksSubTab({ orgId }) {
 			setSubmitError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
 	});
-	return /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.nav.webhooks }), /* @__PURE__ */ jsxs("form", {
-		className: "space-y-3",
-		onSubmit,
-		children: [
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [STRINGS.fields.alertWebhookUrl, /* @__PURE__ */ jsx("input", {
-					className: "mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3",
-					...register("alertWebhookUrl")
-				})]
+	async function handleTestWebhook() {
+		setTestResult(null);
+		try {
+			const res = await testWebhook.mutateAsync({ message: "Test ping from token-svc-ui" });
+			const statusCode = res.delivery.httpStatus ?? "—";
+			setTestResult(res.delivered ? {
+				ok: true,
+				text: `Delivered (${statusCode})`
+			} : {
+				ok: false,
+				text: res.delivery.errorMessage || `Failed (${statusCode})`
+			});
+		} catch (err) {
+			setTestResult({
+				ok: false,
+				text: parseTokenSvcError(err).message || STRINGS.state.couldntSave
+			});
+		}
+	}
+	const deliveryRows = deliveries.data?.pages.flatMap((p) => p.items) ?? [];
+	const canSendTest = Boolean(cfg.data.alertWebhookUrl && cfg.data.alertWebhookConfigured);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.nav.webhooks }), /* @__PURE__ */ jsxs("form", {
+			className: "space-y-3",
+			onSubmit,
+			children: [
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [STRINGS.fields.alertWebhookUrl, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3",
+						...register("alertWebhookUrl")
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [
+						STRINGS.fields.alertWebhookSecret,
+						/* @__PURE__ */ jsx("input", {
+							type: "password",
+							autoComplete: "new-password",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3",
+							...register("alertWebhookSecret", { setValueAs: (v) => v === "" ? void 0 : v })
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "text-xs text-zinc-500",
+							children: cfg.data.alertWebhookConfigured ? STRINGS.state.configured : STRINGS.state.notConfigured
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("fieldset", {
+					className: "rounded-md border border-zinc-200 p-3",
+					children: [
+						/* @__PURE__ */ jsx("legend", {
+							className: "px-1 text-xs font-medium text-zinc-700",
+							children: STRINGS.webhooks.eventFilterLabel
+						}),
+						/* @__PURE__ */ jsx("p", {
+							className: "mb-2 text-xs text-zinc-500",
+							children: STRINGS.webhooks.eventFilterHint
+						}),
+						/* @__PURE__ */ jsx("div", {
+							className: "grid grid-cols-1 gap-1.5 sm:grid-cols-2",
+							children: ALL_ALERT_EVENTS.map((ev) => /* @__PURE__ */ jsxs("label", {
+								className: "inline-flex items-center gap-2 text-xs",
+								children: [/* @__PURE__ */ jsx("input", {
+									type: "checkbox",
+									checked: activeFilter.includes(ev),
+									onChange: () => toggleEvent(ev)
+								}), /* @__PURE__ */ jsx("span", {
+									className: "font-mono",
+									children: ev
+								})]
+							}, ev))
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [STRINGS.fields.billingWebhookUrl, /* @__PURE__ */ jsx("input", {
+						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3",
+						...register("billingWebhookUrl")
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "block text-sm",
+					children: [
+						STRINGS.fields.billingWebhookSecret,
+						/* @__PURE__ */ jsx("input", {
+							type: "password",
+							autoComplete: "new-password",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3",
+							...register("billingWebhookSecret", { setValueAs: (v) => v === "" ? void 0 : v })
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "text-xs text-zinc-500",
+							children: cfg.data.billingWebhookConfigured ? STRINGS.state.configured : STRINGS.state.notConfigured
+						})
+					]
+				}),
+				submitError && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mt-2 text-sm text-red-700",
+					children: submitError
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: !formState.isDirty && !filterDirty || update.isPending,
+							children: update.isPending ? STRINGS.state.saving : STRINGS.cta.save
+						}),
+						/* @__PURE__ */ jsx(Button, {
+							type: "button",
+							variant: "secondary",
+							disabled: !canSendTest || testWebhook.isPending,
+							onClick: () => void handleTestWebhook(),
+							children: testWebhook.isPending ? STRINGS.webhooks.sendingTest : STRINGS.webhooks.sendTest
+						}),
+						testResult && /* @__PURE__ */ jsx("span", {
+							role: "status",
+							className: `rounded-full px-2 py-0.5 text-xs font-medium ${testResult.ok ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`,
+							children: testResult.text
+						})
+					]
+				})
+			]
+		})] }), deliveryRows.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.webhooks.deliveriesTitle }),
+			/* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.webhooks.eventType
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.status
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.webhooks.httpStatus
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.webhooks.latency
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: STRINGS.fields.attempts
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: deliveryRows.map((d) => {
+					const isInspected = inspectedDeliveryId === d.id;
+					return /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200 align-top",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-mono text-xs",
+								children: d.eventType
+							}),
+							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-xs font-medium ${d.status === WebhookDeliveryStatusENUM.DELIVERED ? "bg-green-100 text-green-800" : d.status === WebhookDeliveryStatusENUM.SKIPPED ? "bg-zinc-200 text-zinc-700" : "bg-red-100 text-red-800"}`,
+								children: d.status
+							}) }),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: d.httpStatus ?? "—"
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: d.latencyMs !== null ? `${d.latencyMs}ms` : "—"
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "text-right",
+								children: d.attempts
+							}),
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-1 text-right",
+								children: [/* @__PURE__ */ jsxs("div", {
+									className: "inline-flex gap-1",
+									children: [/* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "ghost",
+										onClick: () => setInspectedDeliveryId(isInspected ? null : d.id),
+										children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
+									}), /* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "ghost",
+										onClick: () => void replay.mutateAsync(d.id),
+										children: STRINGS.webhooks.replay
+									})]
+								}), isInspected && /* @__PURE__ */ jsxs("div", {
+									className: "mt-2 text-left",
+									children: [d.errorMessage && /* @__PURE__ */ jsx("p", {
+										role: "alert",
+										className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
+										children: d.errorMessage
+									}), /* @__PURE__ */ jsx("pre", {
+										className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
+										children: JSON.stringify(d.payload, null, 2)
+									})]
+								})]
+							})
+						]
+					}, d.id);
+				}) })]
 			}),
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [
-					STRINGS.fields.alertWebhookSecret,
-					/* @__PURE__ */ jsx("input", {
-						type: "password",
-						autoComplete: "new-password",
-						className: "mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3",
-						...register("alertWebhookSecret", { setValueAs: (v) => v === "" ? void 0 : v })
-					}),
-					/* @__PURE__ */ jsx("span", {
-						className: "text-xs text-zinc-500",
-						children: cfg.data.alertWebhookConfigured ? STRINGS.state.configured : STRINGS.state.notConfigured
-					})
-				]
-			}),
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [STRINGS.fields.billingWebhookUrl, /* @__PURE__ */ jsx("input", {
-					className: "mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3",
-					...register("billingWebhookUrl")
-				})]
-			}),
-			/* @__PURE__ */ jsxs("label", {
-				className: "block text-sm",
-				children: [
-					STRINGS.fields.billingWebhookSecret,
-					/* @__PURE__ */ jsx("input", {
-						type: "password",
-						autoComplete: "new-password",
-						className: "mt-1 block w-full h-9 rounded-md border border-zinc-300 px-3",
-						...register("billingWebhookSecret", { setValueAs: (v) => v === "" ? void 0 : v })
-					}),
-					/* @__PURE__ */ jsx("span", {
-						className: "text-xs text-zinc-500",
-						children: cfg.data.billingWebhookConfigured ? STRINGS.state.configured : STRINGS.state.notConfigured
-					})
-				]
-			}),
-			submitError && /* @__PURE__ */ jsx("p", {
-				role: "alert",
-				className: "mt-2 text-sm text-red-700",
-				children: submitError
-			}),
-			/* @__PURE__ */ jsx(Button, {
-				type: "submit",
-				disabled: !formState.isDirty || update.isPending,
-				children: update.isPending ? STRINGS.state.saving : STRINGS.cta.save
-			})
-		]
-	})] });
+			/* @__PURE__ */ jsx(LoadMore, { query: deliveries })
+		] })]
+	});
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/CreditsSubTab.tsx
 var DEFAULT_ACTOR_ID = "00000000-0000-4000-8000-000000000001";
@@ -5600,6 +5813,8 @@ function CreditsSubTab({ orgId }) {
 	const [capHard, setCapHard] = useState("");
 	const [capDimKey, setCapDimKey] = useState("");
 	const [capDimVal, setCapDimVal] = useState("");
+	const [capThresholds, setCapThresholds] = useState("");
+	const [capEnforceHard, setCapEnforceHard] = useState(false);
 	const [metered, setMetered] = useState(true);
 	const [meteringReason, setMeteringReason] = useState("");
 	const [meteringMsg, setMeteringMsg] = useState(null);
@@ -5924,32 +6139,37 @@ function CreditsSubTab({ orgId }) {
 					className: "mb-3 grid grid-cols-2 gap-2 sm:grid-cols-6",
 					onSubmit: (e) => {
 						e.preventDefault();
+						const parsedThresholds = capThresholds.split(",").map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n >= 1 && n <= 100);
 						createCap.mutateAsync({
 							meterSlug: capMeterSlug.trim(),
 							window: capWindow,
 							softCap: capSoft.trim() || null,
 							hardCap: capHard.trim() || null,
 							dimensionKey: capDimKey.trim() || null,
-							dimensionValue: capDimVal.trim() || null
+							dimensionValue: capDimVal.trim() || null,
+							...parsedThresholds.length > 0 ? { thresholdPercents: parsedThresholds } : {},
+							...capEnforceHard ? { enforceHardCap: true } : {}
 						}).then(() => {
 							setCapMeterSlug("");
 							setCapSoft("");
 							setCapHard("");
 							setCapDimKey("");
 							setCapDimVal("");
+							setCapThresholds("");
+							setCapEnforceHard(false);
 						});
 					},
 					children: [
 						/* @__PURE__ */ jsx("input", {
 							required: true,
 							placeholder: STRINGS.meters.meterSlug,
-							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 							value: capMeterSlug,
 							onChange: (e) => setCapMeterSlug(e.target.value)
 						}),
 						/* @__PURE__ */ jsx("select", {
 							"aria-label": STRINGS.meters.window,
-							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 							value: capWindow,
 							onChange: (e) => setCapWindow(e.target.value),
 							children: Object.values(MeterCapWindowENUM).map((w) => /* @__PURE__ */ jsx("option", {
@@ -5959,35 +6179,51 @@ function CreditsSubTab({ orgId }) {
 						}),
 						/* @__PURE__ */ jsx("input", {
 							placeholder: STRINGS.meters.softCap,
-							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 							value: capSoft,
 							onChange: (e) => setCapSoft(e.target.value)
 						}),
 						/* @__PURE__ */ jsx("input", {
 							placeholder: STRINGS.meters.hardCap,
-							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 							value: capHard,
 							onChange: (e) => setCapHard(e.target.value)
 						}),
 						/* @__PURE__ */ jsx("input", {
 							placeholder: STRINGS.meters.dimensionKey,
-							className: "h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 							value: capDimKey,
 							onChange: (e) => setCapDimKey(e.target.value)
 						}),
-						/* @__PURE__ */ jsxs("div", {
-							className: "flex gap-1",
+						/* @__PURE__ */ jsx("input", {
+							placeholder: STRINGS.meters.dimensionValue,
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+							value: capDimVal,
+							onChange: (e) => setCapDimVal(e.target.value)
+						}),
+						/* @__PURE__ */ jsx("input", {
+							"aria-label": STRINGS.meters.thresholdPercents,
+							placeholder: "75, 90",
+							className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs sm:col-span-2",
+							value: capThresholds,
+							onChange: (e) => setCapThresholds(e.target.value)
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2 text-xs sm:col-span-3",
 							children: [/* @__PURE__ */ jsx("input", {
-								placeholder: STRINGS.meters.dimensionValue,
-								className: "h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
-								value: capDimVal,
-								onChange: (e) => setCapDimVal(e.target.value)
-							}), /* @__PURE__ */ jsx(Button, {
+								type: "checkbox",
+								checked: capEnforceHard,
+								onChange: (e) => setCapEnforceHard(e.target.checked)
+							}), STRINGS.meters.enforceHardCap]
+						}),
+						/* @__PURE__ */ jsx("div", {
+							className: "flex justify-end",
+							children: /* @__PURE__ */ jsx(Button, {
 								type: "submit",
 								size: "sm",
 								disabled: createCap.isPending,
 								children: STRINGS.meters.addCap
-							})]
+							})
 						})
 					]
 				}),
@@ -6010,7 +6246,9 @@ function CreditsSubTab({ orgId }) {
 								children: [
 									c.softCapMicro ?? "—",
 									" / ",
-									c.hardCapMicro ?? "—"
+									c.hardCapMicro ?? "—",
+									c.thresholdPercents && c.thresholdPercents.length > 0 ? ` (${c.thresholdPercents.join(", ")}%)` : "",
+									c.enforceHardCap ? ` · ${STRINGS.meters.enforced}` : ""
 								]
 							}),
 							/* @__PURE__ */ jsx("td", {
@@ -9758,6 +9996,6 @@ function AdminConsole({ basePath, className }) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version;
-export { AdminConsole, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgUsageHistory, PricingModelENUM, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCatalogLlms, useCatalogModels, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgFeeSchedules, useOrgMeterCaps, useOrgMeterEvents, useOrgRatingSummary, useOrgUsage, useOrgWebhooks, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useVoidMeterEvent };
+export { AdminConsole, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgUsageHistory, PricingModelENUM, STRINGS, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCatalogLlms, useCatalogModels, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgFeeSchedules, useOrgMeterCaps, useOrgMeterEvents, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useVoidMeterEvent };
 
 //# sourceMappingURL=index.js.map

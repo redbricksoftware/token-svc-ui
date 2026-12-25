@@ -266,6 +266,9 @@ declare const DEFAULT_STRINGS: {
         readonly hardCap: "Hard cap";
         readonly dimensionKey: "Dimension key";
         readonly dimensionValue: "Dimension value";
+        readonly thresholdPercents: "Thresholds (%)";
+        readonly enforceHardCap: "Enforce hard cap (429)";
+        readonly enforced: "Enforced";
     };
     readonly targets: {
         readonly title: "Billing submission targets";
@@ -299,6 +302,18 @@ declare const DEFAULT_STRINGS: {
         readonly orgId: "Org ID";
         readonly externalRef: "External ref";
         readonly lines: "Lines";
+    };
+    readonly webhooks: {
+        readonly eventFilterLabel: "Alert event filter";
+        readonly eventFilterHint: "Leave all unchecked to deliver every alert event type.";
+        readonly sendTest: "Send test webhook";
+        readonly sendingTest: "Sending…";
+        readonly deliveriesTitle: "Recent webhook deliveries";
+        readonly eventType: "Event type";
+        readonly httpStatus: "HTTP";
+        readonly latency: "Latency";
+        readonly payload: "Payload";
+        readonly replay: "Replay";
     };
 };
 type WidenLeaf<V> = V extends (...args: infer A) => string ? (...args: A) => string : string;

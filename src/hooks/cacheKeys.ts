@@ -6,6 +6,7 @@ export const cacheKeys = {
     org: (id: string) => ['tokenSvc', 'admin', 'orgs', id] as const,
     apiKeys: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'api-keys'] as const,
     webhooks: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'webhooks'] as const,
+    webhookDeliveries: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'webhook-deliveries'] as const,
     usage: (orgId: string, range: { from: string; to: string }) =>
       ['tokenSvc', 'admin', 'orgs', orgId, 'usage', range.from, range.to] as const,
     usageRollups: (orgId: string, range: { from: string; to: string }) =>
