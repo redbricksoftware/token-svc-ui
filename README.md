@@ -1,6 +1,33 @@
-# `@redbricksoftware/token-svc-ui`
+<h1 align="center">@redbricksoftware/token-svc-ui</h1>
 
-Standalone React component library and TanStack Query hooks for [`@redbricksoftware/token-svc`](https://github.com/redbricksoftware/token-svc) — the open-source usage-based metering, rating, credit/cap ledger, and billing-submission platform.
+<p align="center">
+  Standalone React component library and TanStack Query hooks for <a href="https://github.com/redbricksoftware/token-svc"><code>@redbricksoftware/token-svc</code></a> — an 8-tab admin console, embeddable org widgets, and headless hooks.
+</p>
+
+<p align="center">
+  <a href="https://github.com/redbricksoftware/token-svc-ui/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/redbricksoftware/token-svc-ui?color=0ea5e9&label=version" alt="Version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/redbricksoftware/token-svc-ui?color=22c55e" alt="License" /></a>
+  <a href="https://github.com/redbricksoftware/token-svc-ui/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/redbricksoftware/token-svc-ui/ci.yml?branch=main&label=build" alt="Build Status" /></a>
+  <img src="https://img.shields.io/badge/CSS-preflight--free-10b981" alt="Preflight-free CSS" />
+  <a href="https://github.com/sponsors/redbricksoftware"><img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor RedBrick Software" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/TanStack%20Query-5-FF4154?logo=reactquery&logoColor=white" alt="TanStack Query 5" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8" />
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#styling">Styling</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#license">License</a>
+</p>
 
 - **Zero `@kineticflux/*` dependencies.**
 - **MIT licensed**, npmjs-ready.
