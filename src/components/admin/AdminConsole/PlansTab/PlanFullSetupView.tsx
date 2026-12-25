@@ -10,6 +10,7 @@ import {
 } from '../../../../money/usdConfig';
 import {
   CreditRateCardStatusENUM,
+  formatEntitlementValue,
   type PlanDTO,
   type PublicModelPriceDTO,
 } from '../../../../types';
@@ -138,7 +139,7 @@ export function PlanFullSetupView({ plan, activePeg }: PlanFullSetupViewProps) {
             <ul className="mt-1 space-y-0.5">
               {entEntries.map(([k, v]) => (
                 <li key={k}>
-                  <span className="font-mono">{k}</span>: <strong>{String(v)}</strong>
+                  <span className="font-mono">{k}</span>: <strong>{formatEntitlementValue(v)}</strong>
                 </li>
               ))}
             </ul>

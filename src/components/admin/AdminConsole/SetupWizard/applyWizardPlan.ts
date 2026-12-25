@@ -36,6 +36,7 @@ import {
   type PlanFeeDefaultDTO,
   type PlanMeterCapDefaultDTO,
   type PublishCreditRateCardDTO,
+  type SdkEntitlementValue,
   type SetCreditPegDTO,
   type SetModelPriceDTO,
   type UpdateOrgDTO,
@@ -96,6 +97,8 @@ function parseEntitlementDrafts(rows: WizardEntitlementDraft[]): Record<string, 
     else if (r.kind === 'number') {
       const n = Number(r.value);
       if (Number.isFinite(n)) out[key] = n;
+    } else if (r.kind === 'multi_select') {
+      out[key] = Array.from(new Set(r.selectedValues ?? []));
     } else {
       out[key] = r.value;
     }
@@ -686,7 +689,7 @@ export async function applyWizardPlan(args: {
             creditPolicyDefaults,
             feeDefaults,
             meterCapDefaults,
-            entitlements,
+            entitlements: entitlements as Record<string, SdkEntitlementValue>,
           });
         },
         (val, next) => {
@@ -768,7 +771,9 @@ export async function applyWizardPlan(args: {
           api.assignOrgPlan(orgId!, {
             planId,
             applyDefaults: draft.clientAssignment.applyDefaults,
-            ...(Object.keys(overrides).length > 0 ? { entitlementOverrides: overrides } : {}),
+            ...(Object.keys(overrides).length > 0
+              ? { entitlementOverrides: overrides as Record<string, SdkEntitlementValue> }
+              : {}),
           }),
         (_v, next) => {
           next.createdIds.planAssigned = true;

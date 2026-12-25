@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { usePlans } from '../../../../../hooks/admin/usePlans';
 import {
   parseUsdToCents,
@@ -16,8 +16,9 @@ import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
+import { FeatureEntitlementsEditor } from '../../PlansTab/FeatureEntitlementsEditor';
 import { buildAllowedModelsValue } from '../applyWizardPlan';
-import { planToCloneDraft } from '../planHelpers';
+import { makeUniquePlanSlug, planToCloneDraft } from '../planHelpers';
 import type {
   WizardDraft,
   WizardPlanDraft,
@@ -43,8 +44,9 @@ export function Step3PlanAndFees({
 }: Step3PlanAndFeesProps) {
   const uid = useId();
   const plans = usePlans();
-  const [slugEdited, setSlugEdited] = useState(Boolean(draft.plan.slug));
-  const planList = plans.data?.items ?? [];
+  const [slugEdited, setSlugEdited] = useState(false);
+  const planList = useMemo(() => plans.data?.items ?? [], [plans.data?.items]);
+  const existingPlanSlugs = useMemo(() => new Set(planList.map((item) => item.slug)), [planList]);
   const p = draft.plan;
 
   function patchPlan(patch: Partial<WizardPlanDraft>) {
@@ -53,9 +55,16 @@ export function Step3PlanAndFees({
 
   const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
   const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
+  const resolvedPlanSlug = (p.mode === 'create' || p.mode === 'clone')
+    ? (p.slug.trim() || slugify(p.name))
+    : '';
+  const planSlugCollision = Boolean(resolvedPlanSlug && existingPlanSlugs.has(resolvedPlanSlug));
 
   const planValidationError = (() => {
     if (p.mode === 'reuse' || p.mode === 'skip') return null;
+    if (planSlugCollision) {
+      return `Plan slug "${resolvedPlanSlug}" already exists. Choose a different slug or switch to "Reuse existing plan".`;
+    }
     if (p.includeCreditDefaults && activePegMicroCents) {
       const checks: Array<[string, string, boolean]> = [
         [STRINGS.credits.allotment, p.allotmentUsd, true],
@@ -112,7 +121,14 @@ export function Step3PlanAndFees({
               type="radio"
               name={`${uid}-plan-mode`}
               checked={p.mode === 'create'}
-              onChange={() => patchPlan({ mode: 'create', sourcePlanId: undefined })}
+              onChange={() => {
+                if (p.mode === 'reuse' || existingPlanSlugs.has(p.slug)) {
+                  setSlugEdited(false);
+                  patchPlan({ mode: 'create', sourcePlanId: undefined, name: '', slug: '', description: '' });
+                } else {
+                  patchPlan({ mode: 'create', sourcePlanId: undefined });
+                }
+              }}
             />
             Create new plan
           </label>
@@ -141,7 +157,7 @@ export function Step3PlanAndFees({
               onChange={() => {
                 if (selectedSourcePlan) {
                   setSlugEdited(true);
-                  onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+                  onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents, existingPlanSlugs) });
                 } else {
                   patchPlan({ mode: 'clone' });
                 }
@@ -180,7 +196,7 @@ export function Step3PlanAndFees({
                     patchPlan({ sourcePlanId: chosen.id, slug: chosen.slug, name: chosen.name });
                   } else {
                     setSlugEdited(true);
-                    onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
+                    onChange({ plan: planToCloneDraft(chosen, activePegMicroCents, existingPlanSlugs) });
                   }
                 }}
               >
@@ -213,7 +229,7 @@ export function Step3PlanAndFees({
                     variant="secondary"
                     onClick={() => {
                       setSlugEdited(true);
-                      onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+                      onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents, existingPlanSlugs) });
                     }}
                   >
                     {STRINGS.wizard.cloneToCustomize}
@@ -226,39 +242,61 @@ export function Step3PlanAndFees({
 
         {p.mode !== 'reuse' && p.mode !== 'skip' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label className="block text-xs">
-                {STRINGS.plans.name}
-                <input
-                  required
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                  value={p.name}
-                  onChange={(e) => {
-                    const name = e.target.value;
-                    patchPlan({ name, ...(slugEdited ? {} : { slug: slugify(name) }) });
-                  }}
-                />
-              </label>
-              <label className="block text-xs">
-                {STRINGS.plans.slug}
-                <input
-                  required
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                  value={p.slug}
-                  onChange={(e) => {
-                    setSlugEdited(true);
-                    patchPlan({ slug: e.target.value });
-                  }}
-                />
-              </label>
-              <label className="block text-xs">
-                {STRINGS.plans.description}
-                <input
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                  value={p.description}
-                  onChange={(e) => patchPlan({ description: e.target.value })}
-                />
-              </label>
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label className="block text-xs">
+                  {STRINGS.plans.name}
+                  <input
+                    required
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                    value={p.name}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      const shouldAutoSlug = !slugEdited || existingPlanSlugs.has(p.slug);
+                      patchPlan({ name, ...(shouldAutoSlug ? { slug: slugify(name) } : {}) });
+                    }}
+                  />
+                </label>
+                <label className="block text-xs">
+                  {STRINGS.plans.slug}
+                  <input
+                    required
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                    value={p.slug}
+                    onChange={(e) => {
+                      setSlugEdited(true);
+                      patchPlan({ slug: e.target.value });
+                    }}
+                  />
+                </label>
+                <label className="block text-xs">
+                  {STRINGS.plans.description}
+                  <input
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                    value={p.description}
+                    onChange={(e) => patchPlan({ description: e.target.value })}
+                  />
+                </label>
+              </div>
+              {planSlugCollision && (
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <span>
+                    Plan slug <strong className="font-mono">&ldquo;{resolvedPlanSlug}&rdquo;</strong> already exists. Choose a different slug or switch to &ldquo;Reuse existing plan&rdquo;.
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const unique = makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs);
+                      setSlugEdited(true);
+                      patchPlan({ slug: unique });
+                    }}
+                  >
+                    Use &ldquo;{makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs)}&rdquo;
+                  </Button>
+                </div>
+              )}
             </div>
 
             <div className="space-y-3 rounded-md border border-zinc-200 p-3">
@@ -414,74 +452,12 @@ export function Step3PlanAndFees({
               ))}
             </div>
 
-            <div className="space-y-2 rounded-md border border-zinc-200 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">{STRINGS.plans.entitlementsTitle}</span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => patchPlan({ entitlements: [...p.entitlements, { key: '', kind: 'boolean', value: 'true' }] })}
-                >
-                  {STRINGS.plans.addEntitlement}
-                </Button>
-              </div>
-              {allowedModelsPreview && (
-                <p className="rounded bg-zinc-50 px-2 py-1 font-mono text-xs text-zinc-700">
-                  allowedModels = {allowedModelsPreview}
-                </p>
-              )}
-              {p.entitlements.map((ent, idx) => (
-                <div key={idx} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4">
-                  <input
-                    aria-label={`Wizard entitlement key ${idx + 1}`}
-                    placeholder="sso"
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
-                    value={ent.key}
-                    onChange={(e) => patchPlan({ entitlements: p.entitlements.map((row, i) => (i === idx ? { ...row, key: e.target.value } : row)) })}
-                  />
-                  <select
-                    aria-label={`Wizard entitlement type ${idx + 1}`}
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
-                    value={ent.kind}
-                    onChange={(e) => {
-                      const kind = e.target.value as 'boolean' | 'number' | 'string';
-                      patchPlan({
-                        entitlements: p.entitlements.map((row, i) =>
-                          i === idx ? { ...row, kind, value: kind === 'boolean' ? 'true' : kind === 'number' ? '0' : '' } : row,
-                        ),
-                      });
-                    }}
-                  >
-                    <option value="boolean">boolean</option>
-                    <option value="number">number</option>
-                    <option value="string">string</option>
-                  </select>
-                  {ent.kind === 'boolean' ? (
-                    <select
-                      aria-label={`Wizard entitlement value ${idx + 1}`}
-                      className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
-                      value={ent.value}
-                      onChange={(e) => patchPlan({ entitlements: p.entitlements.map((row, i) => (i === idx ? { ...row, value: e.target.value } : row)) })}
-                    >
-                      <option value="true">true</option>
-                      <option value="false">false</option>
-                    </select>
-                  ) : (
-                    <input
-                      aria-label={`Wizard entitlement value ${idx + 1}`}
-                      type={ent.kind === 'number' ? 'number' : 'text'}
-                      className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
-                      value={ent.value}
-                      onChange={(e) => patchPlan({ entitlements: p.entitlements.map((row, i) => (i === idx ? { ...row, value: e.target.value } : row)) })}
-                    />
-                  )}
-                  <Button type="button" size="sm" variant="ghost" onClick={() => patchPlan({ entitlements: p.entitlements.filter((_, i) => i !== idx) })}>
-                    {STRINGS.targets.remove}
-                  </Button>
-                </div>
-              ))}
-            </div>
+            <FeatureEntitlementsEditor
+              idPrefix="wizard-plan"
+              value={p.entitlements}
+              onChange={(next) => patchPlan({ entitlements: next })}
+              allowedModelsPreview={allowedModelsPreview}
+            />
           </div>
         )}
       </Card>
@@ -492,7 +468,7 @@ export function Step3PlanAndFees({
         </p>
       )}
 
-      <div className="flex justify-between pr-16">
+      <div className="flex justify-between pr-24 pb-2">
         <Button type="button" variant="secondary" onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

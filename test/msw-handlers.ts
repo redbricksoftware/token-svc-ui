@@ -143,6 +143,43 @@ export const defaultHandlers = [
       orgs: [],
     }),
   ),
+  http.get(`${baseUrl}/admin/token-svc/features`, () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
+  http.post(`${baseUrl}/admin/token-svc/features`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json(
+      {
+        id: 'feat-1',
+        key: String(body.key ?? ''),
+        name: String(body.name ?? ''),
+        description: (body.description as string | null | undefined) ?? null,
+        valueType: String(body.valueType ?? 'boolean'),
+        options: Array.isArray(body.options) ? body.options : [],
+        defaultValue: body.defaultValue ?? null,
+        isActive: true,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(`${baseUrl}/admin/token-svc/features/:id`, async ({ params, request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({
+      id: String(params.id),
+      key: String(body.key ?? 'feat'),
+      name: String(body.name ?? 'Feature'),
+      description: (body.description as string | null | undefined) ?? null,
+      valueType: String(body.valueType ?? 'boolean'),
+      options: Array.isArray(body.options) ? body.options : [],
+      defaultValue: body.defaultValue ?? null,
+      isActive: typeof body.isActive === 'boolean' ? body.isActive : true,
+      createdAt: '2026-12-25T00:00:00Z',
+      updatedAt: '2026-12-25T00:00:00Z',
+    });
+  }),
+  http.delete(`${baseUrl}/admin/token-svc/features/:id`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${baseUrl}/organizations/:orgId/token-svc/entitlements`, () =>
     HttpResponse.json({
       orgId: 'o1',

@@ -46,6 +46,8 @@ export interface TokenSvcRoutes {
     adminCrossOrgCostSummary: () => string;
     adminPlans: () => string;
     adminPlan: (id: string) => string;
+    adminFeatures: () => string;
+    adminFeature: (id: string) => string;
     adminOrgPlan: (orgId: string) => string;
     adminOrgEntitlements: (orgId: string) => string;
     adminBillingTargets: () => string;

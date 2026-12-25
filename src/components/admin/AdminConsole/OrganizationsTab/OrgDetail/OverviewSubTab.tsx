@@ -13,7 +13,12 @@ import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { STRINGS } from '../../../../../strings';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
-import type { EntitlementValue, UpdateOrgDTO } from '../../../../../types';
+import { formatEntitlementValue, type SdkEntitlementValue, type UpdateOrgDTO } from '../../../../../types';
+import {
+  entitlementEntriesToRecord,
+  FeatureEntitlementsEditor,
+  type FeatureEntitlementEntry,
+} from '../../PlansTab/FeatureEntitlementsEditor';
 
 export function OverviewSubTab({ orgId }: { orgId: string }) {
   const org = useTokenSvcOrg(orgId);
@@ -27,7 +32,7 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [selectedPlanSlug, setSelectedPlanSlug] = useState('');
   const [applyDefaults, setApplyDefaults] = useState(true);
-  const [overridesJson, setOverridesJson] = useState('');
+  const [overrideRows, setOverrideRows] = useState<FeatureEntitlementEntry[]>([]);
   const [planError, setPlanError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<UpdateOrgDTO>({
     values: org.data
@@ -74,6 +79,7 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const planOptions = plans.data?.items ?? [];
   const activeAssignment = orgPlan.data ?? null;
   const snap = entitlements.data ?? null;
+  const chosenPlan = planOptions.find((p) => p.slug === (selectedPlanSlug || planOptions[0]?.slug)) ?? null;
 
   async function handleAssignPlan(e: FormEvent) {
     e.preventDefault();
@@ -83,22 +89,16 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
       setPlanError('Select a plan');
       return;
     }
-    let entitlementOverrides: Record<string, EntitlementValue> | undefined;
-    if (overridesJson.trim()) {
-      try {
-        entitlementOverrides = JSON.parse(overridesJson) as Record<string, EntitlementValue>;
-      } catch {
-        setPlanError('Overrides must be valid JSON');
-        return;
-      }
-    }
+    const entitlementOverrides = entitlementEntriesToRecord(overrideRows);
     try {
       await assignPlan.mutateAsync({
         planSlug: chosenSlug,
         applyDefaults,
-        ...(entitlementOverrides ? { entitlementOverrides } : {}),
+        ...(Object.keys(entitlementOverrides).length > 0
+          ? { entitlementOverrides: entitlementOverrides as Record<string, SdkEntitlementValue> }
+          : {}),
       });
-      setOverridesJson('');
+      setOverrideRows([]);
     } catch (err) {
       setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
@@ -162,31 +162,28 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
 
           {planOptions.length > 0 && (
             <form className="mb-4 space-y-2.5" onSubmit={(e) => void handleAssignPlan(e)}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block text-xs">
-                  {STRINGS.plans.assignedPlan}
-                  <select
-                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                    value={selectedPlanSlug || planOptions[0]?.slug || ''}
-                    onChange={(e) => setSelectedPlanSlug(e.target.value)}
-                  >
-                    {planOptions.map((p) => (
-                      <option key={p.id} value={p.slug}>
-                        {p.name} ({p.slug})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block text-xs">
-                  {STRINGS.plans.overridesJson}
-                  <input
-                    placeholder='{"maxSeats": 50}'
-                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs"
-                    value={overridesJson}
-                    onChange={(e) => setOverridesJson(e.target.value)}
-                  />
-                </label>
-              </div>
+              <label className="block max-w-md text-xs">
+                {STRINGS.plans.assignedPlan}
+                <select
+                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                  value={selectedPlanSlug || planOptions[0]?.slug || ''}
+                  onChange={(e) => setSelectedPlanSlug(e.target.value)}
+                >
+                  {planOptions.map((p) => (
+                    <option key={p.id} value={p.slug}>
+                      {p.name} ({p.slug})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <FeatureEntitlementsEditor
+                idPrefix="org-plan-override"
+                title="Custom feature overrides (optional)"
+                emptyMessage="No overrides — organization will inherit all selected plan defaults."
+                value={overrideRows}
+                onChange={setOverrideRows}
+                baseValues={chosenPlan?.entitlements}
+              />
               <label className="flex items-center gap-2 text-xs">
                 <input
                   type="checkbox"
@@ -210,7 +207,7 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
             <div className="mb-3 flex flex-wrap gap-2">
               {Object.entries(snap.entitlements).map(([k, v]) => (
                 <span key={k} className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs">
-                  <span className="font-mono">{k}</span>: {String(v)}
+                  <span className="font-mono">{k}</span>: {formatEntitlementValue(v)}
                 </span>
               ))}
             </div>

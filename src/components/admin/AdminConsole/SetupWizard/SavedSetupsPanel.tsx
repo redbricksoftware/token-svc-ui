@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatEntitlementValue } from '../../../../types';
 import { Button } from '../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import type { SavedWizardSetup } from './savedSetups';
@@ -129,7 +130,12 @@ export function SavedSetupsPanel({
                           )}
                           {d.plan.mode !== 'reuse' && d.plan.entitlements.length > 0 && (
                             <p>
-                              Entitlements: {d.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(', ')}
+                              Entitlements:{' '}
+                              {d.plan.entitlements
+                                .map((e) =>
+                                  `${e.key}=${e.kind === 'multi_select' ? formatEntitlementValue(e.selectedValues ?? []) : e.value}`,
+                                )
+                                .join(', ')}
                             </p>
                           )}
                         </div>

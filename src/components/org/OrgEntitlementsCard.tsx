@@ -1,5 +1,6 @@
 import { useOrgEntitlements } from '../../hooks/org/useOrgEntitlements';
 import { Card, CardTitle } from '../shared/ui/Card';
+import { formatEntitlementValue } from '../../types';
 import { STRINGS } from '../../strings';
 
 export interface OrgEntitlementsCardProps {
@@ -65,7 +66,7 @@ export function OrgEntitlementsCard({ orgId, className }: OrgEntitlementsCardPro
                         : 'border-blue-200 bg-blue-50 text-blue-800'
                   }`}
                 >
-                  <span className="font-mono">{key}</span>: {String(value)}
+                  <span className="font-mono">{key}</span>: {formatEntitlementValue(value)}
                 </span>
               ))}
             </div>

@@ -88,8 +88,15 @@ export function SetupWizard({
 
   function updateDraft(patch: Partial<WizardDraft>) {
     const next = { ...draft, ...patch };
+    let nextExec = execution;
+    if (patch.plan && execution.items.plan?.status === 'failed') {
+      const nextItems = { ...execution.items };
+      delete nextItems.plan;
+      nextExec = { ...execution, items: nextItems };
+      setExecution(nextExec);
+    }
     setDraft(next);
-    persist(step, next, execution);
+    persist(step, next, nextExec);
   }
 
   function goToStep(nextStep: WizardStep) {
@@ -220,7 +227,7 @@ export function SetupWizard({
   ];
 
   return (
-    <div className={className ? `space-y-4 pb-16 ${className}` : 'space-y-4 pb-16'}>
+    <div className={className ? `space-y-4 pb-20 ${className}` : 'space-y-4 pb-20'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-zinc-900">{STRINGS.wizard.title}</h2>

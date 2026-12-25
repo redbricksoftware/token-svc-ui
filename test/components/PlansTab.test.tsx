@@ -35,6 +35,25 @@ describe('PlansTab', () => {
       http.get('http://test.local/api/admin/token-svc/plans', () =>
         HttpResponse.json({ items, nextCursor: null }),
       ),
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'f-sso',
+              key: 'sso',
+              name: 'SSO',
+              description: null,
+              valueType: 'boolean',
+              options: [],
+              defaultValue: true,
+              isActive: true,
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
       http.post('http://test.local/api/admin/token-svc/plans', async ({ request }) => {
         createdPayload = await request.json();
         const row = {
@@ -75,9 +94,8 @@ describe('PlansTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.addCapDefault }));
     await userEvent.type(screen.getByLabelText('Cap hard 1'), '50');
 
-    // Add feature entitlement
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.addEntitlement }));
-    await userEvent.type(screen.getByLabelText('Entitlement key 1'), 'sso');
+    // Add configured feature entitlement
+    await userEvent.click(screen.getByRole('button', { name: 'Add feature' }));
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.createPlan }));
 
@@ -139,6 +157,7 @@ describe('PlansTab', () => {
     await userEvent.type(await screen.findByLabelText(STRINGS.plans.slug), 'bad-plan');
     await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Bad Plan');
     await userEvent.click(screen.getByLabelText(STRINGS.plans.creditDefaultsTitle));
+    await userEvent.selectOptions(await screen.findByLabelText(STRINGS.credits.billingMode), 'POSTPAID');
     await userEvent.type(await screen.findByLabelText(STRINGS.credits.overageCap), '100.005');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.createPlan }));
 
@@ -162,7 +181,7 @@ describe('PlansTab', () => {
               description: null,
               isActive: true,
               creditPolicyDefaults: {
-                billingMode: 'PREPAID',
+                billingMode: 'POSTPAID',
                 billingPeriod: 'MONTHLY',
                 allotmentCredits: '3333',
                 overageCapCredits: '777',

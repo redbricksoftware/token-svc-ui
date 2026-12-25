@@ -1,4 +1,5 @@
 export * from './ai';
+export * from './features';
 // Re-export every token-svc wire type and enum from the browser-safe SDK subpath.
 export type {
   CreateOrgDTO,
@@ -106,7 +107,7 @@ export type {
   PreviewBillingTargetDTO,
   PreviewBillingTargetResponseDTO,
   ListBillingSubmissionsParams,
-  EntitlementValue,
+  EntitlementValue as SdkEntitlementValue,
   PlanCreditPolicyDefaultsDTO,
   PlanFeeDefaultDTO,
   PlanMeterCapDefaultDTO,

@@ -92,8 +92,9 @@ export interface WizardFeeDraft {
 
 export interface WizardEntitlementDraft {
   key: string;
-  kind: 'boolean' | 'number' | 'string';
+  kind: 'boolean' | 'number' | 'string' | 'single_select' | 'multi_select';
   value: string;
+  selectedValues?: string[];
 }
 
 export interface WizardCapDraft {

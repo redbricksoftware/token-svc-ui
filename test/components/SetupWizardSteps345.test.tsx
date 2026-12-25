@@ -200,6 +200,31 @@ describe('SetupWizard Step3PlanAndFees', () => {
     await userEvent.click(nextBtn);
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it('prevents duplicate plan slugs and clears reused slug when switching back to Create new plan', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ items: [SAMPLE_PLAN], nextCursor: null }),
+      ),
+    );
+    renderWithProviders(<Step3Harness />);
+    await userEvent.click(screen.getByRole('radio', { name: /Reuse existing plan/i }));
+    await screen.findAllByText(/Starter Plan/i);
+
+    await userEvent.click(screen.getByRole('radio', { name: /Create new plan/i }));
+    const nameInput = screen.getByLabelText(STRINGS.plans.name);
+    const slugInput = screen.getByLabelText(STRINGS.plans.slug);
+    expect(slugInput).toHaveValue('');
+
+    await userEvent.type(nameInput, 'Starter');
+    expect(slugInput).toHaveValue('starter');
+    expect((await screen.findAllByText(/already exists/i)).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: /Use “starter-2”/i }));
+    expect(slugInput).toHaveValue('starter-2');
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+  });
 });
 
 describe('SetupWizard Step4Caps', () => {

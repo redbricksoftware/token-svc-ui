@@ -1,0 +1,1 @@
+{"version":3,"file":"useFeatures.d.ts","sourceRoot":"","sources":["../../../src/hooks/admin/useFeatures.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EACV,0BAA0B,EAC1B,oBAAoB,EACpB,0BAA0B,EAC3B,MAAM,aAAa,CAAC;AAErB,wBAAgB,WAAW;WAEA,oBAAoB,EAAE;gBAAc,MAAM,GAAG,IAAI;UAI3E;AAED,wBAAgB,gBAAgB,0HAS/B;AAED,wBAAgB,gBAAgB;QAG0B,MAAM;UAAQ,0BAA0B;YAMjG;AAED,wBAAgB,gBAAgB,sFAW/B"}

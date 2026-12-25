@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { formatEntitlementValue } from '../../../../../types';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
@@ -219,7 +220,12 @@ export function Step5ReviewAndAssign({
           )}
           {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.plan.entitlements.length > 0 && (
             <p className="text-xs text-zinc-600">
-              Entitlements: {draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(', ')}
+              Entitlements:{' '}
+              {draft.plan.entitlements
+                .map((e) =>
+                  `${e.key}=${e.kind === 'multi_select' ? formatEntitlementValue(e.selectedValues ?? []) : e.value}`,
+                )
+                .join(', ')}
             </p>
           )}
           {allowedModelsPreview && (
@@ -271,7 +277,7 @@ export function Step5ReviewAndAssign({
         </p>
       )}
 
-      <div className="flex justify-between pr-16">
+      <div className="flex justify-between pr-24 pb-2">
         <Button type="button" variant="secondary" disabled={isApplying} onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

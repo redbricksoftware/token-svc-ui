@@ -36,6 +36,7 @@ export const cacheKeys = {
     crossOrgCostSummary: (args?: { asOf?: string }) =>
       ['tokenSvc', 'admin', 'cost', 'cross-org-summary', args?.asOf ?? 'now'] as const,
     plans: ['tokenSvc', 'admin', 'plans'] as const,
+    features: ['tokenSvc', 'admin', 'features'] as const,
     orgPlan: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'plan'] as const,
     orgEntitlements: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'entitlements'] as const,
     billingTargets: ['tokenSvc', 'admin', 'billing-targets'] as const,

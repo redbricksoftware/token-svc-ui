@@ -33,7 +33,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
 
   return (
     <TokenSvcErrorBoundary onError={config.onError}>
-      <div className={className}>
+      <div className={className ? `pb-20 ${className}` : 'pb-20'}>
         <nav aria-label={STRINGS.nav.adminNavLabel} className="mb-4 flex border-b border-zinc-200">
           {topTabs.map((t) => (
             <NavLink

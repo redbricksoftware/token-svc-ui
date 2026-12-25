@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useVoidMeterEvent, $t as TokenSvcContext, A as useCreateModel, At as useUnassignOrgPlan, B as useModelPriceHistory, Bt as useOrgUsage, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useDeletePlan, E as useDeleteCreditRateCard, Et as useCreatePlan, F as useMeters, Ft as useTokenSvcOrgs, G as useTriggerBillingExport, Gt as cacheKeys, H as useCatalogModels, Ht as usePublicCatalogLlms, I as usePublishMeterRateCard, It as useOrgMeterUsageBreakdown, J as useCrossOrgRatingSummary, Jt as computeLinearProjection, K as useBillingExportRuns, Kt as parseTokenSvcError, L as useRetireMeterRateCard, Lt as useOrgMeterUsageSummary, M as useCreateMeter, Mt as useUpdateOrg, N as useCreateMeterRateCard, Nt as useTokenSvcOrg, O as useSetCreditPeg, Ot as useOrgPlan, P as useMeterRateCards, Pt as useCreateOrg, Q as useSubmitMeterEvent, Qt as clsx, R as useSimulateMeterRateCard, Rt as useOrgEntitlements, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useAssignOrgPlan, U as useCatalogLlms, Ut as useOrgCreditBalance, V as useCreditRateCards, Vt as usePublicCatalogModels, W as useDownloadExportCsv, Wt as useOrgCreditEstimate, X as useOrgMeterEvents, Xt as useWidgetStyling, Y as useOrgMeterBreakdown, Yt as useOptionalTokenSvc, Z as useOrgRatingSummary, Zt as cn, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useTokenSvc, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useUpdatePlan, k as useSetModelPrice, kt as usePlans, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as DIRECT_ROUTES, nt as useAdminUsage, o as useConfirmAiProposal, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as computeBarGeometry, r as useAdminAiSettings, rn as resolveTokenSvcRoutes, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as BFF_ROUTES, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useAdminOrgEntitlements, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useDownloadUsageCsv } from "./useInvalidateTokenSvc-BbQNX_me.js";
+import { $ as useVoidMeterEvent, $t as useOptionalTokenSvc, A as useCreateModel, At as useCreatePlan, B as useModelPriceHistory, Bt as useOrgMeterUsageBreakdown, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useUpdateFeature, E as useDeleteCreditRateCard, Et as useFeatures, F as useMeters, Ft as useUpdatePlan, G as useTriggerBillingExport, Gt as usePublicCatalogModels, H as useCatalogModels, Ht as useOrgEntitlements, I as usePublishMeterRateCard, It as useUpdateOrg, J as useCrossOrgRatingSummary, Jt as useOrgCreditEstimate, K as useBillingExportRuns, Kt as usePublicCatalogLlms, L as useRetireMeterRateCard, Lt as useTokenSvcOrg, M as useCreateMeter, Mt as useOrgPlan, N as useCreateMeterRateCard, Nt as usePlans, O as useSetCreditPeg, Ot as useAdminOrgEntitlements, P as useMeterRateCards, Pt as useUnassignOrgPlan, Q as useSubmitMeterEvent, Qt as computeLinearProjection, R as useSimulateMeterRateCard, Rt as useCreateOrg, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useDeleteFeature, U as useCatalogLlms, Ut as useDownloadUsageCsv, V as useCreditRateCards, Vt as useOrgMeterUsageSummary, W as useDownloadExportCsv, Wt as useOrgUsage, X as useOrgMeterEvents, Xt as parseTokenSvcError, Y as useOrgMeterBreakdown, Yt as cacheKeys, Z as useOrgRatingSummary, Zt as computeBarGeometry, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, an as BFF_ROUTES, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useWidgetStyling, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, in as useTokenSvc, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useDeletePlan, k as useSetModelPrice, kt as useAssignOrgPlan, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as clsx, nt as useAdminUsage, o as useConfirmAiProposal, on as DIRECT_ROUTES, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as useOrgCreditBalance, r as useAdminAiSettings, rn as TokenSvcContext, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, sn as resolveTokenSvcRoutes, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as cn, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useCreateFeature, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-BAEPQKY1.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -826,6 +826,24 @@ function periodBoundsUtc(period, at) {
 			end: new Date(Date.UTC(y + 1, 0, 1))
 		};
 	}
+}
+// src/types/features.ts
+function formatEntitlementValue(value) {
+	if (Array.isArray(value)) return value.length > 0 ? value.map(String).join(", ") : "—";
+	return String(value);
+}
+function featureValueTypeLabel(valueType) {
+	switch (valueType) {
+		case "boolean": return "Boolean";
+		case "number": return "Number";
+		case "string": return "Text";
+		case "single_select": return "Single-select";
+		case "multi_select": return "Multi-select";
+		default: return valueType;
+	}
+}
+function isSelectFeatureType(valueType) {
+	return valueType === "single_select" || valueType === "multi_select";
 }
 // node_modules/@redbricksoftware/token-svc-sdk/dist/types/enums.js
 var BillingModeENUM;
@@ -1664,7 +1682,7 @@ function OrgEntitlementsCard({ orgId, className }) {
 								children: key
 							}),
 							": ",
-							String(value)
+							formatEntitlementValue(value)
 						]
 					}, key))
 				})] }),
@@ -1820,6 +1838,661 @@ function OrgMetersUsageCard({ orgId, from, to, className }) {
 		})]
 	});
 }
+// src/money/usdConfig.ts
+var MICROS_PER_CENT = 1000000n;
+var MICROS_PER_UNIT = 1000000n;
+var UNBILLED_TOKENS_PER_CREDIT = 2e9;
+function isZeroUsd(raw) {
+	if (!raw?.trim()) return true;
+	const parsed = parseUsdToCents(raw);
+	return !("error" in parsed) && parsed.cents === 0n;
+}
+function isZeroMicroCents(raw) {
+	if (!raw?.trim()) return true;
+	return /^0+$/.test(raw.trim());
+}
+function usdParseErrorMessage(error) {
+	if (error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
+	if (error === "NEGATIVE") return STRINGS.money.nonNegative;
+	return STRINGS.money.notANumber;
+}
+function roundDivBigInt(numer, denom) {
+	if (denom <= 0n) throw new Error("denom must be positive");
+	if (numer < 0n) return -((-numer + denom / 2n) / denom);
+	return (numer + denom / 2n) / denom;
+}
+function parseUsdToCents(raw, opts = {}) {
+	const { allowNegative = false } = opts;
+	const parsed = parseMoneyInput(raw, "USD", { allowNegative: true });
+	if ("error" in parsed) return { error: parsed.error };
+	if (!allowNegative && parsed.cents < 0n) return { error: "NEGATIVE" };
+	return { cents: parsed.cents };
+}
+function usdToCentsString(raw, opts = {}) {
+	const parsed = parseUsdToCents(raw, opts);
+	if ("error" in parsed) return null;
+	return parsed.cents.toString();
+}
+function centsToUsdInput(cents) {
+	const big = typeof cents === "string" ? BigInt(cents) : cents;
+	const negative = big < 0n;
+	const abs = negative ? -big : big;
+	const whole = abs / 100n;
+	const frac = (abs % 100n).toString().padStart(2, "0");
+	return `${negative ? "-" : ""}${whole.toString()}.${frac}`;
+}
+function centsToUsdDisplay(cents) {
+	return formatMoney({
+		cents,
+		currency: "USD"
+	});
+}
+function usdToMicroCentsString(raw) {
+	const parsed = parseUsdToCents(raw);
+	if ("error" in parsed) return null;
+	return (parsed.cents * MICROS_PER_CENT).toString();
+}
+function microCentsToCentsRounded(microCents) {
+	return roundDivBigInt(typeof microCents === "string" ? BigInt(microCents) : microCents, MICROS_PER_CENT);
+}
+function hasSubCentMicroRemainder(microCents) {
+	const mc = typeof microCents === "string" ? BigInt(microCents) : microCents;
+	return (mc < 0n ? -mc : mc) % MICROS_PER_CENT !== 0n;
+}
+function microCentsToUsdDisplay(microCents) {
+	return formatMoney({
+		cents: microCentsToCentsRounded(microCents),
+		currency: "USD"
+	});
+}
+function usdPer1MToMicroCentsPerToken(raw) {
+	return usdToCentsString(raw);
+}
+function microCentsPerTokenToUsdPer1MDisplay(raw) {
+	return `${centsToUsdDisplay(raw)} / 1M`;
+}
+function usdPer1MToTokensPerCredit(clientUsdPer1M, pegMicroCents, opts = {}) {
+	const parsed = parseUsdToCents(clientUsdPer1M);
+	if ("error" in parsed) return { error: "INVALID_USD" };
+	if (parsed.cents <= 0n) {
+		if (parsed.cents === 0n && opts.allowZero) return {
+			tokensPerCredit: UNBILLED_TOKENS_PER_CREDIT,
+			effectiveCentsPer1M: 0n
+		};
+		return { error: "ZERO_RATE" };
+	}
+	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
+	if (peg <= 0n || parsed.cents > peg) return { error: "EXCEEDS_PEG" };
+	const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);
+	if (tokensPerCreditBig < 1n || tokensPerCreditBig > BigInt(Number.MAX_SAFE_INTEGER)) return { error: "EXCEEDS_PEG" };
+	return {
+		tokensPerCredit: Number(tokensPerCreditBig),
+		effectiveCentsPer1M: roundDivBigInt(peg, tokensPerCreditBig)
+	};
+}
+function tokensPerCreditToUsdPer1M(tokensPerCredit, pegMicroCents) {
+	if (tokensPerCredit <= 0) return 0n;
+	return roundDivBigInt(typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents, BigInt(Math.trunc(tokensPerCredit)));
+}
+function markupPctToBps(markupPct) {
+	return Math.round((100 + markupPct) * 100);
+}
+function bpsToMarkupPct(bps) {
+	return bps / 100 - 100;
+}
+function formatMarginReadout(bps) {
+	if (bps === null || !Number.isFinite(bps) || bps >= Number.MAX_SAFE_INTEGER || bps <= 0) return "—";
+	const markupPct = bpsToMarkupPct(bps);
+	const sign = markupPct >= 0 ? "+" : "";
+	const multiplier = bps / 1e4;
+	const grossMarginPct = (1 - 1e4 / bps) * 100;
+	return `${sign}${markupPct.toFixed(1)}% markup (${multiplier.toFixed(1)}x · ${grossMarginPct.toFixed(1)}% gross margin)`;
+}
+function usdToCreditsString(rawUsd, pegMicroCents, opts = {}) {
+	const parsed = parseUsdToCents(rawUsd, opts);
+	if ("error" in parsed) return null;
+	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
+	if (peg <= 0n) return null;
+	return roundDivBigInt(parsed.cents * MICROS_PER_CENT, peg).toString();
+}
+function creditsToUsdCents(credits, pegMicroCents) {
+	return roundDivBigInt((typeof credits === "string" ? BigInt(credits) : credits) * (typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents), MICROS_PER_CENT);
+}
+function decimalToMicroString(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(trimmed);
+	if (!match) return null;
+	const whole = BigInt(match[1]);
+	const frac = BigInt((match[2] ?? "").padEnd(6, "0"));
+	return (whole * MICROS_PER_UNIT + frac).toString();
+}
+function microToDecimalString(micro) {
+	const big = typeof micro === "string" ? BigInt(micro) : micro;
+	const negative = big < 0n;
+	const abs = negative ? -big : big;
+	const whole = abs / MICROS_PER_UNIT;
+	const frac = abs % MICROS_PER_UNIT;
+	if (frac === 0n) return `${negative ? "-" : ""}${whole.toString()}`;
+	const fracStr = frac.toString().padStart(6, "0").replace(/0+$/, "");
+	return `${negative ? "-" : ""}${whole.toString()}.${fracStr}`;
+}
+function ceilDivBigInt(numer, denom) {
+	if (numer <= 0n) return 0n;
+	return (numer + denom - 1n) / denom;
+}
+function estimateMeterUsdCents(input) {
+	const qtyStr = decimalToMicroString(input.quantity);
+	if (qtyStr === null) return null;
+	const qtyMicro = BigInt(qtyStr);
+	const includedStr = input.includedQuantity?.trim() ? decimalToMicroString(input.includedQuantity) : "0";
+	if (includedStr === null) return null;
+	const includedMicro = BigInt(includedStr);
+	const billableMicro = qtyMicro > includedMicro ? qtyMicro - includedMicro : 0n;
+	let totalMicroCents = 0n;
+	if (input.pricingModel === PricingModelENUM.PER_UNIT) {
+		const unitMicroCentsStr = usdToMicroCentsString(input.unitPriceUsd || "0");
+		if (unitMicroCentsStr === null) return null;
+		totalMicroCents = roundDivBigInt(billableMicro * BigInt(unitMicroCentsStr), MICROS_PER_UNIT);
+	} else if (input.pricingModel === PricingModelENUM.PACKAGE) {
+		const unitMicroCentsStr = usdToMicroCentsString(input.unitPriceUsd || "0");
+		const pkgStr = input.packageSize?.trim() ? decimalToMicroString(input.packageSize) : null;
+		if (unitMicroCentsStr === null || pkgStr === null) return null;
+		const pkgMicro = BigInt(pkgStr);
+		if (pkgMicro <= 0n) return null;
+		totalMicroCents = ceilDivBigInt(billableMicro, pkgMicro) * BigInt(unitMicroCentsStr);
+	} else if (input.pricingModel === PricingModelENUM.GRADUATED) {
+		const tiers = input.tiers ?? [];
+		let remaining = billableMicro;
+		let prevCap = 0n;
+		for (const tier of tiers) {
+			if (remaining <= 0n) break;
+			const tierUnitStr = usdToMicroCentsString(tier.unitPriceUsd || "0");
+			if (tierUnitStr === null) return null;
+			const flatCentsStr = tier.flatFeeUsd?.trim() ? usdToCentsString(tier.flatFeeUsd) : "0";
+			if (flatCentsStr === null) return null;
+			const hasCap = tier.upToUnits.trim() !== "";
+			let capMicro = null;
+			if (hasCap) {
+				const capStr = decimalToMicroString(tier.upToUnits);
+				if (capStr === null) return null;
+				capMicro = BigInt(capStr);
+			}
+			const bandWidth = capMicro === null ? remaining : capMicro > prevCap ? capMicro - prevCap : 0n;
+			const usedInTier = remaining < bandWidth ? remaining : bandWidth;
+			if (usedInTier > 0n) {
+				totalMicroCents += roundDivBigInt(usedInTier * BigInt(tierUnitStr), MICROS_PER_UNIT) + BigInt(flatCentsStr) * MICROS_PER_CENT;
+				remaining -= usedInTier;
+			}
+			if (capMicro !== null) prevCap = capMicro;
+		}
+	} else if (input.pricingModel === PricingModelENUM.VOLUME) {
+		const tiers = input.tiers ?? [];
+		if (billableMicro > 0n && tiers.length > 0) {
+			let chosen = tiers[tiers.length - 1];
+			for (const tier of tiers) {
+				if (tier.upToUnits.trim() === "") {
+					chosen = tier;
+					break;
+				}
+				const capStr = decimalToMicroString(tier.upToUnits);
+				if (capStr === null) return null;
+				if (billableMicro <= BigInt(capStr)) {
+					chosen = tier;
+					break;
+				}
+			}
+			const tierUnitStr = usdToMicroCentsString(chosen.unitPriceUsd || "0");
+			if (tierUnitStr === null) return null;
+			const flatCentsStr = chosen.flatFeeUsd?.trim() ? usdToCentsString(chosen.flatFeeUsd) : "0";
+			if (flatCentsStr === null) return null;
+			totalMicroCents = roundDivBigInt(billableMicro * BigInt(tierUnitStr), MICROS_PER_UNIT) + BigInt(flatCentsStr) * MICROS_PER_CENT;
+		}
+	}
+	let totalCents = ceilDivBigInt(totalMicroCents, MICROS_PER_CENT);
+	if (input.minChargeUsd?.trim()) {
+		const minStr = usdToCentsString(input.minChargeUsd);
+		if (minStr === null) return null;
+		const minCents = BigInt(minStr);
+		if (totalCents < minCents) totalCents = minCents;
+	}
+	if (input.maxChargeUsd?.trim()) {
+		const maxStr = usdToCentsString(input.maxChargeUsd);
+		if (maxStr === null) return null;
+		const maxCents = BigInt(maxStr);
+		if (totalCents > maxCents) totalCents = maxCents;
+	}
+	return totalCents;
+}
+function bumpVersionString(version) {
+	const trimmed = version.trim();
+	const match = /^(.*?)(\d+)$/.exec(trimmed);
+	if (!match) return `${trimmed}.1`;
+	const prefix = match[1];
+	const num = Number(match[2]);
+	if (prefix.includes(".") && Number.isFinite(num)) return `${prefix}${num + 1}`;
+	return `${trimmed}.1`;
+}
+function slugify(input) {
+	return input.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+// src/components/admin/AdminConsole/PlansTab/FeatureEntitlementsEditor.tsx
+function entitlementEntryToValue(entry) {
+	if (entry.kind === "boolean") return entry.value === "true";
+	if (entry.kind === "number") {
+		const n = Number(entry.value);
+		return Number.isFinite(n) ? n : null;
+	}
+	if (entry.kind === "multi_select") return Array.from(new Set(entry.selectedValues ?? []));
+	return entry.value;
+}
+function entitlementEntriesToRecord(entries) {
+	const out = {};
+	for (const entry of entries) {
+		const key = entry.key.trim();
+		if (!key) continue;
+		const val = entitlementEntryToValue(entry);
+		if (val !== null) out[key] = val;
+	}
+	return out;
+}
+function recordToEntitlementEntries(map) {
+	if (!map) return [];
+	return Object.entries(map).map(([key, val]) => {
+		if (Array.isArray(val)) return {
+			key,
+			kind: "multi_select",
+			value: val.join(", "),
+			selectedValues: val.map(String)
+		};
+		if (typeof val === "boolean") return {
+			key,
+			kind: "boolean",
+			value: String(val)
+		};
+		if (typeof val === "number") return {
+			key,
+			kind: "number",
+			value: String(val)
+		};
+		return {
+			key,
+			kind: "string",
+			value: String(val)
+		};
+	});
+}
+function defaultEntryForFeature(def) {
+	if (def.valueType === "boolean") return {
+		key: def.key,
+		kind: "boolean",
+		value: def.defaultValue === true ? "true" : "false"
+	};
+	if (def.valueType === "number") return {
+		key: def.key,
+		kind: "number",
+		value: typeof def.defaultValue === "number" ? String(def.defaultValue) : "0"
+	};
+	if (def.valueType === "single_select") {
+		const fallback = def.options[0] ?? "";
+		const chosen = typeof def.defaultValue === "string" && def.options.includes(def.defaultValue) ? def.defaultValue : fallback;
+		return {
+			key: def.key,
+			kind: "single_select",
+			value: chosen
+		};
+	}
+	if (def.valueType === "multi_select") {
+		const chosen = Array.isArray(def.defaultValue) ? def.defaultValue.filter((v) => def.options.includes(v)) : [];
+		return {
+			key: def.key,
+			kind: "multi_select",
+			value: chosen.join(", "),
+			selectedValues: chosen
+		};
+	}
+	return {
+		key: def.key,
+		kind: "string",
+		value: typeof def.defaultValue === "string" ? def.defaultValue : ""
+	};
+}
+function toCamelKey$1(name) {
+	const parts = slugify(name).split("-").filter(Boolean);
+	if (parts.length === 0) return "";
+	return parts.map((p, i) => i === 0 ? p : `${p[0].toUpperCase()}${p.slice(1)}`).join("");
+}
+function parseOptionsInput$1(raw) {
+	const seen = /* @__PURE__ */ new Set();
+	const out = [];
+	for (const part of raw.split(",")) {
+		const trimmed = part.trim();
+		if (!trimmed || seen.has(trimmed)) continue;
+		seen.add(trimmed);
+		out.push(trimmed);
+	}
+	return out;
+}
+function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.entitlementsTitle, emptyMessage, idPrefix = "entitlement", allowedModelsPreview, allowInlineCreate = true, baseValues }) {
+	const featuresQuery = useFeatures();
+	const createFeature = useCreateFeature();
+	const [selectedKey, setSelectedKey] = useState("");
+	const [showCreate, setShowCreate] = useState(false);
+	const [newName, setNewName] = useState("");
+	const [newKey, setNewKey] = useState("");
+	const [newKeyEdited, setNewKeyEdited] = useState(false);
+	const [newType, setNewType] = useState("boolean");
+	const [newOptionsRaw, setNewOptionsRaw] = useState("");
+	const [createError, setCreateError] = useState(null);
+	const catalog = useMemo(() => featuresQuery.data?.items ?? [], [featuresQuery.data?.items]);
+	const defsByKey = useMemo(() => new Map(catalog.map((f) => [f.key, f])), [catalog]);
+	const assignedKeys = useMemo(() => new Set(value.map((e) => e.key)), [value]);
+	const availableFeatures = useMemo(() => catalog.filter((f) => f.isActive && !assignedKeys.has(f.key)), [catalog, assignedKeys]);
+	const chosenFeature = availableFeatures.find((f) => f.key === selectedKey) ?? availableFeatures[0] ?? null;
+	function handleAddSelected() {
+		if (!chosenFeature) return;
+		onChange([...value, defaultEntryForFeature(chosenFeature)]);
+		setSelectedKey("");
+	}
+	async function handleCreateAndAdd() {
+		setCreateError(null);
+		const trimmedName = newName.trim();
+		const trimmedKey = newKey.trim() || toCamelKey$1(trimmedName);
+		if (!trimmedName || !trimmedKey) {
+			setCreateError("Feature name and key are required.");
+			return;
+		}
+		const opts = parseOptionsInput$1(newOptionsRaw);
+		if (isSelectFeatureType(newType) && opts.length === 0) {
+			setCreateError("Enter at least one option (comma-separated) for select features.");
+			return;
+		}
+		try {
+			const created = await createFeature.mutateAsync({
+				key: trimmedKey,
+				name: trimmedName,
+				valueType: newType,
+				...isSelectFeatureType(newType) ? { options: opts } : {}
+			});
+			if (!assignedKeys.has(created.key)) onChange([...value, defaultEntryForFeature(created)]);
+			setNewName("");
+			setNewKey("");
+			setNewKeyEdited(false);
+			setNewType("boolean");
+			setNewOptionsRaw("");
+			setShowCreate(false);
+		} catch (err) {
+			setCreateError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	function updateEntry(idx, patch) {
+		onChange(value.map((row, i) => i === idx ? {
+			...row,
+			...patch
+		} : row));
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-2.5 rounded-md border border-zinc-200 p-3",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-sm font-medium",
+					children: title
+				}), allowInlineCreate && /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "secondary",
+					onClick: () => {
+						setShowCreate((v) => !v);
+						setCreateError(null);
+					},
+					children: showCreate ? STRINGS.cta.cancel : "+ Configure new feature"
+				})]
+			}),
+			allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
+				className: "rounded bg-zinc-50 px-2 py-1 font-mono text-xs text-zinc-700",
+				children: ["allowedModels = ", allowedModelsPreview]
+			}),
+			showCreate && /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2 rounded-md border border-blue-200 bg-blue-50/40 p-3",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-2 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Feature name", /* @__PURE__ */ jsx("input", {
+									"aria-label": "New feature name",
+									placeholder: "e.g. Support tier",
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: newName,
+									onChange: (e) => {
+										const next = e.target.value;
+										setNewName(next);
+										if (!newKeyEdited) setNewKey(toCamelKey$1(next));
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Feature key", /* @__PURE__ */ jsx("input", {
+									"aria-label": "New feature key",
+									placeholder: "e.g. supportTier",
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs",
+									value: newKey,
+									onChange: (e) => {
+										setNewKeyEdited(true);
+										setNewKey(e.target.value);
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Feature type", /* @__PURE__ */ jsxs("select", {
+									"aria-label": "New feature type",
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: newType,
+									onChange: (e) => setNewType(e.target.value),
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: "boolean",
+											children: "Boolean (on/off)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "number",
+											children: "Number"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "string",
+											children: "Text (string)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "single_select",
+											children: "Single-select (enum)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "multi_select",
+											children: "Multi-select (enum)"
+										})
+									]
+								})]
+							})
+						]
+					}),
+					isSelectFeatureType(newType) && /* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: ["Allowed options (comma-separated)", /* @__PURE__ */ jsx("input", {
+							"aria-label": "New feature options",
+							placeholder: "e.g. email, priority, dedicated",
+							className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+							value: newOptionsRaw,
+							onChange: (e) => setNewOptionsRaw(e.target.value)
+						})]
+					}),
+					createError && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						className: "text-xs text-red-700",
+						children: createError
+					}),
+					/* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						disabled: createFeature.isPending,
+						onClick: () => void handleCreateAndAdd(),
+						children: createFeature.isPending ? STRINGS.state.saving : "Save feature & add"
+					})
+				]
+			}),
+			!featuresQuery.isPending && catalog.length === 0 && !showCreate && /* @__PURE__ */ jsx("p", {
+				className: "rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900",
+				children: "No features configured yet. Configure a feature first (boolean, number, text, single-select, or multi-select) before assigning it to plans."
+			}),
+			availableFeatures.length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [/* @__PURE__ */ jsx("select", {
+					"aria-label": `Select feature for ${idPrefix}`,
+					className: "box-border h-8 min-w-[220px] flex-1 rounded-md border border-zinc-300 px-2 text-xs",
+					value: chosenFeature?.key ?? "",
+					onChange: (e) => setSelectedKey(e.target.value),
+					children: availableFeatures.map((f) => /* @__PURE__ */ jsxs("option", {
+						value: f.key,
+						children: [
+							f.name,
+							" (",
+							f.key,
+							" · ",
+							featureValueTypeLabel(f.valueType),
+							")"
+						]
+					}, f.id))
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "secondary",
+					onClick: handleAddSelected,
+					children: "Add feature"
+				})]
+			}),
+			value.length === 0 && emptyMessage && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-zinc-500",
+				children: emptyMessage
+			}),
+			value.map((ent, idx) => {
+				const def = defsByKey.get(ent.key);
+				const rowType = def?.valueType ?? ent.kind;
+				const baseVal = baseValues?.[ent.key];
+				return /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "min-w-[160px]",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "text-xs font-medium text-zinc-900",
+									children: def ? def.name : ent.key
+								}),
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono text-[11px] text-zinc-500",
+									children: ent.key
+								}),
+								def ? /* @__PURE__ */ jsx("span", {
+									className: "rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700",
+									children: featureValueTypeLabel(def.valueType)
+								}) : /* @__PURE__ */ jsx("span", {
+									className: "rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800",
+									children: "Unregistered"
+								})
+							]
+						}), baseVal !== void 0 && /* @__PURE__ */ jsxs("p", {
+							className: "text-[11px] text-zinc-500",
+							children: ["Plan default: ", formatEntitlementValue(baseVal)]
+						})]
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [!def ? /* @__PURE__ */ jsx("span", {
+							className: "rounded bg-white px-2 py-1 font-mono text-xs text-zinc-700 ring-1 ring-zinc-200",
+							children: ent.kind === "multi_select" ? formatEntitlementValue(ent.selectedValues ?? []) : ent.value || "—"
+						}) : rowType === "boolean" ? /* @__PURE__ */ jsxs("select", {
+							"aria-label": `${def.name} value`,
+							className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+							value: ent.value === "true" ? "true" : "false",
+							onChange: (e) => updateEntry(idx, {
+								kind: "boolean",
+								value: e.target.value
+							}),
+							children: [/* @__PURE__ */ jsx("option", {
+								value: "true",
+								children: "true"
+							}), /* @__PURE__ */ jsx("option", {
+								value: "false",
+								children: "false"
+							})]
+						}) : rowType === "number" ? /* @__PURE__ */ jsx("input", {
+							"aria-label": `${def.name} value`,
+							type: "number",
+							className: "box-border h-8 w-28 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+							value: ent.value,
+							onChange: (e) => updateEntry(idx, {
+								kind: "number",
+								value: e.target.value
+							})
+						}) : rowType === "single_select" ? /* @__PURE__ */ jsx("select", {
+							"aria-label": `${def.name} value`,
+							className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+							value: def.options.includes(ent.value) ? ent.value : def.options[0] ?? "",
+							onChange: (e) => updateEntry(idx, {
+								kind: "single_select",
+								value: e.target.value
+							}),
+							children: def.options.map((opt) => /* @__PURE__ */ jsx("option", {
+								value: opt,
+								children: opt
+							}, opt))
+						}) : rowType === "multi_select" ? /* @__PURE__ */ jsx("div", {
+							className: "flex flex-wrap gap-1.5",
+							children: def.options.map((opt) => {
+								const selected = ent.selectedValues ?? [];
+								const checked = selected.includes(opt);
+								return /* @__PURE__ */ jsxs("label", {
+									className: `inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${checked ? "border-blue-500 bg-blue-50 text-blue-900" : "border-zinc-300 bg-white text-zinc-700"}`,
+									children: [/* @__PURE__ */ jsx("input", {
+										type: "checkbox",
+										checked,
+										onChange: () => {
+											const next = checked ? selected.filter((x) => x !== opt) : [...selected, opt];
+											updateEntry(idx, {
+												kind: "multi_select",
+												value: next.join(", "),
+												selectedValues: next
+											});
+										}
+									}), opt]
+								}, opt);
+							})
+						}) : /* @__PURE__ */ jsx("input", {
+							"aria-label": `${def.name} value`,
+							type: "text",
+							className: "box-border h-8 w-48 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+							value: ent.value,
+							onChange: (e) => updateEntry(idx, {
+								kind: "string",
+								value: e.target.value
+							})
+						}), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "ghost",
+							onClick: () => onChange(value.filter((_, i) => i !== idx)),
+							children: STRINGS.targets.remove
+						})]
+					})]
+				}, `${ent.key}-${idx}`);
+			})
+		]
+	});
+}
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/OverviewSubTab.tsx
 function OverviewSubTab({ orgId }) {
 	const org = useTokenSvcOrg(orgId);
@@ -1832,7 +2505,7 @@ function OverviewSubTab({ orgId }) {
 	const [submitError, setSubmitError] = useState(null);
 	const [selectedPlanSlug, setSelectedPlanSlug] = useState("");
 	const [applyDefaults, setApplyDefaults] = useState(true);
-	const [overridesJson, setOverridesJson] = useState("");
+	const [overrideRows, setOverrideRows] = useState([]);
 	const [planError, setPlanError] = useState(null);
 	const { register, handleSubmit, reset, formState } = useForm({ values: org.data ? {
 		name: org.data.name,
@@ -1864,6 +2537,7 @@ function OverviewSubTab({ orgId }) {
 	const planOptions = plans.data?.items ?? [];
 	const activeAssignment = orgPlan.data ?? null;
 	const snap = entitlements.data ?? null;
+	const chosenPlan = planOptions.find((p) => p.slug === (selectedPlanSlug || planOptions[0]?.slug)) ?? null;
 	async function handleAssignPlan(e) {
 		e.preventDefault();
 		setPlanError(null);
@@ -1872,20 +2546,14 @@ function OverviewSubTab({ orgId }) {
 			setPlanError("Select a plan");
 			return;
 		}
-		let entitlementOverrides;
-		if (overridesJson.trim()) try {
-			entitlementOverrides = JSON.parse(overridesJson);
-		} catch {
-			setPlanError("Overrides must be valid JSON");
-			return;
-		}
+		const entitlementOverrides = entitlementEntriesToRecord(overrideRows);
 		try {
 			await assignPlan.mutateAsync({
 				planSlug: chosenSlug,
 				applyDefaults,
-				...entitlementOverrides ? { entitlementOverrides } : {}
+				...Object.keys(entitlementOverrides).length > 0 ? { entitlementOverrides } : {}
 			});
-			setOverridesJson("");
+			setOverrideRows([]);
 		} catch (err) {
 			setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
@@ -1957,33 +2625,30 @@ function OverviewSubTab({ orgId }) {
 				className: "mb-4 space-y-2.5",
 				onSubmit: (e) => void handleAssignPlan(e),
 				children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-						children: [/* @__PURE__ */ jsxs("label", {
-							className: "block text-xs",
-							children: [STRINGS.plans.assignedPlan, /* @__PURE__ */ jsx("select", {
-								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-								value: selectedPlanSlug || planOptions[0]?.slug || "",
-								onChange: (e) => setSelectedPlanSlug(e.target.value),
-								children: planOptions.map((p) => /* @__PURE__ */ jsxs("option", {
-									value: p.slug,
-									children: [
-										p.name,
-										" (",
-										p.slug,
-										")"
-									]
-								}, p.id))
-							})]
-						}), /* @__PURE__ */ jsxs("label", {
-							className: "block text-xs",
-							children: [STRINGS.plans.overridesJson, /* @__PURE__ */ jsx("input", {
-								placeholder: "{\"maxSeats\": 50}",
-								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-xs",
-								value: overridesJson,
-								onChange: (e) => setOverridesJson(e.target.value)
-							})]
+					/* @__PURE__ */ jsxs("label", {
+						className: "block max-w-md text-xs",
+						children: [STRINGS.plans.assignedPlan, /* @__PURE__ */ jsx("select", {
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: selectedPlanSlug || planOptions[0]?.slug || "",
+							onChange: (e) => setSelectedPlanSlug(e.target.value),
+							children: planOptions.map((p) => /* @__PURE__ */ jsxs("option", {
+								value: p.slug,
+								children: [
+									p.name,
+									" (",
+									p.slug,
+									")"
+								]
+							}, p.id))
 						})]
+					}),
+					/* @__PURE__ */ jsx(FeatureEntitlementsEditor, {
+						idPrefix: "org-plan-override",
+						title: "Custom feature overrides (optional)",
+						emptyMessage: "No overrides — organization will inherit all selected plan defaults.",
+						value: overrideRows,
+						onChange: setOverrideRows,
+						baseValues: chosenPlan?.entitlements
 					}),
 					/* @__PURE__ */ jsxs("label", {
 						className: "flex items-center gap-2 text-xs",
@@ -2016,7 +2681,7 @@ function OverviewSubTab({ orgId }) {
 							children: k
 						}),
 						": ",
-						String(v)
+						formatEntitlementValue(v)
 					]
 				}, k))
 			}),
@@ -2508,244 +3173,6 @@ function WebhooksSubTab({ orgId }) {
 			/* @__PURE__ */ jsx(LoadMore, { query: deliveries })
 		] })]
 	});
-}
-// src/money/usdConfig.ts
-var MICROS_PER_CENT = 1000000n;
-var MICROS_PER_UNIT = 1000000n;
-var UNBILLED_TOKENS_PER_CREDIT = 2e9;
-function isZeroUsd(raw) {
-	if (!raw?.trim()) return true;
-	const parsed = parseUsdToCents(raw);
-	return !("error" in parsed) && parsed.cents === 0n;
-}
-function isZeroMicroCents(raw) {
-	if (!raw?.trim()) return true;
-	return /^0+$/.test(raw.trim());
-}
-function usdParseErrorMessage(error) {
-	if (error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
-	if (error === "NEGATIVE") return STRINGS.money.nonNegative;
-	return STRINGS.money.notANumber;
-}
-function roundDivBigInt(numer, denom) {
-	if (denom <= 0n) throw new Error("denom must be positive");
-	if (numer < 0n) return -((-numer + denom / 2n) / denom);
-	return (numer + denom / 2n) / denom;
-}
-function parseUsdToCents(raw, opts = {}) {
-	const { allowNegative = false } = opts;
-	const parsed = parseMoneyInput(raw, "USD", { allowNegative: true });
-	if ("error" in parsed) return { error: parsed.error };
-	if (!allowNegative && parsed.cents < 0n) return { error: "NEGATIVE" };
-	return { cents: parsed.cents };
-}
-function usdToCentsString(raw, opts = {}) {
-	const parsed = parseUsdToCents(raw, opts);
-	if ("error" in parsed) return null;
-	return parsed.cents.toString();
-}
-function centsToUsdInput(cents) {
-	const big = typeof cents === "string" ? BigInt(cents) : cents;
-	const negative = big < 0n;
-	const abs = negative ? -big : big;
-	const whole = abs / 100n;
-	const frac = (abs % 100n).toString().padStart(2, "0");
-	return `${negative ? "-" : ""}${whole.toString()}.${frac}`;
-}
-function centsToUsdDisplay(cents) {
-	return formatMoney({
-		cents,
-		currency: "USD"
-	});
-}
-function usdToMicroCentsString(raw) {
-	const parsed = parseUsdToCents(raw);
-	if ("error" in parsed) return null;
-	return (parsed.cents * MICROS_PER_CENT).toString();
-}
-function microCentsToCentsRounded(microCents) {
-	return roundDivBigInt(typeof microCents === "string" ? BigInt(microCents) : microCents, MICROS_PER_CENT);
-}
-function hasSubCentMicroRemainder(microCents) {
-	const mc = typeof microCents === "string" ? BigInt(microCents) : microCents;
-	return (mc < 0n ? -mc : mc) % MICROS_PER_CENT !== 0n;
-}
-function microCentsToUsdDisplay(microCents) {
-	return formatMoney({
-		cents: microCentsToCentsRounded(microCents),
-		currency: "USD"
-	});
-}
-function usdPer1MToMicroCentsPerToken(raw) {
-	return usdToCentsString(raw);
-}
-function microCentsPerTokenToUsdPer1MDisplay(raw) {
-	return `${centsToUsdDisplay(raw)} / 1M`;
-}
-function usdPer1MToTokensPerCredit(clientUsdPer1M, pegMicroCents, opts = {}) {
-	const parsed = parseUsdToCents(clientUsdPer1M);
-	if ("error" in parsed) return { error: "INVALID_USD" };
-	if (parsed.cents <= 0n) {
-		if (parsed.cents === 0n && opts.allowZero) return {
-			tokensPerCredit: UNBILLED_TOKENS_PER_CREDIT,
-			effectiveCentsPer1M: 0n
-		};
-		return { error: "ZERO_RATE" };
-	}
-	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
-	if (peg <= 0n || parsed.cents > peg) return { error: "EXCEEDS_PEG" };
-	const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);
-	if (tokensPerCreditBig < 1n || tokensPerCreditBig > BigInt(Number.MAX_SAFE_INTEGER)) return { error: "EXCEEDS_PEG" };
-	return {
-		tokensPerCredit: Number(tokensPerCreditBig),
-		effectiveCentsPer1M: roundDivBigInt(peg, tokensPerCreditBig)
-	};
-}
-function tokensPerCreditToUsdPer1M(tokensPerCredit, pegMicroCents) {
-	if (tokensPerCredit <= 0) return 0n;
-	return roundDivBigInt(typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents, BigInt(Math.trunc(tokensPerCredit)));
-}
-function markupPctToBps(markupPct) {
-	return Math.round((100 + markupPct) * 100);
-}
-function bpsToMarkupPct(bps) {
-	return bps / 100 - 100;
-}
-function formatMarginReadout(bps) {
-	if (bps === null || !Number.isFinite(bps) || bps >= Number.MAX_SAFE_INTEGER || bps <= 0) return "—";
-	const markupPct = bpsToMarkupPct(bps);
-	const sign = markupPct >= 0 ? "+" : "";
-	const multiplier = bps / 1e4;
-	const grossMarginPct = (1 - 1e4 / bps) * 100;
-	return `${sign}${markupPct.toFixed(1)}% markup (${multiplier.toFixed(1)}x · ${grossMarginPct.toFixed(1)}% gross margin)`;
-}
-function usdToCreditsString(rawUsd, pegMicroCents, opts = {}) {
-	const parsed = parseUsdToCents(rawUsd, opts);
-	if ("error" in parsed) return null;
-	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
-	if (peg <= 0n) return null;
-	return roundDivBigInt(parsed.cents * MICROS_PER_CENT, peg).toString();
-}
-function creditsToUsdCents(credits, pegMicroCents) {
-	return roundDivBigInt((typeof credits === "string" ? BigInt(credits) : credits) * (typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents), MICROS_PER_CENT);
-}
-function decimalToMicroString(raw) {
-	const trimmed = raw.trim();
-	if (!trimmed) return null;
-	const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(trimmed);
-	if (!match) return null;
-	const whole = BigInt(match[1]);
-	const frac = BigInt((match[2] ?? "").padEnd(6, "0"));
-	return (whole * MICROS_PER_UNIT + frac).toString();
-}
-function microToDecimalString(micro) {
-	const big = typeof micro === "string" ? BigInt(micro) : micro;
-	const negative = big < 0n;
-	const abs = negative ? -big : big;
-	const whole = abs / MICROS_PER_UNIT;
-	const frac = abs % MICROS_PER_UNIT;
-	if (frac === 0n) return `${negative ? "-" : ""}${whole.toString()}`;
-	const fracStr = frac.toString().padStart(6, "0").replace(/0+$/, "");
-	return `${negative ? "-" : ""}${whole.toString()}.${fracStr}`;
-}
-function ceilDivBigInt(numer, denom) {
-	if (numer <= 0n) return 0n;
-	return (numer + denom - 1n) / denom;
-}
-function estimateMeterUsdCents(input) {
-	const qtyStr = decimalToMicroString(input.quantity);
-	if (qtyStr === null) return null;
-	const qtyMicro = BigInt(qtyStr);
-	const includedStr = input.includedQuantity?.trim() ? decimalToMicroString(input.includedQuantity) : "0";
-	if (includedStr === null) return null;
-	const includedMicro = BigInt(includedStr);
-	const billableMicro = qtyMicro > includedMicro ? qtyMicro - includedMicro : 0n;
-	let totalMicroCents = 0n;
-	if (input.pricingModel === PricingModelENUM.PER_UNIT) {
-		const unitMicroCentsStr = usdToMicroCentsString(input.unitPriceUsd || "0");
-		if (unitMicroCentsStr === null) return null;
-		totalMicroCents = roundDivBigInt(billableMicro * BigInt(unitMicroCentsStr), MICROS_PER_UNIT);
-	} else if (input.pricingModel === PricingModelENUM.PACKAGE) {
-		const unitMicroCentsStr = usdToMicroCentsString(input.unitPriceUsd || "0");
-		const pkgStr = input.packageSize?.trim() ? decimalToMicroString(input.packageSize) : null;
-		if (unitMicroCentsStr === null || pkgStr === null) return null;
-		const pkgMicro = BigInt(pkgStr);
-		if (pkgMicro <= 0n) return null;
-		totalMicroCents = ceilDivBigInt(billableMicro, pkgMicro) * BigInt(unitMicroCentsStr);
-	} else if (input.pricingModel === PricingModelENUM.GRADUATED) {
-		const tiers = input.tiers ?? [];
-		let remaining = billableMicro;
-		let prevCap = 0n;
-		for (const tier of tiers) {
-			if (remaining <= 0n) break;
-			const tierUnitStr = usdToMicroCentsString(tier.unitPriceUsd || "0");
-			if (tierUnitStr === null) return null;
-			const flatCentsStr = tier.flatFeeUsd?.trim() ? usdToCentsString(tier.flatFeeUsd) : "0";
-			if (flatCentsStr === null) return null;
-			const hasCap = tier.upToUnits.trim() !== "";
-			let capMicro = null;
-			if (hasCap) {
-				const capStr = decimalToMicroString(tier.upToUnits);
-				if (capStr === null) return null;
-				capMicro = BigInt(capStr);
-			}
-			const bandWidth = capMicro === null ? remaining : capMicro > prevCap ? capMicro - prevCap : 0n;
-			const usedInTier = remaining < bandWidth ? remaining : bandWidth;
-			if (usedInTier > 0n) {
-				totalMicroCents += roundDivBigInt(usedInTier * BigInt(tierUnitStr), MICROS_PER_UNIT) + BigInt(flatCentsStr) * MICROS_PER_CENT;
-				remaining -= usedInTier;
-			}
-			if (capMicro !== null) prevCap = capMicro;
-		}
-	} else if (input.pricingModel === PricingModelENUM.VOLUME) {
-		const tiers = input.tiers ?? [];
-		if (billableMicro > 0n && tiers.length > 0) {
-			let chosen = tiers[tiers.length - 1];
-			for (const tier of tiers) {
-				if (tier.upToUnits.trim() === "") {
-					chosen = tier;
-					break;
-				}
-				const capStr = decimalToMicroString(tier.upToUnits);
-				if (capStr === null) return null;
-				if (billableMicro <= BigInt(capStr)) {
-					chosen = tier;
-					break;
-				}
-			}
-			const tierUnitStr = usdToMicroCentsString(chosen.unitPriceUsd || "0");
-			if (tierUnitStr === null) return null;
-			const flatCentsStr = chosen.flatFeeUsd?.trim() ? usdToCentsString(chosen.flatFeeUsd) : "0";
-			if (flatCentsStr === null) return null;
-			totalMicroCents = roundDivBigInt(billableMicro * BigInt(tierUnitStr), MICROS_PER_UNIT) + BigInt(flatCentsStr) * MICROS_PER_CENT;
-		}
-	}
-	let totalCents = ceilDivBigInt(totalMicroCents, MICROS_PER_CENT);
-	if (input.minChargeUsd?.trim()) {
-		const minStr = usdToCentsString(input.minChargeUsd);
-		if (minStr === null) return null;
-		const minCents = BigInt(minStr);
-		if (totalCents < minCents) totalCents = minCents;
-	}
-	if (input.maxChargeUsd?.trim()) {
-		const maxStr = usdToCentsString(input.maxChargeUsd);
-		if (maxStr === null) return null;
-		const maxCents = BigInt(maxStr);
-		if (totalCents > maxCents) totalCents = maxCents;
-	}
-	return totalCents;
-}
-function bumpVersionString(version) {
-	const trimmed = version.trim();
-	const match = /^(.*?)(\d+)$/.exec(trimmed);
-	if (!match) return `${trimmed}.1`;
-	const prefix = match[1];
-	const num = Number(match[2]);
-	if (prefix.includes(".") && Number.isFinite(num)) return `${prefix}${num + 1}`;
-	return `${trimmed}.1`;
-}
-function slugify(input) {
-	return input.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 // src/components/shared/UsdInput.tsx
 function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", required, disabled, allowNegative = false, minCents, className, error: externalError }) {
@@ -4762,7 +5189,8 @@ function parseEntitlementDrafts(rows) {
 		else if (r.kind === "number") {
 			const n = Number(r.value);
 			if (Number.isFinite(n)) out[key] = n;
-		} else out[key] = r.value;
+		} else if (r.kind === "multi_select") out[key] = Array.from(new Set(r.selectedValues ?? []));
+		else out[key] = r.value;
 	}
 	return out;
 }
@@ -5544,7 +5972,11 @@ function SavedSetupsPanel({ setups, onLoad, onDelete, onClose }) {
 									d.plan.dailyCutoffUsd.trim() ? ` · daily stop $${d.plan.dailyCutoffUsd}` : ""
 								] }),
 								d.plan.mode !== "reuse" && d.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", { children: ["Fees: ", d.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || "0.00"} ${f.cadence.toLowerCase()})`).join(", ")] }),
-								d.plan.mode !== "reuse" && d.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", { children: ["Entitlements: ", d.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(", ")] })
+								d.plan.mode !== "reuse" && d.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", { children: [
+									"Entitlements:",
+									" ",
+									d.plan.entitlements.map((e) => `${e.key}=${e.kind === "multi_select" ? formatEntitlementValue(e.selectedValues ?? []) : e.value}`).join(", ")
+								] })
 							]
 						})] }),
 						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
@@ -5741,20 +6173,36 @@ function clearWizardState(baseUrl) {
 	} catch {}
 }
 // src/components/admin/AdminConsole/SetupWizard/planHelpers.ts
-function entitlementsToDrafts(map) {
-	return Object.entries(map).map(([key, val]) => ({
-		key,
-		kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
-		value: String(val)
-	}));
+function makeUniquePlanSlug(base, existingSlugs) {
+	const taken = existingSlugs instanceof Set ? existingSlugs : new Set(existingSlugs);
+	const normalized = slugify(base) || "plan";
+	if (!taken.has(normalized)) return normalized;
+	let i = 2;
+	while (taken.has(`${normalized}-${i}`)) i += 1;
+	return `${normalized}-${i}`;
 }
-function planToCloneDraft(plan, activePegMicroCents) {
+function entitlementsToDrafts(map) {
+	return Object.entries(map).map(([key, val]) => {
+		if (Array.isArray(val)) return {
+			key,
+			kind: "multi_select",
+			value: val.join(", "),
+			selectedValues: val.map(String)
+		};
+		return {
+			key,
+			kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
+			value: String(val)
+		};
+	});
+}
+function planToCloneDraft(plan, activePegMicroCents, existingSlugs) {
 	const cpd = plan.creditPolicyDefaults;
 	const toUsd = (raw) => raw && activePegMicroCents ? centsToUsdInput(creditsToUsdCents(raw, activePegMicroCents)) : "";
 	return {
 		mode: "clone",
 		sourcePlanId: plan.id,
-		slug: `${plan.slug}-copy`,
+		slug: makeUniquePlanSlug(`${plan.slug}-copy`, existingSlugs ?? [plan.slug]),
 		name: `${plan.name} (Copy)`,
 		description: plan.description ?? "",
 		includeCreditDefaults: Boolean(cpd),
@@ -6293,7 +6741,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const publicModels = usePublicCatalogModels();
 	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
 	const plans = usePlans();
-	const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
+	const [planSlugEdited, setPlanSlugEdited] = useState(false);
 	const [editingCostModelIds, setEditingCostModelIds] = useState({});
 	const [costEditErrors, setCostEditErrors] = useState({});
 	const [addingProfileModelIds, setAddingProfileModelIds] = useState({});
@@ -6333,9 +6781,12 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const stagedProviders = useMemo(() => draft.newProviders ?? [], [draft.newProviders]);
 	const selectedProviderSlugs = useMemo(() => draft.selectedProviderSlugs ?? [], [draft.selectedProviderSlugs]);
 	const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
-	const planList = plans.data?.items ?? [];
+	const planList = useMemo(() => plans.data?.items ?? [], [plans.data?.items]);
+	const existingPlanSlugs = useMemo(() => new Set(planList.map((item) => item.slug)), [planList]);
 	const p = draft.plan;
 	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
+	const resolvedPlanSlug = p.mode === "create" || p.mode === "clone" ? p.slug.trim() || slugify(p.name) : "";
+	const planSlugCollision = Boolean(resolvedPlanSlug && existingPlanSlugs.has(resolvedPlanSlug));
 	function patchPlan(patch) {
 		onChange({ plan: {
 			...p,
@@ -6433,6 +6884,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		return out;
 	}, [llmItems, stagedProviders]);
 	const validationError = useMemo(() => {
+		if (planSlugCollision) return `Plan slug "${resolvedPlanSlug}" already exists. Choose a different slug or switch to "Reuse existing plan".`;
 		if (draft.pegMode === "set") {
 			if (!draft.pendingPegUsd.trim()) return "Enter a new credit-to-currency ratio ($ / credit) or keep the current value.";
 			const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
@@ -6466,7 +6918,9 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	}, [
 		draft,
 		effectivePegMicroCents,
-		priceByModelId
+		planSlugCollision,
+		priceByModelId,
+		resolvedPlanSlug
 	]);
 	function toggleExistingModel(m) {
 		if (draft.selectedModels.find((s) => s.modelId === m.id)) {
@@ -6614,10 +7068,21 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 								type: "radio",
 								name: `${uid}-step1-plan-mode`,
 								checked: p.mode === "create",
-								onChange: () => patchPlan({
-									mode: "create",
-									sourcePlanId: void 0
-								})
+								onChange: () => {
+									if (p.mode === "reuse" || existingPlanSlugs.has(p.slug)) {
+										setPlanSlugEdited(false);
+										patchPlan({
+											mode: "create",
+											sourcePlanId: void 0,
+											name: "",
+											slug: "",
+											description: ""
+										});
+									} else patchPlan({
+										mode: "create",
+										sourcePlanId: void 0
+									});
+								}
 							}), STRINGS.wizard.modeCreatePlan]
 						}),
 						/* @__PURE__ */ jsxs("label", {
@@ -6646,7 +7111,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 								onChange: () => {
 									if (selectedSourcePlan) {
 										setPlanSlugEdited(true);
-										onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents) });
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents, existingPlanSlugs) });
 									} else patchPlan({ mode: "clone" });
 								}
 							}), STRINGS.wizard.modeClonePlan]
@@ -6686,7 +7151,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 								});
 								else {
 									setPlanSlugEdited(true);
-									onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents) });
+									onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents, existingPlanSlugs) });
 								}
 							},
 							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
@@ -6725,45 +7190,77 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 					]
 				}),
 				(p.mode === "create" || p.mode === "clone") && /* @__PURE__ */ jsxs("div", {
-					className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-					children: [
-						/* @__PURE__ */ jsxs("label", {
-							className: "block text-xs",
-							children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
-								placeholder: "e.g. Starter Plan",
-								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-								value: p.name,
-								onChange: (e) => {
-									const name = e.target.value;
-									patchPlan({
-										name,
-										...planSlugEdited ? {} : { slug: slugify(name) }
-									});
-								}
-							})]
-						}),
-						/* @__PURE__ */ jsxs("label", {
-							className: "block text-xs",
-							children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
-								placeholder: "e.g. starter-plan",
-								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-								value: p.slug,
-								onChange: (e) => {
-									setPlanSlugEdited(true);
-									patchPlan({ slug: e.target.value });
-								}
-							})]
-						}),
-						/* @__PURE__ */ jsxs("label", {
-							className: "block text-xs",
-							children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
-								placeholder: "Optional short description",
-								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-								value: p.description,
-								onChange: (e) => patchPlan({ description: e.target.value })
-							})]
-						})
-					]
+					className: "space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+									placeholder: "e.g. Starter Plan",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.name,
+									onChange: (e) => {
+										const name = e.target.value;
+										patchPlan({
+											name,
+											...!planSlugEdited || existingPlanSlugs.has(p.slug) ? { slug: slugify(name) } : {}
+										});
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+									placeholder: "e.g. starter-plan",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.slug,
+									onChange: (e) => {
+										setPlanSlugEdited(true);
+										patchPlan({ slug: e.target.value });
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+									placeholder: "Optional short description",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.description,
+									onChange: (e) => patchPlan({ description: e.target.value })
+								})]
+							})
+						]
+					}), planSlugCollision && /* @__PURE__ */ jsxs("div", {
+						role: "alert",
+						className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							"Plan slug ",
+							/* @__PURE__ */ jsxs("strong", {
+								className: "font-mono",
+								children: [
+									"“",
+									resolvedPlanSlug,
+									"”"
+								]
+							}),
+							" already exists. Choose a different slug or switch to “Reuse existing plan”."
+						] }), /* @__PURE__ */ jsxs(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => {
+								const unique = makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs);
+								setPlanSlugEdited(true);
+								patchPlan({ slug: unique });
+							},
+							children: [
+								"Use “",
+								makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs),
+								"”"
+							]
+						})]
+					})]
 				}),
 				p.mode === "skip" && /* @__PURE__ */ jsx("p", {
 					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
@@ -8093,7 +8590,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 				children: validationError
 			}),
 			/* @__PURE__ */ jsx("div", {
-				className: "flex justify-end pr-16",
+				className: "flex justify-end pr-24 pb-2",
 				children: /* @__PURE__ */ jsx(Button, {
 					type: "button",
 					disabled: Boolean(validationError),
@@ -8589,7 +9086,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 				]
 			})
 		] }), /* @__PURE__ */ jsxs("div", {
-			className: "flex justify-between pr-16",
+			className: "flex justify-between pr-24 pb-2",
 			children: [/* @__PURE__ */ jsx(Button, {
 				type: "button",
 				variant: "secondary",
@@ -8607,8 +9104,9 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJumpToStep, onNext }) {
 	const uid = useId();
 	const plans = usePlans();
-	const [slugEdited, setSlugEdited] = useState(Boolean(draft.plan.slug));
-	const planList = plans.data?.items ?? [];
+	const [slugEdited, setSlugEdited] = useState(false);
+	const planList = useMemo(() => plans.data?.items ?? [], [plans.data?.items]);
+	const existingPlanSlugs = useMemo(() => new Set(planList.map((item) => item.slug)), [planList]);
 	const p = draft.plan;
 	function patchPlan(patch) {
 		onChange({ plan: {
@@ -8618,8 +9116,11 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 	}
 	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
 	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
+	const resolvedPlanSlug = p.mode === "create" || p.mode === "clone" ? p.slug.trim() || slugify(p.name) : "";
+	const planSlugCollision = Boolean(resolvedPlanSlug && existingPlanSlugs.has(resolvedPlanSlug));
 	const planValidationError = (() => {
 		if (p.mode === "reuse" || p.mode === "skip") return null;
+		if (planSlugCollision) return `Plan slug "${resolvedPlanSlug}" already exists. Choose a different slug or switch to "Reuse existing plan".`;
 		if (p.includeCreditDefaults && activePegMicroCents) {
 			const checks = [
 				[
@@ -8692,10 +9193,21 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 								type: "radio",
 								name: `${uid}-plan-mode`,
 								checked: p.mode === "create",
-								onChange: () => patchPlan({
-									mode: "create",
-									sourcePlanId: void 0
-								})
+								onChange: () => {
+									if (p.mode === "reuse" || existingPlanSlugs.has(p.slug)) {
+										setSlugEdited(false);
+										patchPlan({
+											mode: "create",
+											sourcePlanId: void 0,
+											name: "",
+											slug: "",
+											description: ""
+										});
+									} else patchPlan({
+										mode: "create",
+										sourcePlanId: void 0
+									});
+								}
 							}), "Create new plan"]
 						}),
 						/* @__PURE__ */ jsxs("label", {
@@ -8724,7 +9236,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 								onChange: () => {
 									if (selectedSourcePlan) {
 										setSlugEdited(true);
-										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents, existingPlanSlugs) });
 									} else patchPlan({ mode: "clone" });
 								}
 							}), STRINGS.wizard.modeClonePlan]
@@ -8768,7 +9280,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 								});
 								else {
 									setSlugEdited(true);
-									onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
+									onChange({ plan: planToCloneDraft(chosen, activePegMicroCents, existingPlanSlugs) });
 								}
 							},
 							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
@@ -8825,7 +9337,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									variant: "secondary",
 									onClick: () => {
 										setSlugEdited(true);
-										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents, existingPlanSlugs) });
 									},
 									children: STRINGS.wizard.cloneToCustomize
 								})
@@ -8837,44 +9349,76 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ jsxs("div", {
-							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-							children: [
-								/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
-										required: true,
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-										value: p.name,
-										onChange: (e) => {
-											const name = e.target.value;
-											patchPlan({
-												name,
-												...slugEdited ? {} : { slug: slugify(name) }
-											});
-										}
-									})]
-								}),
-								/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
-										required: true,
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-										value: p.slug,
-										onChange: (e) => {
-											setSlugEdited(true);
-											patchPlan({ slug: e.target.value });
-										}
-									})]
-								}),
-								/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-										value: p.description,
-										onChange: (e) => patchPlan({ description: e.target.value })
-									})]
-								})
-							]
+							className: "space-y-2",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+								children: [
+									/* @__PURE__ */ jsxs("label", {
+										className: "block text-xs",
+										children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+											required: true,
+											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+											value: p.name,
+											onChange: (e) => {
+												const name = e.target.value;
+												patchPlan({
+													name,
+													...!slugEdited || existingPlanSlugs.has(p.slug) ? { slug: slugify(name) } : {}
+												});
+											}
+										})]
+									}),
+									/* @__PURE__ */ jsxs("label", {
+										className: "block text-xs",
+										children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+											required: true,
+											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+											value: p.slug,
+											onChange: (e) => {
+												setSlugEdited(true);
+												patchPlan({ slug: e.target.value });
+											}
+										})]
+									}),
+									/* @__PURE__ */ jsxs("label", {
+										className: "block text-xs",
+										children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+											value: p.description,
+											onChange: (e) => patchPlan({ description: e.target.value })
+										})]
+									})
+								]
+							}), planSlugCollision && /* @__PURE__ */ jsxs("div", {
+								role: "alert",
+								className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900",
+								children: [/* @__PURE__ */ jsxs("span", { children: [
+									"Plan slug ",
+									/* @__PURE__ */ jsxs("strong", {
+										className: "font-mono",
+										children: [
+											"“",
+											resolvedPlanSlug,
+											"”"
+										]
+									}),
+									" already exists. Choose a different slug or switch to “Reuse existing plan”."
+								] }), /* @__PURE__ */ jsxs(Button, {
+									type: "button",
+									size: "sm",
+									variant: "secondary",
+									onClick: () => {
+										const unique = makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs);
+										setSlugEdited(true);
+										patchPlan({ slug: unique });
+									},
+									children: [
+										"Use “",
+										makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs),
+										"”"
+									]
+								})]
+							})]
 						}),
 						/* @__PURE__ */ jsxs("div", {
 							className: "space-y-3 rounded-md border border-zinc-200 p-3",
@@ -9144,105 +9688,11 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 								]
 							}, idx))]
 						}),
-						/* @__PURE__ */ jsxs("div", {
-							className: "space-y-2 rounded-md border border-zinc-200 p-3",
-							children: [
-								/* @__PURE__ */ jsxs("div", {
-									className: "flex items-center justify-between",
-									children: [/* @__PURE__ */ jsx("span", {
-										className: "text-sm font-medium",
-										children: STRINGS.plans.entitlementsTitle
-									}), /* @__PURE__ */ jsx(Button, {
-										type: "button",
-										size: "sm",
-										variant: "secondary",
-										onClick: () => patchPlan({ entitlements: [...p.entitlements, {
-											key: "",
-											kind: "boolean",
-											value: "true"
-										}] }),
-										children: STRINGS.plans.addEntitlement
-									})]
-								}),
-								allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
-									className: "rounded bg-zinc-50 px-2 py-1 font-mono text-xs text-zinc-700",
-									children: ["allowedModels = ", allowedModelsPreview]
-								}),
-								p.entitlements.map((ent, idx) => /* @__PURE__ */ jsxs("div", {
-									className: "grid grid-cols-1 items-center gap-2 sm:grid-cols-4",
-									children: [
-										/* @__PURE__ */ jsx("input", {
-											"aria-label": `Wizard entitlement key ${idx + 1}`,
-											placeholder: "sso",
-											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-											value: ent.key,
-											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-												...row,
-												key: e.target.value
-											} : row) })
-										}),
-										/* @__PURE__ */ jsxs("select", {
-											"aria-label": `Wizard entitlement type ${idx + 1}`,
-											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-											value: ent.kind,
-											onChange: (e) => {
-												const kind = e.target.value;
-												patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-													...row,
-													kind,
-													value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
-												} : row) });
-											},
-											children: [
-												/* @__PURE__ */ jsx("option", {
-													value: "boolean",
-													children: "boolean"
-												}),
-												/* @__PURE__ */ jsx("option", {
-													value: "number",
-													children: "number"
-												}),
-												/* @__PURE__ */ jsx("option", {
-													value: "string",
-													children: "string"
-												})
-											]
-										}),
-										ent.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
-											"aria-label": `Wizard entitlement value ${idx + 1}`,
-											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-											value: ent.value,
-											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-												...row,
-												value: e.target.value
-											} : row) }),
-											children: [/* @__PURE__ */ jsx("option", {
-												value: "true",
-												children: "true"
-											}), /* @__PURE__ */ jsx("option", {
-												value: "false",
-												children: "false"
-											})]
-										}) : /* @__PURE__ */ jsx("input", {
-											"aria-label": `Wizard entitlement value ${idx + 1}`,
-											type: ent.kind === "number" ? "number" : "text",
-											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-											value: ent.value,
-											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-												...row,
-												value: e.target.value
-											} : row) })
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											type: "button",
-											size: "sm",
-											variant: "ghost",
-											onClick: () => patchPlan({ entitlements: p.entitlements.filter((_, i) => i !== idx) }),
-											children: STRINGS.targets.remove
-										})
-									]
-								}, idx))
-							]
+						/* @__PURE__ */ jsx(FeatureEntitlementsEditor, {
+							idPrefix: "wizard-plan",
+							value: p.entitlements,
+							onChange: (next) => patchPlan({ entitlements: next }),
+							allowedModelsPreview
 						})
 					]
 				})
@@ -9253,7 +9703,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 				children: planValidationError
 			}),
 			/* @__PURE__ */ jsxs("div", {
-				className: "flex justify-between pr-16",
+				className: "flex justify-between pr-24 pb-2",
 				children: [/* @__PURE__ */ jsx(Button, {
 					type: "button",
 					variant: "secondary",
@@ -9448,7 +9898,7 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 				]
 			}, idx))
 		})] }), /* @__PURE__ */ jsxs("div", {
-			className: "flex justify-between pr-16",
+			className: "flex justify-between pr-24 pb-2",
 			children: [/* @__PURE__ */ jsx(Button, {
 				type: "button",
 				variant: "secondary",
@@ -9653,7 +10103,11 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 					}),
 					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
-						children: ["Entitlements: ", draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(", ")]
+						children: [
+							"Entitlements:",
+							" ",
+							draft.plan.entitlements.map((e) => `${e.key}=${e.kind === "multi_select" ? formatEntitlementValue(e.selectedValues ?? []) : e.value}`).join(", ")
+						]
 					}),
 					allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
 						className: "font-mono text-xs text-zinc-600",
@@ -9704,7 +10158,7 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 				children: "Nothing to change — all selected items are already configured."
 			}),
 			/* @__PURE__ */ jsxs("div", {
-				className: "flex justify-between pr-16",
+				className: "flex justify-between pr-24 pb-2",
 				children: [/* @__PURE__ */ jsx(Button, {
 					type: "button",
 					variant: "secondary",
@@ -9749,8 +10203,18 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 			...draft,
 			...patch
 		};
+		let nextExec = execution;
+		if (patch.plan && execution.items.plan?.status === "failed") {
+			const nextItems = { ...execution.items };
+			delete nextItems.plan;
+			nextExec = {
+				...execution,
+				items: nextItems
+			};
+			setExecution(nextExec);
+		}
 		setDraft(next);
-		persist(step, next, execution);
+		persist(step, next, nextExec);
 	}
 	function goToStep(nextStep) {
 		setStep(nextStep);
@@ -9875,7 +10339,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		}
 	];
 	return /* @__PURE__ */ jsxs("div", {
-		className: className ? `space-y-4 pb-16 ${className}` : "space-y-4 pb-16",
+		className: className ? `space-y-4 pb-20 ${className}` : "space-y-4 pb-20",
 		children: [
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-start justify-between gap-3",
@@ -10554,20 +11018,482 @@ function ModelDetailViewInner({ modelId }) {
 		] })]
 	});
 }
+// src/components/admin/AdminConsole/CatalogTab/FeaturesView.tsx
+function parseOptionsInput(raw) {
+	const seen = /* @__PURE__ */ new Set();
+	const out = [];
+	for (const part of raw.split(",")) {
+		const trimmed = part.trim();
+		if (!trimmed || seen.has(trimmed)) continue;
+		seen.add(trimmed);
+		out.push(trimmed);
+	}
+	return out;
+}
+function toCamelKey(name) {
+	const parts = slugify(name).split("-").filter(Boolean);
+	if (parts.length === 0) return "";
+	return parts.map((p, i) => i === 0 ? p : `${p[0].toUpperCase()}${p.slice(1)}`).join("");
+}
+function FeaturesView() {
+	const features = useFeatures();
+	const createFeature = useCreateFeature();
+	const updateFeature = useUpdateFeature();
+	const deleteFeature = useDeleteFeature();
+	const [editingId, setEditingId] = useState(null);
+	const [name, setName] = useState("");
+	const [key, setKey] = useState("");
+	const [keyEdited, setKeyEdited] = useState(false);
+	const [description, setDescription] = useState("");
+	const [valueType, setValueType] = useState("boolean");
+	const [optionsRaw, setOptionsRaw] = useState("");
+	const [hasDefault, setHasDefault] = useState(false);
+	const [defaultBool, setDefaultBool] = useState("false");
+	const [defaultStr, setDefaultStr] = useState("");
+	const [defaultMulti, setDefaultMulti] = useState([]);
+	const [error, setError] = useState(null);
+	const parsedOptions = parseOptionsInput(optionsRaw);
+	const rows = features.data?.items ?? [];
+	function resetForm() {
+		setEditingId(null);
+		setName("");
+		setKey("");
+		setKeyEdited(false);
+		setDescription("");
+		setValueType("boolean");
+		setOptionsRaw("");
+		setHasDefault(false);
+		setDefaultBool("false");
+		setDefaultStr("");
+		setDefaultMulti([]);
+		setError(null);
+	}
+	function startEdit(f) {
+		setEditingId(f.id);
+		setName(f.name);
+		setKey(f.key);
+		setKeyEdited(true);
+		setDescription(f.description ?? "");
+		setValueType(f.valueType);
+		setOptionsRaw((f.options ?? []).join(", "));
+		if (f.defaultValue === null || f.defaultValue === void 0) {
+			setHasDefault(false);
+			setDefaultBool("false");
+			setDefaultStr("");
+			setDefaultMulti([]);
+		} else {
+			setHasDefault(true);
+			if (f.valueType === "boolean") setDefaultBool(f.defaultValue === true ? "true" : "false");
+			else if (f.valueType === "multi_select") setDefaultMulti(Array.isArray(f.defaultValue) ? f.defaultValue.map(String) : []);
+			else setDefaultStr(String(f.defaultValue));
+		}
+		setError(null);
+	}
+	function buildDefaultValue() {
+		if (!hasDefault) return null;
+		if (valueType === "boolean") return defaultBool === "true";
+		if (valueType === "number") {
+			const n = Number(defaultStr);
+			if (!Number.isFinite(n)) throw new Error("Default value must be a valid number.");
+			return n;
+		}
+		if (valueType === "single_select") {
+			const chosen = defaultStr || parsedOptions[0] || "";
+			if (!parsedOptions.includes(chosen)) throw new Error("Default value must match one of the allowed options.");
+			return chosen;
+		}
+		if (valueType === "multi_select") return defaultMulti.filter((v) => parsedOptions.includes(v));
+		return defaultStr;
+	}
+	async function handleSubmit(e) {
+		e.preventDefault();
+		setError(null);
+		const trimmedName = name.trim();
+		const trimmedKey = key.trim() || toCamelKey(trimmedName);
+		if (!trimmedName || !trimmedKey) {
+			setError("Feature name and key are required.");
+			return;
+		}
+		if (!editingId && rows.some((r) => r.key === trimmedKey)) {
+			setError(`Feature key "${trimmedKey}" already exists.`);
+			return;
+		}
+		if (isSelectFeatureType(valueType) && parsedOptions.length === 0) {
+			setError("Enter at least one option (comma-separated) for select features.");
+			return;
+		}
+		let defaultValue;
+		try {
+			defaultValue = buildDefaultValue();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Invalid default value.");
+			return;
+		}
+		try {
+			if (editingId) await updateFeature.mutateAsync({
+				id: editingId,
+				body: {
+					name: trimmedName,
+					description: description.trim() || null,
+					...isSelectFeatureType(valueType) ? { options: parsedOptions } : {},
+					defaultValue
+				}
+			});
+			else await createFeature.mutateAsync({
+				key: trimmedKey,
+				name: trimmedName,
+				description: description.trim() || null,
+				valueType,
+				...isSelectFeatureType(valueType) ? { options: parsedOptions } : {},
+				defaultValue
+			});
+			resetForm();
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	async function handleDelete(id) {
+		setError(null);
+		try {
+			await deleteFeature.mutateAsync(id);
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: editingId ? "Edit feature" : "Configure feature" }),
+			/* @__PURE__ */ jsx("p", {
+				className: "mb-3 text-xs text-zinc-600",
+				children: "Define reusable plan features before assigning them to plans or overriding them per organization."
+			}),
+			/* @__PURE__ */ jsxs("form", {
+				className: "space-y-3",
+				onSubmit: (e) => void handleSubmit(e),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Name", /* @__PURE__ */ jsx("input", {
+									required: true,
+									placeholder: "e.g. Support tier",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: name,
+									onChange: (e) => {
+										const next = e.target.value;
+										setName(next);
+										if (!keyEdited && !editingId) setKey(toCamelKey(next));
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Key", /* @__PURE__ */ jsx("input", {
+									required: true,
+									disabled: Boolean(editingId),
+									placeholder: "e.g. supportTier",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-sm disabled:bg-zinc-100",
+									value: key,
+									onChange: (e) => {
+										setKeyEdited(true);
+										setKey(e.target.value);
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Type", /* @__PURE__ */ jsxs("select", {
+									disabled: Boolean(editingId),
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
+									value: valueType,
+									onChange: (e) => {
+										const next = e.target.value;
+										setValueType(next);
+										setDefaultStr("");
+										setDefaultMulti([]);
+									},
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: "boolean",
+											children: "Boolean (on/off)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "number",
+											children: "Number"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "string",
+											children: "Text (string)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "single_select",
+											children: "Single-select (enum)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "multi_select",
+											children: "Multi-select (enum)"
+										})
+									]
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+						children: [/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Description (optional)", /* @__PURE__ */ jsx("input", {
+								placeholder: "Short description shown to admins",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: description,
+								onChange: (e) => setDescription(e.target.value)
+							})]
+						}), isSelectFeatureType(valueType) && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Allowed options (comma-separated)", /* @__PURE__ */ jsx("input", {
+								required: true,
+								placeholder: "e.g. email, priority, dedicated",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: optionsRaw,
+								onChange: (e) => setOptionsRaw(e.target.value)
+							})]
+						})]
+					}),
+					isSelectFeatureType(valueType) && parsedOptions.length > 0 && /* @__PURE__ */ jsx("div", {
+						className: "flex flex-wrap gap-1.5",
+						children: parsedOptions.map((opt) => /* @__PURE__ */ jsx("span", {
+							className: "rounded-full bg-blue-50 px-2 py-0.5 font-mono text-xs text-blue-800",
+							children: opt
+						}, opt))
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "space-y-2 rounded-md border border-zinc-200 p-2.5",
+						children: [/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2 text-xs font-medium",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "checkbox",
+								checked: hasDefault,
+								onChange: (e) => {
+									setHasDefault(e.target.checked);
+									if (e.target.checked && valueType === "single_select" && !defaultStr && parsedOptions[0]) setDefaultStr(parsedOptions[0]);
+								}
+							}), "Set default value (optional)"]
+						}), hasDefault && /* @__PURE__ */ jsxs("div", { children: [
+							valueType === "boolean" && /* @__PURE__ */ jsxs("select", {
+								"aria-label": "Default value",
+								className: "box-border h-8 rounded-md border border-zinc-300 px-2 text-xs",
+								value: defaultBool,
+								onChange: (e) => setDefaultBool(e.target.value),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "true",
+									children: "true"
+								}), /* @__PURE__ */ jsx("option", {
+									value: "false",
+									children: "false"
+								})]
+							}),
+							valueType === "number" && /* @__PURE__ */ jsx("input", {
+								"aria-label": "Default value",
+								type: "number",
+								className: "box-border h-8 w-40 rounded-md border border-zinc-300 px-2 text-xs",
+								value: defaultStr,
+								onChange: (e) => setDefaultStr(e.target.value)
+							}),
+							valueType === "string" && /* @__PURE__ */ jsx("input", {
+								"aria-label": "Default value",
+								type: "text",
+								className: "box-border h-8 w-64 rounded-md border border-zinc-300 px-2 text-xs",
+								value: defaultStr,
+								onChange: (e) => setDefaultStr(e.target.value)
+							}),
+							valueType === "single_select" && /* @__PURE__ */ jsxs("select", {
+								"aria-label": "Default value",
+								className: "box-border h-8 rounded-md border border-zinc-300 px-2 text-xs",
+								value: defaultStr || parsedOptions[0] || "",
+								onChange: (e) => setDefaultStr(e.target.value),
+								children: [parsedOptions.length === 0 && /* @__PURE__ */ jsx("option", {
+									value: "",
+									children: "Add options first"
+								}), parsedOptions.map((opt) => /* @__PURE__ */ jsx("option", {
+									value: opt,
+									children: opt
+								}, opt))]
+							}),
+							valueType === "multi_select" && /* @__PURE__ */ jsx("div", {
+								className: "flex flex-wrap gap-2",
+								children: parsedOptions.length === 0 ? /* @__PURE__ */ jsx("span", {
+									className: "text-xs text-zinc-500",
+									children: "Add options above first."
+								}) : parsedOptions.map((opt) => {
+									const checked = defaultMulti.includes(opt);
+									return /* @__PURE__ */ jsxs("label", {
+										className: "inline-flex items-center gap-1.5 rounded border border-zinc-300 px-2 py-1 text-xs",
+										children: [/* @__PURE__ */ jsx("input", {
+											type: "checkbox",
+											checked,
+											onChange: () => setDefaultMulti((prev) => checked ? prev.filter((x) => x !== opt) : [...prev, opt])
+										}), opt]
+									}, opt);
+								})
+							})
+						] })]
+					}),
+					error && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						className: "text-sm text-red-700",
+						children: error
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex gap-2",
+						children: [/* @__PURE__ */ jsx(Button, {
+							type: "submit",
+							disabled: createFeature.isPending || updateFeature.isPending,
+							children: editingId ? STRINGS.targets.saveChanges : "Create feature"
+						}), editingId && /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							variant: "secondary",
+							onClick: resetForm,
+							children: STRINGS.targets.cancelEdit
+						})]
+					})
+				]
+			})
+		] }), /* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsx(CardTitle, { children: "Configured features" }),
+			features.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.loading
+			}),
+			features.isError && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "text-sm text-red-700",
+				children: STRINGS.state.networkError
+			}),
+			!features.isPending && !features.isError && rows.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: "No features configured yet. Create features above before assigning them to plans."
+			}),
+			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Key"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Name"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Type"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Options / Default"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.status
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((f) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1.5 font-mono text-xs",
+							children: f.key
+						}),
+						/* @__PURE__ */ jsx("td", { children: f.name }),
+						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+							className: "rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700",
+							children: featureValueTypeLabel(f.valueType)
+						}) }),
+						/* @__PURE__ */ jsxs("td", {
+							className: "text-xs text-zinc-600",
+							children: [
+								isSelectFeatureType(f.valueType) && f.options.length > 0 && /* @__PURE__ */ jsxs("span", { children: ["Options: ", f.options.join(", ")] }),
+								f.defaultValue !== null && f.defaultValue !== void 0 && /* @__PURE__ */ jsxs("span", {
+									className: isSelectFeatureType(f.valueType) ? "ml-2 text-zinc-500" : "",
+									children: ["Default: ", formatEntitlementValue(f.defaultValue)]
+								}),
+								!isSelectFeatureType(f.valueType) && f.defaultValue === null && "—"
+							]
+						}),
+						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+							className: `rounded-full px-2 py-0.5 text-xs font-medium ${f.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+							children: f.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+						}) }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1.5 text-right",
+							children: /* @__PURE__ */ jsxs("div", {
+								className: "inline-flex gap-1",
+								children: [
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => startEdit(f),
+										children: STRINGS.targets.editTarget
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void updateFeature.mutateAsync({
+											id: f.id,
+											body: { isActive: !f.isActive }
+										}),
+										children: f.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+									}),
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void handleDelete(f.id),
+										children: STRINGS.cta.delete
+									})
+								]
+							})
+						})
+					]
+				}, f.id)) })]
+			})
+		] })]
+	});
+}
 // src/components/admin/AdminConsole/CatalogTab/index.tsx
 function CatalogTab({ basePath }) {
 	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("nav", {
 		className: "mb-4 flex gap-2 border-b border-zinc-200",
 		"aria-label": STRINGS.nav.catalogSectionsLabel,
-		children: [/* @__PURE__ */ jsx(NavLink, {
-			to: `${basePath}/llms`,
-			className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
-			children: STRINGS.catalog.llmsTitle
-		}), /* @__PURE__ */ jsx(NavLink, {
-			to: `${basePath}/models`,
-			className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
-			children: STRINGS.catalog.modelsTitle
-		})]
+		children: [
+			/* @__PURE__ */ jsx(NavLink, {
+				to: `${basePath}/llms`,
+				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
+				children: STRINGS.catalog.llmsTitle
+			}),
+			/* @__PURE__ */ jsx(NavLink, {
+				to: `${basePath}/models`,
+				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
+				children: STRINGS.catalog.modelsTitle
+			}),
+			/* @__PURE__ */ jsx(NavLink, {
+				to: `${basePath}/features`,
+				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
+				children: "Features"
+			})
+		]
 	}), /* @__PURE__ */ jsxs(Routes, { children: [
 		/* @__PURE__ */ jsx(Route, {
 			index: true,
@@ -10587,6 +11513,10 @@ function CatalogTab({ basePath }) {
 		/* @__PURE__ */ jsx(Route, {
 			path: "models/:modelId",
 			element: /* @__PURE__ */ jsx(ModelDetailView, {})
+		}),
+		/* @__PURE__ */ jsx(Route, {
+			path: "features",
+			element: /* @__PURE__ */ jsx(FeaturesView, {})
 		})
 	] })] });
 }
@@ -11204,7 +12134,7 @@ function PlanFullSetupView({ plan, activePeg }) {
 									children: k
 								}),
 								": ",
-								/* @__PURE__ */ jsx("strong", { children: String(v) })
+								/* @__PURE__ */ jsx("strong", { children: formatEntitlementValue(v) })
 							] }, k))
 						})]
 					})
@@ -11281,26 +12211,6 @@ function PlanFullSetupView({ plan, activePeg }) {
 	});
 }
 // src/components/admin/AdminConsole/PlansTab/index.tsx
-function parseEntitlementRows(rows) {
-	const out = {};
-	for (const r of rows) {
-		const key = r.key.trim();
-		if (!key) continue;
-		if (r.kind === "boolean") out[key] = r.value === "true";
-		else if (r.kind === "number") {
-			const n = Number(r.value);
-			if (Number.isFinite(n)) out[key] = n;
-		} else out[key] = r.value;
-	}
-	return out;
-}
-function entitlementsToRows(map) {
-	return Object.entries(map).map(([key, val]) => ({
-		key,
-		kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
-		value: String(val)
-	}));
-}
 function formatCadenceShort(cadence) {
 	if (cadence === "MONTHLY") return "/mo";
 	if (cadence === "QUARTERLY") return "/qtr";
@@ -11317,6 +12227,7 @@ function PlansTab() {
 	const deletePlan = useDeletePlan();
 	const [editingId, setEditingId] = useState(null);
 	const [slug, setSlug] = useState("");
+	const [slugEdited, setSlugEdited] = useState(false);
 	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
 	const [includeCreditDefaults, setIncludeCreditDefaults] = useState(false);
@@ -11340,6 +12251,7 @@ function PlansTab() {
 	function resetForm() {
 		setEditingId(null);
 		setSlug("");
+		setSlugEdited(false);
 		setName("");
 		setDescription("");
 		setIncludeCreditDefaults(false);
@@ -11360,6 +12272,7 @@ function PlansTab() {
 	function startEdit(plan) {
 		setEditingId(plan.id);
 		setSlug(plan.slug);
+		setSlugEdited(true);
 		setName(plan.name);
 		setDescription(plan.description ?? "");
 		setDirtyUsd({});
@@ -11387,12 +12300,18 @@ function PlansTab() {
 			amountUsd: centsToUsdInput(f.amountCents)
 		})));
 		setCapDefaults(plan.meterCapDefaults ?? []);
-		setEntitlementRows(entitlementsToRows(plan.entitlements ?? {}));
+		setEntitlementRows(recordToEntitlementEntries(plan.entitlements ?? {}));
 		setError(null);
 	}
 	async function handleSubmit(e) {
 		e.preventDefault();
 		setError(null);
+		const rowsList = plans.data?.items ?? [];
+		const trimmedSlug = slug.trim() || slugify(name);
+		if (!editingId && rowsList.some((p) => p.slug === trimmedSlug)) {
+			setError(`Plan slug "${trimmedSlug}" already exists. Choose a different slug.`);
+			return;
+		}
 		const parsedThresholds = thresholdPercentsRaw.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
 		let resolvedAllotment = allotmentCredits.trim() || "0";
 		let resolvedOverage = overageCapCredits.trim() ? overageCapCredits.trim() : null;
@@ -11405,7 +12324,8 @@ function PlansTab() {
 				}
 				resolvedAllotment = roundDivBigInt(parsedAllot.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
 			}
-			if (!editingId || dirtyUsd.overage) {
+			if (billingMode === BillingModeENUM.PREPAID) resolvedOverage = null;
+			else if (!editingId || dirtyUsd.overage) {
 				if (overageCapUsd.trim() === "") resolvedOverage = null;
 				else {
 					const parsedOverage = parseUsdToCents(overageCapUsd);
@@ -11421,7 +12341,7 @@ function PlansTab() {
 			billingMode,
 			billingPeriod,
 			allotmentCredits: resolvedAllotment,
-			overageCapCredits: resolvedOverage,
+			overageCapCredits: billingMode === BillingModeENUM.PREPAID ? null : resolvedOverage,
 			rolloverPercent: Number(rolloverPercent) || 0,
 			thresholdPercents: parsedThresholds
 		} : null;
@@ -11443,7 +12363,7 @@ function PlansTab() {
 			});
 		}
 		const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
-		const entitlements = parseEntitlementRows(entitlementRows);
+		const entitlements = entitlementEntriesToRecord(entitlementRows);
 		try {
 			if (editingId) await updatePlan.mutateAsync({
 				id: editingId,
@@ -11457,7 +12377,7 @@ function PlansTab() {
 				}
 			});
 			else await createPlan.mutateAsync({
-				slug: slug.trim(),
+				slug: trimmedSlug,
 				name: name.trim(),
 				description: description.trim() || null,
 				creditPolicyDefaults,
@@ -11496,7 +12416,10 @@ function PlansTab() {
 								placeholder: "pro",
 								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
 								value: slug,
-								onChange: (e) => setSlug(e.target.value)
+								onChange: (e) => {
+									setSlugEdited(true);
+									setSlug(e.target.value);
+								}
 							})]
 						}),
 						/* @__PURE__ */ jsxs("label", {
@@ -11506,7 +12429,11 @@ function PlansTab() {
 								placeholder: "Pro Plan",
 								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 								value: name,
-								onChange: (e) => setName(e.target.value)
+								onChange: (e) => {
+									const nextName = e.target.value;
+									setName(nextName);
+									if (!editingId && !slugEdited) setSlug(slugify(nextName));
+								}
 							})]
 						}),
 						/* @__PURE__ */ jsxs("label", {
@@ -11598,7 +12525,7 @@ function PlansTab() {
 										]
 									})
 								]
-							}), /* @__PURE__ */ jsxs("div", {
+							}), billingMode === BillingModeENUM.POSTPAID && /* @__PURE__ */ jsxs("div", {
 								className: "block text-xs",
 								children: [
 									/* @__PURE__ */ jsx("label", {
@@ -11641,7 +12568,7 @@ function PlansTab() {
 										onChange: (e) => setAllotmentCredits(e.target.value)
 									})]
 								}),
-								/* @__PURE__ */ jsxs("label", {
+								billingMode === BillingModeENUM.POSTPAID && /* @__PURE__ */ jsxs("label", {
 									className: "block text-xs",
 									children: [STRINGS.credits.overageCapCredits, /* @__PURE__ */ jsx("input", {
 										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
@@ -11895,99 +12822,10 @@ function PlansTab() {
 						]
 					}, idx))]
 				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "rounded-md border border-zinc-200 p-3 space-y-2",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ jsx("span", {
-							className: "text-sm font-medium",
-							children: STRINGS.plans.entitlementsTitle
-						}), /* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "secondary",
-							onClick: () => setEntitlementRows((prev) => [...prev, {
-								key: "",
-								kind: "boolean",
-								value: "true"
-							}]),
-							children: STRINGS.plans.addEntitlement
-						})]
-					}), entitlementRows.map((ent, idx) => /* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-1 gap-2 sm:grid-cols-4 items-center",
-						children: [
-							/* @__PURE__ */ jsx("input", {
-								"aria-label": `Entitlement key ${idx + 1}`,
-								placeholder: "sso",
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
-								value: ent.key,
-								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
-									...row,
-									key: e.target.value
-								} : row))
-							}),
-							/* @__PURE__ */ jsxs("select", {
-								"aria-label": `Entitlement type ${idx + 1}`,
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
-								value: ent.kind,
-								onChange: (e) => {
-									const kind = e.target.value;
-									setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
-										...row,
-										kind,
-										value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
-									} : row));
-								},
-								children: [
-									/* @__PURE__ */ jsx("option", {
-										value: "boolean",
-										children: "boolean"
-									}),
-									/* @__PURE__ */ jsx("option", {
-										value: "number",
-										children: "number"
-									}),
-									/* @__PURE__ */ jsx("option", {
-										value: "string",
-										children: "string"
-									})
-								]
-							}),
-							ent.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
-								"aria-label": `Entitlement value ${idx + 1}`,
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
-								value: ent.value,
-								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
-									...row,
-									value: e.target.value
-								} : row)),
-								children: [/* @__PURE__ */ jsx("option", {
-									value: "true",
-									children: "true"
-								}), /* @__PURE__ */ jsx("option", {
-									value: "false",
-									children: "false"
-								})]
-							}) : /* @__PURE__ */ jsx("input", {
-								"aria-label": `Entitlement value ${idx + 1}`,
-								type: ent.kind === "number" ? "number" : "text",
-								placeholder: "Value",
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
-								value: ent.value,
-								onChange: (e) => setEntitlementRows((prev) => prev.map((row, i) => i === idx ? {
-									...row,
-									value: e.target.value
-								} : row))
-							}),
-							/* @__PURE__ */ jsx(Button, {
-								type: "button",
-								size: "sm",
-								variant: "ghost",
-								onClick: () => setEntitlementRows((prev) => prev.filter((_, i) => i !== idx)),
-								children: STRINGS.targets.remove
-							})
-						]
-					}, idx))]
+				/* @__PURE__ */ jsx(FeatureEntitlementsEditor, {
+					idPrefix: "plans-tab",
+					value: entitlementRows,
+					onChange: setEntitlementRows
 				}),
 				error && /* @__PURE__ */ jsx("p", {
 					role: "alert",
@@ -14367,7 +15205,7 @@ function AdminConsole({ basePath, className }) {
 	return /* @__PURE__ */ jsx(TokenSvcErrorBoundary, {
 		onError: config.onError,
 		children: /* @__PURE__ */ jsxs("div", {
-			className,
+			className: className ? `pb-20 ${className}` : "pb-20",
 			children: [/* @__PURE__ */ jsx("nav", {
 				"aria-label": STRINGS.nav.adminNavLabel,
 				className: "mb-4 flex border-b border-zinc-200",
@@ -25483,6 +26321,6 @@ function AiSettingsPanel({ className }) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version$1;
-export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
+export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, featureValueTypeLabel, formatCredits, formatEntitlementValue, formatMoney, isSelectFeatureType, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateFeature, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteFeature, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useFeatures, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateFeature, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
 
 //# sourceMappingURL=index.js.map

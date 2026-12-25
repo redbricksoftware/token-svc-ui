@@ -194,7 +194,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
         )}
       </Card>
 
-      <div className="flex justify-between pr-16">
+      <div className="flex justify-between pr-24 pb-2">
         <Button type="button" variant="secondary" onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

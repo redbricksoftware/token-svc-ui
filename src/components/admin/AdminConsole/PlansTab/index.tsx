@@ -14,6 +14,7 @@ import {
   creditsToUsdCents,
   parseUsdToCents,
   roundDivBigInt,
+  slugify,
   MICROS_PER_CENT,
   usdParseErrorMessage,
   usdToCreditsString,
@@ -24,50 +25,25 @@ import {
   ChargeKindENUM,
   CreditBillingPeriodENUM,
   MeterCapWindowENUM,
-  type EntitlementValue,
   type PlanDTO,
   type PlanFeeDefaultDTO,
   type PlanMeterCapDefaultDTO,
+  type SdkEntitlementValue,
 } from '../../../../types';
 import { UsdInput } from '../../../shared/UsdInput';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
+import {
+  entitlementEntriesToRecord,
+  FeatureEntitlementsEditor,
+  recordToEntitlementEntries,
+  type FeatureEntitlementEntry,
+} from './FeatureEntitlementsEditor';
 import { PlanFullSetupView } from './PlanFullSetupView';
-
-interface EntitlementDraftRow {
-  key: string;
-  kind: 'boolean' | 'number' | 'string';
-  value: string;
-}
 
 interface FeeDraftRow extends Omit<PlanFeeDefaultDTO, 'amountCents'> {
   amountUsd: string;
-}
-
-function parseEntitlementRows(rows: EntitlementDraftRow[]): Record<string, EntitlementValue> {
-  const out: Record<string, EntitlementValue> = {};
-  for (const r of rows) {
-    const key = r.key.trim();
-    if (!key) continue;
-    if (r.kind === 'boolean') {
-      out[key] = r.value === 'true';
-    } else if (r.kind === 'number') {
-      const n = Number(r.value);
-      if (Number.isFinite(n)) out[key] = n;
-    } else {
-      out[key] = r.value;
-    }
-  }
-  return out;
-}
-
-function entitlementsToRows(map: Record<string, EntitlementValue>): EntitlementDraftRow[] {
-  return Object.entries(map).map(([key, val]) => ({
-    key,
-    kind: typeof val === 'boolean' ? 'boolean' : typeof val === 'number' ? 'number' : 'string',
-    value: String(val),
-  }));
 }
 
 function formatCadenceShort(cadence: string): string {
@@ -89,6 +65,7 @@ export function PlansTab() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [slug, setSlug] = useState('');
+  const [slugEdited, setSlugEdited] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
@@ -106,7 +83,7 @@ export function PlansTab() {
 
   const [feeDefaults, setFeeDefaults] = useState<FeeDraftRow[]>([]);
   const [capDefaults, setCapDefaults] = useState<PlanMeterCapDefaultDTO[]>([]);
-  const [entitlementRows, setEntitlementRows] = useState<EntitlementDraftRow[]>([]);
+  const [entitlementRows, setEntitlementRows] = useState<FeatureEntitlementEntry[]>([]);
   const [expandedPlanId, setExpandedPlanId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -124,6 +101,7 @@ export function PlansTab() {
   function resetForm() {
     setEditingId(null);
     setSlug('');
+    setSlugEdited(false);
     setName('');
     setDescription('');
     setIncludeCreditDefaults(false);
@@ -145,6 +123,7 @@ export function PlansTab() {
   function startEdit(plan: PlanDTO) {
     setEditingId(plan.id);
     setSlug(plan.slug);
+    setSlugEdited(true);
     setName(plan.name);
     setDescription(plan.description ?? '');
     setDirtyUsd({});
@@ -176,13 +155,20 @@ export function PlansTab() {
       })),
     );
     setCapDefaults(plan.meterCapDefaults ?? []);
-    setEntitlementRows(entitlementsToRows(plan.entitlements ?? {}));
+    setEntitlementRows(recordToEntitlementEntries(plan.entitlements ?? {}));
     setError(null);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const rowsList = plans.data?.items ?? [];
+    const trimmedSlug = slug.trim() || slugify(name);
+    if (!editingId && rowsList.some((p) => p.slug === trimmedSlug)) {
+      setError(`Plan slug "${trimmedSlug}" already exists. Choose a different slug.`);
+      return;
+    }
 
     const parsedThresholds = thresholdPercentsRaw
       .split(',')
@@ -201,7 +187,9 @@ export function PlansTab() {
         }
         resolvedAllotment = roundDivBigInt(parsedAllot.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
       }
-      if (!editingId || dirtyUsd.overage) {
+      if (billingMode === BillingModeENUM.PREPAID) {
+        resolvedOverage = null;
+      } else if (!editingId || dirtyUsd.overage) {
         if (overageCapUsd.trim() === '') {
           resolvedOverage = null;
         } else {
@@ -220,7 +208,7 @@ export function PlansTab() {
           billingMode,
           billingPeriod,
           allotmentCredits: resolvedAllotment,
-          overageCapCredits: resolvedOverage,
+          overageCapCredits: billingMode === BillingModeENUM.PREPAID ? null : resolvedOverage,
           rolloverPercent: Number(rolloverPercent) || 0,
           thresholdPercents: parsedThresholds,
         }
@@ -244,7 +232,7 @@ export function PlansTab() {
       });
     }
     const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
-    const entitlements = parseEntitlementRows(entitlementRows);
+    const entitlements = entitlementEntriesToRecord(entitlementRows);
 
     try {
       if (editingId) {
@@ -256,18 +244,18 @@ export function PlansTab() {
             creditPolicyDefaults,
             feeDefaults: cleanFees,
             meterCapDefaults: cleanCaps,
-            entitlements,
+            entitlements: entitlements as Record<string, SdkEntitlementValue>,
           },
         });
       } else {
         await createPlan.mutateAsync({
-          slug: slug.trim(),
+          slug: trimmedSlug,
           name: name.trim(),
           description: description.trim() || null,
           creditPolicyDefaults,
           feeDefaults: cleanFees,
           meterCapDefaults: cleanCaps,
-          entitlements,
+          entitlements: entitlements as Record<string, SdkEntitlementValue>,
         });
       }
       resetForm();
@@ -301,7 +289,10 @@ export function PlansTab() {
                 placeholder="pro"
                 className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlugEdited(true);
+                  setSlug(e.target.value);
+                }}
               />
             </label>
             <label className="block text-xs">
@@ -311,7 +302,13 @@ export function PlansTab() {
                 placeholder="Pro Plan"
                 className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const nextName = e.target.value;
+                  setName(nextName);
+                  if (!editingId && !slugEdited) {
+                    setSlug(slugify(nextName));
+                  }
+                }}
               />
             </label>
             <label className="block text-xs">
@@ -378,24 +375,26 @@ export function PlansTab() {
                         </span>
                       )}
                     </div>
-                    <div className="block text-xs">
-                      <label htmlFor="plan-overage-usd" className="block">{STRINGS.credits.overageCap}</label>
-                      <UsdInput
-                        id="plan-overage-usd"
-                        className="mt-1"
-                        placeholder="Unlimited"
-                        value={displayedOverageCapUsd}
-                        onChange={(v) => {
-                          setOverageCapUsd(v);
-                          setDirtyUsd((prev) => ({ ...prev, overage: true }));
-                        }}
-                      />
-                      {displayedOverageCapUsd.trim() && usdToCreditsString(displayedOverageCapUsd, activePeg) !== null && (
-                        <span className="mt-0.5 block text-xs text-zinc-500">
-                          = {BigInt(usdToCreditsString(displayedOverageCapUsd, activePeg)!).toLocaleString('en-US')} credits
-                        </span>
-                      )}
-                    </div>
+                    {billingMode === BillingModeENUM.POSTPAID && (
+                      <div className="block text-xs">
+                        <label htmlFor="plan-overage-usd" className="block">{STRINGS.credits.overageCap}</label>
+                        <UsdInput
+                          id="plan-overage-usd"
+                          className="mt-1"
+                          placeholder="Unlimited"
+                          value={displayedOverageCapUsd}
+                          onChange={(v) => {
+                            setOverageCapUsd(v);
+                            setDirtyUsd((prev) => ({ ...prev, overage: true }));
+                          }}
+                        />
+                        {displayedOverageCapUsd.trim() && usdToCreditsString(displayedOverageCapUsd, activePeg) !== null && (
+                          <span className="mt-0.5 block text-xs text-zinc-500">
+                            = {BigInt(usdToCreditsString(displayedOverageCapUsd, activePeg)!).toLocaleString('en-US')} credits
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
@@ -408,14 +407,16 @@ export function PlansTab() {
                         onChange={(e) => setAllotmentCredits(e.target.value)}
                       />
                     </label>
-                    <label className="block text-xs">
-                      {STRINGS.credits.overageCapCredits}
-                      <input
-                        className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
-                        value={overageCapCredits}
-                        onChange={(e) => setOverageCapCredits(e.target.value)}
-                      />
-                    </label>
+                    {billingMode === BillingModeENUM.POSTPAID && (
+                      <label className="block text-xs">
+                        {STRINGS.credits.overageCapCredits}
+                        <input
+                          className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                          value={overageCapCredits}
+                          onChange={(e) => setOverageCapCredits(e.target.value)}
+                        />
+                      </label>
+                    )}
                   </>
                 )}
                 <label className="block text-xs">
@@ -647,91 +648,11 @@ export function PlansTab() {
             ))}
           </div>
 
-          <div className="rounded-md border border-zinc-200 p-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">{STRINGS.plans.entitlementsTitle}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  setEntitlementRows((prev) => [...prev, { key: '', kind: 'boolean', value: 'true' }])
-                }
-              >
-                {STRINGS.plans.addEntitlement}
-              </Button>
-            </div>
-            {entitlementRows.map((ent, idx) => (
-              <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-4 items-center">
-                <input
-                  aria-label={`Entitlement key ${idx + 1}`}
-                  placeholder="sso"
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                  value={ent.key}
-                  onChange={(e) =>
-                    setEntitlementRows((prev) =>
-                      prev.map((row, i) => (i === idx ? { ...row, key: e.target.value } : row)),
-                    )
-                  }
-                />
-                <select
-                  aria-label={`Entitlement type ${idx + 1}`}
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                  value={ent.kind}
-                  onChange={(e) => {
-                    const kind = e.target.value as 'boolean' | 'number' | 'string';
-                    setEntitlementRows((prev) =>
-                      prev.map((row, i) =>
-                        i === idx
-                          ? { ...row, kind, value: kind === 'boolean' ? 'true' : kind === 'number' ? '0' : '' }
-                          : row,
-                      ),
-                    );
-                  }}
-                >
-                  <option value="boolean">boolean</option>
-                  <option value="number">number</option>
-                  <option value="string">string</option>
-                </select>
-                {ent.kind === 'boolean' ? (
-                  <select
-                    aria-label={`Entitlement value ${idx + 1}`}
-                    className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                    value={ent.value}
-                    onChange={(e) =>
-                      setEntitlementRows((prev) =>
-                        prev.map((row, i) => (i === idx ? { ...row, value: e.target.value } : row)),
-                      )
-                    }
-                  >
-                    <option value="true">true</option>
-                    <option value="false">false</option>
-                  </select>
-                ) : (
-                  <input
-                    aria-label={`Entitlement value ${idx + 1}`}
-                    type={ent.kind === 'number' ? 'number' : 'text'}
-                    placeholder="Value"
-                    className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
-                    value={ent.value}
-                    onChange={(e) =>
-                      setEntitlementRows((prev) =>
-                        prev.map((row, i) => (i === idx ? { ...row, value: e.target.value } : row)),
-                      )
-                    }
-                  />
-                )}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setEntitlementRows((prev) => prev.filter((_, i) => i !== idx))}
-                >
-                  {STRINGS.targets.remove}
-                </Button>
-              </div>
-            ))}
-          </div>
+          <FeatureEntitlementsEditor
+            idPrefix="plans-tab"
+            value={entitlementRows}
+            onChange={setEntitlementRows}
+          />
 
           {error && (
             <p role="alert" className="text-sm text-red-700">

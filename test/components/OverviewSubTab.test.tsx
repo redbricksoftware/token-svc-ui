@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '../setup';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../test-utils';
 import { OverviewSubTab } from '../../src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/OverviewSubTab';
 
@@ -68,6 +69,79 @@ describe('OverviewSubTab — error state', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(/couldn't reach/i);
+    });
+  });
+});
+
+describe('OverviewSubTab — structured plan overrides', () => {
+  it('assigns a plan with a structured feature override without raw JSON', async () => {
+    let putBody: unknown = null;
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p-growth',
+              slug: 'growth',
+              name: 'Growth Plan',
+              description: null,
+              isActive: true,
+              creditPolicyDefaults: null,
+              feeDefaults: [],
+              meterCapDefaults: [],
+              entitlements: { maxSeats: 25 },
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'f-seats',
+              key: 'maxSeats',
+              name: 'Max seats',
+              description: null,
+              valueType: 'number',
+              options: [],
+              defaultValue: 25,
+              isActive: true,
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.put('http://test.local/api/admin/token-svc/orgs/o1/plan', async ({ request }) => {
+        putBody = await request.json();
+        return HttpResponse.json({
+          id: 'a1',
+          orgId: 'o1',
+          planId: 'p-growth',
+          plan: { id: 'p-growth', slug: 'growth', name: 'Growth Plan' },
+          entitlementOverrides: { maxSeats: 40 },
+          isActive: true,
+        });
+      }),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add feature' }));
+    const valInput = screen.getByLabelText('Max seats value');
+    await userEvent.clear(valInput);
+    await userEvent.type(valInput, '40');
+    await userEvent.click(screen.getByRole('button', { name: /assign plan/i }));
+
+    await waitFor(() => expect(putBody).not.toBeNull());
+    expect(putBody).toMatchObject({
+      planSlug: 'growth',
+      applyDefaults: true,
+      entitlementOverrides: { maxSeats: 40 },
     });
   });
 });
