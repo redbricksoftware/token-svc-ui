@@ -6,6 +6,7 @@ import type {
   CreateOrgMeterCapDTO,
   OrgFeeScheduleDTO,
   OrgMeterCapDTO,
+  UpdateOrgMeterCapDTO,
 } from '../../types';
 
 export function useOrgFeeSchedules(orgId: string | undefined) {
@@ -59,6 +60,22 @@ export function useCreateOrgMeterCap(orgId: string) {
     mutationFn: async (input) => (await http.post<OrgMeterCapDTO>(routes.adminOrgMeterCaps(orgId), input)).data,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: cacheKeys.admin.orgMeterCaps(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.org.entitlements(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEntitlements(orgId) });
+    },
+  });
+}
+
+export function useUpdateOrgMeterCap(orgId: string) {
+  const { http, routes } = useTokenSvc();
+  const qc = useQueryClient();
+  return useMutation<OrgMeterCapDTO, unknown, { capId: string; body: UpdateOrgMeterCapDTO }>({
+    mutationFn: async ({ capId, body }) =>
+      (await http.patch<OrgMeterCapDTO>(routes.adminOrgMeterCap(orgId, capId), body)).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: cacheKeys.admin.orgMeterCaps(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.org.entitlements(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEntitlements(orgId) });
     },
   });
 }
@@ -72,6 +89,8 @@ export function useDeleteOrgMeterCap(orgId: string) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: cacheKeys.admin.orgMeterCaps(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.org.entitlements(orgId) });
+      qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEntitlements(orgId) });
     },
   });
 }

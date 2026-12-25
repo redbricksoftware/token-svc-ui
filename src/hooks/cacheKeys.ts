@@ -33,6 +33,8 @@ export const cacheKeys = {
       ['tokenSvc', 'admin', 'orgs', orgId, 'meter-breakdown', args.meterSlug, args.from, args.to, args.granularity, args.groupBy ?? ''] as const,
     crossOrgRatingSummary: (args: { from: string; to: string; onlyActive?: boolean }) =>
       ['tokenSvc', 'admin', 'rating', 'cross-org-summary', args.from, args.to, String(args.onlyActive ?? true)] as const,
+    crossOrgCostSummary: (args?: { asOf?: string }) =>
+      ['tokenSvc', 'admin', 'cost', 'cross-org-summary', args?.asOf ?? 'now'] as const,
     plans: ['tokenSvc', 'admin', 'plans'] as const,
     orgPlan: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'plan'] as const,
     orgEntitlements: (orgId: string) => ['tokenSvc', 'admin', 'orgs', orgId, 'entitlements'] as const,

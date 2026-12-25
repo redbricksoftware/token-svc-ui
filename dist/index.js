@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useDeleteOrgFeeSchedule, A as useMeters, At as useOrgMeterUsageSummary, B as useTriggerBillingExport, Bt as TokenSvcContext, C as useSetCreditPeg, Ct as useUnassignOrgPlan, D as useCreateMeter, Dt as useCreateOrg, E as useCreateLlm, Et as useTokenSvcOrg, F as useModelPriceHistory, Ft as usePublicCatalogLlms, G as useOrgRatingSummary, H as useCrossOrgRatingSummary, Ht as BFF_ROUTES, I as useCreditRateCards, It as useOrgCreditBalance, J as useAdminUsageBreakdown, K as useSubmitMeterEvent, L as useCatalogModels, Lt as useOrgCreditEstimate, M as useRetireMeterRateCard, Mt as useDownloadUsageCsv, N as useSimulateMeterRateCard, Nt as useOrgUsage, O as useCreateMeterRateCard, Ot as useTokenSvcOrgs, P as useUpdateMeter, Pt as usePublicCatalogModels, Q as useCreateOrgMeterCap, R as useCatalogLlms, Rt as cacheKeys, S as useCreateCreditRateCard, St as usePlans, T as useCreateModel, Tt as useUpdateOrg, U as useOrgMeterBreakdown, Ut as DIRECT_ROUTES, V as useBillingExportRuns, Vt as useTokenSvc, W as useOrgMeterEvents, Wt as resolveTokenSvcRoutes, X as useAdminUsage, Y as useAdminUsageRollups, Z as useCreateOrgFeeSchedule, _ as useCreditReconciliation, _t as useAdminOrgEntitlements, a as useConfirmAiProposal, at as useOrgCreditGrants, b as usePublishCreditRateCard, bt as useDeletePlan, c as useBillingSubmissionsInfinite, ct as useOrgCreditPolicy, d as useDeleteBillingTarget, dt as useTestOrgWebhook, et as useDeleteOrgMeterCap, f as useDownloadSubmissionCsv, ft as useUpdateOrgWebhooks, g as useUpdateBillingTarget, gt as useOrgApiKeys, h as useSubmitBillingTarget, ht as useCreateOrgApiKey, i as useCancelAiProposal, it as useCreateOrgCreditGrant, j as usePublishMeterRateCard, jt as useOrgEntitlements, k as useMeterRateCards, kt as useOrgMeterUsageBreakdown, l as useBillingTargets, lt as useOrgWebhookDeliveriesInfinite, m as useReplayBillingSubmission, mt as useRevokeOrgApiKey, n as useAdminAiSettings, nt as useOrgMeterCaps, o as useUpdateAdminAiSettings, ot as useSetOrgCreditMetering, p as usePreviewBillingTarget, pt as useOrgWebhooks, q as useVoidMeterEvent, r as useAiStatus, rt as useCreditPeg, s as useBillingSubmissions, st as useUpdateOrgCreditPolicy, t as useUpdateCreditRateCard, tt as useOrgFeeSchedules, u as useCreateBillingTarget, ut as useReplayOrgWebhookDelivery, v as useCreditRateCardMarginReadout, vt as useAssignOrgPlan, w as useSetModelPrice, wt as useUpdatePlan, x as useDeleteCreditRateCard, xt as useOrgPlan, y as useRetireCreditRateCard, yt as useCreatePlan, z as useDownloadExportCsv, zt as parseTokenSvcError } from "./useUpdateCreditRateCard-C-QHE9y_.js";
+import { $ as useVoidMeterEvent, $t as TokenSvcContext, A as useCreateModel, At as useUnassignOrgPlan, B as useModelPriceHistory, Bt as useOrgUsage, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useDeletePlan, E as useDeleteCreditRateCard, Et as useCreatePlan, F as useMeters, Ft as useTokenSvcOrgs, G as useTriggerBillingExport, Gt as cacheKeys, H as useCatalogModels, Ht as usePublicCatalogLlms, I as usePublishMeterRateCard, It as useOrgMeterUsageBreakdown, J as useCrossOrgRatingSummary, Jt as computeLinearProjection, K as useBillingExportRuns, Kt as parseTokenSvcError, L as useRetireMeterRateCard, Lt as useOrgMeterUsageSummary, M as useCreateMeter, Mt as useUpdateOrg, N as useCreateMeterRateCard, Nt as useTokenSvcOrg, O as useSetCreditPeg, Ot as useOrgPlan, P as useMeterRateCards, Pt as useCreateOrg, Q as useSubmitMeterEvent, Qt as clsx, R as useSimulateMeterRateCard, Rt as useOrgEntitlements, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useAssignOrgPlan, U as useCatalogLlms, Ut as useOrgCreditBalance, V as useCreditRateCards, Vt as usePublicCatalogModels, W as useDownloadExportCsv, Wt as useOrgCreditEstimate, X as useOrgMeterEvents, Xt as useWidgetStyling, Y as useOrgMeterBreakdown, Yt as useOptionalTokenSvc, Z as useOrgRatingSummary, Zt as cn, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useTokenSvc, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useUpdatePlan, k as useSetModelPrice, kt as usePlans, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as DIRECT_ROUTES, nt as useAdminUsage, o as useConfirmAiProposal, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as computeBarGeometry, r as useAdminAiSettings, rn as resolveTokenSvcRoutes, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as BFF_ROUTES, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useAdminOrgEntitlements, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useDownloadUsageCsv } from "./useInvalidateTokenSvc-Dy9zM4Kx.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -990,3626 +990,6 @@ var MeterBreakdownGranularityENUM;
 	MeterBreakdownGranularityENUM["DAY"] = "day";
 	MeterBreakdownGranularityENUM["HOUR"] = "hour";
 })(MeterBreakdownGranularityENUM || (MeterBreakdownGranularityENUM = {}));
-// node_modules/clsx/dist/clsx.mjs
-function r(e) {
-	var t, f, n = "";
-	if ("string" == typeof e || "number" == typeof e) n += e;
-	else if ("object" == typeof e) if (Array.isArray(e)) {
-		var o = e.length;
-		for (t = 0; t < o; t++) e[t] && (f = r(e[t])) && (n && (n += " "), n += f);
-	} else for (f in e) e[f] && (n && (n += " "), n += f);
-	return n;
-}
-function clsx() {
-	for (var e, t, f = 0, n = "", o = arguments.length; f < o; f++) (e = arguments[f]) && (t = r(e)) && (n && (n += " "), n += t);
-	return n;
-}
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
-/**
-* Concatenates two arrays faster than the array spread operator.
-*/
-var concatArrays = (array1, array2) => {
-	const combinedArray = new Array(array1.length + array2.length);
-	for (let i = 0; i < array1.length; i++) combinedArray[i] = array1[i];
-	for (let i = 0; i < array2.length; i++) combinedArray[array1.length + i] = array2[i];
-	return combinedArray;
-};
-var createClassValidatorObject = (classGroupId, validator) => ({
-	classGroupId,
-	validator
-});
-var createClassPartObject = (nextPart = /* @__PURE__ */ new Map(), validators = null, classGroupId) => ({
-	nextPart,
-	validators,
-	classGroupId
-});
-var CLASS_PART_SEPARATOR = "-";
-var EMPTY_CONFLICTS = [];
-var ARBITRARY_PROPERTY_PREFIX = "arbitrary..";
-var createClassGroupUtils = (config) => {
-	const classMap = createClassMap(config);
-	const { conflictingClassGroups, conflictingClassGroupModifiers } = config;
-	const getClassGroupId = (className) => {
-		if (className.startsWith("[") && className.endsWith("]")) return getGroupIdForArbitraryProperty(className);
-		const classParts = className.split(CLASS_PART_SEPARATOR);
-		return getGroupRecursive(classParts, classParts[0] === "" && classParts.length > 1 ? 1 : 0, classMap);
-	};
-	const getConflictingClassGroupIds = (classGroupId, hasPostfixModifier) => {
-		if (hasPostfixModifier) {
-			const modifierConflicts = conflictingClassGroupModifiers[classGroupId];
-			const baseConflicts = conflictingClassGroups[classGroupId];
-			if (modifierConflicts) {
-				if (baseConflicts) return concatArrays(baseConflicts, modifierConflicts);
-				return modifierConflicts;
-			}
-			return baseConflicts || EMPTY_CONFLICTS;
-		}
-		return conflictingClassGroups[classGroupId] || EMPTY_CONFLICTS;
-	};
-	return {
-		getClassGroupId,
-		getConflictingClassGroupIds
-	};
-};
-var getGroupRecursive = (classParts, startIndex, classPartObject) => {
-	if (classParts.length - startIndex === 0) return classPartObject.classGroupId;
-	const currentClassPart = classParts[startIndex];
-	const nextClassPartObject = classPartObject.nextPart.get(currentClassPart);
-	if (nextClassPartObject) {
-		const result = getGroupRecursive(classParts, startIndex + 1, nextClassPartObject);
-		if (result) return result;
-	}
-	const validators = classPartObject.validators;
-	if (validators === null) return;
-	const classRest = startIndex === 0 ? classParts.join(CLASS_PART_SEPARATOR) : classParts.slice(startIndex).join(CLASS_PART_SEPARATOR);
-	const validatorsLength = validators.length;
-	for (let i = 0; i < validatorsLength; i++) {
-		const validatorObj = validators[i];
-		if (validatorObj.validator(classRest)) return validatorObj.classGroupId;
-	}
-};
-/**
-* Get the class group ID for an arbitrary property.
-*
-* @param className - The class name to get the group ID for. Is expected to be string starting with `[` and ending with `]`.
-*/
-var getGroupIdForArbitraryProperty = (className) => className.slice(1, -1).indexOf(":") === -1 ? void 0 : (() => {
-	const content = className.slice(1, -1);
-	const colonIndex = content.indexOf(":");
-	const property = content.slice(0, colonIndex);
-	return property ? ARBITRARY_PROPERTY_PREFIX + property : void 0;
-})();
-/**
-* Exported for testing only
-*/
-var createClassMap = (config) => {
-	const { theme, classGroups } = config;
-	return processClassGroups(classGroups, theme);
-};
-var processClassGroups = (classGroups, theme) => {
-	const classMap = createClassPartObject();
-	for (const classGroupId in classGroups) processClassesRecursively(classGroups[classGroupId], classMap, classGroupId, theme);
-	return classMap;
-};
-var processClassesRecursively = (classGroup, classPartObject, classGroupId, theme) => {
-	const len = classGroup.length;
-	for (let i = 0; i < len; i++) processClassDefinition(classGroup[i], classPartObject, classGroupId, theme);
-};
-var processClassDefinition = (classDefinition, classPartObject, classGroupId, theme) => {
-	if (typeof classDefinition === "string") {
-		processStringDefinition(classDefinition, classPartObject, classGroupId);
-		return;
-	}
-	if (typeof classDefinition === "function") {
-		processFunctionDefinition(classDefinition, classPartObject, classGroupId, theme);
-		return;
-	}
-	processObjectDefinition(classDefinition, classPartObject, classGroupId, theme);
-};
-var processStringDefinition = (classDefinition, classPartObject, classGroupId) => {
-	const classPartObjectToEdit = classDefinition === "" ? classPartObject : getPart(classPartObject, classDefinition);
-	classPartObjectToEdit.classGroupId = classGroupId;
-};
-var processFunctionDefinition = (classDefinition, classPartObject, classGroupId, theme) => {
-	if (isThemeGetter(classDefinition)) {
-		processClassesRecursively(classDefinition(theme), classPartObject, classGroupId, theme);
-		return;
-	}
-	if (classPartObject.validators === null) classPartObject.validators = [];
-	classPartObject.validators.push(createClassValidatorObject(classGroupId, classDefinition));
-};
-var processObjectDefinition = (classDefinition, classPartObject, classGroupId, theme) => {
-	const entries = Object.entries(classDefinition);
-	const len = entries.length;
-	for (let i = 0; i < len; i++) {
-		const [key, value] = entries[i];
-		processClassesRecursively(value, getPart(classPartObject, key), classGroupId, theme);
-	}
-};
-var getPart = (classPartObject, path) => {
-	let current = classPartObject;
-	const parts = path.split(CLASS_PART_SEPARATOR);
-	const len = parts.length;
-	for (let i = 0; i < len; i++) {
-		const part = parts[i];
-		let next = current.nextPart.get(part);
-		if (!next) {
-			next = createClassPartObject();
-			current.nextPart.set(part, next);
-		}
-		current = next;
-	}
-	return current;
-};
-var isThemeGetter = (func) => "isThemeGetter" in func && func.isThemeGetter === true;
-var createLruCache = (maxCacheSize) => {
-	if (maxCacheSize < 1) return {
-		get: () => void 0,
-		set: () => {}
-	};
-	let cacheSize = 0;
-	let cache = Object.create(null);
-	let previousCache = Object.create(null);
-	const update = (key, value) => {
-		cache[key] = value;
-		cacheSize++;
-		if (cacheSize > maxCacheSize) {
-			cacheSize = 0;
-			previousCache = cache;
-			cache = Object.create(null);
-		}
-	};
-	return {
-		get(key) {
-			let value = cache[key];
-			if (value !== void 0) return value;
-			if ((value = previousCache[key]) !== void 0) {
-				update(key, value);
-				return value;
-			}
-		},
-		set(key, value) {
-			if (key in cache) cache[key] = value;
-			else update(key, value);
-		}
-	};
-};
-var IMPORTANT_MODIFIER = "!";
-var MODIFIER_SEPARATOR = ":";
-var EMPTY_MODIFIERS = [];
-var createResultObject = (modifiers, hasImportantModifier, baseClassName, maybePostfixModifierPosition, isExternal) => ({
-	modifiers,
-	hasImportantModifier,
-	baseClassName,
-	maybePostfixModifierPosition,
-	isExternal
-});
-var createParseClassName = (config) => {
-	const { prefix, experimentalParseClassName } = config;
-	/**
-	* Parse class name into parts.
-	*
-	* Inspired by `splitAtTopLevelOnly` used in Tailwind CSS
-	* @see https://github.com/tailwindlabs/tailwindcss/blob/v3.2.2/src/util/splitAtTopLevelOnly.js
-	*/
-	let parseClassName = (className) => {
-		const modifiers = [];
-		let bracketDepth = 0;
-		let parenDepth = 0;
-		let modifierStart = 0;
-		let postfixModifierPosition;
-		const len = className.length;
-		for (let index = 0; index < len; index++) {
-			const currentCharacter = className[index];
-			if (bracketDepth === 0 && parenDepth === 0) {
-				if (currentCharacter === MODIFIER_SEPARATOR) {
-					modifiers.push(className.slice(modifierStart, index));
-					modifierStart = index + 1;
-					continue;
-				}
-				if (currentCharacter === "/") {
-					postfixModifierPosition = index;
-					continue;
-				}
-			}
-			if (currentCharacter === "[") bracketDepth++;
-			else if (currentCharacter === "]") bracketDepth--;
-			else if (currentCharacter === "(") parenDepth++;
-			else if (currentCharacter === ")") parenDepth--;
-			else if (currentCharacter === "\\") index++;
-			else if (currentCharacter === "\"" || currentCharacter === "'") while (++index < len) {
-				const quotedCharacter = className[index];
-				if (quotedCharacter === "\\") index++;
-				else if (quotedCharacter === currentCharacter) break;
-			}
-		}
-		const baseClassNameWithImportantModifier = modifiers.length === 0 ? className : className.slice(modifierStart);
-		let baseClassName = baseClassNameWithImportantModifier;
-		let hasImportantModifier = false;
-		if (baseClassNameWithImportantModifier.endsWith(IMPORTANT_MODIFIER)) {
-			baseClassName = baseClassNameWithImportantModifier.slice(0, -1);
-			hasImportantModifier = true;
-		} else if (
-		/**
-		* In Tailwind CSS v3 the important modifier was at the start of the base class name. This is still supported for legacy reasons.
-		* @see https://github.com/dcastil/tailwind-merge/issues/513#issuecomment-2614029864
-		*/
-		baseClassNameWithImportantModifier.startsWith(IMPORTANT_MODIFIER)) {
-			baseClassName = baseClassNameWithImportantModifier.slice(1);
-			hasImportantModifier = true;
-		}
-		const importantModifierOffset = hasImportantModifier && baseClassNameWithImportantModifier.startsWith(IMPORTANT_MODIFIER) ? 1 : 0;
-		const maybePostfixModifierPosition = postfixModifierPosition && postfixModifierPosition > modifierStart ? postfixModifierPosition - modifierStart - importantModifierOffset : void 0;
-		return createResultObject(modifiers, hasImportantModifier, baseClassName, maybePostfixModifierPosition);
-	};
-	if (prefix) {
-		const fullPrefix = prefix + MODIFIER_SEPARATOR;
-		const parseClassNameOriginal = parseClassName;
-		parseClassName = (className) => className.startsWith(fullPrefix) ? parseClassNameOriginal(className.slice(fullPrefix.length)) : createResultObject(EMPTY_MODIFIERS, false, className, void 0, true);
-	}
-	if (experimentalParseClassName) {
-		const parseClassNameOriginal = parseClassName;
-		parseClassName = (className) => experimentalParseClassName({
-			className,
-			parseClassName: parseClassNameOriginal
-		});
-	}
-	return parseClassName;
-};
-/**
-* Sorts modifiers according to following schema:
-* - Predefined modifiers are sorted alphabetically
-* - When an arbitrary variant appears, it must be preserved which modifiers are before and after it
-*/
-var createSortModifiers = (config) => {
-	const modifierWeights = /* @__PURE__ */ new Map();
-	config.orderSensitiveModifiers.forEach((mod, index) => {
-		modifierWeights.set(mod, 1e6 + index);
-	});
-	return (modifiers) => {
-		const result = [];
-		let currentSegment = [];
-		for (let i = 0; i < modifiers.length; i++) {
-			const modifier = modifiers[i];
-			const isArbitrary = modifier[0] === "[";
-			const isOrderSensitive = modifierWeights.has(modifier);
-			if (isArbitrary || isOrderSensitive) {
-				if (currentSegment.length > 0) {
-					currentSegment.sort();
-					result.push(...currentSegment);
-					currentSegment = [];
-				}
-				result.push(modifier);
-			} else currentSegment.push(modifier);
-		}
-		if (currentSegment.length > 0) {
-			currentSegment.sort();
-			result.push(...currentSegment);
-		}
-		return result;
-	};
-};
-var createConfigUtils = (config) => ({
-	cache: createLruCache(config.cacheSize),
-	parseClassName: createParseClassName(config),
-	sortModifiers: createSortModifiers(config),
-	postfixLookupClassGroupIds: createPostfixLookupClassGroupIds(config),
-	...createClassGroupUtils(config)
-});
-var createPostfixLookupClassGroupIds = (config) => {
-	const lookup = Object.create(null);
-	const classGroupIds = config.postfixLookupClassGroups;
-	if (classGroupIds) for (let i = 0; i < classGroupIds.length; i++) lookup[classGroupIds[i]] = true;
-	return lookup;
-};
-var SPLIT_CLASSES_REGEX = /\s+/;
-var mergeClassList = (classList, configUtils) => {
-	const { parseClassName, getClassGroupId, getConflictingClassGroupIds, sortModifiers, postfixLookupClassGroupIds } = configUtils;
-	/**
-	* Set of classGroupIds in following format:
-	* `{importantModifier}{variantModifiers}{classGroupId}`
-	* @example 'float'
-	* @example 'hover:focus:bg-color'
-	* @example 'md:!pr'
-	*/
-	const classGroupsInConflict = [];
-	const classNames = classList.trim().split(SPLIT_CLASSES_REGEX);
-	let result = "";
-	for (let index = classNames.length - 1; index >= 0; index -= 1) {
-		const originalClassName = classNames[index];
-		const { isExternal, modifiers, hasImportantModifier, baseClassName, maybePostfixModifierPosition } = parseClassName(originalClassName);
-		if (isExternal) {
-			result = originalClassName + (result.length > 0 ? " " + result : result);
-			continue;
-		}
-		let hasPostfixModifier = !!maybePostfixModifierPosition;
-		let classGroupId;
-		if (hasPostfixModifier) {
-			classGroupId = getClassGroupId(baseClassName.substring(0, maybePostfixModifierPosition));
-			const classGroupIdWithPostfix = classGroupId && postfixLookupClassGroupIds[classGroupId] ? getClassGroupId(baseClassName) : void 0;
-			if (classGroupIdWithPostfix && classGroupIdWithPostfix !== classGroupId) {
-				classGroupId = classGroupIdWithPostfix;
-				hasPostfixModifier = false;
-			}
-		} else classGroupId = getClassGroupId(baseClassName);
-		if (!classGroupId) {
-			if (!hasPostfixModifier) {
-				result = originalClassName + (result.length > 0 ? " " + result : result);
-				continue;
-			}
-			classGroupId = getClassGroupId(baseClassName);
-			if (!classGroupId) {
-				result = originalClassName + (result.length > 0 ? " " + result : result);
-				continue;
-			}
-			hasPostfixModifier = false;
-		}
-		const variantModifier = modifiers.length === 0 ? "" : modifiers.length === 1 ? modifiers[0] : sortModifiers(modifiers).join(":");
-		const modifierId = hasImportantModifier ? variantModifier + IMPORTANT_MODIFIER : variantModifier;
-		const classId = modifierId + classGroupId;
-		if (classGroupsInConflict.indexOf(classId) > -1) continue;
-		classGroupsInConflict.push(classId);
-		const conflictGroups = getConflictingClassGroupIds(classGroupId, hasPostfixModifier);
-		for (let i = 0; i < conflictGroups.length; ++i) {
-			const group = conflictGroups[i];
-			classGroupsInConflict.push(modifierId + group);
-		}
-		result = originalClassName + (result.length > 0 ? " " + result : result);
-	}
-	return result;
-};
-/**
-* The code in this file is copied from https://github.com/lukeed/clsx and modified to suit the needs of tailwind-merge better.
-*
-* Specifically:
-* - Runtime code from https://github.com/lukeed/clsx/blob/v1.2.1/src/index.js
-* - TypeScript types from https://github.com/lukeed/clsx/blob/v1.2.1/clsx.d.ts
-*
-* Original code has MIT license: Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
-*/
-var twJoin = (...classLists) => {
-	let index = 0;
-	let argument;
-	let resolvedValue;
-	let string = "";
-	while (index < classLists.length) if (argument = classLists[index++]) {
-		if (resolvedValue = toValue(argument)) {
-			string && (string += " ");
-			string += resolvedValue;
-		}
-	}
-	return string;
-};
-var toValue = (mix) => {
-	if (typeof mix === "string") return mix;
-	let resolvedValue;
-	let string = "";
-	for (let k = 0; k < mix.length; k++) if (mix[k]) {
-		if (resolvedValue = toValue(mix[k])) {
-			string && (string += " ");
-			string += resolvedValue;
-		}
-	}
-	return string;
-};
-var createTailwindMerge = (createConfigFirst, ...createConfigRest) => {
-	let configUtils;
-	let cacheGet;
-	let cacheSet;
-	let functionToCall;
-	const initTailwindMerge = (classList) => {
-		configUtils = createConfigUtils(createConfigRest.reduce((previousConfig, createConfigCurrent) => createConfigCurrent(previousConfig), createConfigFirst()));
-		cacheGet = configUtils.cache.get;
-		cacheSet = configUtils.cache.set;
-		functionToCall = tailwindMerge;
-		return tailwindMerge(classList);
-	};
-	const tailwindMerge = (classList) => {
-		const cachedResult = cacheGet(classList);
-		if (cachedResult) return cachedResult;
-		const result = mergeClassList(classList, configUtils);
-		cacheSet(classList, result);
-		return result;
-	};
-	functionToCall = initTailwindMerge;
-	return (...args) => functionToCall(twJoin(...args));
-};
-var fallbackThemeArr = [];
-var fromTheme = (key) => {
-	const themeGetter = (theme) => theme[key] || fallbackThemeArr;
-	themeGetter.isThemeGetter = true;
-	themeGetter.themeKey = key;
-	return themeGetter;
-};
-var arbitraryValueRegex = /^\[(?:(\w[\w-]*):)?(.+)\]$/i;
-var arbitraryVariableRegex = /^\((?:(\w[\w-]*):)?(.+)\)$/i;
-var fractionRegex = /^\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/;
-var tshirtUnitRegex = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/;
-var lengthUnitRegex = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|Q|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^--spacing\(.+\)|^0$/;
-var fontRelativeLengthRegex = /^[+-]?(?:\d*\.)?\d+(?:[eE][+-]?\d+)?(?:r?ic|r(?:cap|ch|ex))$/;
-var colorFunctionRegex = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix|color|light-dark|contrast-color|device-cmyk|--alpha)\(.+\)$/i;
-var maskPositionRegex = /^(?:_*[+-]?(?:\d|\.\d)|[\w-]+\(|_*(?:inherit|initial|revert(?:-layer)?|unset)_*$)/i;
-var shadowRegex = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/;
-var imageRegex = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/;
-var isFraction = (value) => fractionRegex.test(value);
-var isNumber = (value) => !!value && !Number.isNaN(Number(value));
-var isInteger = (value) => !!value && Number.isInteger(Number(value));
-var isPercent = (value) => value.endsWith("%") && isNumber(value.slice(0, -1));
-var isTshirtSize = (value) => tshirtUnitRegex.test(value);
-var isAny = () => true;
-var isLengthOnly = (value) => (lengthUnitRegex.test(value) || fontRelativeLengthRegex.test(value)) && !colorFunctionRegex.test(value);
-var isMaskPosition = (value) => maskPositionRegex.test(value) && !colorFunctionRegex.test(value);
-var isNever = () => false;
-var isShadow = (value) => shadowRegex.test(value);
-var isImage = (value) => imageRegex.test(value);
-var isAnyNonArbitrary = (value) => !isArbitraryValue(value) && !isArbitraryVariable(value);
-var isNamedContainerQuery = (value) => value.startsWith("@container") && (value[10] === "/" && value[11] !== void 0 || value[11] === "s" && value[16] !== void 0 && value.startsWith("-size/", 10) || value[11] === "n" && value[18] !== void 0 && value.startsWith("-normal/", 10));
-var isArbitrarySize = (value) => getIsArbitraryValue(value, isLabelSize, isNever);
-var isArbitraryValue = (value) => arbitraryValueRegex.test(value);
-var isArbitraryLength = (value) => getIsArbitraryValue(value, isLabelLength, isLengthOnly);
-var isArbitraryMaskPosition = (value) => getIsArbitraryValue(value, isLabelMaskPosition, isMaskPosition);
-var isArbitraryNumber = (value) => getIsArbitraryValue(value, isLabelNumber, isNumber);
-var isArbitraryWeight = (value) => getIsArbitraryValue(value, isLabelWeight, isAny);
-var isArbitraryFamilyName = (value) => getIsArbitraryValue(value, isLabelFamilyName, isNever);
-var isArbitraryPosition = (value) => getIsArbitraryValue(value, isLabelPosition, isNever);
-var isArbitraryImage = (value) => getIsArbitraryValue(value, isLabelImage, isImage);
-var isArbitraryShadow = (value) => getIsArbitraryValue(value, isLabelShadow, isShadow);
-var isArbitraryVariable = (value) => arbitraryVariableRegex.test(value);
-var isArbitraryVariableLength = (value) => getIsArbitraryVariable(value, isLabelLength);
-var isArbitraryVariableMaskPosition = (value) => getIsArbitraryVariable(value, isLabelMaskPosition, true);
-var isArbitraryVariableFamilyName = (value) => getIsArbitraryVariable(value, isLabelFamilyName);
-var isArbitraryVariablePosition = (value) => getIsArbitraryVariable(value, isLabelPosition);
-var isArbitraryVariableSize = (value) => getIsArbitraryVariable(value, isLabelSize);
-var isArbitraryVariableImage = (value) => getIsArbitraryVariable(value, isLabelImage);
-var isArbitraryVariableShadow = (value) => getIsArbitraryVariable(value, isLabelShadow, true);
-var isArbitraryVariableWeight = (value) => getIsArbitraryVariable(value, isLabelWeight, true);
-var getIsArbitraryValue = (value, testLabel, testValue) => {
-	const result = arbitraryValueRegex.exec(value);
-	if (result) {
-		if (result[1]) return testLabel(result[1]);
-		return testValue(result[2]);
-	}
-	return false;
-};
-var getIsArbitraryVariable = (value, testLabel, shouldMatchNoLabel = false) => {
-	const result = arbitraryVariableRegex.exec(value);
-	if (result) {
-		if (result[1]) return testLabel(result[1]);
-		return shouldMatchNoLabel;
-	}
-	return false;
-};
-var isLabelPosition = (label) => label === "position" || label === "percentage";
-var isLabelImage = (label) => label === "image" || label === "url";
-var isLabelSize = (label) => label === "length" || label === "size" || label === "bg-size";
-var isLabelLength = (label) => label === "length";
-var isLabelMaskPosition = (label) => label !== "color";
-var isLabelNumber = (label) => label === "number";
-var isLabelFamilyName = (label) => label === "family-name";
-var isLabelWeight = (label) => label === "number" || label === "weight";
-var isLabelShadow = (label) => label === "shadow";
-var getDefaultConfig = () => {
-	/**
-	* Theme getters for theme variable namespaces
-	* @see https://tailwindcss.com/docs/theme#theme-variable-namespaces
-	*/
-	const themeColor = fromTheme("color");
-	const themeFont = fromTheme("font");
-	const themeText = fromTheme("text");
-	const themeFontWeight = fromTheme("font-weight");
-	const themeTracking = fromTheme("tracking");
-	const themeLeading = fromTheme("leading");
-	const themeBreakpoint = fromTheme("breakpoint");
-	const themeContainer = fromTheme("container");
-	const themeSpacing = fromTheme("spacing");
-	const themeRadius = fromTheme("radius");
-	const themeShadow = fromTheme("shadow");
-	const themeInsetShadow = fromTheme("inset-shadow");
-	const themeTextShadow = fromTheme("text-shadow");
-	const themeDropShadow = fromTheme("drop-shadow");
-	const themeBlur = fromTheme("blur");
-	const themePerspective = fromTheme("perspective");
-	const themeAspect = fromTheme("aspect");
-	const themeEase = fromTheme("ease");
-	const themeAnimate = fromTheme("animate");
-	/**
-	* Helpers to avoid repeating the same scales
-	*
-	* We use functions that create a new array every time they're called instead of static arrays.
-	* This ensures that users who modify any scale by mutating the array (e.g. with `array.push(element)`) don't accidentally mutate arrays in other parts of the config.
-	*/
-	const scaleBreak = () => [
-		"auto",
-		"avoid",
-		"all",
-		"avoid-page",
-		"page",
-		"left",
-		"right",
-		"column"
-	];
-	const scalePosition = () => [
-		"center",
-		"top",
-		"bottom",
-		"left",
-		"right",
-		"top-left",
-		"left-top",
-		"top-right",
-		"right-top",
-		"bottom-right",
-		"right-bottom",
-		"bottom-left",
-		"left-bottom"
-	];
-	const scalePositionWithArbitrary = () => [
-		...scalePosition(),
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleOverflow = () => [
-		"auto",
-		"hidden",
-		"clip",
-		"visible",
-		"scroll"
-	];
-	const scaleOverscroll = () => [
-		"auto",
-		"contain",
-		"none"
-	];
-	const scaleUnambiguousSpacing = () => [
-		isArbitraryVariable,
-		isArbitraryValue,
-		themeSpacing
-	];
-	const scaleInset = () => [
-		isFraction,
-		"full",
-		"auto",
-		...scaleUnambiguousSpacing()
-	];
-	const scaleGridTemplateColsRows = () => [
-		isInteger,
-		"none",
-		"subgrid",
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleGridColRowStartAndEnd = () => [
-		"auto",
-		{ span: [
-			"full",
-			isInteger,
-			isArbitraryVariable,
-			isArbitraryValue
-		] },
-		isInteger,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleGridColRowStartOrEnd = () => [
-		isInteger,
-		"auto",
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleGridAutoColsRows = () => [
-		"auto",
-		"min",
-		"max",
-		"fr",
-		isNumber,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleAlignPrimaryAxis = () => [
-		"start",
-		"end",
-		"center",
-		"between",
-		"around",
-		"evenly",
-		"stretch",
-		"baseline",
-		"center-safe",
-		"end-safe"
-	];
-	const scaleAlignSecondaryAxis = () => [
-		"start",
-		"end",
-		"center",
-		"stretch",
-		"center-safe",
-		"end-safe"
-	];
-	const scaleMargin = () => ["auto", ...scaleUnambiguousSpacing()];
-	const scaleSizing = () => [
-		isFraction,
-		"auto",
-		"full",
-		"dvw",
-		"dvh",
-		"lvw",
-		"lvh",
-		"svw",
-		"svh",
-		"min",
-		"max",
-		"fit",
-		...scaleUnambiguousSpacing()
-	];
-	const scaleSizingInline = () => [
-		themeContainer,
-		isFraction,
-		"screen",
-		"full",
-		"dvw",
-		"lvw",
-		"svw",
-		"min",
-		"max",
-		"fit",
-		...scaleUnambiguousSpacing()
-	];
-	const scaleSizingBlock = () => [
-		isFraction,
-		"screen",
-		"full",
-		"lh",
-		"dvh",
-		"lvh",
-		"svh",
-		"min",
-		"max",
-		"fit",
-		...scaleUnambiguousSpacing()
-	];
-	const scaleColor = () => [
-		themeColor,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleBgPosition = () => [
-		...scalePosition(),
-		isArbitraryVariablePosition,
-		isArbitraryPosition,
-		{ position: [isArbitraryVariable, isArbitraryValue] }
-	];
-	const scaleBgRepeat = () => ["no-repeat", { repeat: [
-		"",
-		"x",
-		"y",
-		"space",
-		"round"
-	] }];
-	const scaleBgSize = () => [
-		"auto",
-		"cover",
-		"contain",
-		isArbitraryVariableSize,
-		isArbitrarySize,
-		{ size: [isArbitraryVariable, isArbitraryValue] }
-	];
-	const scaleGradientStopPosition = () => [
-		isPercent,
-		isArbitraryVariableLength,
-		isArbitraryLength
-	];
-	const scaleRadius = () => [
-		"",
-		"none",
-		"full",
-		themeRadius,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleBorderWidth = () => [
-		"",
-		isNumber,
-		isArbitraryVariableLength,
-		isArbitraryLength
-	];
-	const scaleLineStyle = () => [
-		"solid",
-		"dashed",
-		"dotted",
-		"double"
-	];
-	const scaleBlendMode = () => [
-		"normal",
-		"multiply",
-		"screen",
-		"overlay",
-		"darken",
-		"lighten",
-		"color-dodge",
-		"color-burn",
-		"hard-light",
-		"soft-light",
-		"difference",
-		"exclusion",
-		"hue",
-		"saturation",
-		"color",
-		"luminosity"
-	];
-	const scaleMaskImagePosition = () => [
-		isNumber,
-		isPercent,
-		isArbitraryVariableMaskPosition,
-		isArbitraryMaskPosition
-	];
-	const scaleBlur = () => [
-		"",
-		"none",
-		themeBlur,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleRotate = () => [
-		"none",
-		isNumber,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleScale = () => [
-		"none",
-		isNumber,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleSkew = () => [
-		isNumber,
-		isArbitraryVariable,
-		isArbitraryValue
-	];
-	const scaleTranslate = () => [
-		isFraction,
-		"full",
-		...scaleUnambiguousSpacing()
-	];
-	return {
-		cacheSize: 500,
-		theme: {
-			animate: [
-				"spin",
-				"ping",
-				"pulse",
-				"bounce"
-			],
-			aspect: ["video"],
-			blur: [isTshirtSize],
-			breakpoint: [isTshirtSize],
-			color: [isAny],
-			container: [isTshirtSize],
-			"drop-shadow": [isTshirtSize],
-			ease: [
-				"in",
-				"out",
-				"in-out"
-			],
-			font: [isAnyNonArbitrary],
-			"font-weight": [
-				"thin",
-				"extralight",
-				"light",
-				"normal",
-				"medium",
-				"semibold",
-				"bold",
-				"extrabold",
-				"black"
-			],
-			"inset-shadow": [isTshirtSize],
-			leading: [
-				"none",
-				"tight",
-				"snug",
-				"normal",
-				"relaxed",
-				"loose"
-			],
-			perspective: [
-				"dramatic",
-				"near",
-				"normal",
-				"midrange",
-				"distant",
-				"none"
-			],
-			radius: [isTshirtSize],
-			shadow: [isTshirtSize],
-			spacing: ["px", isNumber],
-			text: [isTshirtSize],
-			"text-shadow": [isTshirtSize],
-			tracking: [
-				"tighter",
-				"tight",
-				"normal",
-				"wide",
-				"wider",
-				"widest"
-			]
-		},
-		classGroups: {
-			/**
-			* Aspect Ratio
-			* @see https://tailwindcss.com/docs/aspect-ratio
-			*/
-			aspect: [{ aspect: [
-				"auto",
-				"square",
-				isFraction,
-				isArbitraryValue,
-				isArbitraryVariable,
-				themeAspect
-			] }],
-			/**
-			* Container
-			* @see https://tailwindcss.com/docs/container
-			* @deprecated since Tailwind CSS v4.0.0
-			*/
-			container: ["container"],
-			/**
-			* Container Type
-			* @see https://tailwindcss.com/docs/responsive-design#container-queries
-			*/
-			"container-type": [{ "@container": [
-				"",
-				"normal",
-				"size",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Container Name
-			* @see https://tailwindcss.com/docs/responsive-design#named-containers
-			*/
-			"container-named": [isNamedContainerQuery],
-			/**
-			* Columns
-			* @see https://tailwindcss.com/docs/columns
-			*/
-			columns: [{ columns: [
-				isNumber,
-				"auto",
-				isArbitraryValue,
-				isArbitraryVariable,
-				themeContainer
-			] }],
-			/**
-			* Break After
-			* @see https://tailwindcss.com/docs/break-after
-			*/
-			"break-after": [{ "break-after": scaleBreak() }],
-			/**
-			* Break Before
-			* @see https://tailwindcss.com/docs/break-before
-			*/
-			"break-before": [{ "break-before": scaleBreak() }],
-			/**
-			* Break Inside
-			* @see https://tailwindcss.com/docs/break-inside
-			*/
-			"break-inside": [{ "break-inside": [
-				"auto",
-				"avoid",
-				"avoid-page",
-				"avoid-column"
-			] }],
-			/**
-			* Box Decoration Break
-			* @see https://tailwindcss.com/docs/box-decoration-break
-			*/
-			"box-decoration": [{ "box-decoration": ["slice", "clone"] }],
-			/**
-			* Box Sizing
-			* @see https://tailwindcss.com/docs/box-sizing
-			*/
-			box: [{ box: ["border", "content"] }],
-			/**
-			* Display
-			* @see https://tailwindcss.com/docs/display
-			*/
-			display: [
-				"block",
-				"inline-block",
-				"inline",
-				"flex",
-				"inline-flex",
-				"table",
-				"inline-table",
-				"table-caption",
-				"table-cell",
-				"table-column",
-				"table-column-group",
-				"table-footer-group",
-				"table-header-group",
-				"table-row-group",
-				"table-row",
-				"flow-root",
-				"grid",
-				"inline-grid",
-				"contents",
-				"list-item",
-				"hidden"
-			],
-			/**
-			* Screen Reader Only
-			* @see https://tailwindcss.com/docs/display#screen-reader-only
-			*/
-			sr: ["sr-only"],
-			/**
-			* Not Screen Reader Only
-			* @see https://tailwindcss.com/docs/display#screen-reader-only
-			*/
-			"not-sr": ["not-sr-only"],
-			/**
-			* Floats
-			* @see https://tailwindcss.com/docs/float
-			*/
-			float: [{ float: [
-				"right",
-				"left",
-				"none",
-				"start",
-				"end"
-			] }],
-			/**
-			* Clear
-			* @see https://tailwindcss.com/docs/clear
-			*/
-			clear: [{ clear: [
-				"left",
-				"right",
-				"both",
-				"none",
-				"start",
-				"end"
-			] }],
-			/**
-			* Isolation
-			* @see https://tailwindcss.com/docs/isolation
-			*/
-			isolation: ["isolate", "isolation-auto"],
-			/**
-			* Contain
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/12993
-			*/
-			contain: [{ contain: [
-				"none",
-				"content",
-				"strict",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Contain Size
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/12993
-			*/
-			"contain-size": [{ contain: ["size", "inline-size"] }],
-			/**
-			* Contain Layout
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/12993
-			*/
-			"contain-layout": ["contain-layout"],
-			/**
-			* Contain Paint
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/12993
-			*/
-			"contain-paint": ["contain-paint"],
-			/**
-			* Contain Style
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/12993
-			*/
-			"contain-style": ["contain-style"],
-			/**
-			* Object Fit
-			* @see https://tailwindcss.com/docs/object-fit
-			*/
-			"object-fit": [{ object: [
-				"contain",
-				"cover",
-				"fill",
-				"none",
-				"scale-down"
-			] }],
-			/**
-			* Object Position
-			* @see https://tailwindcss.com/docs/object-position
-			*/
-			"object-position": [{ object: scalePositionWithArbitrary() }],
-			/**
-			* Overflow
-			* @see https://tailwindcss.com/docs/overflow
-			*/
-			overflow: [{ overflow: scaleOverflow() }],
-			/**
-			* Overflow X
-			* @see https://tailwindcss.com/docs/overflow
-			*/
-			"overflow-x": [{ "overflow-x": scaleOverflow() }],
-			/**
-			* Overflow Y
-			* @see https://tailwindcss.com/docs/overflow
-			*/
-			"overflow-y": [{ "overflow-y": scaleOverflow() }],
-			/**
-			* Overscroll Behavior
-			* @see https://tailwindcss.com/docs/overscroll-behavior
-			*/
-			overscroll: [{ overscroll: scaleOverscroll() }],
-			/**
-			* Overscroll Behavior X
-			* @see https://tailwindcss.com/docs/overscroll-behavior
-			*/
-			"overscroll-x": [{ "overscroll-x": scaleOverscroll() }],
-			/**
-			* Overscroll Behavior Y
-			* @see https://tailwindcss.com/docs/overscroll-behavior
-			*/
-			"overscroll-y": [{ "overscroll-y": scaleOverscroll() }],
-			/**
-			* Position
-			* @see https://tailwindcss.com/docs/position
-			*/
-			position: [
-				"static",
-				"fixed",
-				"absolute",
-				"relative",
-				"sticky"
-			],
-			/**
-			* Inset
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			inset: [{ inset: scaleInset() }],
-			/**
-			* Inset Inline
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			"inset-x": [{ "inset-x": scaleInset() }],
-			/**
-			* Inset Block
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			"inset-y": [{ "inset-y": scaleInset() }],
-			/**
-			* Inset Inline Start
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			* @todo class group will be renamed to `inset-s` in next major release
-			*/
-			start: [{
-				"inset-s": scaleInset(),
-				/**
-				* @deprecated since Tailwind CSS v4.2.0 in favor of `inset-s-*` utilities.
-				* @see https://github.com/tailwindlabs/tailwindcss/pull/19613
-				*/
-				start: scaleInset()
-			}],
-			/**
-			* Inset Inline End
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			* @todo class group will be renamed to `inset-e` in next major release
-			*/
-			end: [{
-				"inset-e": scaleInset(),
-				/**
-				* @deprecated since Tailwind CSS v4.2.0 in favor of `inset-e-*` utilities.
-				* @see https://github.com/tailwindlabs/tailwindcss/pull/19613
-				*/
-				end: scaleInset()
-			}],
-			/**
-			* Inset Block Start
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			"inset-bs": [{ "inset-bs": scaleInset() }],
-			/**
-			* Inset Block End
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			"inset-be": [{ "inset-be": scaleInset() }],
-			/**
-			* Top
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			top: [{ top: scaleInset() }],
-			/**
-			* Right
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			right: [{ right: scaleInset() }],
-			/**
-			* Bottom
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			bottom: [{ bottom: scaleInset() }],
-			/**
-			* Left
-			* @see https://tailwindcss.com/docs/top-right-bottom-left
-			*/
-			left: [{ left: scaleInset() }],
-			/**
-			* Visibility
-			* @see https://tailwindcss.com/docs/visibility
-			*/
-			visibility: [
-				"visible",
-				"invisible",
-				"collapse"
-			],
-			/**
-			* Z-Index
-			* @see https://tailwindcss.com/docs/z-index
-			*/
-			z: [{ z: [
-				isInteger,
-				"auto",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Flex Basis
-			* @see https://tailwindcss.com/docs/flex-basis
-			*/
-			basis: [{ basis: [
-				isFraction,
-				"full",
-				"auto",
-				themeContainer,
-				...scaleUnambiguousSpacing()
-			] }],
-			/**
-			* Flex Direction
-			* @see https://tailwindcss.com/docs/flex-direction
-			*/
-			"flex-direction": [{ flex: [
-				"row",
-				"row-reverse",
-				"col",
-				"col-reverse"
-			] }],
-			/**
-			* Flex Wrap
-			* @see https://tailwindcss.com/docs/flex-wrap
-			*/
-			"flex-wrap": [{ flex: [
-				"nowrap",
-				"wrap",
-				"wrap-reverse"
-			] }],
-			/**
-			* Flex
-			* @see https://tailwindcss.com/docs/flex
-			*/
-			flex: [{ flex: [
-				isNumber,
-				isFraction,
-				"auto",
-				"initial",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Flex Grow
-			* @see https://tailwindcss.com/docs/flex-grow
-			*/
-			grow: [{ grow: [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Flex Shrink
-			* @see https://tailwindcss.com/docs/flex-shrink
-			*/
-			shrink: [{ shrink: [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Order
-			* @see https://tailwindcss.com/docs/order
-			*/
-			order: [{ order: [
-				isInteger,
-				"first",
-				"last",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Grid Template Columns
-			* @see https://tailwindcss.com/docs/grid-template-columns
-			*/
-			"grid-cols": [{ "grid-cols": scaleGridTemplateColsRows() }],
-			/**
-			* Grid Column Start / End
-			* @see https://tailwindcss.com/docs/grid-column
-			*/
-			"col-start-end": [{ col: scaleGridColRowStartAndEnd() }],
-			/**
-			* Grid Column Start
-			* @see https://tailwindcss.com/docs/grid-column
-			*/
-			"col-start": [{ "col-start": scaleGridColRowStartOrEnd() }],
-			/**
-			* Grid Column End
-			* @see https://tailwindcss.com/docs/grid-column
-			*/
-			"col-end": [{ "col-end": scaleGridColRowStartOrEnd() }],
-			/**
-			* Grid Template Rows
-			* @see https://tailwindcss.com/docs/grid-template-rows
-			*/
-			"grid-rows": [{ "grid-rows": scaleGridTemplateColsRows() }],
-			/**
-			* Grid Row Start / End
-			* @see https://tailwindcss.com/docs/grid-row
-			*/
-			"row-start-end": [{ row: scaleGridColRowStartAndEnd() }],
-			/**
-			* Grid Row Start
-			* @see https://tailwindcss.com/docs/grid-row
-			*/
-			"row-start": [{ "row-start": scaleGridColRowStartOrEnd() }],
-			/**
-			* Grid Row End
-			* @see https://tailwindcss.com/docs/grid-row
-			*/
-			"row-end": [{ "row-end": scaleGridColRowStartOrEnd() }],
-			/**
-			* Grid Auto Flow
-			* @see https://tailwindcss.com/docs/grid-auto-flow
-			*/
-			"grid-flow": [{ "grid-flow": [
-				"row",
-				"col",
-				"dense",
-				"row-dense",
-				"col-dense"
-			] }],
-			/**
-			* Grid Auto Columns
-			* @see https://tailwindcss.com/docs/grid-auto-columns
-			*/
-			"auto-cols": [{ "auto-cols": scaleGridAutoColsRows() }],
-			/**
-			* Grid Auto Rows
-			* @see https://tailwindcss.com/docs/grid-auto-rows
-			*/
-			"auto-rows": [{ "auto-rows": scaleGridAutoColsRows() }],
-			/**
-			* Gap
-			* @see https://tailwindcss.com/docs/gap
-			*/
-			gap: [{ gap: scaleUnambiguousSpacing() }],
-			/**
-			* Gap X
-			* @see https://tailwindcss.com/docs/gap
-			*/
-			"gap-x": [{ "gap-x": scaleUnambiguousSpacing() }],
-			/**
-			* Gap Y
-			* @see https://tailwindcss.com/docs/gap
-			*/
-			"gap-y": [{ "gap-y": scaleUnambiguousSpacing() }],
-			/**
-			* Justify Content
-			* @see https://tailwindcss.com/docs/justify-content
-			*/
-			"justify-content": [{ justify: [...scaleAlignPrimaryAxis(), "normal"] }],
-			/**
-			* Justify Items
-			* @see https://tailwindcss.com/docs/justify-items
-			*/
-			"justify-items": [{ "justify-items": [...scaleAlignSecondaryAxis(), "normal"] }],
-			/**
-			* Justify Self
-			* @see https://tailwindcss.com/docs/justify-self
-			*/
-			"justify-self": [{ "justify-self": ["auto", ...scaleAlignSecondaryAxis()] }],
-			/**
-			* Align Content
-			* @see https://tailwindcss.com/docs/align-content
-			*/
-			"align-content": [{ content: ["normal", ...scaleAlignPrimaryAxis()] }],
-			/**
-			* Align Items
-			* @see https://tailwindcss.com/docs/align-items
-			*/
-			"align-items": [{ items: [...scaleAlignSecondaryAxis(), { baseline: ["", "last"] }] }],
-			/**
-			* Align Self
-			* @see https://tailwindcss.com/docs/align-self
-			*/
-			"align-self": [{ self: [
-				"auto",
-				...scaleAlignSecondaryAxis(),
-				{ baseline: ["", "last"] }
-			] }],
-			/**
-			* Place Content
-			* @see https://tailwindcss.com/docs/place-content
-			*/
-			"place-content": [{ "place-content": scaleAlignPrimaryAxis() }],
-			/**
-			* Place Items
-			* @see https://tailwindcss.com/docs/place-items
-			*/
-			"place-items": [{ "place-items": [...scaleAlignSecondaryAxis(), "baseline"] }],
-			/**
-			* Place Self
-			* @see https://tailwindcss.com/docs/place-self
-			*/
-			"place-self": [{ "place-self": ["auto", ...scaleAlignSecondaryAxis()] }],
-			/**
-			* Padding
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			p: [{ p: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Inline
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			px: [{ px: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Block
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			py: [{ py: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Inline Start
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			ps: [{ ps: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Inline End
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pe: [{ pe: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Block Start
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pbs: [{ pbs: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Block End
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pbe: [{ pbe: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Top
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pt: [{ pt: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Right
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pr: [{ pr: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Bottom
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pb: [{ pb: scaleUnambiguousSpacing() }],
-			/**
-			* Padding Left
-			* @see https://tailwindcss.com/docs/padding
-			*/
-			pl: [{ pl: scaleUnambiguousSpacing() }],
-			/**
-			* Margin
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			m: [{ m: scaleMargin() }],
-			/**
-			* Margin Inline
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mx: [{ mx: scaleMargin() }],
-			/**
-			* Margin Block
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			my: [{ my: scaleMargin() }],
-			/**
-			* Margin Inline Start
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			ms: [{ ms: scaleMargin() }],
-			/**
-			* Margin Inline End
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			me: [{ me: scaleMargin() }],
-			/**
-			* Margin Block Start
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mbs: [{ mbs: scaleMargin() }],
-			/**
-			* Margin Block End
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mbe: [{ mbe: scaleMargin() }],
-			/**
-			* Margin Top
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mt: [{ mt: scaleMargin() }],
-			/**
-			* Margin Right
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mr: [{ mr: scaleMargin() }],
-			/**
-			* Margin Bottom
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			mb: [{ mb: scaleMargin() }],
-			/**
-			* Margin Left
-			* @see https://tailwindcss.com/docs/margin
-			*/
-			ml: [{ ml: scaleMargin() }],
-			/**
-			* Space Between X
-			* @see https://tailwindcss.com/docs/margin#adding-space-between-children
-			*/
-			"space-x": [{ "space-x": scaleUnambiguousSpacing() }],
-			/**
-			* Space Between X Reverse
-			* @see https://tailwindcss.com/docs/margin#adding-space-between-children
-			*/
-			"space-x-reverse": ["space-x-reverse"],
-			/**
-			* Space Between Y
-			* @see https://tailwindcss.com/docs/margin#adding-space-between-children
-			*/
-			"space-y": [{ "space-y": scaleUnambiguousSpacing() }],
-			/**
-			* Space Between Y Reverse
-			* @see https://tailwindcss.com/docs/margin#adding-space-between-children
-			*/
-			"space-y-reverse": ["space-y-reverse"],
-			/**
-			* Size
-			* @see https://tailwindcss.com/docs/width#setting-both-width-and-height
-			*/
-			size: [{ size: scaleSizing() }],
-			/**
-			* Inline Size
-			* @see https://tailwindcss.com/docs/inline-size
-			*/
-			"inline-size": [{ inline: ["auto", ...scaleSizingInline()] }],
-			/**
-			* Min-Inline Size
-			* @see https://tailwindcss.com/docs/min-inline-size
-			*/
-			"min-inline-size": [{ "min-inline": ["auto", ...scaleSizingInline()] }],
-			/**
-			* Max-Inline Size
-			* @see https://tailwindcss.com/docs/max-inline-size
-			*/
-			"max-inline-size": [{ "max-inline": ["none", ...scaleSizingInline()] }],
-			/**
-			* Block Size
-			* @see https://tailwindcss.com/docs/block-size
-			*/
-			"block-size": [{ block: ["auto", ...scaleSizingBlock()] }],
-			/**
-			* Min-Block Size
-			* @see https://tailwindcss.com/docs/min-block-size
-			*/
-			"min-block-size": [{ "min-block": ["auto", ...scaleSizingBlock()] }],
-			/**
-			* Max-Block Size
-			* @see https://tailwindcss.com/docs/max-block-size
-			*/
-			"max-block-size": [{ "max-block": ["none", ...scaleSizingBlock()] }],
-			/**
-			* Width
-			* @see https://tailwindcss.com/docs/width
-			*/
-			w: [{ w: [
-				themeContainer,
-				"screen",
-				...scaleSizing()
-			] }],
-			/**
-			* Min-Width
-			* @see https://tailwindcss.com/docs/min-width
-			*/
-			"min-w": [{ "min-w": [
-				themeContainer,
-				"screen",
-				"none",
-				...scaleSizing()
-			] }],
-			/**
-			* Max-Width
-			* @see https://tailwindcss.com/docs/max-width
-			*/
-			"max-w": [{ "max-w": [
-				themeContainer,
-				"screen",
-				"none",
-				"prose",
-				{ screen: [themeBreakpoint] },
-				...scaleSizing()
-			] }],
-			/**
-			* Height
-			* @see https://tailwindcss.com/docs/height
-			*/
-			h: [{ h: [
-				"screen",
-				"lh",
-				...scaleSizing()
-			] }],
-			/**
-			* Min-Height
-			* @see https://tailwindcss.com/docs/min-height
-			*/
-			"min-h": [{ "min-h": [
-				"screen",
-				"lh",
-				"none",
-				...scaleSizing()
-			] }],
-			/**
-			* Max-Height
-			* @see https://tailwindcss.com/docs/max-height
-			*/
-			"max-h": [{ "max-h": [
-				"screen",
-				"lh",
-				"none",
-				...scaleSizing()
-			] }],
-			/**
-			* Font Size
-			* @see https://tailwindcss.com/docs/font-size
-			*/
-			"font-size": [{ text: [
-				"base",
-				themeText,
-				isArbitraryVariableLength,
-				isArbitraryLength
-			] }],
-			/**
-			* Font Smoothing
-			* @see https://tailwindcss.com/docs/font-smoothing
-			*/
-			"font-smoothing": ["antialiased", "subpixel-antialiased"],
-			/**
-			* Font Style
-			* @see https://tailwindcss.com/docs/font-style
-			*/
-			"font-style": ["italic", "not-italic"],
-			/**
-			* Font Weight
-			* @see https://tailwindcss.com/docs/font-weight
-			*/
-			"font-weight": [{ font: [
-				themeFontWeight,
-				isArbitraryVariableWeight,
-				isArbitraryWeight
-			] }],
-			/**
-			* Font Stretch
-			* @see https://tailwindcss.com/docs/font-stretch
-			*/
-			"font-stretch": [{ "font-stretch": [
-				"ultra-condensed",
-				"extra-condensed",
-				"condensed",
-				"semi-condensed",
-				"normal",
-				"semi-expanded",
-				"expanded",
-				"extra-expanded",
-				"ultra-expanded",
-				isPercent,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Font Family
-			* @see https://tailwindcss.com/docs/font-family
-			*/
-			"font-family": [{ font: [
-				isArbitraryVariableFamilyName,
-				isArbitraryFamilyName,
-				themeFont
-			] }],
-			/**
-			* Font Feature Settings
-			* @see https://tailwindcss.com/docs/font-feature-settings
-			*/
-			"font-features": [{ "font-features": [isArbitraryVariable, isArbitraryValue] }],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-normal": ["normal-nums"],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-ordinal": ["ordinal"],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-slashed-zero": ["slashed-zero"],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-figure": ["lining-nums", "oldstyle-nums"],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-spacing": ["proportional-nums", "tabular-nums"],
-			/**
-			* Font Variant Numeric
-			* @see https://tailwindcss.com/docs/font-variant-numeric
-			*/
-			"fvn-fraction": ["diagonal-fractions", "stacked-fractions"],
-			/**
-			* Letter Spacing
-			* @see https://tailwindcss.com/docs/letter-spacing
-			*/
-			tracking: [{ tracking: [
-				themeTracking,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Line Clamp
-			* @see https://tailwindcss.com/docs/line-clamp
-			*/
-			"line-clamp": [{ "line-clamp": [
-				isNumber,
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Line Height
-			* @see https://tailwindcss.com/docs/line-height
-			*/
-			leading: [{ leading: [
-				"none",
-				themeLeading,
-				...scaleUnambiguousSpacing()
-			] }],
-			/**
-			* List Style Image
-			* @see https://tailwindcss.com/docs/list-style-image
-			*/
-			"list-image": [{ "list-image": [
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* List Style Position
-			* @see https://tailwindcss.com/docs/list-style-position
-			*/
-			"list-style-position": [{ list: ["inside", "outside"] }],
-			/**
-			* List Style Type
-			* @see https://tailwindcss.com/docs/list-style-type
-			*/
-			"list-style-type": [{ list: [
-				"disc",
-				"decimal",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Text Alignment
-			* @see https://tailwindcss.com/docs/text-align
-			*/
-			"text-alignment": [{ text: [
-				"left",
-				"center",
-				"right",
-				"justify",
-				"start",
-				"end"
-			] }],
-			/**
-			* Placeholder Color
-			* @deprecated since Tailwind CSS v3.0.0
-			* @see https://v3.tailwindcss.com/docs/placeholder-color
-			*/
-			"placeholder-color": [{ placeholder: scaleColor() }],
-			/**
-			* Text Color
-			* @see https://tailwindcss.com/docs/text-color
-			*/
-			"text-color": [{ text: scaleColor() }],
-			/**
-			* Text Decoration
-			* @see https://tailwindcss.com/docs/text-decoration
-			*/
-			"text-decoration": [
-				"underline",
-				"overline",
-				"line-through",
-				"no-underline"
-			],
-			/**
-			* Text Decoration Style
-			* @see https://tailwindcss.com/docs/text-decoration-style
-			*/
-			"text-decoration-style": [{ decoration: [...scaleLineStyle(), "wavy"] }],
-			/**
-			* Text Decoration Thickness
-			* @see https://tailwindcss.com/docs/text-decoration-thickness
-			*/
-			"text-decoration-thickness": [{ decoration: [
-				isNumber,
-				"from-font",
-				"auto",
-				isArbitraryVariableLength,
-				isArbitraryVariablePosition,
-				isArbitraryLength
-			] }],
-			/**
-			* Text Decoration Color
-			* @see https://tailwindcss.com/docs/text-decoration-color
-			*/
-			"text-decoration-color": [{ decoration: scaleColor() }],
-			/**
-			* Text Underline Offset
-			* @see https://tailwindcss.com/docs/text-underline-offset
-			*/
-			"underline-offset": [{ "underline-offset": [
-				isNumber,
-				"auto",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Text Transform
-			* @see https://tailwindcss.com/docs/text-transform
-			*/
-			"text-transform": [
-				"uppercase",
-				"lowercase",
-				"capitalize",
-				"normal-case"
-			],
-			/**
-			* Text Overflow
-			* @see https://tailwindcss.com/docs/text-overflow
-			*/
-			"text-overflow": ["text-ellipsis", "text-clip"],
-			/**
-			* Truncate
-			* @see https://tailwindcss.com/docs/text-overflow
-			*/
-			truncate: ["truncate"],
-			/**
-			* Text Wrap
-			* @see https://tailwindcss.com/docs/text-wrap
-			*/
-			"text-wrap": [{ text: [
-				"wrap",
-				"nowrap",
-				"balance",
-				"pretty"
-			] }],
-			/**
-			* Text Indent
-			* @see https://tailwindcss.com/docs/text-indent
-			*/
-			indent: [{ indent: scaleUnambiguousSpacing() }],
-			/**
-			* Tab Size
-			* @see https://tailwindcss.com/docs/tab-size
-			*/
-			"tab-size": [{ tab: [
-				isInteger,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Vertical Alignment
-			* @see https://tailwindcss.com/docs/vertical-align
-			*/
-			"vertical-align": [{ align: [
-				"baseline",
-				"top",
-				"middle",
-				"bottom",
-				"text-top",
-				"text-bottom",
-				"sub",
-				"super",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Whitespace
-			* @see https://tailwindcss.com/docs/whitespace
-			*/
-			whitespace: [{ whitespace: [
-				"normal",
-				"nowrap",
-				"pre",
-				"pre-line",
-				"pre-wrap",
-				"break-spaces"
-			] }],
-			/**
-			* Word Break
-			* @see https://tailwindcss.com/docs/word-break
-			*/
-			break: [{ break: [
-				"normal",
-				"words",
-				"all",
-				"keep"
-			] }],
-			/**
-			* Overflow Wrap
-			* @see https://tailwindcss.com/docs/overflow-wrap
-			*/
-			wrap: [{ wrap: [
-				"break-word",
-				"anywhere",
-				"normal"
-			] }],
-			/**
-			* Hyphens
-			* @see https://tailwindcss.com/docs/hyphens
-			*/
-			hyphens: [{ hyphens: [
-				"none",
-				"manual",
-				"auto"
-			] }],
-			/**
-			* Content
-			* @see https://tailwindcss.com/docs/content
-			*/
-			content: [{ content: [
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Background Attachment
-			* @see https://tailwindcss.com/docs/background-attachment
-			*/
-			"bg-attachment": [{ bg: [
-				"fixed",
-				"local",
-				"scroll"
-			] }],
-			/**
-			* Background Clip
-			* @see https://tailwindcss.com/docs/background-clip
-			*/
-			"bg-clip": [{ "bg-clip": [
-				"border",
-				"padding",
-				"content",
-				"text"
-			] }],
-			/**
-			* Background Origin
-			* @see https://tailwindcss.com/docs/background-origin
-			*/
-			"bg-origin": [{ "bg-origin": [
-				"border",
-				"padding",
-				"content"
-			] }],
-			/**
-			* Background Position
-			* @see https://tailwindcss.com/docs/background-position
-			*/
-			"bg-position": [{ bg: scaleBgPosition() }],
-			/**
-			* Background Repeat
-			* @see https://tailwindcss.com/docs/background-repeat
-			*/
-			"bg-repeat": [{ bg: scaleBgRepeat() }],
-			/**
-			* Background Size
-			* @see https://tailwindcss.com/docs/background-size
-			*/
-			"bg-size": [{ bg: scaleBgSize() }],
-			/**
-			* Background Image
-			* @see https://tailwindcss.com/docs/background-image
-			*/
-			"bg-image": [{ bg: [
-				"none",
-				{
-					linear: [
-						{ to: [
-							"t",
-							"tr",
-							"r",
-							"br",
-							"b",
-							"bl",
-							"l",
-							"tl"
-						] },
-						isInteger,
-						isArbitraryVariable,
-						isArbitraryValue
-					],
-					radial: [
-						"",
-						isArbitraryVariable,
-						isArbitraryValue
-					],
-					conic: [
-						"",
-						isInteger,
-						isArbitraryVariable,
-						isArbitraryValue
-					]
-				},
-				isArbitraryVariableImage,
-				isArbitraryImage
-			] }],
-			/**
-			* Background Color
-			* @see https://tailwindcss.com/docs/background-color
-			*/
-			"bg-color": [{ bg: scaleColor() }],
-			/**
-			* Gradient Color Stops From Position
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-from-pos": [{ from: scaleGradientStopPosition() }],
-			/**
-			* Gradient Color Stops Via Position
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-via-pos": [{ via: scaleGradientStopPosition() }],
-			/**
-			* Gradient Color Stops To Position
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-to-pos": [{ to: scaleGradientStopPosition() }],
-			/**
-			* Gradient Color Stops From
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-from": [{ from: scaleColor() }],
-			/**
-			* Gradient Color Stops Via
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-via": [{ via: scaleColor() }],
-			/**
-			* Gradient Color Stops To
-			* @see https://tailwindcss.com/docs/gradient-color-stops
-			*/
-			"gradient-to": [{ to: scaleColor() }],
-			/**
-			* Border Radius
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			rounded: [{ rounded: scaleRadius() }],
-			/**
-			* Border Radius Start
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-s": [{ "rounded-s": scaleRadius() }],
-			/**
-			* Border Radius End
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-e": [{ "rounded-e": scaleRadius() }],
-			/**
-			* Border Radius Top
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-t": [{ "rounded-t": scaleRadius() }],
-			/**
-			* Border Radius Right
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-r": [{ "rounded-r": scaleRadius() }],
-			/**
-			* Border Radius Bottom
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-b": [{ "rounded-b": scaleRadius() }],
-			/**
-			* Border Radius Left
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-l": [{ "rounded-l": scaleRadius() }],
-			/**
-			* Border Radius Start Start
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-ss": [{ "rounded-ss": scaleRadius() }],
-			/**
-			* Border Radius Start End
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-se": [{ "rounded-se": scaleRadius() }],
-			/**
-			* Border Radius End End
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-ee": [{ "rounded-ee": scaleRadius() }],
-			/**
-			* Border Radius End Start
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-es": [{ "rounded-es": scaleRadius() }],
-			/**
-			* Border Radius Top Left
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-tl": [{ "rounded-tl": scaleRadius() }],
-			/**
-			* Border Radius Top Right
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-tr": [{ "rounded-tr": scaleRadius() }],
-			/**
-			* Border Radius Bottom Right
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-br": [{ "rounded-br": scaleRadius() }],
-			/**
-			* Border Radius Bottom Left
-			* @see https://tailwindcss.com/docs/border-radius
-			*/
-			"rounded-bl": [{ "rounded-bl": scaleRadius() }],
-			/**
-			* Border Width
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w": [{ border: scaleBorderWidth() }],
-			/**
-			* Border Width Inline
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-x": [{ "border-x": scaleBorderWidth() }],
-			/**
-			* Border Width Block
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-y": [{ "border-y": scaleBorderWidth() }],
-			/**
-			* Border Width Inline Start
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-s": [{ "border-s": scaleBorderWidth() }],
-			/**
-			* Border Width Inline End
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-e": [{ "border-e": scaleBorderWidth() }],
-			/**
-			* Border Width Block Start
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-bs": [{ "border-bs": scaleBorderWidth() }],
-			/**
-			* Border Width Block End
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-be": [{ "border-be": scaleBorderWidth() }],
-			/**
-			* Border Width Top
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-t": [{ "border-t": scaleBorderWidth() }],
-			/**
-			* Border Width Right
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-r": [{ "border-r": scaleBorderWidth() }],
-			/**
-			* Border Width Bottom
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-b": [{ "border-b": scaleBorderWidth() }],
-			/**
-			* Border Width Left
-			* @see https://tailwindcss.com/docs/border-width
-			*/
-			"border-w-l": [{ "border-l": scaleBorderWidth() }],
-			/**
-			* Divide Width X
-			* @see https://tailwindcss.com/docs/border-width#between-children
-			*/
-			"divide-x": [{ "divide-x": scaleBorderWidth() }],
-			/**
-			* Divide Width X Reverse
-			* @see https://tailwindcss.com/docs/border-width#between-children
-			*/
-			"divide-x-reverse": ["divide-x-reverse"],
-			/**
-			* Divide Width Y
-			* @see https://tailwindcss.com/docs/border-width#between-children
-			*/
-			"divide-y": [{ "divide-y": scaleBorderWidth() }],
-			/**
-			* Divide Width Y Reverse
-			* @see https://tailwindcss.com/docs/border-width#between-children
-			*/
-			"divide-y-reverse": ["divide-y-reverse"],
-			/**
-			* Border Style
-			* @see https://tailwindcss.com/docs/border-style
-			*/
-			"border-style": [{ border: [
-				...scaleLineStyle(),
-				"hidden",
-				"none"
-			] }],
-			/**
-			* Divide Style
-			* @see https://tailwindcss.com/docs/border-style#setting-the-divider-style
-			*/
-			"divide-style": [{ divide: [
-				...scaleLineStyle(),
-				"hidden",
-				"none"
-			] }],
-			/**
-			* Border Color
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color": [{ border: scaleColor() }],
-			/**
-			* Border Color Inline
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-x": [{ "border-x": scaleColor() }],
-			/**
-			* Border Color Block
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-y": [{ "border-y": scaleColor() }],
-			/**
-			* Border Color Inline Start
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-s": [{ "border-s": scaleColor() }],
-			/**
-			* Border Color Inline End
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-e": [{ "border-e": scaleColor() }],
-			/**
-			* Border Color Block Start
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-bs": [{ "border-bs": scaleColor() }],
-			/**
-			* Border Color Block End
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-be": [{ "border-be": scaleColor() }],
-			/**
-			* Border Color Top
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-t": [{ "border-t": scaleColor() }],
-			/**
-			* Border Color Right
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-r": [{ "border-r": scaleColor() }],
-			/**
-			* Border Color Bottom
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-b": [{ "border-b": scaleColor() }],
-			/**
-			* Border Color Left
-			* @see https://tailwindcss.com/docs/border-color
-			*/
-			"border-color-l": [{ "border-l": scaleColor() }],
-			/**
-			* Divide Color
-			* @see https://tailwindcss.com/docs/divide-color
-			*/
-			"divide-color": [{ divide: scaleColor() }],
-			/**
-			* Outline Style
-			* @see https://tailwindcss.com/docs/outline-style
-			*/
-			"outline-style": [{ outline: [
-				...scaleLineStyle(),
-				"none",
-				"hidden"
-			] }],
-			/**
-			* Outline Offset
-			* @see https://tailwindcss.com/docs/outline-offset
-			*/
-			"outline-offset": [{ "outline-offset": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Outline Width
-			* @see https://tailwindcss.com/docs/outline-width
-			*/
-			"outline-w": [{ outline: [
-				"",
-				isNumber,
-				isArbitraryVariableLength,
-				isArbitraryLength
-			] }],
-			/**
-			* Outline Color
-			* @see https://tailwindcss.com/docs/outline-color
-			*/
-			"outline-color": [{ outline: scaleColor() }],
-			/**
-			* Box Shadow
-			* @see https://tailwindcss.com/docs/box-shadow
-			*/
-			shadow: [{ shadow: [
-				"",
-				"inner",
-				"none",
-				themeShadow,
-				isArbitraryVariableShadow,
-				isArbitraryShadow
-			] }],
-			/**
-			* Box Shadow Color
-			* @see https://tailwindcss.com/docs/box-shadow#setting-the-shadow-color
-			*/
-			"shadow-color": [{ shadow: scaleColor() }],
-			/**
-			* Inset Box Shadow
-			* @see https://tailwindcss.com/docs/box-shadow#adding-an-inset-shadow
-			*/
-			"inset-shadow": [{ "inset-shadow": [
-				"none",
-				themeInsetShadow,
-				isArbitraryVariableShadow,
-				isArbitraryShadow
-			] }],
-			/**
-			* Inset Box Shadow Color
-			* @see https://tailwindcss.com/docs/box-shadow#setting-the-inset-shadow-color
-			*/
-			"inset-shadow-color": [{ "inset-shadow": scaleColor() }],
-			/**
-			* Ring Width
-			* @see https://tailwindcss.com/docs/box-shadow#adding-a-ring
-			*/
-			"ring-w": [{ ring: scaleBorderWidth() }],
-			/**
-			* Ring Width Inset
-			* @see https://v3.tailwindcss.com/docs/ring-width#inset-rings
-			* @deprecated since Tailwind CSS v4.0.0
-			* @see https://github.com/tailwindlabs/tailwindcss/blob/v4.0.0/packages/tailwindcss/src/utilities.ts#L4158
-			*/
-			"ring-w-inset": ["ring-inset"],
-			/**
-			* Ring Color
-			* @see https://tailwindcss.com/docs/box-shadow#setting-the-ring-color
-			*/
-			"ring-color": [{ ring: scaleColor() }],
-			/**
-			* Ring Offset Width
-			* @see https://v3.tailwindcss.com/docs/ring-offset-width
-			* @deprecated since Tailwind CSS v4.0.0
-			* @see https://github.com/tailwindlabs/tailwindcss/blob/v4.0.0/packages/tailwindcss/src/utilities.ts#L4158
-			*/
-			"ring-offset-w": [{ "ring-offset": [isNumber, isArbitraryLength] }],
-			/**
-			* Ring Offset Color
-			* @see https://v3.tailwindcss.com/docs/ring-offset-color
-			* @deprecated since Tailwind CSS v4.0.0
-			* @see https://github.com/tailwindlabs/tailwindcss/blob/v4.0.0/packages/tailwindcss/src/utilities.ts#L4158
-			*/
-			"ring-offset-color": [{ "ring-offset": scaleColor() }],
-			/**
-			* Inset Ring Width
-			* @see https://tailwindcss.com/docs/box-shadow#adding-an-inset-ring
-			*/
-			"inset-ring-w": [{ "inset-ring": scaleBorderWidth() }],
-			/**
-			* Inset Ring Color
-			* @see https://tailwindcss.com/docs/box-shadow#setting-the-inset-ring-color
-			*/
-			"inset-ring-color": [{ "inset-ring": scaleColor() }],
-			/**
-			* Text Shadow
-			* @see https://tailwindcss.com/docs/text-shadow
-			*/
-			"text-shadow": [{ "text-shadow": [
-				"none",
-				themeTextShadow,
-				isArbitraryVariableShadow,
-				isArbitraryShadow
-			] }],
-			/**
-			* Text Shadow Color
-			* @see https://tailwindcss.com/docs/text-shadow#setting-the-shadow-color
-			*/
-			"text-shadow-color": [{ "text-shadow": scaleColor() }],
-			/**
-			* Opacity
-			* @see https://tailwindcss.com/docs/opacity
-			*/
-			opacity: [{ opacity: [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Mix Blend Mode
-			* @see https://tailwindcss.com/docs/mix-blend-mode
-			*/
-			"mix-blend": [{ "mix-blend": [
-				...scaleBlendMode(),
-				"plus-darker",
-				"plus-lighter"
-			] }],
-			/**
-			* Background Blend Mode
-			* @see https://tailwindcss.com/docs/background-blend-mode
-			*/
-			"bg-blend": [{ "bg-blend": scaleBlendMode() }],
-			/**
-			* Mask Clip
-			* @see https://tailwindcss.com/docs/mask-clip
-			*/
-			"mask-clip": [{ "mask-clip": [
-				"border",
-				"padding",
-				"content",
-				"fill",
-				"stroke",
-				"view"
-			] }, "mask-no-clip"],
-			/**
-			* Mask Composite
-			* @see https://tailwindcss.com/docs/mask-composite
-			*/
-			"mask-composite": [{ mask: [
-				"add",
-				"subtract",
-				"intersect",
-				"exclude"
-			] }],
-			/**
-			* Mask Image
-			* @see https://tailwindcss.com/docs/mask-image
-			*/
-			"mask-image-linear-pos": [{ "mask-linear": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			"mask-image-linear-from-pos": [{ "mask-linear-from": scaleMaskImagePosition() }],
-			"mask-image-linear-to-pos": [{ "mask-linear-to": scaleMaskImagePosition() }],
-			"mask-image-linear-from-color": [{ "mask-linear-from": scaleColor() }],
-			"mask-image-linear-to-color": [{ "mask-linear-to": scaleColor() }],
-			"mask-image-t-from-pos": [{ "mask-t-from": scaleMaskImagePosition() }],
-			"mask-image-t-to-pos": [{ "mask-t-to": scaleMaskImagePosition() }],
-			"mask-image-t-from-color": [{ "mask-t-from": scaleColor() }],
-			"mask-image-t-to-color": [{ "mask-t-to": scaleColor() }],
-			"mask-image-r-from-pos": [{ "mask-r-from": scaleMaskImagePosition() }],
-			"mask-image-r-to-pos": [{ "mask-r-to": scaleMaskImagePosition() }],
-			"mask-image-r-from-color": [{ "mask-r-from": scaleColor() }],
-			"mask-image-r-to-color": [{ "mask-r-to": scaleColor() }],
-			"mask-image-b-from-pos": [{ "mask-b-from": scaleMaskImagePosition() }],
-			"mask-image-b-to-pos": [{ "mask-b-to": scaleMaskImagePosition() }],
-			"mask-image-b-from-color": [{ "mask-b-from": scaleColor() }],
-			"mask-image-b-to-color": [{ "mask-b-to": scaleColor() }],
-			"mask-image-l-from-pos": [{ "mask-l-from": scaleMaskImagePosition() }],
-			"mask-image-l-to-pos": [{ "mask-l-to": scaleMaskImagePosition() }],
-			"mask-image-l-from-color": [{ "mask-l-from": scaleColor() }],
-			"mask-image-l-to-color": [{ "mask-l-to": scaleColor() }],
-			"mask-image-x-from-pos": [{ "mask-x-from": scaleMaskImagePosition() }],
-			"mask-image-x-to-pos": [{ "mask-x-to": scaleMaskImagePosition() }],
-			"mask-image-x-from-color": [{ "mask-x-from": scaleColor() }],
-			"mask-image-x-to-color": [{ "mask-x-to": scaleColor() }],
-			"mask-image-y-from-pos": [{ "mask-y-from": scaleMaskImagePosition() }],
-			"mask-image-y-to-pos": [{ "mask-y-to": scaleMaskImagePosition() }],
-			"mask-image-y-from-color": [{ "mask-y-from": scaleColor() }],
-			"mask-image-y-to-color": [{ "mask-y-to": scaleColor() }],
-			"mask-image-radial": [{ "mask-radial": [isArbitraryVariable, isArbitraryValue] }],
-			"mask-image-radial-from-pos": [{ "mask-radial-from": scaleMaskImagePosition() }],
-			"mask-image-radial-to-pos": [{ "mask-radial-to": scaleMaskImagePosition() }],
-			"mask-image-radial-from-color": [{ "mask-radial-from": scaleColor() }],
-			"mask-image-radial-to-color": [{ "mask-radial-to": scaleColor() }],
-			"mask-image-radial-shape": [{ mask: ["circle", "ellipse"] }],
-			"mask-image-radial-size": [{ "mask-radial": [{
-				closest: ["side", "corner"],
-				farthest: ["side", "corner"]
-			}] }],
-			"mask-image-radial-pos": [{ "mask-radial-at": scalePositionWithArbitrary() }],
-			"mask-image-conic-pos": [{ "mask-conic": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			"mask-image-conic-from-pos": [{ "mask-conic-from": scaleMaskImagePosition() }],
-			"mask-image-conic-to-pos": [{ "mask-conic-to": scaleMaskImagePosition() }],
-			"mask-image-conic-from-color": [{ "mask-conic-from": scaleColor() }],
-			"mask-image-conic-to-color": [{ "mask-conic-to": scaleColor() }],
-			/**
-			* Mask Mode
-			* @see https://tailwindcss.com/docs/mask-mode
-			*/
-			"mask-mode": [{ mask: [
-				"alpha",
-				"luminance",
-				"match"
-			] }],
-			/**
-			* Mask Origin
-			* @see https://tailwindcss.com/docs/mask-origin
-			*/
-			"mask-origin": [{ "mask-origin": [
-				"border",
-				"padding",
-				"content",
-				"fill",
-				"stroke",
-				"view"
-			] }],
-			/**
-			* Mask Position
-			* @see https://tailwindcss.com/docs/mask-position
-			*/
-			"mask-position": [{ mask: scaleBgPosition() }],
-			/**
-			* Mask Repeat
-			* @see https://tailwindcss.com/docs/mask-repeat
-			*/
-			"mask-repeat": [{ mask: scaleBgRepeat() }],
-			/**
-			* Mask Size
-			* @see https://tailwindcss.com/docs/mask-size
-			*/
-			"mask-size": [{ mask: scaleBgSize() }],
-			/**
-			* Mask Type
-			* @see https://tailwindcss.com/docs/mask-type
-			*/
-			"mask-type": [{ "mask-type": ["alpha", "luminance"] }],
-			/**
-			* Mask Image
-			* @see https://tailwindcss.com/docs/mask-image
-			*/
-			"mask-image": [{ mask: [
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Filter
-			* @see https://tailwindcss.com/docs/filter
-			*/
-			filter: [{ filter: [
-				"",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Blur
-			* @see https://tailwindcss.com/docs/blur
-			*/
-			blur: [{ blur: scaleBlur() }],
-			/**
-			* Brightness
-			* @see https://tailwindcss.com/docs/brightness
-			*/
-			brightness: [{ brightness: [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Contrast
-			* @see https://tailwindcss.com/docs/contrast
-			*/
-			contrast: [{ contrast: [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Drop Shadow
-			* @see https://tailwindcss.com/docs/drop-shadow
-			*/
-			"drop-shadow": [{ "drop-shadow": [
-				"",
-				"none",
-				themeDropShadow,
-				isArbitraryVariableShadow,
-				isArbitraryShadow
-			] }],
-			/**
-			* Drop Shadow Color
-			* @see https://tailwindcss.com/docs/filter-drop-shadow#setting-the-shadow-color
-			*/
-			"drop-shadow-color": [{ "drop-shadow": scaleColor() }],
-			/**
-			* Grayscale
-			* @see https://tailwindcss.com/docs/grayscale
-			*/
-			grayscale: [{ grayscale: [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Hue Rotate
-			* @see https://tailwindcss.com/docs/hue-rotate
-			*/
-			"hue-rotate": [{ "hue-rotate": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Invert
-			* @see https://tailwindcss.com/docs/invert
-			*/
-			invert: [{ invert: [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Saturate
-			* @see https://tailwindcss.com/docs/saturate
-			*/
-			saturate: [{ saturate: [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Sepia
-			* @see https://tailwindcss.com/docs/sepia
-			*/
-			sepia: [{ sepia: [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Filter
-			* @see https://tailwindcss.com/docs/backdrop-filter
-			*/
-			"backdrop-filter": [{ "backdrop-filter": [
-				"",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Blur
-			* @see https://tailwindcss.com/docs/backdrop-blur
-			*/
-			"backdrop-blur": [{ "backdrop-blur": scaleBlur() }],
-			/**
-			* Backdrop Brightness
-			* @see https://tailwindcss.com/docs/backdrop-brightness
-			*/
-			"backdrop-brightness": [{ "backdrop-brightness": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Contrast
-			* @see https://tailwindcss.com/docs/backdrop-contrast
-			*/
-			"backdrop-contrast": [{ "backdrop-contrast": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Grayscale
-			* @see https://tailwindcss.com/docs/backdrop-grayscale
-			*/
-			"backdrop-grayscale": [{ "backdrop-grayscale": [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Hue Rotate
-			* @see https://tailwindcss.com/docs/backdrop-hue-rotate
-			*/
-			"backdrop-hue-rotate": [{ "backdrop-hue-rotate": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Invert
-			* @see https://tailwindcss.com/docs/backdrop-invert
-			*/
-			"backdrop-invert": [{ "backdrop-invert": [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Opacity
-			* @see https://tailwindcss.com/docs/backdrop-opacity
-			*/
-			"backdrop-opacity": [{ "backdrop-opacity": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Saturate
-			* @see https://tailwindcss.com/docs/backdrop-saturate
-			*/
-			"backdrop-saturate": [{ "backdrop-saturate": [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backdrop Sepia
-			* @see https://tailwindcss.com/docs/backdrop-sepia
-			*/
-			"backdrop-sepia": [{ "backdrop-sepia": [
-				"",
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Border Collapse
-			* @see https://tailwindcss.com/docs/border-collapse
-			*/
-			"border-collapse": [{ border: ["collapse", "separate"] }],
-			/**
-			* Border Spacing
-			* @see https://tailwindcss.com/docs/border-spacing
-			*/
-			"border-spacing": [{ "border-spacing": scaleUnambiguousSpacing() }],
-			/**
-			* Border Spacing X
-			* @see https://tailwindcss.com/docs/border-spacing
-			*/
-			"border-spacing-x": [{ "border-spacing-x": scaleUnambiguousSpacing() }],
-			/**
-			* Border Spacing Y
-			* @see https://tailwindcss.com/docs/border-spacing
-			*/
-			"border-spacing-y": [{ "border-spacing-y": scaleUnambiguousSpacing() }],
-			/**
-			* Table Layout
-			* @see https://tailwindcss.com/docs/table-layout
-			*/
-			"table-layout": [{ table: ["auto", "fixed"] }],
-			/**
-			* Caption Side
-			* @see https://tailwindcss.com/docs/caption-side
-			*/
-			caption: [{ caption: ["top", "bottom"] }],
-			/**
-			* Transition Property
-			* @see https://tailwindcss.com/docs/transition-property
-			*/
-			transition: [{ transition: [
-				"",
-				"all",
-				"colors",
-				"opacity",
-				"shadow",
-				"transform",
-				"none",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Transition Behavior
-			* @see https://tailwindcss.com/docs/transition-behavior
-			*/
-			"transition-behavior": [{ transition: ["normal", "discrete"] }],
-			/**
-			* Transition Duration
-			* @see https://tailwindcss.com/docs/transition-duration
-			*/
-			duration: [{ duration: [
-				isNumber,
-				"initial",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Transition Timing Function
-			* @see https://tailwindcss.com/docs/transition-timing-function
-			*/
-			ease: [{ ease: [
-				"linear",
-				"initial",
-				themeEase,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Transition Delay
-			* @see https://tailwindcss.com/docs/transition-delay
-			*/
-			delay: [{ delay: [
-				isNumber,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Animation
-			* @see https://tailwindcss.com/docs/animation
-			*/
-			animate: [{ animate: [
-				"none",
-				themeAnimate,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Backface Visibility
-			* @see https://tailwindcss.com/docs/backface-visibility
-			*/
-			backface: [{ backface: ["hidden", "visible"] }],
-			/**
-			* Perspective
-			* @see https://tailwindcss.com/docs/perspective
-			*/
-			perspective: [{ perspective: [
-				themePerspective,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Perspective Origin
-			* @see https://tailwindcss.com/docs/perspective-origin
-			*/
-			"perspective-origin": [{ "perspective-origin": scalePositionWithArbitrary() }],
-			/**
-			* Rotate
-			* @see https://tailwindcss.com/docs/rotate
-			*/
-			rotate: [{ rotate: scaleRotate() }],
-			/**
-			* Rotate X
-			* @see https://tailwindcss.com/docs/rotate
-			*/
-			"rotate-x": [{ "rotate-x": scaleRotate() }],
-			/**
-			* Rotate Y
-			* @see https://tailwindcss.com/docs/rotate
-			*/
-			"rotate-y": [{ "rotate-y": scaleRotate() }],
-			/**
-			* Rotate Z
-			* @see https://tailwindcss.com/docs/rotate
-			*/
-			"rotate-z": [{ "rotate-z": scaleRotate() }],
-			/**
-			* Scale
-			* @see https://tailwindcss.com/docs/scale
-			*/
-			scale: [{ scale: scaleScale() }],
-			/**
-			* Scale X
-			* @see https://tailwindcss.com/docs/scale
-			*/
-			"scale-x": [{ "scale-x": scaleScale() }],
-			/**
-			* Scale Y
-			* @see https://tailwindcss.com/docs/scale
-			*/
-			"scale-y": [{ "scale-y": scaleScale() }],
-			/**
-			* Scale Z
-			* @see https://tailwindcss.com/docs/scale
-			*/
-			"scale-z": [{ "scale-z": scaleScale() }],
-			/**
-			* Scale 3D
-			* @see https://tailwindcss.com/docs/scale
-			*/
-			"scale-3d": ["scale-3d"],
-			/**
-			* Skew
-			* @see https://tailwindcss.com/docs/skew
-			*/
-			skew: [{ skew: scaleSkew() }],
-			/**
-			* Skew X
-			* @see https://tailwindcss.com/docs/skew
-			*/
-			"skew-x": [{ "skew-x": scaleSkew() }],
-			/**
-			* Skew Y
-			* @see https://tailwindcss.com/docs/skew
-			*/
-			"skew-y": [{ "skew-y": scaleSkew() }],
-			/**
-			* Transform
-			* @see https://tailwindcss.com/docs/transform
-			*/
-			transform: [{ transform: [
-				isArbitraryVariable,
-				isArbitraryValue,
-				"",
-				"none",
-				"gpu",
-				"cpu"
-			] }],
-			/**
-			* Transform Origin
-			* @see https://tailwindcss.com/docs/transform-origin
-			*/
-			"transform-origin": [{ origin: scalePositionWithArbitrary() }],
-			/**
-			* Transform Style
-			* @see https://tailwindcss.com/docs/transform-style
-			*/
-			"transform-style": [{ transform: ["3d", "flat"] }],
-			/**
-			* Transform Box
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/13248
-			*/
-			"transform-box": [{ transform: [
-				"content",
-				"border",
-				"fill",
-				"stroke",
-				"view"
-			] }],
-			/**
-			* Translate
-			* @see https://tailwindcss.com/docs/translate
-			*/
-			translate: [{ translate: scaleTranslate() }],
-			/**
-			* Translate X
-			* @see https://tailwindcss.com/docs/translate
-			*/
-			"translate-x": [{ "translate-x": scaleTranslate() }],
-			/**
-			* Translate Y
-			* @see https://tailwindcss.com/docs/translate
-			*/
-			"translate-y": [{ "translate-y": scaleTranslate() }],
-			/**
-			* Translate Z
-			* @see https://tailwindcss.com/docs/translate
-			*/
-			"translate-z": [{ "translate-z": scaleTranslate() }],
-			/**
-			* Translate None
-			* @see https://tailwindcss.com/docs/translate
-			*/
-			"translate-none": ["translate-none"],
-			/**
-			* Translate 3D
-			* @see https://github.com/tailwindlabs/tailwindcss/pull/13248
-			*/
-			"translate-3d": ["translate-3d"],
-			/**
-			* Zoom
-			* @see https://tailwindcss.com/docs/zoom
-			*/
-			zoom: [{ zoom: [
-				isInteger,
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Accent Color
-			* @see https://tailwindcss.com/docs/accent-color
-			*/
-			accent: [{ accent: scaleColor() }],
-			/**
-			* Appearance
-			* @see https://tailwindcss.com/docs/appearance
-			*/
-			appearance: [{ appearance: ["none", "auto"] }],
-			/**
-			* Caret Color
-			* @see https://tailwindcss.com/docs/just-in-time-mode#caret-color-utilities
-			*/
-			"caret-color": [{ caret: scaleColor() }],
-			/**
-			* Color Scheme
-			* @see https://tailwindcss.com/docs/color-scheme
-			*/
-			"color-scheme": [{ scheme: [
-				"normal",
-				"dark",
-				"light",
-				"light-dark",
-				"only-dark",
-				"only-light"
-			] }],
-			/**
-			* Cursor
-			* @see https://tailwindcss.com/docs/cursor
-			*/
-			cursor: [{ cursor: [
-				"auto",
-				"default",
-				"pointer",
-				"wait",
-				"text",
-				"move",
-				"help",
-				"not-allowed",
-				"none",
-				"context-menu",
-				"progress",
-				"cell",
-				"crosshair",
-				"vertical-text",
-				"alias",
-				"copy",
-				"no-drop",
-				"grab",
-				"grabbing",
-				"all-scroll",
-				"col-resize",
-				"row-resize",
-				"n-resize",
-				"e-resize",
-				"s-resize",
-				"w-resize",
-				"ne-resize",
-				"nw-resize",
-				"se-resize",
-				"sw-resize",
-				"ew-resize",
-				"ns-resize",
-				"nesw-resize",
-				"nwse-resize",
-				"zoom-in",
-				"zoom-out",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Field Sizing
-			* @see https://tailwindcss.com/docs/field-sizing
-			*/
-			"field-sizing": [{ "field-sizing": ["fixed", "content"] }],
-			/**
-			* Pointer Events
-			* @see https://tailwindcss.com/docs/pointer-events
-			*/
-			"pointer-events": [{ "pointer-events": ["auto", "none"] }],
-			/**
-			* Resize
-			* @see https://tailwindcss.com/docs/resize
-			*/
-			resize: [{ resize: [
-				"none",
-				"",
-				"y",
-				"x"
-			] }],
-			/**
-			* Scroll Behavior
-			* @see https://tailwindcss.com/docs/scroll-behavior
-			*/
-			"scroll-behavior": [{ scroll: ["auto", "smooth"] }],
-			/**
-			* Scrollbar Thumb Color
-			* @see https://tailwindcss.com/docs/scrollbar-color
-			*/
-			"scrollbar-thumb-color": [{ "scrollbar-thumb": scaleColor() }],
-			/**
-			* Scrollbar Track Color
-			* @see https://tailwindcss.com/docs/scrollbar-color
-			*/
-			"scrollbar-track-color": [{ "scrollbar-track": scaleColor() }],
-			/**
-			* Scrollbar Gutter
-			* @see https://tailwindcss.com/docs/scrollbar-gutter
-			*/
-			"scrollbar-gutter": [{ "scrollbar-gutter": [
-				"auto",
-				"stable",
-				"both"
-			] }],
-			/**
-			* Scrollbar Width
-			* @see https://tailwindcss.com/docs/scrollbar-width
-			*/
-			"scrollbar-w": [{ scrollbar: [
-				"auto",
-				"thin",
-				"none"
-			] }],
-			/**
-			* Scroll Margin
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-m": [{ "scroll-m": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Inline
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mx": [{ "scroll-mx": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Block
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-my": [{ "scroll-my": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Inline Start
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-ms": [{ "scroll-ms": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Inline End
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-me": [{ "scroll-me": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Block Start
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mbs": [{ "scroll-mbs": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Block End
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mbe": [{ "scroll-mbe": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Top
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mt": [{ "scroll-mt": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Right
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mr": [{ "scroll-mr": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Bottom
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-mb": [{ "scroll-mb": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Margin Left
-			* @see https://tailwindcss.com/docs/scroll-margin
-			*/
-			"scroll-ml": [{ "scroll-ml": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-p": [{ "scroll-p": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Inline
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-px": [{ "scroll-px": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Block
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-py": [{ "scroll-py": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Inline Start
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-ps": [{ "scroll-ps": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Inline End
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pe": [{ "scroll-pe": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Block Start
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pbs": [{ "scroll-pbs": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Block End
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pbe": [{ "scroll-pbe": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Top
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pt": [{ "scroll-pt": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Right
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pr": [{ "scroll-pr": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Bottom
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pb": [{ "scroll-pb": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Padding Left
-			* @see https://tailwindcss.com/docs/scroll-padding
-			*/
-			"scroll-pl": [{ "scroll-pl": scaleUnambiguousSpacing() }],
-			/**
-			* Scroll Snap Align
-			* @see https://tailwindcss.com/docs/scroll-snap-align
-			*/
-			"snap-align": [{ snap: [
-				"start",
-				"end",
-				"center",
-				"align-none"
-			] }],
-			/**
-			* Scroll Snap Stop
-			* @see https://tailwindcss.com/docs/scroll-snap-stop
-			*/
-			"snap-stop": [{ snap: ["normal", "always"] }],
-			/**
-			* Scroll Snap Type
-			* @see https://tailwindcss.com/docs/scroll-snap-type
-			*/
-			"snap-type": [{ snap: [
-				"none",
-				"x",
-				"y",
-				"both"
-			] }],
-			/**
-			* Scroll Snap Type Strictness
-			* @see https://tailwindcss.com/docs/scroll-snap-type
-			*/
-			"snap-strictness": [{ snap: ["mandatory", "proximity"] }],
-			/**
-			* Touch Action
-			* @see https://tailwindcss.com/docs/touch-action
-			*/
-			touch: [{ touch: [
-				"auto",
-				"none",
-				"manipulation"
-			] }],
-			/**
-			* Touch Action X
-			* @see https://tailwindcss.com/docs/touch-action
-			*/
-			"touch-x": [{ "touch-pan": [
-				"x",
-				"left",
-				"right"
-			] }],
-			/**
-			* Touch Action Y
-			* @see https://tailwindcss.com/docs/touch-action
-			*/
-			"touch-y": [{ "touch-pan": [
-				"y",
-				"up",
-				"down"
-			] }],
-			/**
-			* Touch Action Pinch Zoom
-			* @see https://tailwindcss.com/docs/touch-action
-			*/
-			"touch-pz": ["touch-pinch-zoom"],
-			/**
-			* User Select
-			* @see https://tailwindcss.com/docs/user-select
-			*/
-			select: [{ select: [
-				"none",
-				"text",
-				"all",
-				"auto"
-			] }],
-			/**
-			* Will Change
-			* @see https://tailwindcss.com/docs/will-change
-			*/
-			"will-change": [{ "will-change": [
-				"auto",
-				"scroll",
-				"contents",
-				"transform",
-				isArbitraryVariable,
-				isArbitraryValue
-			] }],
-			/**
-			* Fill
-			* @see https://tailwindcss.com/docs/fill
-			*/
-			fill: [{ fill: ["none", ...scaleColor()] }],
-			/**
-			* Stroke Width
-			* @see https://tailwindcss.com/docs/stroke-width
-			*/
-			"stroke-w": [{ stroke: [
-				isNumber,
-				isArbitraryVariableLength,
-				isArbitraryLength,
-				isArbitraryNumber
-			] }],
-			/**
-			* Stroke
-			* @see https://tailwindcss.com/docs/stroke
-			*/
-			stroke: [{ stroke: ["none", ...scaleColor()] }],
-			/**
-			* Forced Color Adjust
-			* @see https://tailwindcss.com/docs/forced-color-adjust
-			*/
-			"forced-color-adjust": [{ "forced-color-adjust": ["auto", "none"] }]
-		},
-		conflictingClassGroups: {
-			"container-named": ["container-type"],
-			overflow: ["overflow-x", "overflow-y"],
-			overscroll: ["overscroll-x", "overscroll-y"],
-			inset: [
-				"inset-x",
-				"inset-y",
-				"inset-bs",
-				"inset-be",
-				"start",
-				"end",
-				"top",
-				"right",
-				"bottom",
-				"left"
-			],
-			"inset-x": [
-				"start",
-				"end",
-				"right",
-				"left"
-			],
-			"inset-y": [
-				"inset-bs",
-				"inset-be",
-				"top",
-				"bottom"
-			],
-			flex: [
-				"basis",
-				"grow",
-				"shrink"
-			],
-			gap: ["gap-x", "gap-y"],
-			"place-content": ["align-content", "justify-content"],
-			"place-items": ["align-items", "justify-items"],
-			"place-self": ["align-self", "justify-self"],
-			p: [
-				"px",
-				"py",
-				"ps",
-				"pe",
-				"pbs",
-				"pbe",
-				"pt",
-				"pr",
-				"pb",
-				"pl"
-			],
-			px: [
-				"ps",
-				"pe",
-				"pr",
-				"pl"
-			],
-			py: [
-				"pbs",
-				"pbe",
-				"pt",
-				"pb"
-			],
-			m: [
-				"mx",
-				"my",
-				"ms",
-				"me",
-				"mbs",
-				"mbe",
-				"mt",
-				"mr",
-				"mb",
-				"ml"
-			],
-			mx: [
-				"ms",
-				"me",
-				"mr",
-				"ml"
-			],
-			my: [
-				"mbs",
-				"mbe",
-				"mt",
-				"mb"
-			],
-			size: ["w", "h"],
-			"font-size": ["leading"],
-			"fvn-normal": [
-				"fvn-ordinal",
-				"fvn-slashed-zero",
-				"fvn-figure",
-				"fvn-spacing",
-				"fvn-fraction"
-			],
-			"fvn-ordinal": ["fvn-normal"],
-			"fvn-slashed-zero": ["fvn-normal"],
-			"fvn-figure": ["fvn-normal"],
-			"fvn-spacing": ["fvn-normal"],
-			"fvn-fraction": ["fvn-normal"],
-			"line-clamp": ["display", "overflow"],
-			truncate: [
-				"text-overflow",
-				"overflow",
-				"overflow-x",
-				"overflow-y",
-				"whitespace"
-			],
-			sr: [
-				"not-sr",
-				"position",
-				"size",
-				"w",
-				"h",
-				"p",
-				"px",
-				"py",
-				"ps",
-				"pe",
-				"pbs",
-				"pbe",
-				"pt",
-				"pr",
-				"pb",
-				"pl",
-				"m",
-				"mx",
-				"my",
-				"ms",
-				"me",
-				"mbs",
-				"mbe",
-				"mt",
-				"mr",
-				"mb",
-				"ml",
-				"overflow",
-				"overflow-x",
-				"overflow-y",
-				"whitespace"
-			],
-			"not-sr": ["sr"],
-			rounded: [
-				"rounded-s",
-				"rounded-e",
-				"rounded-t",
-				"rounded-r",
-				"rounded-b",
-				"rounded-l",
-				"rounded-ss",
-				"rounded-se",
-				"rounded-ee",
-				"rounded-es",
-				"rounded-tl",
-				"rounded-tr",
-				"rounded-br",
-				"rounded-bl"
-			],
-			"rounded-s": ["rounded-ss", "rounded-es"],
-			"rounded-e": ["rounded-se", "rounded-ee"],
-			"rounded-t": ["rounded-tl", "rounded-tr"],
-			"rounded-r": ["rounded-tr", "rounded-br"],
-			"rounded-b": ["rounded-br", "rounded-bl"],
-			"rounded-l": ["rounded-tl", "rounded-bl"],
-			"border-spacing": ["border-spacing-x", "border-spacing-y"],
-			"border-w": [
-				"border-w-x",
-				"border-w-y",
-				"border-w-s",
-				"border-w-e",
-				"border-w-bs",
-				"border-w-be",
-				"border-w-t",
-				"border-w-r",
-				"border-w-b",
-				"border-w-l"
-			],
-			"border-w-x": [
-				"border-w-s",
-				"border-w-e",
-				"border-w-r",
-				"border-w-l"
-			],
-			"border-w-y": [
-				"border-w-bs",
-				"border-w-be",
-				"border-w-t",
-				"border-w-b"
-			],
-			"border-color": [
-				"border-color-x",
-				"border-color-y",
-				"border-color-s",
-				"border-color-e",
-				"border-color-bs",
-				"border-color-be",
-				"border-color-t",
-				"border-color-r",
-				"border-color-b",
-				"border-color-l"
-			],
-			"border-color-x": [
-				"border-color-s",
-				"border-color-e",
-				"border-color-r",
-				"border-color-l"
-			],
-			"border-color-y": [
-				"border-color-bs",
-				"border-color-be",
-				"border-color-t",
-				"border-color-b"
-			],
-			"mask-image-x-from-pos": ["mask-image-r-from-pos", "mask-image-l-from-pos"],
-			"mask-image-x-to-pos": ["mask-image-r-to-pos", "mask-image-l-to-pos"],
-			"mask-image-x-from-color": ["mask-image-r-from-color", "mask-image-l-from-color"],
-			"mask-image-x-to-color": ["mask-image-r-to-color", "mask-image-l-to-color"],
-			"mask-image-y-from-pos": ["mask-image-t-from-pos", "mask-image-b-from-pos"],
-			"mask-image-y-to-pos": ["mask-image-t-to-pos", "mask-image-b-to-pos"],
-			"mask-image-y-from-color": ["mask-image-t-from-color", "mask-image-b-from-color"],
-			"mask-image-y-to-color": ["mask-image-t-to-color", "mask-image-b-to-color"],
-			translate: [
-				"translate-x",
-				"translate-y",
-				"translate-none"
-			],
-			"translate-none": [
-				"translate",
-				"translate-x",
-				"translate-y",
-				"translate-z",
-				"translate-3d"
-			],
-			"translate-x": ["translate-none"],
-			"translate-y": ["translate-none"],
-			"translate-z": ["translate-none"],
-			"translate-3d": ["translate-none"],
-			"scroll-m": [
-				"scroll-mx",
-				"scroll-my",
-				"scroll-ms",
-				"scroll-me",
-				"scroll-mbs",
-				"scroll-mbe",
-				"scroll-mt",
-				"scroll-mr",
-				"scroll-mb",
-				"scroll-ml"
-			],
-			"scroll-mx": [
-				"scroll-ms",
-				"scroll-me",
-				"scroll-mr",
-				"scroll-ml"
-			],
-			"scroll-my": [
-				"scroll-mbs",
-				"scroll-mbe",
-				"scroll-mt",
-				"scroll-mb"
-			],
-			"scroll-p": [
-				"scroll-px",
-				"scroll-py",
-				"scroll-ps",
-				"scroll-pe",
-				"scroll-pbs",
-				"scroll-pbe",
-				"scroll-pt",
-				"scroll-pr",
-				"scroll-pb",
-				"scroll-pl"
-			],
-			"scroll-px": [
-				"scroll-ps",
-				"scroll-pe",
-				"scroll-pr",
-				"scroll-pl"
-			],
-			"scroll-py": [
-				"scroll-pbs",
-				"scroll-pbe",
-				"scroll-pt",
-				"scroll-pb"
-			],
-			contain: [
-				"contain-size",
-				"contain-layout",
-				"contain-paint",
-				"contain-style"
-			],
-			"contain-size": ["contain"],
-			"contain-layout": ["contain"],
-			"contain-paint": ["contain"],
-			"contain-style": ["contain"],
-			touch: [
-				"touch-x",
-				"touch-y",
-				"touch-pz"
-			],
-			"touch-x": ["touch"],
-			"touch-y": ["touch"],
-			"touch-pz": ["touch"]
-		},
-		conflictingClassGroupModifiers: { "font-size": ["leading"] },
-		postfixLookupClassGroups: ["container-type"],
-		orderSensitiveModifiers: [
-			"*",
-			"**",
-			"after",
-			"backdrop",
-			"before",
-			"details-content",
-			"file",
-			"first-letter",
-			"first-line",
-			"marker",
-			"placeholder",
-			"selection"
-		]
-	};
-};
-var twMerge = /*#__PURE__*/ createTailwindMerge(getDefaultConfig);
-// src/components/shared/ui/cn.ts
-function cn(...inputs) {
-	return twMerge(clsx(inputs));
-}
 // src/components/shared/ui/Card.tsx
 var Card = React.forwardRef(function Card({ className, children, ...rest }, ref) {
 	return /* @__PURE__ */ jsx("div", {
@@ -17609,6 +13989,5432 @@ function AdminConsole({ basePath, className }) {
 		})
 	});
 }
+// src/components/widgets/shared/UtilizationBar.tsx
+var HEIGHT_CLASS = {
+	pill: "h-1.5 w-16 shrink-0",
+	sm: "h-1.5 w-full",
+	md: "h-2.5 w-full",
+	lg: "h-3 w-full"
+};
+/**
+* BYOS-native multi-slice progress bar supporting:
+* - Solid actual usage
+* - Optional pulsing reserved / in-flight hold slice
+* - Optional hatched projected usage (rescaled >100% overage vs 100% hard-stop clamp)
+* - Unlimited (`∞`) and insufficient Day-1 projection edge states
+* - Full `role="progressbar"` + descriptive `aria-valuetext`
+*/
+function UtilizationBar(props) {
+	const { actualPercent, reservedPercent = 0, projectedPercent = null, showProjection = false, capMode = "overage", unlimited = false, unlimitedLabel = "Unlimited (no cap)", insufficientProjectionData = false, insufficientProjectionLabel = "Projection available after 24h of usage", softCapPercent, size = "md", compact = false, hideCaption = false, limitLabel = "100%", shortfallLabel, overageLabel, hitDateLabel, ctaLabel, onCtaClick, label } = props;
+	const { unstyled, rootProps, slotProps } = useWidgetStyling("utilization-bar", props);
+	if (unlimited) return /* @__PURE__ */ jsxs("div", {
+		...rootProps("w-full relative", { "data-tsui-state": "unlimited" }),
+		children: [/* @__PURE__ */ jsx("div", {
+			...slotProps("track", `relative ${HEIGHT_CLASS[size]}`),
+			role: "progressbar",
+			"aria-label": label ?? unlimitedLabel,
+			"aria-valuetext": unlimitedLabel,
+			children: /* @__PURE__ */ jsx("div", {
+				...slotProps("trackInner", "relative h-full w-full overflow-hidden rounded-full bg-zinc-200"),
+				children: /* @__PURE__ */ jsx("div", {
+					...slotProps("actual", "tsui-unlimited-bar h-full w-full rounded-full"),
+					style: {
+						width: "100%",
+						...props.styles?.actual
+					}
+				})
+			})
+		}), !hideCaption && /* @__PURE__ */ jsxs("div", {
+			...slotProps("caption", "mt-1 flex items-center justify-between text-[11px] text-[var(--tsui-text-soft,#71717a)]"),
+			children: [/* @__PURE__ */ jsx("span", { children: unlimitedLabel }), /* @__PURE__ */ jsx("span", { children: "∞" })]
+		})]
+	});
+	const effectiveShowProjection = showProjection && !insufficientProjectionData;
+	const geom = computeBarGeometry({
+		actualPercent,
+		reservedPercent,
+		projectedPercent,
+		showProjection: effectiveShowProjection,
+		capMode,
+		hitDateLabel
+	});
+	const stateAttr = geom.isHardStopClamped ? "hard-stop" : geom.isPastLimit ? "overage" : geom.actualClamped >= 80 ? "warning" : "healthy";
+	const actualTone = geom.actualClamped >= 100 ? "bg-red-600" : geom.actualClamped >= 80 ? "bg-amber-500" : "bg-emerald-600";
+	const showLimitBadge = !hideCaption && !compact && (effectiveShowProjection && geom.isPastLimit || !geom.isHardStop && geom.actualClamped > 100);
+	const withinHatchClass = (projectedPercent ?? actualPercent) > 100 ? geom.isHardStop ? "tsui-hatched-overage" : "tsui-hatched-warn" : (projectedPercent ?? actualPercent) >= 80 ? "tsui-hatched-warn" : "tsui-hatched";
+	const captionClass = geom.isHardStopClamped ? "text-red-700 font-semibold" : geom.isPastLimit ? "text-red-700 font-medium" : (projectedPercent ?? actualPercent) >= 80 && effectiveShowProjection ? "text-amber-800 font-medium" : "text-[var(--tsui-text-soft,#71717a)]";
+	let captionText = null;
+	if (showProjection && insufficientProjectionData && !hideCaption && !compact) captionText = insufficientProjectionLabel;
+	else if (effectiveShowProjection && !hideCaption) {
+		if ((projectedPercent ?? actualPercent) > 100) {
+			if (geom.isHardStop) captionText = compact ? `Proj. ${geom.effectiveProjectedPercent}% · hits cap${hitDateLabel ? ` ${hitDateLabel}` : ""}` : `Projected ${geom.effectiveProjectedPercent}% — hits 100% hard stop${hitDateLabel ? ` ~${hitDateLabel}` : ""}${shortfallLabel ? ` (shortfall: ${shortfallLabel})` : ""}`;
+			else captionText = compact ? `Proj. ${geom.effectiveProjectedPercent}% (+${geom.overagePercent}% ovg)` : `Projected: ${geom.effectiveProjectedPercent}% (+${geom.overagePercent}% overage${overageLabel ? ` · ${overageLabel}` : ""})`;
+		} else captionText = compact ? `Proj. ${geom.effectiveProjectedPercent}%` : `Projected: ~${geom.effectiveProjectedPercent}% by period end (within limit)`;
+	} else if (!showProjection && !hideCaption && !geom.isHardStop && geom.actualClamped > 100) captionText = `Actual: ${Math.round(geom.actualClamped)}% (+${Math.round(geom.actualClamped - 100)}% overage)`;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps(showLimitBadge ? "w-full relative pt-3.5" : "w-full relative", {
+			"data-tsui-cap-mode": capMode,
+			"data-tsui-state": stateAttr
+		}),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("track", `relative ${HEIGHT_CLASS[size]}`),
+			role: "progressbar",
+			"aria-label": label,
+			"aria-valuemin": 0,
+			"aria-valuemax": 100,
+			"aria-valuenow": geom.ariaValueNow,
+			"aria-valuetext": geom.ariaValueText,
+			children: [/* @__PURE__ */ jsxs("div", {
+				...slotProps("trackInner", "relative h-full w-full overflow-hidden rounded-full bg-zinc-200"),
+				children: [
+					/* @__PURE__ */ jsx("div", {
+						...slotProps("actual", `absolute top-0 bottom-0 transition-all ${actualTone}`),
+						style: {
+							position: "absolute",
+							top: 0,
+							bottom: 0,
+							left: "0%",
+							width: `${geom.actualWidth.toFixed(2)}%`,
+							...props.styles?.actual
+						}
+					}),
+					geom.overageActualWidth > 0 && /* @__PURE__ */ jsx("div", {
+						...slotProps("overage", "absolute top-0 bottom-0 bg-red-600 transition-all"),
+						style: {
+							position: "absolute",
+							top: 0,
+							bottom: 0,
+							left: `${geom.overageActualLeft.toFixed(2)}%`,
+							width: `${geom.overageActualWidth.toFixed(2)}%`,
+							...props.styles?.overage
+						}
+					}),
+					geom.reservedWidth > 0 && /* @__PURE__ */ jsx("div", {
+						...slotProps("reserved", unstyled ? "" : "tsui-reserved-slice absolute top-0 bottom-0"),
+						style: {
+							position: "absolute",
+							top: 0,
+							bottom: 0,
+							left: `${geom.reservedLeft.toFixed(2)}%`,
+							width: `${geom.reservedWidth.toFixed(2)}%`,
+							...props.styles?.reserved
+						},
+						title: reservedPercent > 0 ? `Reserved in flight (+${Math.round(reservedPercent)}%)` : void 0
+					}),
+					geom.projectedWithinWidth > 0 && /* @__PURE__ */ jsx("div", {
+						...slotProps("projected", unstyled ? "" : `${withinHatchClass} absolute top-0 bottom-0`),
+						style: {
+							position: "absolute",
+							top: 0,
+							bottom: 0,
+							left: `${geom.projectedWithinLeft.toFixed(2)}%`,
+							width: `${geom.projectedWithinWidth.toFixed(2)}%`,
+							...props.styles?.projected
+						}
+					}),
+					geom.projectedOverageWidth > 0 && /* @__PURE__ */ jsx("div", {
+						...slotProps("overage", unstyled ? "" : "tsui-hatched-overage absolute top-0 bottom-0"),
+						style: {
+							position: "absolute",
+							top: 0,
+							bottom: 0,
+							left: `${geom.projectedOverageLeft.toFixed(2)}%`,
+							width: `${geom.projectedOverageWidth.toFixed(2)}%`,
+							...props.styles?.overage
+						}
+					}),
+					softCapPercent !== void 0 && !compact && /* @__PURE__ */ jsx("span", {
+						...slotProps("softTick", "pointer-events-none absolute -top-px -bottom-px w-0.5 bg-zinc-600/70"),
+						style: {
+							left: `${Math.max(0, Math.min(100, softCapPercent / geom.scale * 100)).toFixed(2)}%`,
+							...props.styles?.softTick
+						},
+						title: `Soft cap (${softCapPercent}%)`
+					})
+				]
+			}), effectiveShowProjection && geom.isPastLimit && (geom.isHardStop ? /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("span", {
+				...slotProps("limitLine", "pointer-events-none absolute -top-0.5 -bottom-0.5 right-0 w-[3px] rounded-xs bg-red-600"),
+				style: {
+					right: 0,
+					...props.styles?.limitLine
+				},
+				title: "Hard stop at 100%"
+			}), showLimitBadge && /* @__PURE__ */ jsx("span", {
+				...slotProps("limitTag", "pointer-events-none absolute -top-4 right-0 rounded bg-red-600 px-1 py-0.5 font-mono text-[9.5px] font-bold leading-none text-white whitespace-nowrap"),
+				children: "Hard stop · 100%"
+			})] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("span", {
+				...slotProps("limitLine", "pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5 rounded-xs bg-zinc-900"),
+				style: {
+					left: `${geom.limitPos.toFixed(2)}%`,
+					...props.styles?.limitLine
+				},
+				title: "100% allocated limit"
+			}), showLimitBadge && /* @__PURE__ */ jsx("span", {
+				...slotProps("limitTag", "pointer-events-none absolute -top-4 -translate-x-1/2 rounded bg-zinc-900 px-1 py-0.5 font-mono text-[9.5px] font-bold leading-none text-white whitespace-nowrap"),
+				style: {
+					left: `${geom.limitPos.toFixed(2)}%`,
+					...props.styles?.limitTag
+				},
+				children: limitLabel
+			})] }))]
+		}), captionText && /* @__PURE__ */ jsxs("div", {
+			...slotProps("caption", `mt-1 flex flex-wrap items-center justify-between gap-2 ${compact ? "text-[10.5px]" : "text-[11px]"} ${captionClass}`),
+			children: [/* @__PURE__ */ jsx("span", { children: captionText }), ctaLabel && onCtaClick && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: onCtaClick,
+				...slotProps("cta", `cursor-pointer border-0 bg-transparent p-0 text-[11px] font-bold underline underline-offset-2 ${geom.isHardStopClamped ? "text-red-600" : "text-[var(--tsui-accent,#2563eb)]"}`),
+				children: ctaLabel
+			})]
+		})]
+	});
+}
+// src/components/widgets/shared/formatDisplayValue.ts
+function parseNumeric(value, fallback = 0) {
+	if (value === null || value === void 0) return fallback;
+	if (typeof value === "bigint") return Number(value);
+	if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
+	const n = Number(value);
+	return Number.isFinite(n) ? n : fallback;
+}
+function formatCompactNumber(value) {
+	return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
+}
+function formatUsd(amount) {
+	return new Intl.NumberFormat("en-US", {
+		style: "currency",
+		currency: "USD",
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	}).format(amount);
+}
+/**
+* Formats credit / USD amounts honoring `displayMode: 'credits' | 'usd' | 'both'`.
+* When `creditsPerUsd` is absent, falls back gracefully to credits only.
+*/
+function formatDisplayValue(args) {
+	const suffix = args.unitSuffix ?? "cr";
+	const crText = `${formatCompactNumber(args.credits)} ${suffix}`;
+	const usdText = args.usd !== void 0 && args.usd !== null ? formatUsd(args.usd) : null;
+	if (args.displayMode === "usd" && usdText) return usdText;
+	if (args.displayMode === "both" && usdText) return `${crText} (${usdText})`;
+	return crText;
+}
+function formatRatioDisplayValue(args) {
+	const suffix = args.unitSuffix ?? "cr";
+	const crPart = args.limit === null ? `${formatCompactNumber(args.used)} ${suffix} / ∞` : `${formatCompactNumber(args.used)} / ${formatCompactNumber(args.limit)} ${suffix}`;
+	const usdPart = args.usdUsed !== void 0 && args.usdUsed !== null ? args.usdLimit !== void 0 && args.usdLimit !== null ? `${formatUsd(args.usdUsed)} / ${formatUsd(args.usdLimit)}` : formatUsd(args.usdUsed) : null;
+	if (args.displayMode === "usd" && usdPart) return usdPart;
+	if (args.displayMode === "both" && usdPart) return `${crPart} (${usdPart})`;
+	return crPart;
+}
+// src/components/widgets/user/QuotaPill.tsx
+function QuotaPillView(props) {
+	const { orgId, subjectId, metric = "credits", showProjection = false, capMode = "overage", reservedPercent = 0, projectedPercent, variant = "light", creditsPerUsd, onTopUp, data } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("quota-pill", props, { displayMode: props.displayMode });
+	const used = parseNumeric(data.spentCredits);
+	const limitRaw = parseNumeric(data.effectiveLimitCredits);
+	const unlimited = limitRaw <= 0;
+	const actualPercent = unlimited ? 0 : used / limitRaw * 100;
+	const bounds = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+	const autoProj = showProjection && projectedPercent === void 0 && !unlimited ? computeLinearProjection({
+		used,
+		limit: limitRaw,
+		periodStart: bounds.start,
+		periodEnd: bounds.end
+	}) : null;
+	const effectiveProjectedPercent = projectedPercent ?? autoProj?.projectedPercent ?? void 0;
+	const isBlocked = !data.canProceed || capMode === "hard_stop" && actualPercent >= 100;
+	const isWarning = !isBlocked && (data.softCapExceeded || actualPercent >= 80 || showProjection && (effectiveProjectedPercent ?? 0) > 100);
+	const stateAttr = isBlocked ? "blocked" : isWarning ? "warning" : "healthy";
+	const dotTone = isBlocked ? "bg-red-600" : isWarning ? "bg-amber-500" : "bg-emerald-600";
+	const surfaceTone = variant === "dark" ? "border-zinc-700 bg-zinc-800 text-zinc-100" : "border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] text-[var(--tsui-text,#18181b)]";
+	const label = formatRatioDisplayValue({
+		used,
+		limit: unlimited ? null : limitRaw,
+		usdUsed: creditsPerUsd ? used / creditsPerUsd : null,
+		usdLimit: creditsPerUsd && !unlimited ? limitRaw / creditsPerUsd : null,
+		displayMode,
+		unitSuffix: metric === "credits" ? "cr" : metric
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps(`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold ${surfaceTone}`, {
+			"data-tsui-state": stateAttr,
+			"data-tsui-variant": variant
+		}),
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				...slotProps("badge", `h-2 w-2 shrink-0 rounded-full ${dotTone}`),
+				"aria-hidden": "true"
+			}),
+			/* @__PURE__ */ jsx("span", {
+				...slotProps("title", "font-mono whitespace-nowrap"),
+				children: label
+			}),
+			/* @__PURE__ */ jsx(UtilizationBar, {
+				actualPercent,
+				reservedPercent,
+				projectedPercent: effectiveProjectedPercent,
+				showProjection,
+				capMode,
+				unlimited,
+				insufficientProjectionData: autoProj?.insufficientData ?? false,
+				size: "pill",
+				compact: true,
+				hideCaption: true,
+				label,
+				unstyled: props.unstyled
+			}),
+			showProjection && effectiveProjectedPercent !== void 0 && effectiveProjectedPercent > 100 && /* @__PURE__ */ jsx("span", {
+				...slotProps("badge", `rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${capMode === "hard_stop" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`),
+				children: capMode === "hard_stop" ? "Hard stop" : `Proj. ${Math.round(effectiveProjectedPercent)}%`
+			}),
+			onTopUp && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: () => onTopUp({
+					orgId,
+					subjectId,
+					metric
+				}),
+				"aria-label": "Top up credits",
+				...slotProps("cta", "grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[var(--tsui-accent,#2563eb)] text-xs font-bold leading-none text-white hover:opacity-90"),
+				children: "+"
+			})
+		]
+	});
+}
+function QuotaPillConnected(props) {
+	const query = useOrgCreditBalance(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("quota-pill", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("inline-flex items-center gap-2 rounded-full border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs text-zinc-500", { "data-tsui-state": "loading" }),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (query.isError || !query.data) return /* @__PURE__ */ jsx("div", {
+		...rootProps("inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs text-red-700", { "data-tsui-state": "error" }),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Balance unavailable"
+		})
+	});
+	return /* @__PURE__ */ jsx(QuotaPillView, {
+		...props,
+		data: query.data
+	});
+}
+function QuotaPill(props) {
+	if (props.balance) return /* @__PURE__ */ jsx(QuotaPillView, {
+		...props,
+		data: props.balance
+	});
+	return /* @__PURE__ */ jsx(QuotaPillConnected, { ...props });
+}
+// src/components/widgets/user/ResourceQuotaBar.tsx
+function ResourceQuotaBarView(props) {
+	const { meterSlug, subjectId, showProjection = false, capMode, showResetDate = false, resetDateLabel, reservedPercent = 0, projectedPercent, softCapPercent, shortfallLabel, overageLabel, hitDateLabel, insufficientProjectionData = false, onPurchase, onRequestMore, resolvedCap } = props;
+	const { rootProps, slotProps } = useWidgetStyling("resource-quota-bar", props);
+	const effectiveCapMode = capMode ?? (resolvedCap.enforceHardCap ? "hard_stop" : "overage");
+	const limitNum = resolvedCap.hardCapDecimal ? parseNumeric(resolvedCap.hardCapDecimal) : resolvedCap.softCapDecimal ? parseNumeric(resolvedCap.softCapDecimal) : null;
+	const usedNum = parseNumeric(resolvedCap.usedDecimal);
+	const unlimited = limitNum === null || limitNum <= 0;
+	const actualPercent = resolvedCap.utilizationPercent ?? (unlimited ? 0 : usedNum / limitNum * 100);
+	const bounds = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+	const autoProj = showProjection && projectedPercent === void 0 && !unlimited ? computeLinearProjection({
+		used: usedNum,
+		limit: limitNum,
+		periodStart: bounds.start,
+		periodEnd: bounds.end
+	}) : null;
+	const effectiveProjectedPercent = projectedPercent ?? autoProj?.projectedPercent ?? void 0;
+	const effectiveInsufficient = insufficientProjectionData || (autoProj?.insufficientData ?? false);
+	const effectiveShortfall = shortfallLabel ?? (autoProj && autoProj.shortfall > 0 ? `${Math.round(autoProj.shortfall)} ${resolvedCap.unit}` : void 0);
+	const effectiveHitDate = hitDateLabel ?? (autoProj?.hitDate ? autoProj.hitDate.toLocaleDateString() : void 0);
+	const softPct = softCapPercent ?? (resolvedCap.softCapDecimal && resolvedCap.hardCapDecimal && parseNumeric(resolvedCap.hardCapDecimal) > 0 ? Math.round(parseNumeric(resolvedCap.softCapDecimal) / parseNumeric(resolvedCap.hardCapDecimal) * 100) : void 0);
+	const statusTone = resolvedCap.hardCapExceeded ? "bg-red-100 text-red-800" : resolvedCap.softCapExceeded || actualPercent >= 80 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+	const statusText = resolvedCap.hardCapExceeded ? "Blocked" : resolvedCap.softCapExceeded || actualPercent >= 80 ? "Warning" : "Healthy";
+	const limitDisplay = resolvedCap.hardCapDecimal ?? resolvedCap.softCapDecimal ?? "∞";
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": statusText.toLowerCase() }),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex items-start justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+					...slotProps("title", "m-0 text-sm font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: resolvedCap.meterDisplayName
+				}), /* @__PURE__ */ jsxs("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: [
+						subjectId ? `${subjectId} · ` : "",
+						/* @__PURE__ */ jsx("span", {
+							className: "font-mono",
+							children: meterSlug
+						}),
+						showResetDate && resetDateLabel ? ` · ${resetDateLabel}` : ""
+					]
+				})] }), /* @__PURE__ */ jsx("span", {
+					...slotProps("badge", `rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone}`),
+					children: statusText
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "mt-3 space-y-2"),
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center justify-between gap-2 text-xs",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "font-mono font-semibold text-[var(--tsui-text,#18181b)]",
+						children: [
+							resolvedCap.usedDecimal,
+							" / ",
+							limitDisplay,
+							" ",
+							resolvedCap.unit
+						]
+					}), /* @__PURE__ */ jsx("span", {
+						className: "text-[var(--tsui-text-soft,#71717a)]",
+						children: unlimited ? "No cap" : `${Math.round(actualPercent)}% used`
+					})]
+				}), /* @__PURE__ */ jsx(UtilizationBar, {
+					actualPercent,
+					reservedPercent,
+					projectedPercent: effectiveProjectedPercent,
+					showProjection,
+					capMode: effectiveCapMode,
+					unlimited,
+					insufficientProjectionData: effectiveInsufficient,
+					softCapPercent: softPct,
+					size: "lg",
+					shortfallLabel: effectiveShortfall,
+					overageLabel,
+					hitDateLabel: effectiveHitDate,
+					ctaLabel: onRequestMore ? "Request more" : onPurchase ? "Buy more" : void 0,
+					onCtaClick: () => {
+						if (onRequestMore) onRequestMore(meterSlug);
+						else if (onPurchase) onPurchase(meterSlug);
+					},
+					label: resolvedCap.meterDisplayName,
+					unstyled: props.unstyled
+				})]
+			}),
+			(onPurchase || onRequestMore) && /* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex items-center justify-end gap-2"),
+				children: [onRequestMore && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => onRequestMore(meterSlug),
+					...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--tsui-text,#18181b)] hover:bg-zinc-100"),
+					children: "Request increase"
+				}), onPurchase && /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					onClick: () => onPurchase(meterSlug),
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+					children: [
+						"Buy more ",
+						resolvedCap.unit,
+						" →"
+					]
+				})]
+			})
+		]
+	});
+}
+function ResourceQuotaBarConnected(props) {
+	const query = useOrgEntitlements(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("resource-quota-bar", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 text-sm text-zinc-500", { "data-tsui-state": "loading" }),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (query.isError) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700", { "data-tsui-state": "error" }),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load meter quota."
+		})
+	});
+	const caps = query.data?.meterCaps ?? [];
+	const targetDimKey = props.dimensionKey ?? (props.subjectId ? "subjectId" : void 0);
+	const targetDimVal = props.dimensionValue ?? props.subjectId;
+	const matched = caps.find((c) => c.meterSlug === props.meterSlug && (!targetDimKey || c.dimensionKey === targetDimKey) && (!targetDimVal || c.dimensionValue === targetDimVal)) ?? caps.find((c) => c.meterSlug === props.meterSlug);
+	if (!matched) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 text-sm text-zinc-500", { "data-tsui-state": "empty" }),
+		children: /* @__PURE__ */ jsxs("span", {
+			...slotProps("empty"),
+			children: [
+				"No cap configured for ",
+				props.meterSlug,
+				"."
+			]
+		})
+	});
+	return /* @__PURE__ */ jsx(ResourceQuotaBarView, {
+		...props,
+		resolvedCap: matched
+	});
+}
+function ResourceQuotaBar(props) {
+	if (props.cap) return /* @__PURE__ */ jsx(ResourceQuotaBarView, {
+		...props,
+		resolvedCap: props.cap
+	});
+	return /* @__PURE__ */ jsx(ResourceQuotaBarConnected, { ...props });
+}
+// src/components/widgets/user/UserAllocationCard.tsx
+function UserAllocationCardView(props) {
+	const { orgId, subjectId, userName = "My Allocations", subtitle, showProjection = false, capMode = "overage", velocitySummary, onRequestMore, onPurchase, items } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("user-allocation-card", props, { displayMode: props.displayMode });
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex items-start justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: userName
+				}), subtitle && /* @__PURE__ */ jsx("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: subtitle
+				})] }), onRequestMore && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => onRequestMore({
+						orgId,
+						subjectId
+					}),
+					...slotProps("cta", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium text-[var(--tsui-text,#18181b)] hover:bg-zinc-100"),
+					children: "Request more"
+				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("body", "mt-3 space-y-3"),
+				children: items.length === 0 ? /* @__PURE__ */ jsx("p", {
+					...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "No allocations configured."
+				}) : items.map((item) => {
+					const unlimited = item.limit === null || item.limit <= 0;
+					const actualPercent = unlimited ? 0 : item.used / item.limit * 100;
+					const bounds = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+					const autoProj = showProjection && item.projectedPercent === void 0 && !unlimited ? computeLinearProjection({
+						used: item.used,
+						limit: item.limit,
+						periodStart: bounds.start,
+						periodEnd: bounds.end
+					}) : null;
+					const effectiveProjected = item.projectedPercent ?? autoProj?.projectedPercent ?? void 0;
+					const effectiveShortfall = item.shortfallLabel ?? (autoProj && autoProj.shortfall > 0 ? `${Math.round(autoProj.shortfall)} ${item.unit}` : void 0);
+					const effectiveHitDate = item.hitDateLabel ?? (autoProj?.hitDate ? autoProj.hitDate.toLocaleDateString() : void 0);
+					const itemCapMode = item.capMode ?? capMode;
+					const readout = item.slug === "credits" ? formatRatioDisplayValue({
+						used: item.used,
+						limit: unlimited ? null : item.limit,
+						usdUsed: item.usdUsed,
+						usdLimit: item.usdLimit,
+						displayMode,
+						unitSuffix: item.unit
+					}) : unlimited ? `${item.used} ${item.unit} / ∞` : `${item.used} / ${item.limit} ${item.unit} (${Math.round(actualPercent)}%)`;
+					return /* @__PURE__ */ jsxs("div", {
+						...slotProps("row", "space-y-1"),
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ jsxs("span", {
+								className: "flex items-center gap-1.5 font-medium text-[var(--tsui-text,#18181b)]",
+								children: [item.label, /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${itemCapMode === "hard_stop" ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-900"}`),
+									children: itemCapMode === "hard_stop" ? "Hard stop" : "Overage billed"
+								})]
+							}), /* @__PURE__ */ jsx("span", {
+								className: "font-mono text-[var(--tsui-text-muted,#52525b)]",
+								children: readout
+							})]
+						}), /* @__PURE__ */ jsx(UtilizationBar, {
+							actualPercent,
+							reservedPercent: item.reservedPercent,
+							projectedPercent: effectiveProjected,
+							showProjection,
+							capMode: itemCapMode,
+							unlimited,
+							insufficientProjectionData: autoProj?.insufficientData ?? false,
+							size: "sm",
+							shortfallLabel: effectiveShortfall,
+							overageLabel: item.overageLabel,
+							hitDateLabel: effectiveHitDate,
+							ctaLabel: onPurchase ? "Add" : void 0,
+							onCtaClick: onPurchase ? () => onPurchase(item.slug) : void 0,
+							label: item.label,
+							unstyled: props.unstyled
+						})]
+					}, item.slug);
+				})
+			}),
+			velocitySummary && /* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tsui-border,#e4e4e7)] pt-2 text-[11.5px] text-[var(--tsui-text-muted,#52525b)]"),
+				children: [/* @__PURE__ */ jsxs("span", { children: ["Today's velocity: ", /* @__PURE__ */ jsx("strong", {
+					className: "font-mono",
+					children: velocitySummary.today
+				})] }), /* @__PURE__ */ jsxs("span", { children: ["7-day avg: ", /* @__PURE__ */ jsx("strong", {
+					className: "font-mono",
+					children: velocitySummary.avg7d
+				})] })]
+			})
+		]
+	});
+}
+function UserAllocationCardConnected(props) {
+	const balance = useOrgCreditBalance(props.orgId);
+	const entitlements = useOrgEntitlements(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("user-allocation-card", props);
+	if (balance.isPending || entitlements.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 text-sm text-zinc-500", { "data-tsui-state": "loading" }),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (balance.isError && entitlements.isError) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700", { "data-tsui-state": "error" }),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load allocations."
+		})
+	});
+	const allowed = props.meters ? new Set(props.meters) : null;
+	const items = [];
+	if (balance.data && (!allowed || allowed.has("credits"))) {
+		const limitNum = parseNumeric(balance.data.effectiveLimitCredits);
+		items.push({
+			slug: "credits",
+			label: "LLM Credits",
+			used: parseNumeric(balance.data.spentCredits),
+			limit: limitNum > 0 ? limitNum : null,
+			unit: "cr",
+			capMode: props.capMode ?? "hard_stop"
+		});
+	}
+	for (const cap of entitlements.data?.meterCaps ?? []) {
+		if (allowed && !allowed.has(cap.meterSlug)) continue;
+		if (props.subjectId && cap.dimensionKey === "subjectId" && cap.dimensionValue !== props.subjectId) continue;
+		const rawLimit = cap.hardCapDecimal ?? cap.softCapDecimal;
+		items.push({
+			slug: cap.meterSlug,
+			label: cap.meterDisplayName,
+			used: parseNumeric(cap.usedDecimal),
+			limit: rawLimit !== null ? parseNumeric(rawLimit) : null,
+			unit: cap.unit,
+			capMode: cap.enforceHardCap ? "hard_stop" : "overage"
+		});
+	}
+	return /* @__PURE__ */ jsx(UserAllocationCardView, {
+		...props,
+		items
+	});
+}
+function UserAllocationCard(props) {
+	if (props.allocations) return /* @__PURE__ */ jsx(UserAllocationCardView, {
+		...props,
+		items: props.allocations
+	});
+	return /* @__PURE__ */ jsx(UserAllocationCardConnected, { ...props });
+}
+// src/components/widgets/user/PreFlightCostEstimate.tsx
+function PreFlightCostEstimateView(props) {
+	const { llm, model, creditsPerUsd, onVerdict, onTopUp, creditsMicro, verdict, modelKnown = true } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("preflight-cost-estimate", props, { displayMode: props.displayMode });
+	const onVerdictRef = useRef(onVerdict);
+	useEffect(() => {
+		onVerdictRef.current = onVerdict;
+	});
+	useEffect(() => {
+		if (verdict) onVerdictRef.current?.(verdict);
+	}, [verdict]);
+	const estimatedCreditsNum = creditsMicro !== null ? Number(BigInt(creditsMicro)) / 1e6 : null;
+	const remainingNum = verdict ? parseNumeric(verdict.remainingCredits) : null;
+	const postRun = remainingNum !== null && estimatedCreditsNum !== null ? Math.max(0, remainingNum - estimatedCreditsNum) : remainingNum;
+	const canProceed = verdict ? verdict.canProceed : true;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-3 py-2 text-xs", { "data-tsui-state": canProceed ? "allowed" : "blocked" }),
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "flex flex-wrap items-center gap-2",
+			children: [
+				/* @__PURE__ */ jsxs("span", {
+					...slotProps("badge", "rounded-full border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] px-2 py-0.5 font-mono text-[11px] font-medium"),
+					children: [
+						llm,
+						" / ",
+						model
+					]
+				}),
+				creditsMicro !== null && estimatedCreditsNum !== null ? /* @__PURE__ */ jsxs("span", {
+					...slotProps("title", "font-medium text-[var(--tsui-text,#18181b)]"),
+					children: [
+						"Est.",
+						" ",
+						/* @__PURE__ */ jsx("strong", {
+							className: "font-mono",
+							children: displayMode === "credits" ? formatCredits(creditsMicro) : formatDisplayValue({
+								credits: estimatedCreditsNum,
+								usd: creditsPerUsd ? estimatedCreditsNum / creditsPerUsd : null,
+								displayMode,
+								unitSuffix: "cr"
+							})
+						})
+					]
+				}) : /* @__PURE__ */ jsx("span", {
+					...slotProps("subtitle", "text-[var(--tsui-text-soft,#71717a)]"),
+					children: modelKnown === false ? "Unknown model" : "Estimate unavailable"
+				}),
+				postRun !== null && /* @__PURE__ */ jsxs("span", {
+					...slotProps("subtitle", "text-[var(--tsui-text-soft,#71717a)]"),
+					children: ["· Post-run: ", /* @__PURE__ */ jsxs("span", {
+						className: "font-mono",
+						children: [Math.round(postRun).toLocaleString(), " cr"]
+					})]
+				})
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "flex items-center gap-2",
+			children: [/* @__PURE__ */ jsx("span", {
+				...slotProps("badge", `rounded-full px-2 py-0.5 text-[11px] font-semibold ${canProceed ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`),
+				children: canProceed ? "Can proceed" : "Blocked"
+			}), !canProceed && onTopUp && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: onTopUp,
+				...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] underline"),
+				children: "Add credits"
+			})]
+		})]
+	});
+}
+function PreFlightCostEstimateConnected(props) {
+	const priced = useOrgCreditEstimate(props.orgId, {
+		llm: props.llm,
+		model: props.model,
+		estimate: props.estimate
+	});
+	const balance = useOrgCreditBalance(props.orgId);
+	return /* @__PURE__ */ jsx(PreFlightCostEstimateView, {
+		...props,
+		creditsMicro: priced.data?.estimatedCreditsMicro ?? null,
+		verdict: balance.data,
+		modelKnown: priced.data?.modelKnown
+	});
+}
+function PreFlightCostEstimate(props) {
+	if (props.estimatedCreditsMicro !== void 0 && props.balance !== void 0) return /* @__PURE__ */ jsx(PreFlightCostEstimateView, {
+		...props,
+		creditsMicro: props.estimatedCreditsMicro,
+		verdict: props.balance
+	});
+	return /* @__PURE__ */ jsx(PreFlightCostEstimateConnected, { ...props });
+}
+// src/components/widgets/user/QuotaStatusBanner.tsx
+function QuotaStatusBannerView(props) {
+	const { showProjection = false, capMode = "overage", projectedPercent, shortfallLabel, overageEstimateLabel, hitDateLabel, showWhenHealthy = false, dismissible = false, onDismiss, onPurchase, onRequestIncrease, data } = props;
+	const [dismissed, setDismissed] = useState(false);
+	const { rootProps, slotProps } = useWidgetStyling("quota-status-banner", props);
+	const used = parseNumeric(data.spentCredits);
+	const limit = parseNumeric(data.effectiveLimitCredits);
+	const actualPct = limit > 0 ? Math.round(used / limit * 100) : 0;
+	const bounds = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+	const autoProj = showProjection && projectedPercent === void 0 && limit > 0 ? computeLinearProjection({
+		used,
+		limit,
+		periodStart: bounds.start,
+		periodEnd: bounds.end
+	}) : null;
+	const effectiveProjectedPercent = projectedPercent ?? autoProj?.projectedPercent ?? void 0;
+	const effectiveShortfall = shortfallLabel ?? (autoProj && autoProj.shortfall > 0 ? `${Math.round(autoProj.shortfall)} cr` : void 0);
+	const effectiveHitDate = hitDateLabel ?? (autoProj?.hitDate ? autoProj.hitDate.toLocaleDateString() : void 0);
+	const isBlocked = !data.canProceed;
+	const isProjectedOver = showProjection && (effectiveProjectedPercent ?? 0) > 100;
+	const isWarn = !isBlocked && (data.softCapExceeded || actualPct >= 80 || isProjectedOver);
+	if (dismissed) return null;
+	if (!isBlocked && !isWarn && !showWhenHealthy) return null;
+	let tone = "border-emerald-300 bg-emerald-50 text-emerald-900";
+	let stateAttr = "healthy";
+	let title = `Healthy capacity — ${actualPct}% of allocation used`;
+	let subtitle = "You are within your allocated budget for this period.";
+	let ctaText = "Buy credits";
+	if (isBlocked) {
+		tone = "border-red-300 bg-red-50 text-red-900";
+		stateAttr = "blocked";
+		title = capMode === "hard_stop" ? "Hard cap reached — requests are blocked (HTTP 429)" : `Over limit (${actualPct}% actual) — accruing overages`;
+		subtitle = capMode === "hard_stop" ? "Request more capacity or add credits to resume workflows immediately." : "You have exceeded 100% of your base allotment.";
+		ctaText = capMode === "hard_stop" ? "Add credits" : "Top up / Upgrade";
+	} else if (isProjectedOver) {
+		tone = "border-amber-300 bg-amber-50 text-amber-900";
+		stateAttr = "warning";
+		if (capMode === "hard_stop") {
+			title = `Projected to hit 100% hard stop${effectiveHitDate ? ` ~${effectiveHitDate}` : ""}${effectiveShortfall ? ` (${effectiveShortfall} shortfall)` : ""}`;
+			subtitle = `Actual usage is ${actualPct}%. Request more capacity or top up before workflows pause.`;
+			ctaText = "Request / Top up";
+		} else {
+			title = `Projected to reach ${Math.round(effectiveProjectedPercent)}% (+${Math.round(effectiveProjectedPercent - 100)}% overage)`;
+			subtitle = `Actual usage is ${actualPct}%.${overageEstimateLabel ? ` Est. overage: ${overageEstimateLabel}.` : ""}`;
+			ctaText = "Top up now";
+		}
+	} else if (isWarn) {
+		tone = "border-amber-300 bg-amber-50 text-amber-900";
+		stateAttr = "warning";
+		title = `Soft-cap warning — ${actualPct}% of allocation consumed`;
+		subtitle = "Consider adding credits or raising your cap to prevent interruptions.";
+		ctaText = "Top up now";
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps(`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-xs ${tone}`, { "data-tsui-state": stateAttr }),
+		role: isBlocked ? "alert" : "status",
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("body"),
+			children: [/* @__PURE__ */ jsx("strong", {
+				...slotProps("title", "block text-xs font-semibold"),
+				children: title
+			}), /* @__PURE__ */ jsx("span", {
+				...slotProps("subtitle", "block text-[11.5px] opacity-90"),
+				children: subtitle
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("footer", "flex flex-wrap items-center gap-2"),
+			children: [
+				onRequestIncrease && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onRequestIncrease,
+					...slotProps("button", "cursor-pointer rounded-md border border-current/20 bg-white/70 px-2.5 py-1 text-xs font-medium"),
+					children: "Request increase"
+				}),
+				onPurchase && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onPurchase,
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-2.5 py-1 text-xs font-semibold text-white"),
+					children: ctaText
+				}),
+				dismissible && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => {
+						setDismissed(true);
+						onDismiss?.();
+					},
+					"aria-label": "Dismiss banner",
+					...slotProps("button", "cursor-pointer border-0 bg-transparent px-1.5 py-1 text-xs font-medium opacity-75 hover:opacity-100"),
+					children: "✕"
+				})
+			]
+		})]
+	});
+}
+function QuotaStatusBannerConnected(props) {
+	const query = useOrgCreditBalance(props.orgId);
+	if (query.isPending || query.isError || !query.data) return null;
+	return /* @__PURE__ */ jsx(QuotaStatusBannerView, {
+		...props,
+		data: query.data
+	});
+}
+function QuotaStatusBanner(props) {
+	if (props.balance) return /* @__PURE__ */ jsx(QuotaStatusBannerView, {
+		...props,
+		data: props.balance
+	});
+	return /* @__PURE__ */ jsx(QuotaStatusBannerConnected, { ...props });
+}
+// src/components/widgets/user/UserActivityLedger.tsx
+function UserActivityLedgerView(props) {
+	const { resourceFilters, rows } = props;
+	const { rootProps, slotProps } = useWidgetStyling("user-activity-ledger", props);
+	const [activeFilter, setActiveFilter] = useState("all");
+	const filters = useMemo(() => {
+		if (resourceFilters && resourceFilters.length > 0) return resourceFilters;
+		return Array.from(new Set(rows.map((r) => r.resourceKind)));
+	}, [resourceFilters, rows]);
+	const visible = useMemo(() => activeFilter === "all" ? rows : rows.filter((r) => r.resourceKind === activeFilter), [activeFilter, rows]);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "My Activity"
+			}), filters.length > 0 && /* @__PURE__ */ jsxs("div", {
+				...slotProps("tabs", "flex flex-wrap gap-1.5"),
+				role: "tablist",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": activeFilter === "all",
+					onClick: () => setActiveFilter("all"),
+					...slotProps("tab", `cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium ${activeFilter === "all" ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+					children: "All"
+				}), filters.map((f) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": activeFilter === f,
+					onClick: () => setActiveFilter(f),
+					...slotProps("tab", `cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium ${activeFilter === f ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+					children: f
+				}, f))]
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 overflow-x-auto"),
+			children: visible.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No activity recorded for this filter."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "When"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Resource"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Action / Model"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Quantity"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+							children: "Consumed"
+						})
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: visible.map((item) => /* @__PURE__ */ jsxs("tr", {
+					...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 text-[var(--tsui-text-soft,#71717a)] whitespace-nowrap",
+							children: /* @__PURE__ */ jsx("time", {
+								dateTime: item.occurredAt,
+								children: new Date(item.occurredAt).toLocaleString()
+							})
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2",
+							children: /* @__PURE__ */ jsx("span", {
+								...slotProps("badge", "rounded-full border border-[var(--tsui-border,#e4e4e7)] px-2 py-0.5 text-[10.5px] font-medium"),
+								children: item.resourceKind
+							})
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 font-medium text-[var(--tsui-text,#18181b)]",
+							children: item.label
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 text-right font-mono",
+							children: item.quantityLabel
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 text-right font-mono font-semibold",
+							children: item.consumedLabel
+						})
+					]
+				}, item.id)) })]
+			})
+		})]
+	});
+}
+function UserActivityLedgerConnected(props) {
+	const bounds = useMemo(() => periodBoundsUtc(props.period ?? "month", /* @__PURE__ */ new Date()), [props.period]);
+	const from = props.from ?? bounds.start.toISOString();
+	const to = props.to ?? bounds.end.toISOString();
+	const usage = useOrgUsage({
+		orgId: props.orgId,
+		from,
+		to,
+		pageSize: props.pageSize ?? 20
+	});
+	const { rootProps, slotProps } = useWidgetStyling("user-activity-ledger", props);
+	if (usage.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (usage.isError || !usage.data) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load activity."
+		})
+	});
+	const rows = usage.data.pages.flatMap((p) => p.items.map((r) => {
+		const totalTokens = BigInt(r.inputTokens) + BigInt(r.outputTokens);
+		return {
+			id: r.id,
+			occurredAt: r.occurredAt,
+			resourceKind: "LLM Tokens",
+			label: `${r.llm} / ${r.model} · ${r.name}`,
+			quantityLabel: `${totalTokens.toLocaleString()} tok`,
+			consumedLabel: formatCost({
+				cents: r.costCents,
+				currency: r.currency
+			})
+		};
+	}));
+	return /* @__PURE__ */ jsx(UserActivityLedgerView, {
+		...props,
+		rows
+	});
+}
+function UserActivityLedger(props) {
+	if (props.items) return /* @__PURE__ */ jsx(UserActivityLedgerView, {
+		...props,
+		rows: props.items
+	});
+	return /* @__PURE__ */ jsx(UserActivityLedgerConnected, { ...props });
+}
+// src/components/widgets/user/EntitlementGuard.tsx
+function evaluateGuard(snap, opts) {
+	if (opts.feature) {
+		const val = snap.entitlements?.[opts.feature];
+		if (val === false || val === void 0) return {
+			allowed: false,
+			reason: "feature",
+			detail: `Feature "${opts.feature}" is not included in your current plan.`
+		};
+	}
+	if (opts.meterSlug) {
+		const cap = snap.meterCaps.find((c) => c.meterSlug === opts.meterSlug);
+		if (cap?.hardCapExceeded && cap.enforceHardCap) return {
+			allowed: false,
+			reason: "meter",
+			detail: `${cap.meterDisplayName} hard cap reached (${cap.usedDecimal} / ${cap.hardCapDecimal ?? "cap"} ${cap.unit}).`
+		};
+	}
+	if (opts.requireCredits && snap.credits && !snap.credits.canProceed) return {
+		allowed: false,
+		reason: "credits",
+		detail: "Credit allotment exhausted for this period."
+	};
+	return {
+		allowed: true,
+		reason: null,
+		detail: ""
+	};
+}
+function EntitlementGuardView(props) {
+	const { feature, meterSlug, requireCredits, blockedMode = "overlay", fallback = null, blockedTitle, blockedDescription, upgradeLabel, onUpgrade, onRequestMore, snapshot, children } = props;
+	const { rootProps, slotProps } = useWidgetStyling("entitlement-guard", props);
+	const verdict = evaluateGuard(snapshot, {
+		feature,
+		meterSlug,
+		requireCredits
+	});
+	if (verdict.allowed) return /* @__PURE__ */ jsx("div", {
+		...rootProps("relative", { "data-tsui-state": "allowed" }),
+		children
+	});
+	if (blockedMode === "hide") return /* @__PURE__ */ jsx(Fragment$1, { children: fallback });
+	const title = blockedTitle ?? (verdict.reason === "feature" ? `Feature locked (${feature})` : verdict.reason === "meter" ? "Meter hard cap reached (429)" : "Credit limit reached");
+	const desc = blockedDescription ?? verdict.detail;
+	const actionLabel = upgradeLabel ?? (verdict.reason === "feature" ? "Upgrade plan" : "Request more / Top up");
+	const handleAction = verdict.reason === "feature" ? onUpgrade : onRequestMore ?? onUpgrade;
+	if (blockedMode === "disable") return /* @__PURE__ */ jsxs("div", {
+		...rootProps("space-y-2", { "data-tsui-state": "blocked" }),
+		children: [/* @__PURE__ */ jsx("div", {
+			"aria-disabled": "true",
+			className: "pointer-events-none opacity-50",
+			children
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("banner", "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"),
+			role: "status",
+			children: [/* @__PURE__ */ jsxs("span", { children: [
+				/* @__PURE__ */ jsx("strong", { children: title }),
+				" — ",
+				desc
+			] }), handleAction && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: handleAction,
+				...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-2.5 py-1 text-xs font-semibold text-white"),
+				children: actionLabel
+			})]
+		})]
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("relative overflow-hidden rounded-lg", { "data-tsui-state": "blocked" }),
+		children: [/* @__PURE__ */ jsx("div", {
+			"aria-hidden": "true",
+			className: "pointer-events-none opacity-40 select-none",
+			children
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("overlay", "absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/85 p-4 text-center backdrop-blur-[2px]"),
+			role: "status",
+			children: [
+				/* @__PURE__ */ jsx("strong", {
+					...slotProps("title", "text-xs font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: title
+				}),
+				/* @__PURE__ */ jsx("p", {
+					...slotProps("subtitle", "m-0 max-w-xs text-xs text-[var(--tsui-text-muted,#52525b)]"),
+					children: desc
+				}),
+				handleAction && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: handleAction,
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3 py-1.5 text-xs font-semibold text-white"),
+					children: actionLabel
+				})
+			]
+		})]
+	});
+}
+function EntitlementGuardConnected(props) {
+	const query = useOrgEntitlements(props.orgId);
+	if (query.isPending || query.isError || !query.data) return /* @__PURE__ */ jsx("div", {
+		"aria-busy": query.isPending,
+		children: props.children
+	});
+	return /* @__PURE__ */ jsx(EntitlementGuardView, {
+		...props,
+		snapshot: query.data
+	});
+}
+function EntitlementGuard(props) {
+	if (props.entitlements) return /* @__PURE__ */ jsx(EntitlementGuardView, {
+		...props,
+		snapshot: props.entitlements
+	});
+	return /* @__PURE__ */ jsx(EntitlementGuardConnected, { ...props });
+}
+// src/components/widgets/user/LiveReservationBadge.tsx
+function formatTtl(seconds) {
+	const clamped = Math.max(0, Math.floor(seconds));
+	return `TTL ${String(Math.floor(clamped / 60)).padStart(2, "0")}:${String(clamped % 60).padStart(2, "0")}`;
+}
+function LiveReservationBadgeView(props) {
+	const { reservationId, heldCredits, settledCredits, ttlSeconds, showBar = true, showTtl = true, actualPercent = 58, projectedPercent, handleExtend, handleSettle, localTtl, statusMessage, busy = false } = props;
+	const { rootProps, slotProps } = useWidgetStyling("live-reservation-badge", props);
+	const held = parseNumeric(heldCredits);
+	const settled = parseNumeric(settledCredits);
+	const release = Math.max(0, held - settled);
+	const reservedPercent = held > 0 ? Math.min(25, release / held * 12) : 0;
+	const effectiveTtl = localTtl ?? ttlSeconds;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": release > 0 ? "held" : "settled" }),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ jsx("h4", {
+						...slotProps("title", "m-0 text-sm font-semibold text-[var(--tsui-text,#18181b)]"),
+						children: "In-Flight Hold"
+					}), /* @__PURE__ */ jsx("span", {
+						...slotProps("badge", "rounded-full border border-[var(--tsui-border,#e4e4e7)] px-2 py-0.5 font-mono text-[11px]"),
+						children: reservationId
+					})]
+				}), showTtl && effectiveTtl !== void 0 && /* @__PURE__ */ jsx("span", {
+					...slotProps("badge", "rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-900"),
+					children: formatTtl(effectiveTtl)
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("kpiGrid", "mt-3 grid grid-cols-3 gap-2"),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Held"
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "font-mono text-sm font-bold",
+							children: [formatCompactNumber(held), " cr"]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Settled"
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "font-mono text-sm font-bold",
+							children: [formatCompactNumber(settled), " cr"]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Est. Release"
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "font-mono text-sm font-bold text-emerald-700",
+							children: [formatCompactNumber(release), " cr"]
+						})]
+					})
+				]
+			}),
+			showBar && /* @__PURE__ */ jsx("div", {
+				...slotProps("body", "mt-3"),
+				children: /* @__PURE__ */ jsx(UtilizationBar, {
+					actualPercent,
+					reservedPercent,
+					projectedPercent,
+					showProjection: projectedPercent !== void 0,
+					size: "md",
+					label: `Reservation ${reservationId}`,
+					unstyled: props.unstyled
+				})
+			}),
+			statusMessage && /* @__PURE__ */ jsx("p", {
+				...slotProps("caption", "mt-2 m-0 text-xs text-emerald-700"),
+				role: "status",
+				children: statusMessage
+			}),
+			(handleExtend || handleSettle) && /* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex flex-wrap justify-end gap-2"),
+				children: [handleExtend && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: handleExtend,
+					...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium disabled:opacity-50"),
+					children: "Extend TTL"
+				}), handleSettle && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: handleSettle,
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"),
+					children: "Settle & Release"
+				})]
+			})
+		]
+	});
+}
+function LiveReservationBadgeConnected(props) {
+	const extend = useExtendCreditReservation(props.orgId);
+	const consume = useConsumeCreditReservation(props.orgId);
+	const release = useReleaseCreditReservation(props.orgId);
+	const [localTtl, setLocalTtl] = useState(props.ttlSeconds);
+	const [statusMessage, setStatusMessage] = useState(null);
+	const ttlMs = props.extendTtlMs ?? 3e5;
+	const settledNum = parseNumeric(props.settledCredits);
+	const busy = extend.isPending || consume.isPending || release.isPending;
+	async function onExtend() {
+		const res = await extend.mutateAsync({
+			reservationId: props.reservationId,
+			ttlMs
+		});
+		if (res.extended) {
+			setLocalTtl((prev) => (prev ?? props.ttlSeconds ?? 0) + Math.round(ttlMs / 1e3));
+			setStatusMessage("Reservation TTL extended.");
+		} else setStatusMessage(`Hold status: ${res.status}`);
+		props.onExtendTtl?.(props.reservationId);
+	}
+	async function onSettle() {
+		if (settledNum <= 0) {
+			const res = await release.mutateAsync({ reservationId: props.reservationId });
+			setStatusMessage(res.released ? "Reservation released." : `Hold status: ${res.status}`);
+		} else {
+			const actualCreditsMicro = (BigInt(Math.round(settledNum)) * 1000000n).toString();
+			const res = await consume.mutateAsync({
+				reservationId: props.reservationId,
+				actualCreditsMicro
+			});
+			setStatusMessage(res.consumed ? "Reservation settled." : `Hold status: ${res.status}`);
+		}
+		props.onSettle?.(props.reservationId);
+	}
+	return /* @__PURE__ */ jsx(LiveReservationBadgeView, {
+		...props,
+		localTtl,
+		statusMessage,
+		busy,
+		handleExtend: () => void onExtend(),
+		handleSettle: () => void onSettle()
+	});
+}
+function LiveReservationBadge(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(LiveReservationBadgeConnected, { ...props });
+	return /* @__PURE__ */ jsx(LiveReservationBadgeView, {
+		...props,
+		handleExtend: props.onExtendTtl ? () => props.onExtendTtl?.(props.reservationId) : void 0,
+		handleSettle: props.onSettle ? () => props.onSettle?.(props.reservationId) : void 0
+	});
+}
+// src/components/widgets/purchase/CreditTopUpPicker.tsx
+function CreditTopUpPickerView(props) {
+	const { packs, allowCustomAmount = false, customRateUsdPerCredit = .0018, baseBalance, handleProceed } = props;
+	const { rootProps, slotProps } = useWidgetStyling("credit-top-up-picker", props);
+	const initialIndex = packs.length > 1 ? 1 : 0;
+	const [selectedIndex, setSelectedIndex] = useState(packs.length > 0 ? initialIndex : null);
+	const [customInput, setCustomInput] = useState("");
+	const selectedPack = selectedIndex !== null ? packs[selectedIndex] : void 0;
+	const parsedCustom = customInput.trim() ? Math.max(0, Math.round(Number(customInput))) : 0;
+	const activeCredits = selectedPack ? selectedPack.credits : Number.isFinite(parsedCustom) ? parsedCustom : 0;
+	const activePrice = selectedPack ? selectedPack.priceUsd : Math.round(activeCredits * customRateUsdPerCredit * 100) / 100;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Add Credits"
+				}), /* @__PURE__ */ jsxs("span", {
+					...slotProps("subtitle", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: ["Current remaining: ", /* @__PURE__ */ jsxs("strong", {
+						className: "font-mono",
+						children: [formatCompactNumber(baseBalance), " cr"]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "mt-3 space-y-3"),
+				children: [/* @__PURE__ */ jsx("div", {
+					className: "grid grid-cols-1 gap-2.5 sm:grid-cols-3",
+					children: packs.map((pack, idx) => {
+						const selected = selectedIndex === idx;
+						return /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							"aria-pressed": selected,
+							onClick: () => {
+								setSelectedIndex(idx);
+								setCustomInput("");
+							},
+							...slotProps("button", `relative cursor-pointer rounded-lg border p-3 text-left transition-colors ${selected ? "border-blue-600 bg-blue-50" : "border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] hover:border-blue-300"}`),
+							children: [
+								pack.badge && /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", "absolute -top-2 right-2 rounded-full bg-[var(--tsui-accent,#2563eb)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white"),
+									children: pack.badge
+								}),
+								/* @__PURE__ */ jsxs("div", {
+									className: "font-mono text-base font-bold text-[var(--tsui-text,#18181b)]",
+									children: [formatCompactNumber(pack.credits), " cr"]
+								}),
+								/* @__PURE__ */ jsx("div", {
+									className: "text-xs font-semibold text-[var(--tsui-text-muted,#52525b)]",
+									children: formatUsd(pack.priceUsd)
+								}),
+								pack.description && /* @__PURE__ */ jsx("div", {
+									className: "mt-0.5 text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+									children: pack.description
+								})
+							]
+						}, pack.id ?? `${pack.credits}-${idx}`);
+					})
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2 text-xs",
+					children: [allowCustomAmount ? /* @__PURE__ */ jsxs("label", {
+						className: "flex items-center gap-2 text-[var(--tsui-text-muted,#52525b)]",
+						children: [/* @__PURE__ */ jsx("span", { children: "Custom credits:" }), /* @__PURE__ */ jsx("input", {
+							type: "number",
+							min: 1e3,
+							step: 1e3,
+							value: customInput,
+							placeholder: "e.g. 25000",
+							onChange: (e) => {
+								setCustomInput(e.target.value);
+								if (e.target.value.trim()) setSelectedIndex(null);
+							},
+							...slotProps("input", "w-28 rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-[var(--tsui-surface,#ffffff)] px-2 py-1 font-mono text-xs")
+						})]
+					}) : /* @__PURE__ */ jsx("span", {}), /* @__PURE__ */ jsxs("span", { children: [
+						"New balance:",
+						" ",
+						/* @__PURE__ */ jsxs("strong", {
+							className: "font-mono",
+							children: [formatCompactNumber(baseBalance + activeCredits), " cr"]
+						})
+					] })]
+				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("footer", "mt-3"),
+				children: /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					disabled: activeCredits <= 0,
+					onClick: () => handleProceed({
+						credits: activeCredits,
+						priceUsd: activePrice,
+						...selectedPack?.id ? { packId: selectedPack.id } : {}
+					}),
+					...slotProps("cta", "w-full cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"),
+					children: ["Continue to Checkout · ", formatUsd(activePrice)]
+				})
+			})
+		]
+	});
+}
+function CreditTopUpPickerConnected(props) {
+	const balance = useOrgCreditBalance(props.orgId);
+	const createGrant = useCreateOrgCreditGrant(props.orgId);
+	const baseBalance = props.currentBalanceCredits ?? (balance.data ? parseNumeric(balance.data.remainingCredits) : 0);
+	const shouldGrant = props.applyGrantDirectly || !props.onCheckout;
+	return /* @__PURE__ */ jsx(CreditTopUpPickerView, {
+		...props,
+		baseBalance,
+		handleProceed: (selection) => {
+			if (shouldGrant) createGrant.mutateAsync({
+				amountCredits: String(selection.credits),
+				reason: selection.packId ? `Top-up pack ${selection.packId}` : "Self-service top-up",
+				actorUserId: props.actorUserId ?? "org-self-service",
+				idempotencyKey: `topup-${props.orgId}-${selection.credits}-${selection.packId ?? "custom"}`
+			});
+			props.onCheckout?.(selection);
+		}
+	});
+}
+function CreditTopUpPicker(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(CreditTopUpPickerConnected, { ...props });
+	return /* @__PURE__ */ jsx(CreditTopUpPickerView, {
+		...props,
+		baseBalance: props.currentBalanceCredits ?? 0,
+		handleProceed: (selection) => props.onCheckout?.(selection)
+	});
+}
+// src/components/widgets/purchase/ResourceCapacityOrderer.tsx
+function ResourceCapacityOrdererView(props) {
+	const { showPricingPreview = true, onOrder, resolvedItems, onPersist } = props;
+	const { rootProps, slotProps } = useWidgetStyling("resource-capacity-orderer", props);
+	const [quantities, setQuantities] = useState(() => {
+		const init = {};
+		for (const item of resolvedItems) init[item.meterSlug] = item.initialQty ?? 0;
+		return init;
+	});
+	const [statusMsg, setStatusMsg] = useState(null);
+	const orderLines = resolvedItems.map((item) => {
+		const qty = quantities[item.meterSlug] ?? 0;
+		return {
+			item,
+			meterSlug: item.meterSlug,
+			quantity: qty,
+			subtotalUsd: qty * item.unitPriceUsd
+		};
+	});
+	const totalUsd = orderLines.reduce((acc, line) => acc + line.subtotalUsd, 0);
+	async function handleSubmit() {
+		const active = orderLines.filter((l) => l.quantity > 0);
+		if (onPersist) {
+			await onPersist(active.map((a) => ({
+				item: a.item,
+				quantity: a.quantity
+			})));
+			setStatusMsg("Capacity updated.");
+		}
+		onOrder?.({
+			items: active.map(({ meterSlug, quantity, subtotalUsd }) => ({
+				meterSlug,
+				quantity,
+				subtotalUsd
+			})),
+			totalUsd
+		});
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("header", "mb-2"),
+				children: /* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Order Additional Capacity"
+				})
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("body", "divide-y divide-zinc-100"),
+				children: resolvedItems.length === 0 ? /* @__PURE__ */ jsx("p", {
+					...slotProps("empty", "py-2 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "No meters available."
+				}) : resolvedItems.map((item) => {
+					const qty = quantities[item.meterSlug] ?? 0;
+					const step = item.stepSize ?? 1;
+					return /* @__PURE__ */ jsxs("div", {
+						...slotProps("row", "flex items-center justify-between gap-3 py-2.5"),
+						children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+							className: "text-sm font-medium text-[var(--tsui-text,#18181b)]",
+							children: item.label
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "text-xs text-[var(--tsui-text-soft,#71717a)]",
+							children: [
+								formatUsd(item.unitPriceUsd),
+								" / ",
+								item.unitLabel,
+								item.currentLabel ? ` · Current: ${item.currentLabel}` : ""
+							]
+						})] }), /* @__PURE__ */ jsxs("div", {
+							className: "inline-flex items-center overflow-hidden rounded-md border border-[var(--tsui-border-strong,#d4d4d8)]",
+							children: [
+								/* @__PURE__ */ jsx("button", {
+									type: "button",
+									"aria-label": `Decrease ${item.label}`,
+									onClick: () => setQuantities((prev) => ({
+										...prev,
+										[item.meterSlug]: Math.max(0, (prev[item.meterSlug] ?? 0) - step)
+									})),
+									...slotProps("button", "h-7 w-7 cursor-pointer border-0 bg-[var(--tsui-surface-subtle,#fafafa)] text-sm font-bold hover:bg-zinc-200"),
+									children: "−"
+								}),
+								/* @__PURE__ */ jsx("span", {
+									className: "min-w-8 text-center font-mono text-xs font-semibold",
+									children: qty
+								}),
+								/* @__PURE__ */ jsx("button", {
+									type: "button",
+									"aria-label": `Increase ${item.label}`,
+									onClick: () => setQuantities((prev) => ({
+										...prev,
+										[item.meterSlug]: (prev[item.meterSlug] ?? 0) + step
+									})),
+									...slotProps("button", "h-7 w-7 cursor-pointer border-0 bg-[var(--tsui-surface-subtle,#fafafa)] text-sm font-bold hover:bg-zinc-200"),
+									children: "+"
+								})
+							]
+						})]
+					}, item.meterSlug);
+				})
+			}),
+			showPricingPreview && /* @__PURE__ */ jsxs("div", {
+				...slotProps("kpiTile", "mt-3 flex items-center justify-between rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-3 py-2 text-xs"),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-[var(--tsui-text-muted,#52525b)]",
+					children: "Estimated delta"
+				}), /* @__PURE__ */ jsxs("strong", {
+					className: "font-mono text-base",
+					children: ["+", formatUsd(totalUsd)]
+				})]
+			}),
+			statusMsg && /* @__PURE__ */ jsx("p", {
+				...slotProps("caption", "mt-2 m-0 text-xs text-emerald-700"),
+				role: "status",
+				children: statusMsg
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("footer", "mt-3"),
+				children: /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					disabled: orderLines.every((l) => l.quantity <= 0),
+					onClick: () => void handleSubmit(),
+					...slotProps("cta", "w-full cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"),
+					children: ["Order Capacity · +", formatUsd(totalUsd)]
+				})
+			})
+		]
+	});
+}
+function ResourceCapacityOrdererConnected(props) {
+	const meters = useMeters();
+	const caps = useOrgMeterCaps(props.orgId);
+	const createCap = useCreateOrgMeterCap(props.orgId);
+	const updateCap = useUpdateOrgMeterCap(props.orgId);
+	const resolvedItems = props.items ?? (meters.data?.items ?? []).map((m) => {
+		const cap = (caps.data?.items ?? []).find((c) => c.meterSlug === m.slug && !c.dimensionKey);
+		const existingHard = cap?.hardCapMicro ? Number(BigInt(cap.hardCapMicro)) / 1e6 : 0;
+		return {
+			meterSlug: m.slug,
+			label: m.displayName,
+			unitPriceUsd: 0,
+			unitLabel: m.unit,
+			currentLabel: cap?.hardCapMicro ? `${existingHard} ${m.unit}` : "Unlimited",
+			existingCapId: cap?.id,
+			existingHardCap: existingHard
+		};
+	});
+	const shouldPersist = props.applyCapsDirectly || !props.onOrder;
+	return /* @__PURE__ */ jsx(ResourceCapacityOrdererView, {
+		...props,
+		resolvedItems,
+		onPersist: shouldPersist ? async (lines) => {
+			for (const { item, quantity } of lines) {
+				const nextCap = String((item.existingHardCap ?? 0) + quantity);
+				if (item.existingCapId) await updateCap.mutateAsync({
+					capId: item.existingCapId,
+					body: { hardCap: nextCap }
+				});
+				else await createCap.mutateAsync({
+					meterSlug: item.meterSlug,
+					window: MeterCapWindowENUM.MONTH,
+					hardCap: nextCap
+				});
+			}
+		} : void 0
+	});
+}
+function ResourceCapacityOrderer(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(ResourceCapacityOrdererConnected, { ...props });
+	return /* @__PURE__ */ jsx(ResourceCapacityOrdererView, {
+		...props,
+		resolvedItems: props.items ?? []
+	});
+}
+// src/components/widgets/purchase/PlanUpgradeSwitcher.tsx
+function PlanUpgradeSwitcherView(props) {
+	const { defaultBillingInterval = "monthly", items, resolvedCurrentSlug, onChoose } = props;
+	const { rootProps, slotProps } = useWidgetStyling("plan-upgrade-switcher", props);
+	const [interval, setInterval] = useState(defaultBillingInterval);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Choose Your Plan"
+			}), /* @__PURE__ */ jsx("p", {
+				...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: "Save with annual billing"
+			})] }), /* @__PURE__ */ jsx("div", {
+				...slotProps("tabs", "inline-flex rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-zinc-100 p-0.5"),
+				role: "tablist",
+				children: ["monthly", "annual"].map((mode) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": interval === mode,
+					onClick: () => setInterval(mode),
+					...slotProps("tab", `cursor-pointer rounded px-2.5 py-1 text-xs font-semibold ${interval === mode ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600"}`),
+					children: mode === "monthly" ? "Monthly" : "Annual (−20%)"
+				}, mode))
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 grid grid-cols-1 gap-3 md:grid-cols-3"),
+			children: items.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No plans available."
+			}) : items.map((plan) => {
+				const isCurrent = plan.slug === resolvedCurrentSlug;
+				const discount = plan.annualDiscountPercent ?? 20;
+				const price = interval === "annual" ? Math.round(plan.monthlyPriceUsd * (1 - discount / 100)) : plan.monthlyPriceUsd;
+				return /* @__PURE__ */ jsxs("div", {
+					...slotProps("kpiTile", `flex flex-col gap-2 rounded-lg border p-3.5 ${isCurrent ? "border-blue-600 bg-blue-50/40" : "border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)]"}`),
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ jsx("strong", {
+								className: "text-sm",
+								children: plan.name
+							}), isCurrent ? /* @__PURE__ */ jsx("span", {
+								...slotProps("badge", "rounded-full bg-blue-100 px-2 py-0.5 text-[10.5px] font-semibold text-blue-800"),
+								children: "Current"
+							}) : plan.badge ? /* @__PURE__ */ jsx("span", {
+								...slotProps("badge", "rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800"),
+								children: plan.badge
+							}) : null]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "font-mono text-xl font-bold",
+							children: [
+								"$",
+								price,
+								/* @__PURE__ */ jsx("span", {
+									className: "text-xs font-normal text-[var(--tsui-text-soft,#71717a)]",
+									children: "/mo"
+								})
+							]
+						}),
+						/* @__PURE__ */ jsx("ul", {
+							className: "m-0 flex-1 list-disc space-y-1 pl-4 text-xs text-[var(--tsui-text-muted,#52525b)]",
+							children: plan.features.map((feat) => /* @__PURE__ */ jsx("li", { children: feat }, feat))
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							disabled: isCurrent,
+							onClick: () => onChoose?.(plan, interval),
+							...slotProps(isCurrent ? "button" : "cta", `mt-2 cursor-pointer rounded-md border-0 px-3 py-1.5 text-xs font-semibold disabled:cursor-default disabled:opacity-60 ${isCurrent ? "bg-zinc-200 text-zinc-700" : "bg-[var(--tsui-accent,#2563eb)] text-white"}`),
+							children: isCurrent ? "Active Plan" : plan.ctaLabel ?? `Select ${plan.name}`
+						})
+					]
+				}, plan.slug);
+			})
+		})]
+	});
+}
+function PlanUpgradeSwitcherConnected(props) {
+	const query = usePlans();
+	const orgPlan = useOrgPlan(props.orgId);
+	const assignPlan = useAssignOrgPlan(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("plan-upgrade-switcher", props);
+	if (query.isPending && !props.plans) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	const mapped = props.plans ?? (query.data?.items ?? []).map((p) => {
+		const baseFeeCents = p.feeDefaults.reduce((sum, f) => sum + Number(f.amountCents ?? 0), 0);
+		const features = [];
+		if (p.creditPolicyDefaults?.allotmentCredits) features.push(`${Number(p.creditPolicyDefaults.allotmentCredits).toLocaleString()} credits / period`);
+		for (const [k, v] of Object.entries(p.entitlements ?? {})) features.push(`${k}: ${String(v)}`);
+		return {
+			id: p.id,
+			slug: p.slug,
+			name: p.name,
+			monthlyPriceUsd: Math.round(baseFeeCents / 100),
+			features
+		};
+	});
+	const resolvedCurrentSlug = props.currentPlanSlug ?? orgPlan.data?.plan?.slug;
+	const shouldAssign = props.applyPlanDirectly || !props.onSelectPlan;
+	return /* @__PURE__ */ jsx(PlanUpgradeSwitcherView, {
+		...props,
+		items: mapped,
+		resolvedCurrentSlug,
+		onChoose: (plan, billingInterval) => {
+			if (shouldAssign && plan.id) assignPlan.mutateAsync({
+				planId: plan.id,
+				applyDefaults: true
+			});
+			props.onSelectPlan?.({
+				planSlug: plan.slug,
+				billingInterval
+			});
+		}
+	});
+}
+function PlanUpgradeSwitcher(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(PlanUpgradeSwitcherConnected, { ...props });
+	return /* @__PURE__ */ jsx(PlanUpgradeSwitcherView, {
+		...props,
+		items: props.plans ?? [],
+		resolvedCurrentSlug: props.currentPlanSlug,
+		onChoose: (plan, billingInterval) => props.onSelectPlan?.({
+			planSlug: plan.slug,
+			billingInterval
+		})
+	});
+}
+// src/components/widgets/purchase/AutoTopUpSettingsCard.tsx
+var DEFAULT_PACKS = [
+	{
+		credits: 1e4,
+		priceUsd: 20
+	},
+	{
+		credits: 5e4,
+		priceUsd: 85
+	},
+	{
+		credits: 2e5,
+		priceUsd: 290
+	}
+];
+function AutoTopUpSettingsCardView(props) {
+	const { defaultEnabled = true, defaultPackCredits = 5e4, defaultMonthlyCapUsd = 500, packOptions = DEFAULT_PACKS, spentThisMonthUsd = 0, onSave, initThreshold, initOverageMode, onPersist } = props;
+	const { rootProps, slotProps } = useWidgetStyling("auto-top-up-settings-card", props);
+	const [enabled, setEnabled] = useState(defaultEnabled);
+	const [thresholdPercent, setThresholdPercent] = useState(initThreshold);
+	const [packCredits, setPackCredits] = useState(defaultPackCredits);
+	const [monthlyCapUsd, setMonthlyCapUsd] = useState(String(defaultMonthlyCapUsd));
+	const [overageMode, setOverageMode] = useState(initOverageMode);
+	const [savedMsg, setSavedMsg] = useState(null);
+	async function handleSave() {
+		const rule = {
+			enabled,
+			thresholdPercent,
+			packCredits,
+			monthlyCapUsd: Number(monthlyCapUsd) || 0,
+			overageMode
+		};
+		if (onPersist) {
+			await onPersist(rule);
+			setSavedMsg("Policy updated.");
+		}
+		onSave?.(rule);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": enabled ? "enabled" : "disabled" }),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex items-center justify-between gap-3"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Auto Top-Up & Overages"
+				}), /* @__PURE__ */ jsx("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "Prevent workflow interruptions automatically"
+				})] }), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "switch",
+					"aria-checked": enabled,
+					"aria-label": "Enable auto top-up",
+					onClick: () => setEnabled((prev) => !prev),
+					...slotProps("button", `relative h-5 w-9 cursor-pointer rounded-full border-0 p-0 transition-colors ${enabled ? "bg-[var(--tsui-accent,#2563eb)]" : "bg-zinc-300"}`),
+					children: /* @__PURE__ */ jsx("span", { className: `block h-4 w-4 rounded-full bg-white shadow transition-transform ${enabled ? "translate-x-4.5" : "translate-x-0.5"}` })
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", `mt-3 space-y-2 rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-3 text-xs ${enabled ? "" : "opacity-50"}`),
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ jsx("span", { children: "When balance drops below" }),
+						/* @__PURE__ */ jsxs("select", {
+							"aria-label": "Trigger threshold percent",
+							disabled: !enabled,
+							value: thresholdPercent,
+							onChange: (e) => setThresholdPercent(Number(e.target.value)),
+							...slotProps("input", "rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 text-xs"),
+							children: [
+								/* @__PURE__ */ jsx("option", {
+									value: 10,
+									children: "10%"
+								}),
+								/* @__PURE__ */ jsx("option", {
+									value: 20,
+									children: "20%"
+								}),
+								/* @__PURE__ */ jsx("option", {
+									value: 30,
+									children: "30%"
+								})
+							]
+						}),
+						/* @__PURE__ */ jsx("span", { children: "buy" }),
+						/* @__PURE__ */ jsx("select", {
+							"aria-label": "Auto top-up pack",
+							disabled: !enabled,
+							value: packCredits,
+							onChange: (e) => setPackCredits(Number(e.target.value)),
+							...slotProps("input", "rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 text-xs"),
+							children: packOptions.map((opt) => /* @__PURE__ */ jsxs("option", {
+								value: opt.credits,
+								children: [
+									formatCompactNumber(opt.credits),
+									" cr (",
+									formatUsd(opt.priceUsd),
+									")"
+								]
+							}, opt.credits))
+						})
+					]
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ jsx("span", { children: "Monthly safety limit ($):" }),
+						/* @__PURE__ */ jsx("input", {
+							type: "number",
+							min: 0,
+							"aria-label": "Monthly safety limit USD",
+							disabled: !enabled,
+							value: monthlyCapUsd,
+							onChange: (e) => setMonthlyCapUsd(e.target.value),
+							...slotProps("input", "w-24 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs")
+						}),
+						/* @__PURE__ */ jsxs("span", {
+							className: "text-[var(--tsui-text-soft,#71717a)]",
+							children: ["· Spent this month: ", /* @__PURE__ */ jsx("span", {
+								className: "font-mono",
+								children: formatUsd(spentThisMonthUsd)
+							})]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "mt-3 flex flex-wrap items-center justify-between gap-2 text-xs",
+				children: [/* @__PURE__ */ jsx("span", { children: "Overage behavior:" }), /* @__PURE__ */ jsxs("div", {
+					...slotProps("tabs", "inline-flex rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-zinc-100 p-0.5"),
+					role: "tablist",
+					children: [/* @__PURE__ */ jsx("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": overageMode === "overage",
+						onClick: () => setOverageMode("overage"),
+						...slotProps("tab", `cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${overageMode === "overage" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600"}`),
+						children: "Allow overages up to cap"
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": overageMode === "hard_stop",
+						onClick: () => setOverageMode("hard_stop"),
+						...slotProps("tab", `cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${overageMode === "hard_stop" ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600"}`),
+						children: "Hard stop (429)"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs text-emerald-700",
+					role: "status",
+					children: savedMsg ?? ""
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => void handleSave(),
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3.5 py-1.5 text-xs font-semibold text-white"),
+					children: "Save Rule"
+				})]
+			})
+		]
+	});
+}
+function AutoTopUpSettingsCardConnected(props) {
+	const policy = useOrgCreditPolicy(props.orgId);
+	const update = useUpdateOrgCreditPolicy(props.orgId);
+	const serverMode = policy.data?.billingMode === BillingModeENUM.PREPAID ? "hard_stop" : "overage";
+	const serverThreshold = policy.data?.thresholdPercents?.[0] !== void 0 ? Math.max(10, Math.min(30, 100 - policy.data.thresholdPercents[0])) : 20;
+	return /* @__PURE__ */ jsx(AutoTopUpSettingsCardView, {
+		...props,
+		initThreshold: props.defaultThresholdPercent ?? serverThreshold,
+		initOverageMode: props.defaultOverageMode ?? serverMode,
+		onPersist: async (rule) => {
+			const triggerAtUsedPct = Math.max(1, Math.min(99, 100 - rule.thresholdPercent));
+			await update.mutateAsync({
+				billingMode: rule.overageMode === "hard_stop" ? BillingModeENUM.PREPAID : BillingModeENUM.POSTPAID,
+				thresholdPercents: [triggerAtUsedPct, 95]
+			});
+		}
+	});
+}
+function AutoTopUpSettingsCard(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(AutoTopUpSettingsCardConnected, { ...props });
+	return /* @__PURE__ */ jsx(AutoTopUpSettingsCardView, {
+		...props,
+		initThreshold: props.defaultThresholdPercent ?? 20,
+		initOverageMode: props.defaultOverageMode ?? "overage"
+	});
+}
+// src/components/widgets/purchase/CapacityRequestForm.tsx
+var DEFAULT_METERS = [
+	{
+		slug: "credits",
+		label: "LLM Credits"
+	},
+	{
+		slug: "outcomes",
+		label: "Document Outcomes"
+	},
+	{
+		slug: "storage_gb",
+		label: "Storage (GB)"
+	}
+];
+function CapacityRequestFormView(props) {
+	const { orgId, subjectId, defaultMeter = "credits", options, approverName = "your manager", onSubmitRequest } = props;
+	const { rootProps, slotProps } = useWidgetStyling("capacity-request-form", props);
+	const [meterSlug, setMeterSlug] = useState(defaultMeter);
+	const [amount, setAmount] = useState("5000");
+	const [justification, setJustification] = useState("");
+	const [submitted, setSubmitted] = useState(false);
+	async function handleSubmit(e) {
+		e.preventDefault();
+		if (!amount.trim()) return;
+		await onSubmitRequest({
+			orgId,
+			subjectId,
+			meterSlug,
+			amount: amount.trim(),
+			justification: justification.trim()
+		});
+		setSubmitted(true);
+	}
+	return /* @__PURE__ */ jsxs("form", {
+		onSubmit: (e) => void handleSubmit(e),
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": submitted ? "submitted" : "editing" }),
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("header", "mb-3"),
+				children: /* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Request More Capacity"
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "space-y-3 text-xs"),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+						children: [/* @__PURE__ */ jsxs("label", {
+							className: "block",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+								children: "Resource"
+							}), /* @__PURE__ */ jsx("select", {
+								value: meterSlug,
+								onChange: (e) => setMeterSlug(e.target.value),
+								...slotProps("input", "w-full rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1.5 text-xs"),
+								children: options.map((opt) => /* @__PURE__ */ jsx("option", {
+									value: opt.slug,
+									children: opt.label
+								}, opt.slug))
+							})]
+						}), /* @__PURE__ */ jsxs("label", {
+							className: "block",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+								children: "Additional Amount"
+							}), /* @__PURE__ */ jsx("input", {
+								type: "text",
+								value: amount,
+								onChange: (e) => setAmount(e.target.value),
+								...slotProps("input", "w-full rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1.5 font-mono text-xs")
+							})]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "block",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+							children: "Justification"
+						}), /* @__PURE__ */ jsx("textarea", {
+							rows: 2,
+							value: justification,
+							onChange: (e) => setJustification(e.target.value),
+							placeholder: "Explain why additional capacity is needed…",
+							...slotProps("input", "w-full rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1.5 text-xs")
+						})]
+					}),
+					submitted && /* @__PURE__ */ jsxs("div", {
+						...slotProps("banner", "flex items-center justify-between gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"),
+						role: "status",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							"Request sent to ",
+							approverName,
+							"."
+						] }), /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => setSubmitted(false),
+							...slotProps("button", "cursor-pointer border-0 bg-transparent text-xs font-semibold text-emerald-800 underline"),
+							children: "New request"
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("footer", "mt-3"),
+				children: /* @__PURE__ */ jsx("button", {
+					type: "submit",
+					disabled: submitted || !amount.trim(),
+					...slotProps("cta", "w-full cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"),
+					children: submitted ? "Request Sent ✓" : "Send Request to Manager"
+				})
+			})
+		]
+	});
+}
+function CapacityRequestFormConnected(props) {
+	const meters = useMeters();
+	const options = meters.data && meters.data.items.length > 0 ? [{
+		slug: "credits",
+		label: "LLM Credits"
+	}, ...meters.data.items.map((m) => ({
+		slug: m.slug,
+		label: m.displayName
+	}))] : DEFAULT_METERS;
+	return /* @__PURE__ */ jsx(CapacityRequestFormView, {
+		...props,
+		options
+	});
+}
+function CapacityRequestForm(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.meterOptions) return /* @__PURE__ */ jsx(CapacityRequestFormView, {
+		...props,
+		options: props.meterOptions
+	});
+	if (ctx) return /* @__PURE__ */ jsx(CapacityRequestFormConnected, { ...props });
+	return /* @__PURE__ */ jsx(CapacityRequestFormView, {
+		...props,
+		options: DEFAULT_METERS
+	});
+}
+// src/components/widgets/purchase/PricingCalculatorWidget.tsx
+var DEFAULT_SLIDERS = [
+	{
+		key: "seats",
+		label: "Seats",
+		min: 5,
+		max: 100,
+		step: 5,
+		defaultValue: 25,
+		unitLabel: "seats",
+		overagePricePerUnitUsd: 15
+	},
+	{
+		key: "outcomes",
+		label: "Monthly Outcomes",
+		min: 0,
+		max: 5e3,
+		step: 250,
+		defaultValue: 1e3,
+		unitLabel: "outcomes",
+		overagePricePerUnitUsd: .4
+	},
+	{
+		key: "credits",
+		label: "LLM Credits",
+		min: 1e4,
+		max: 1e6,
+		step: 15e3,
+		defaultValue: 125e3,
+		unitLabel: "cr",
+		overagePricePerUnitUsd: .0017
+	}
+];
+var DEFAULT_PLANS = [
+	{
+		slug: "starter",
+		name: "Starter",
+		basePriceUsd: 49,
+		included: {
+			seats: 5,
+			outcomes: 250,
+			credits: 25e3
+		},
+		savingsNote: "Saves ~10% vs PAYG"
+	},
+	{
+		slug: "growth",
+		name: "Growth",
+		basePriceUsd: 199,
+		included: {
+			seats: 25,
+			outcomes: 1e3,
+			credits: 125e3
+		},
+		savingsNote: "Saves ~18% vs Starter + overage"
+	},
+	{
+		slug: "scale",
+		name: "Scale",
+		basePriceUsd: 599,
+		included: {
+			seats: 999,
+			outcomes: 5e3,
+			credits: 5e5
+		},
+		savingsNote: "Saves ~28% vs Growth + overage"
+	}
+];
+function PricingCalculatorWidgetView(props) {
+	const { resolvedSliders, resolvedPlans, onSelectPlan } = props;
+	const { rootProps, slotProps } = useWidgetStyling("pricing-calculator-widget", props);
+	const [values, setValues] = useState(() => {
+		const init = {};
+		for (const s of resolvedSliders) init[s.key] = s.defaultValue;
+		return init;
+	});
+	const pricedPlans = resolvedPlans.map((plan) => {
+		let total = plan.basePriceUsd;
+		for (const slider of resolvedSliders) {
+			const val = values[slider.key] ?? slider.defaultValue;
+			const included = plan.included[slider.key] ?? 0;
+			total += Math.max(0, val - included) * slider.overagePricePerUnitUsd;
+		}
+		return {
+			plan,
+			totalUsd: Math.round(total)
+		};
+	});
+	const fallbackPlan = pricedPlans[0] ?? {
+		plan: DEFAULT_PLANS[0],
+		totalUsd: 0
+	};
+	const recommended = pricedPlans.reduce((best, cur) => cur.totalUsd < best.totalUsd ? cur : best, fallbackPlan);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("header", "mb-3"),
+				children: /* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Estimate Monthly Cost"
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "space-y-3"),
+				children: [resolvedSliders.map((s) => {
+					const val = values[s.key] ?? s.defaultValue;
+					return /* @__PURE__ */ jsxs("label", {
+						className: "block space-y-1 text-xs",
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ jsx("span", { children: s.label }), /* @__PURE__ */ jsxs("strong", {
+								className: "font-mono",
+								children: [
+									formatCompactNumber(val),
+									" ",
+									s.unitLabel
+								]
+							})]
+						}), /* @__PURE__ */ jsx("input", {
+							type: "range",
+							min: s.min,
+							max: s.max,
+							step: s.step,
+							value: val,
+							"aria-label": s.label,
+							onChange: (e) => setValues((prev) => ({
+								...prev,
+								[s.key]: Number(e.target.value)
+							})),
+							...slotProps("input", "w-full cursor-pointer accent-blue-600")
+						})]
+					}, s.key);
+				}), /* @__PURE__ */ jsxs("div", {
+					...slotProps("banner", "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-emerald-950"),
+					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+						className: "text-[11px] opacity-80",
+						children: "Estimated Monthly Total"
+					}), /* @__PURE__ */ jsxs("strong", {
+						className: "font-mono text-lg",
+						children: [
+							"$",
+							recommended.totalUsd.toLocaleString(),
+							" / mo"
+						]
+					})] }), /* @__PURE__ */ jsxs("div", {
+						className: "text-right",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "text-xs",
+							children: ["Recommended: ", /* @__PURE__ */ jsx("strong", { children: recommended.plan.name })]
+						}), recommended.plan.savingsNote && /* @__PURE__ */ jsx("span", {
+							...slotProps("badge", "rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800"),
+							children: recommended.plan.savingsNote
+						})]
+					})]
+				})]
+			}),
+			onSelectPlan && /* @__PURE__ */ jsx("div", {
+				...slotProps("footer", "mt-3"),
+				children: /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					onClick: () => onSelectPlan({
+						planSlug: recommended.plan.slug,
+						estimatedMonthlyUsd: recommended.totalUsd,
+						inputs: values
+					}),
+					...slotProps("cta", "w-full cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-4 py-2 text-sm font-semibold text-white"),
+					children: [
+						"Choose ",
+						recommended.plan.name,
+						" Plan"
+					]
+				})
+			})
+		]
+	});
+}
+function PricingCalculatorWidgetConnected(props) {
+	const plansQuery = usePlans();
+	const metersQuery = useMeters();
+	const resolvedPlans = props.plans ?? (plansQuery.data && plansQuery.data.items.length > 0 ? plansQuery.data.items.map((p) => {
+		const basePriceUsd = Math.round(p.feeDefaults.reduce((sum, f) => sum + parseNumeric(f.amountCents), 0) / 100);
+		const included = {};
+		if (p.creditPolicyDefaults?.allotmentCredits) included.credits = parseNumeric(p.creditPolicyDefaults.allotmentCredits);
+		for (const cap of p.meterCapDefaults ?? []) {
+			const val = cap.hardCap ?? cap.softCap;
+			if (val) included[cap.meterSlug] = parseNumeric(val);
+		}
+		return {
+			slug: p.slug,
+			name: p.name,
+			basePriceUsd,
+			included
+		};
+	}) : DEFAULT_PLANS);
+	const resolvedSliders = props.sliders ?? (metersQuery.data && metersQuery.data.items.length > 0 ? metersQuery.data.items.map((m) => ({
+		key: m.slug,
+		label: m.displayName,
+		min: 0,
+		max: 1e3,
+		step: 10,
+		defaultValue: 100,
+		unitLabel: m.unit,
+		overagePricePerUnitUsd: 1
+	})) : DEFAULT_SLIDERS);
+	return /* @__PURE__ */ jsx(PricingCalculatorWidgetView, {
+		...props,
+		resolvedSliders,
+		resolvedPlans
+	});
+}
+function PricingCalculatorWidget(props) {
+	if (useOptionalTokenSvc() && (!props.plans || !props.sliders)) return /* @__PURE__ */ jsx(PricingCalculatorWidgetConnected, { ...props });
+	return /* @__PURE__ */ jsx(PricingCalculatorWidgetView, {
+		...props,
+		resolvedSliders: props.sliders ?? DEFAULT_SLIDERS,
+		resolvedPlans: props.plans ?? DEFAULT_PLANS
+	});
+}
+// src/components/widgets/purchase/CreditGrantLedger.tsx
+function CreditGrantLedgerView(props) {
+	const { showBurnOrder = true, burnOrderLabel = "Burn order: FIFO (expiring soonest)", showExpiringSoon = true, buckets, grantRows } = props;
+	const { rootProps, slotProps } = useWidgetStyling("credit-grant-ledger", props);
+	const [nowMs] = useState(() => Date.now());
+	const derivedBuckets = buckets ?? grantRows.filter((g) => parseNumeric(g.amountCredits) > 0).slice(0, 5).map((g) => {
+		const amt = parseNumeric(g.amountCredits);
+		const daysLeft = g.expiresAt ? Math.ceil((new Date(g.expiresAt).getTime() - nowMs) / 864e5) : null;
+		return {
+			id: g.id,
+			label: `${g.source}`,
+			remainingCredits: amt,
+			totalCredits: amt,
+			expiresLabel: g.expiresAt ? `Expires ${new Date(g.expiresAt).toLocaleDateString()}` : "No expiration",
+			expiringSoon: daysLeft !== null && daysLeft <= 14
+		};
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Credit Buckets & Expirations"
+			}), showBurnOrder && /* @__PURE__ */ jsx("span", {
+				...slotProps("badge", "rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-800"),
+				children: burnOrderLabel
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("body", "mt-3 space-y-3"),
+			children: [derivedBuckets.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "space-y-2",
+				children: derivedBuckets.map((bucket) => {
+					const pct = bucket.totalCredits > 0 ? bucket.remainingCredits / bucket.totalCredits * 100 : 0;
+					return /* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2.5"),
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ jsxs("span", {
+								className: "flex items-center gap-1.5 font-medium",
+								children: [bucket.label, showExpiringSoon && bucket.expiresLabel && /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${bucket.expiringSoon ? "bg-amber-100 text-amber-900" : "bg-zinc-100 text-zinc-700"}`),
+									children: bucket.expiresLabel
+								})]
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "font-mono",
+								children: [
+									/* @__PURE__ */ jsx("strong", { children: formatCompactNumber(bucket.remainingCredits) }),
+									" /",
+									" ",
+									formatCompactNumber(bucket.totalCredits),
+									" cr"
+								]
+							})]
+						}), /* @__PURE__ */ jsx(UtilizationBar, {
+							actualPercent: pct,
+							size: "sm",
+							hideCaption: true,
+							label: `${bucket.label} remaining`,
+							unstyled: props.unstyled
+						})]
+					}, bucket.id);
+				})
+			}), /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: grantRows.length === 0 ? /* @__PURE__ */ jsx("p", {
+					...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "No grants recorded yet."
+				}) : /* @__PURE__ */ jsxs("table", {
+					...slotProps("table", "w-full border-collapse text-xs"),
+					children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+						children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Date"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Source"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Reason"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+								children: "Amount"
+							})
+						]
+					}) }), /* @__PURE__ */ jsx("tbody", { children: grantRows.map((g) => {
+						const amt = parseNumeric(g.amountCredits);
+						const reason = typeof g.metadata?.reason === "string" ? g.metadata.reason : g.periodKey ?? "—";
+						return /* @__PURE__ */ jsxs("tr", {
+							...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2 text-[var(--tsui-text-soft,#71717a)] whitespace-nowrap",
+									children: new Date(g.grantedAt).toLocaleDateString()
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2",
+									children: /* @__PURE__ */ jsx("span", {
+										...slotProps("badge", "rounded-full bg-zinc-100 px-2 py-0.5 text-[10.5px] font-medium"),
+										children: g.source
+									})
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2",
+									children: reason
+								}),
+								/* @__PURE__ */ jsxs("td", {
+									className: `py-1.5 text-right font-mono font-semibold ${amt < 0 ? "text-red-700" : "text-emerald-700"}`,
+									children: [
+										amt >= 0 ? "+" : "",
+										formatCompactNumber(amt),
+										" cr"
+									]
+								})
+							]
+						}, g.id);
+					}) })]
+				})
+			})]
+		})]
+	});
+}
+function CreditGrantLedgerConnected(props) {
+	const query = useOrgCreditGrants(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("credit-grant-ledger", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (query.isError) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load credit grants."
+		})
+	});
+	const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+	return /* @__PURE__ */ jsx(CreditGrantLedgerView, {
+		...props,
+		grantRows: rows
+	});
+}
+function CreditGrantLedger(props) {
+	if (props.grants) return /* @__PURE__ */ jsx(CreditGrantLedgerView, {
+		...props,
+		grantRows: props.grants
+	});
+	return /* @__PURE__ */ jsx(CreditGrantLedgerConnected, { ...props });
+}
+// src/components/widgets/manager/TeamUsageRollupCard.tsx
+function TeamUsageRollupCardView(props) {
+	const { teamName = "Team Usage Rollup", dimensionKey, dimensionValue, showProjection = false, capMode = "overage", showBurnRate = true, creditsPerUsd, resolvedSummary } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("team-usage-rollup-card", props, { displayMode: props.displayMode });
+	if (!resolvedSummary) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 text-sm text-zinc-500 shadow-sm", { "data-tsui-state": "empty" }),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("empty"),
+			children: "No team rollup data available."
+		})
+	});
+	const remaining = Math.max(0, resolvedSummary.allocatedCredits - resolvedSummary.consumedCredits);
+	const pct = resolvedSummary.allocatedCredits > 0 ? Math.round(resolvedSummary.consumedCredits / resolvedSummary.allocatedCredits * 100) : 0;
+	const maxBurn = resolvedSummary.dailyBurn && resolvedSummary.dailyBurn.length > 0 ? Math.max(1, ...resolvedSummary.dailyBurn) : 1;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": pct >= 100 ? "blocked" : pct >= 80 ? "warning" : "healthy" }),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-start justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: teamName
+				}), /* @__PURE__ */ jsxs("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: [
+						resolvedSummary.activeUsers,
+						" active users",
+						dimensionKey && dimensionValue ? ` · ${dimensionKey}=${dimensionValue}` : ""
+					]
+				})] }), /* @__PURE__ */ jsx("span", {
+					...slotProps("badge", `rounded-full px-2 py-0.5 text-xs font-semibold ${pct >= 100 ? "bg-red-100 text-red-800" : pct >= 80 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}`),
+					children: pct >= 100 ? "Blocked" : pct >= 80 ? "Warning" : "On track"
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("kpiGrid", "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Allocated"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "font-mono text-sm font-bold",
+							children: formatCompactNumber(resolvedSummary.allocatedCredits)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Consumed"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "font-mono text-sm font-bold",
+							children: formatCompactNumber(resolvedSummary.consumedCredits)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Remaining"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "font-mono text-sm font-bold",
+							children: formatCompactNumber(remaining)
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2"),
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+							children: "Run-Out Est."
+						}), /* @__PURE__ */ jsx("div", {
+							className: "text-sm font-bold",
+							children: resolvedSummary.runOutEstimate ?? "—"
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "mt-3 space-y-2.5"),
+				children: [resolvedSummary.meters.map((m) => {
+					const unlimited = m.limit === null || m.limit <= 0;
+					const actualPct = unlimited ? 0 : m.used / m.limit * 100;
+					const readout = m.slug === "credits" ? formatRatioDisplayValue({
+						used: m.used,
+						limit: unlimited ? null : m.limit,
+						usdUsed: m.usdUsed ?? (creditsPerUsd ? m.used / creditsPerUsd : null),
+						usdLimit: m.usdLimit ?? (creditsPerUsd && !unlimited ? m.limit / creditsPerUsd : null),
+						displayMode,
+						unitSuffix: m.unit
+					}) : unlimited ? `${formatCompactNumber(m.used)} ${m.unit} / ∞` : `${formatCompactNumber(m.used)} / ${formatCompactNumber(m.limit)} ${m.unit} (${Math.round(actualPct)}%)`;
+					return /* @__PURE__ */ jsxs("div", {
+						...slotProps("row", "space-y-1"),
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "font-medium",
+								children: m.label
+							}), /* @__PURE__ */ jsx("span", {
+								className: "font-mono text-[var(--tsui-text-muted,#52525b)]",
+								children: readout
+							})]
+						}), /* @__PURE__ */ jsx(UtilizationBar, {
+							actualPercent: actualPct,
+							reservedPercent: m.reservedPercent,
+							projectedPercent: m.projectedPercent,
+							insufficientProjectionData: m.insufficientProjectionData,
+							showProjection,
+							capMode,
+							unlimited,
+							size: "sm",
+							shortfallLabel: m.shortfallLabel,
+							overageLabel: m.overageLabel,
+							hitDateLabel: m.hitDateLabel,
+							label: m.label,
+							unstyled: props.unstyled
+						})]
+					}, m.slug);
+				}), showBurnRate && resolvedSummary.dailyBurn && resolvedSummary.dailyBurn.length > 0 && /* @__PURE__ */ jsxs("div", {
+					...slotProps("chart", "pt-1"),
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "mb-1 text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+						children: [resolvedSummary.dailyBurn.length, "-day burn rate"]
+					}), /* @__PURE__ */ jsx("div", {
+						className: "flex h-11 items-end gap-1",
+						"aria-label": "Daily burn sparkline",
+						children: resolvedSummary.dailyBurn.map((val, idx) => /* @__PURE__ */ jsx("div", {
+							className: "flex-1 rounded-t-xs bg-[var(--tsui-accent,#2563eb)] opacity-80",
+							style: { height: `${Math.max(8, Math.round(val / maxBurn * 100))}%` }
+						}, idx))
+					})]
+				})]
+			})
+		]
+	});
+}
+function TeamUsageRollupCardConnected(props) {
+	const bounds = useMemo(() => periodBoundsUtc(props.period ?? "month", /* @__PURE__ */ new Date()), [props.period]);
+	const entitlements = useOrgEntitlements(props.orgId);
+	const breakdown = useOrgMeterUsageBreakdown(props.orgId, {
+		meterSlug: props.meterSlug ?? "outcomes",
+		from: bounds.start.toISOString(),
+		to: bounds.end.toISOString(),
+		granularity: "day",
+		groupBy: props.dimensionKey
+	}, Boolean(props.meterSlug ?? "outcomes"));
+	const { rootProps, slotProps } = useWidgetStyling("team-usage-rollup-card", props);
+	if (entitlements.isPending && breakdown.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	const credits = entitlements.data?.credits;
+	const allocatedCredits = parseNumeric(credits?.effectiveLimitCredits);
+	const consumedCredits = parseNumeric(credits?.spentCredits);
+	const creditProj = computeLinearProjection({
+		used: consumedCredits,
+		limit: allocatedCredits > 0 ? allocatedCredits : null,
+		periodStart: bounds.start,
+		periodEnd: bounds.end
+	});
+	const meters = [];
+	if (credits) meters.push({
+		slug: "credits",
+		label: "Credits",
+		used: consumedCredits,
+		limit: allocatedCredits > 0 ? allocatedCredits : null,
+		unit: "cr",
+		projectedPercent: creditProj.projectedPercent,
+		insufficientProjectionData: creditProj.insufficientData,
+		shortfallLabel: creditProj.shortfall > 0 ? `${Math.round(creditProj.shortfall)} cr` : void 0,
+		hitDateLabel: creditProj.hitDate ? creditProj.hitDate.toLocaleDateString() : void 0
+	});
+	for (const cap of entitlements.data?.meterCaps ?? []) {
+		if (props.dimensionKey && props.dimensionValue && cap.dimensionKey === props.dimensionKey && cap.dimensionValue !== props.dimensionValue) continue;
+		const rawLimit = cap.hardCapDecimal ?? cap.softCapDecimal;
+		const limNum = rawLimit !== null ? parseNumeric(rawLimit) : null;
+		const usedNum = parseNumeric(cap.usedDecimal);
+		const mp = computeLinearProjection({
+			used: usedNum,
+			limit: limNum,
+			periodStart: bounds.start,
+			periodEnd: bounds.end
+		});
+		meters.push({
+			slug: cap.meterSlug,
+			label: cap.meterDisplayName,
+			used: usedNum,
+			limit: limNum,
+			unit: cap.unit,
+			projectedPercent: mp.projectedPercent,
+			insufficientProjectionData: mp.insufficientData,
+			shortfallLabel: mp.shortfall > 0 ? `${Math.round(mp.shortfall)} ${cap.unit}` : void 0,
+			hitDateLabel: mp.hitDate ? mp.hitDate.toLocaleDateString() : void 0
+		});
+	}
+	const dailyBurn = (breakdown.data?.buckets ?? []).map((b) => parseNumeric(b.quantityDecimal));
+	const activeUsers = breakdown.data?.groups?.length ?? 0;
+	return /* @__PURE__ */ jsx(TeamUsageRollupCardView, {
+		...props,
+		resolvedSummary: {
+			activeUsers,
+			allocatedCredits,
+			consumedCredits,
+			runOutEstimate: creditProj.hitDate ? creditProj.hitDate.toLocaleDateString() : void 0,
+			meters,
+			dailyBurn
+		}
+	});
+}
+function TeamUsageRollupCard(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.summary) return /* @__PURE__ */ jsx(TeamUsageRollupCardView, {
+		...props,
+		resolvedSummary: props.summary
+	});
+	if (ctx) return /* @__PURE__ */ jsx(TeamUsageRollupCardConnected, { ...props });
+	return /* @__PURE__ */ jsx(TeamUsageRollupCardView, {
+		...props,
+		resolvedSummary: void 0
+	});
+}
+// src/components/widgets/manager/TeamMemberUsageTable.tsx
+function TeamMemberUsageTableView(props) {
+	const { showProjection = false, capMode = "overage", rows, onEditUserCap, onClickUser } = props;
+	const { rootProps, slotProps } = useWidgetStyling("team-member-usage-table", props);
+	const [search, setSearch] = useState("");
+	const filtered = useMemo(() => {
+		const q = search.trim().toLowerCase();
+		if (!q) return rows;
+		return rows.filter((r) => r.name.toLowerCase().includes(q) || r.subjectId.toLowerCase().includes(q));
+	}, [rows, search]);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Team Members"
+			}), /* @__PURE__ */ jsx("input", {
+				type: "search",
+				value: search,
+				placeholder: "Search member…",
+				"aria-label": "Search team member",
+				onChange: (e) => setSearch(e.target.value),
+				...slotProps("input", "w-44 rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1 text-xs")
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 overflow-x-auto"),
+			children: filtered.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No matching members."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Member"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "w-40 border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Utilization"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Usage"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Share"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Status"
+						}),
+						onEditUserCap && /* @__PURE__ */ jsx("th", { className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right" })
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: filtered.map((m) => {
+					const badgeTone = m.status === "blocked" ? "bg-red-100 text-red-800" : m.status === "warning" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+					return /* @__PURE__ */ jsxs("tr", {
+						...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 font-medium",
+								children: onClickUser ? /* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => onClickUser(m.subjectId),
+									className: "cursor-pointer border-0 bg-transparent p-0 font-semibold text-[var(--tsui-text,#18181b)] hover:underline",
+									children: m.name
+								}) : /* @__PURE__ */ jsx("strong", { children: m.name })
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx(UtilizationBar, {
+									actualPercent: m.utilizationPercent,
+									projectedPercent: m.projectedPercent,
+									showProjection,
+									capMode,
+									size: "sm",
+									compact: true,
+									shortfallLabel: m.shortfallLabel,
+									hitDateLabel: m.hitDateLabel,
+									label: `${m.name} utilization`,
+									unstyled: props.unstyled
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 text-right font-mono",
+								children: m.creditsUsed !== void 0 ? `${formatCompactNumber(m.creditsUsed)} cr` : m.meterUsed ?? "—"
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 text-right font-mono",
+								children: m.sharePercent !== void 0 ? `${m.sharePercent}%` : "—"
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize ${badgeTone}`),
+									children: m.status
+								})
+							}),
+							onEditUserCap && /* @__PURE__ */ jsx("td", {
+								className: "py-2 text-right",
+								children: /* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => onEditUserCap(m.subjectId),
+									...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2 py-1 text-[11px] font-medium hover:bg-zinc-100"),
+									children: "Adjust Cap"
+								})
+							})
+						]
+					}, m.subjectId);
+				}) })]
+			})
+		})]
+	});
+}
+function TeamMemberUsageTableConnected(props) {
+	const bounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const query = useOrgMeterUsageBreakdown(props.orgId, {
+		meterSlug: props.meterSlug ?? "outcomes",
+		from: bounds.start.toISOString(),
+		to: bounds.end.toISOString(),
+		granularity: "day",
+		groupBy: props.groupBy ?? "subjectId"
+	}, Boolean(props.meterSlug));
+	const groups = query.data?.groups ?? [];
+	const total = groups.reduce((acc, g) => acc + parseNumeric(g.quantityDecimal), 0);
+	const maxVal = groups.length > 0 ? Math.max(1, ...groups.map((g) => parseNumeric(g.quantityDecimal))) : 1;
+	const rows = groups.map((g) => {
+		const qty = parseNumeric(g.quantityDecimal);
+		const pct = Math.round(qty / maxVal * 100);
+		return {
+			subjectId: g.key,
+			name: g.key,
+			utilizationPercent: pct,
+			meterUsed: `${g.quantityDecimal} ${query.data?.unit ?? ""}`.trim(),
+			sharePercent: total > 0 ? Math.round(qty / total * 100) : 0,
+			status: pct >= 100 ? "blocked" : pct >= 80 ? "warning" : "healthy"
+		};
+	});
+	return /* @__PURE__ */ jsx(TeamMemberUsageTableView, {
+		...props,
+		rows
+	});
+}
+function TeamMemberUsageTable(props) {
+	if (props.members) return /* @__PURE__ */ jsx(TeamMemberUsageTableView, {
+		...props,
+		rows: props.members
+	});
+	return /* @__PURE__ */ jsx(TeamMemberUsageTableConnected, { ...props });
+}
+// src/components/widgets/manager/UserCapManagerPanel.tsx
+function UserCapManagerPanelView(props) {
+	const { subjectId, userName, poolAvailableSummary, seedCaps, onSaved, onPersist } = props;
+	const { rootProps, slotProps } = useWidgetStyling("user-cap-manager-panel", props);
+	const [caps, setCaps] = useState(seedCaps);
+	const [savedMsg, setSavedMsg] = useState(null);
+	function updateRow(idx, patch) {
+		setCaps((prev) => prev.map((row, i) => i === idx ? {
+			...row,
+			...patch
+		} : row));
+		setSavedMsg(null);
+	}
+	async function handleSave() {
+		if (onPersist) await onPersist(caps);
+		onSaved?.(caps);
+		setSavedMsg(`Saved ${caps.length} subject-scoped caps.`);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: ["Edit Caps — ", userName ?? subjectId]
+				}), poolAvailableSummary && /* @__PURE__ */ jsxs("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: ["Pool available: ", /* @__PURE__ */ jsx("strong", {
+						className: "font-mono",
+						children: poolAvailableSummary
+					})]
+				})] }), /* @__PURE__ */ jsxs("span", {
+					...slotProps("badge", "rounded-full border border-[var(--tsui-border,#e4e4e7)] px-2 py-0.5 font-mono text-[11px]"),
+					children: ["subjectId=", subjectId]
+				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("body", "mt-3 overflow-x-auto"),
+				children: /* @__PURE__ */ jsxs("table", {
+					...slotProps("table", "w-full border-collapse text-xs"),
+					children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+						children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Meter"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Window"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Soft cap"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Hard cap"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Thresholds %"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5",
+								children: "429"
+							})
+						]
+					}) }), /* @__PURE__ */ jsx("tbody", { children: caps.map((cap, idx) => /* @__PURE__ */ jsxs("tr", {
+						...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 font-mono font-semibold",
+								children: cap.meterSlug
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsxs("select", {
+									"aria-label": `${cap.meterSlug} window`,
+									value: cap.window,
+									onChange: (e) => updateRow(idx, { window: e.target.value }),
+									...slotProps("input", "rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-1.5 py-1 text-xs"),
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: MeterCapWindowENUM.DAY,
+											children: "DAY"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: MeterCapWindowENUM.WEEK,
+											children: "WEEK"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: MeterCapWindowENUM.MONTH,
+											children: "MONTH"
+										})
+									]
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("input", {
+									"aria-label": `${cap.meterSlug} soft cap`,
+									value: cap.softCap,
+									onChange: (e) => updateRow(idx, { softCap: e.target.value }),
+									...slotProps("input", "w-16 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-1.5 py-1 font-mono text-xs")
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("input", {
+									"aria-label": `${cap.meterSlug} hard cap`,
+									value: cap.hardCap,
+									onChange: (e) => updateRow(idx, { hardCap: e.target.value }),
+									...slotProps("input", "w-16 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-1.5 py-1 font-mono text-xs")
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("input", {
+									"aria-label": `${cap.meterSlug} thresholds`,
+									value: cap.thresholds,
+									onChange: (e) => updateRow(idx, { thresholds: e.target.value }),
+									...slotProps("input", "w-20 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-1.5 py-1 font-mono text-xs")
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2",
+								children: /* @__PURE__ */ jsx("button", {
+									type: "button",
+									role: "switch",
+									"aria-checked": cap.enforceHardCap,
+									"aria-label": `Enforce hard cap for ${cap.meterSlug}`,
+									onClick: () => updateRow(idx, { enforceHardCap: !cap.enforceHardCap }),
+									...slotProps("button", `relative h-5 w-9 cursor-pointer rounded-full border-0 p-0 transition-colors ${cap.enforceHardCap ? "bg-[var(--tsui-accent,#2563eb)]" : "bg-zinc-300"}`),
+									children: /* @__PURE__ */ jsx("span", { className: `block h-4 w-4 rounded-full bg-white shadow transition-transform ${cap.enforceHardCap ? "translate-x-4.5" : "translate-x-0.5"}` })
+								})
+							})
+						]
+					}, cap.meterSlug)) })]
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex flex-wrap items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs text-emerald-700",
+					role: "status",
+					children: savedMsg ?? ""
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => void handleSave(),
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3.5 py-1.5 text-xs font-semibold text-white"),
+					children: "Save User Caps"
+				})]
+			})
+		]
+	});
+}
+function UserCapManagerPanelConnected(props) {
+	const query = useOrgMeterCaps(props.orgId);
+	const createCap = useCreateOrgMeterCap(props.orgId);
+	const updateCap = useUpdateOrgMeterCap(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("user-cap-manager-panel", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	const existing = (query.data?.items ?? []).filter((c) => c.dimensionKey === "subjectId" && c.dimensionValue === props.subjectId);
+	const seedCaps = (props.meters ?? existing.map((c) => c.meterSlug)).map((slug) => {
+		const match = existing.find((c) => c.meterSlug === slug);
+		return {
+			capId: match?.id,
+			meterSlug: slug,
+			window: match?.window ?? MeterCapWindowENUM.MONTH,
+			softCap: match?.softCapMicro ? String(Number(BigInt(match.softCapMicro)) / 1e6) : "",
+			hardCap: match?.hardCapMicro ? String(Number(BigInt(match.hardCapMicro)) / 1e6) : "",
+			thresholds: match?.thresholdPercents?.join(", ") ?? "75, 90",
+			enforceHardCap: match?.enforceHardCap ?? true
+		};
+	});
+	return /* @__PURE__ */ jsx(UserCapManagerPanelView, {
+		...props,
+		seedCaps,
+		onPersist: async (rows) => {
+			for (const row of rows) {
+				const thresholdPercents = row.thresholds.split(",").map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0 && n <= 100);
+				if (row.capId) await updateCap.mutateAsync({
+					capId: row.capId,
+					body: {
+						softCap: row.softCap.trim() || null,
+						hardCap: row.hardCap.trim() || null,
+						thresholdPercents,
+						enforceHardCap: row.enforceHardCap
+					}
+				});
+				else await createCap.mutateAsync({
+					meterSlug: row.meterSlug,
+					window: row.window,
+					dimensionKey: "subjectId",
+					dimensionValue: props.subjectId,
+					softCap: row.softCap.trim() || null,
+					hardCap: row.hardCap.trim() || null,
+					thresholdPercents,
+					enforceHardCap: row.enforceHardCap
+				});
+			}
+		}
+	});
+}
+function UserCapManagerPanel(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.initialCaps) return /* @__PURE__ */ jsx(UserCapManagerPanelView, {
+		...props,
+		seedCaps: props.initialCaps
+	});
+	if (ctx) return /* @__PURE__ */ jsx(UserCapManagerPanelConnected, { ...props });
+	return /* @__PURE__ */ jsx(UserCapManagerPanelView, {
+		...props,
+		seedCaps: []
+	});
+}
+// src/components/widgets/manager/TopConsumersLeaderboard.tsx
+var DEFAULT_DIMENSIONS = [
+	{
+		key: "subjectId",
+		label: "Users"
+	},
+	{
+		key: "teamId",
+		label: "Teams"
+	},
+	{
+		key: "model",
+		label: "Models"
+	},
+	{
+		key: "vendor",
+		label: "Vendors"
+	}
+];
+function TopConsumersLeaderboardView(props) {
+	const { limit = 5, activeDim, onDimChange, dimensions, items } = props;
+	const { rootProps, slotProps } = useWidgetStyling("top-consumers-leaderboard", props);
+	const visible = items.slice(0, limit);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Top Consumers"
+			}), dimensions.length > 1 && /* @__PURE__ */ jsx("div", {
+				...slotProps("tabs", "inline-flex rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-zinc-100 p-0.5"),
+				role: "tablist",
+				children: dimensions.map((dim) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": activeDim === dim.key,
+					onClick: () => onDimChange(dim.key),
+					...slotProps("tab", `cursor-pointer rounded px-2.5 py-1 text-xs font-medium capitalize ${activeDim === dim.key ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600"}`),
+					children: dim.label
+				}, dim.key))
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 space-y-2"),
+			children: visible.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No consumption data for this dimension."
+			}) : visible.map((item, idx) => {
+				const barTone = item.tone === "blocked" ? "bg-red-600" : item.tone === "warning" ? "bg-amber-500" : "bg-[var(--tsui-accent,#2563eb)]";
+				return /* @__PURE__ */ jsxs("div", {
+					...slotProps("row", "grid grid-cols-[24px_130px_1fr_84px] items-center gap-2.5 text-xs"),
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "grid h-5 w-5 place-items-center rounded-full bg-zinc-100 text-[11px] font-bold text-zinc-600",
+							children: idx + 1
+						}),
+						/* @__PURE__ */ jsx("strong", {
+							className: "truncate",
+							children: item.label
+						}),
+						/* @__PURE__ */ jsx("div", {
+							...slotProps("trackInner", "h-1.5 w-full overflow-hidden rounded-full bg-zinc-200"),
+							children: /* @__PURE__ */ jsx("div", {
+								...slotProps("actual", `h-full rounded-full ${barTone}`),
+								style: { width: `${Math.max(0, Math.min(100, item.percent))}%` }
+							})
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "text-right font-mono",
+							children: item.valueLabel
+						})
+					]
+				}, `${activeDim}-${item.label}`);
+			})
+		})]
+	});
+}
+function TopConsumersLeaderboardConnected(props) {
+	const dimensions = props.switchableDimensions ?? DEFAULT_DIMENSIONS;
+	const [activeDim, setActiveDim] = useState(props.groupBy ?? dimensions[0]?.key ?? "subjectId");
+	const bounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const from = props.from ?? bounds.start.toISOString();
+	const to = props.to ?? bounds.end.toISOString();
+	const isLlmDim = activeDim === "model" || activeDim === "vendor";
+	const meterQuery = useOrgMeterUsageBreakdown(props.orgId, {
+		meterSlug: props.meterSlug ?? "outcomes",
+		from,
+		to,
+		granularity: "day",
+		groupBy: activeDim
+	}, !isLlmDim);
+	const llmQuery = useAdminUsageBreakdown({
+		orgId: props.orgId,
+		from,
+		to,
+		by: activeDim === "vendor" ? "VENDOR" : "MODEL",
+		enabled: isLlmDim
+	});
+	let items;
+	if (isLlmDim) {
+		const raw = llmQuery.data?.items ?? [];
+		const maxCr = raw.length > 0 ? Math.max(1, ...raw.map((i) => Number(BigInt(i.totalCreditsMicro) / 1000000n))) : 1;
+		items = raw.map((i) => {
+			const cr = Number(BigInt(i.totalCreditsMicro) / 1000000n);
+			const pct = Math.round(cr / maxCr * 100);
+			return {
+				label: i.key,
+				valueLabel: `${formatCompactNumber(cr)} cr`,
+				percent: pct,
+				tone: pct >= 90 ? "warning" : "healthy"
+			};
+		});
+	} else {
+		const raw = meterQuery.data?.groups ?? [];
+		const maxQty = raw.length > 0 ? Math.max(1, ...raw.map((g) => parseNumeric(g.quantityDecimal))) : 1;
+		const unit = meterQuery.data?.unit ?? "";
+		items = raw.map((g) => {
+			const qty = parseNumeric(g.quantityDecimal);
+			const pct = Math.round(qty / maxQty * 100);
+			return {
+				label: g.key,
+				valueLabel: `${g.quantityDecimal} ${unit}`.trim(),
+				percent: pct,
+				tone: pct >= 90 ? "warning" : "healthy"
+			};
+		});
+	}
+	return /* @__PURE__ */ jsx(TopConsumersLeaderboardView, {
+		...props,
+		activeDim,
+		onDimChange: setActiveDim,
+		dimensions,
+		items
+	});
+}
+function TopConsumersLeaderboard(props) {
+	const ctx = useOptionalTokenSvc();
+	const dimensions = props.switchableDimensions ?? (props.dataByDimension ? Object.keys(props.dataByDimension).map((k) => ({
+		key: k,
+		label: k
+	})) : DEFAULT_DIMENSIONS);
+	const [activeDim, setActiveDim] = useState(props.groupBy ?? dimensions[0]?.key ?? "");
+	if (props.dataByDimension) return /* @__PURE__ */ jsx(TopConsumersLeaderboardView, {
+		...props,
+		activeDim,
+		onDimChange: setActiveDim,
+		dimensions,
+		items: props.dataByDimension[activeDim] ?? []
+	});
+	if (ctx) return /* @__PURE__ */ jsx(TopConsumersLeaderboardConnected, { ...props });
+	return /* @__PURE__ */ jsx(TopConsumersLeaderboardView, {
+		...props,
+		activeDim,
+		onDimChange: setActiveDim,
+		dimensions,
+		items: []
+	});
+}
+// src/components/widgets/manager/CapacityApprovalQueue.tsx
+function CapacityApprovalQueueView(props) {
+	const { dimensionValue, requests, handleApprove, handleDeny } = props;
+	const { rootProps, slotProps } = useWidgetStyling("capacity-approval-queue", props);
+	const [amounts, setAmounts] = useState(() => {
+		const init = {};
+		for (const r of requests) init[r.id] = r.requestedAmount;
+		return init;
+	});
+	const [decisions, setDecisions] = useState({});
+	const pendingCount = requests.filter((r) => !decisions[r.id]).length;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsx("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Pending Capacity Requests"
+			}), /* @__PURE__ */ jsxs("p", {
+				...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: [
+					pendingCount,
+					" pending",
+					dimensionValue ? ` · ${dimensionValue}` : ""
+				]
+			})] })
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 overflow-x-auto"),
+			children: requests.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No pending requests."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Requester"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Current / Proj."
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Request"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Approve Amt"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+							children: "Decision"
+						})
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: requests.map((req) => {
+					const dec = decisions[req.id];
+					const amt = amounts[req.id] ?? req.requestedAmount;
+					const badgeTone = (req.projectedPercent ?? req.currentPercent) > 100 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+					return /* @__PURE__ */ jsxs("tr", {
+						...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+						children: [
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-2 pr-2",
+								children: [/* @__PURE__ */ jsx("strong", { children: req.requesterName }), req.teamName && /* @__PURE__ */ jsx("div", {
+									className: "text-[10.5px] text-[var(--tsui-text-soft,#71717a)]",
+									children: req.teamName
+								})]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsxs("span", {
+									...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${badgeTone}`),
+									children: [
+										req.currentPercent,
+										"%",
+										req.projectedPercent !== void 0 ? ` → ${req.projectedPercent}%` : ""
+									]
+								})
+							}),
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-2 pr-2",
+								children: [/* @__PURE__ */ jsxs("strong", {
+									className: "font-mono",
+									children: [
+										"+",
+										req.requestedAmount,
+										" ",
+										req.resourceLabel
+									]
+								}), /* @__PURE__ */ jsx("div", {
+									className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+									children: req.justification
+								})]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("input", {
+									"aria-label": `Approve amount for ${req.requesterName}`,
+									value: amt,
+									disabled: Boolean(dec),
+									onChange: (e) => setAmounts((prev) => ({
+										...prev,
+										[req.id]: e.target.value
+									})),
+									...slotProps("input", "w-20 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs disabled:opacity-50")
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 text-right whitespace-nowrap",
+								children: dec ? /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${dec.status === "approved" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`),
+									children: dec.status === "approved" ? `Approved (+${dec.amount})` : "Denied"
+								}) : /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex gap-1.5",
+									children: [/* @__PURE__ */ jsx("button", {
+										type: "button",
+										onClick: () => {
+											handleApprove(req, amt);
+											setDecisions((prev) => ({
+												...prev,
+												[req.id]: {
+													status: "approved",
+													amount: amt
+												}
+											}));
+										},
+										...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-2.5 py-1 text-xs font-semibold text-white"),
+										children: "Approve"
+									}), /* @__PURE__ */ jsx("button", {
+										type: "button",
+										onClick: () => {
+											handleDeny(req);
+											setDecisions((prev) => ({
+												...prev,
+												[req.id]: { status: "denied" }
+											}));
+										},
+										...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-transparent px-2.5 py-1 text-xs font-medium"),
+										children: "Deny"
+									})]
+								})
+							})
+						]
+					}, req.id);
+				}) })]
+			})
+		})]
+	});
+}
+function CapacityApprovalQueueConnected(props) {
+	const createGrant = useCreateOrgCreditGrant(props.orgId);
+	const caps = useOrgMeterCaps(props.orgId);
+	const createCap = useCreateOrgMeterCap(props.orgId);
+	const updateCap = useUpdateOrgMeterCap(props.orgId);
+	const shouldApply = props.applyOnApprove || !props.onApprove;
+	return /* @__PURE__ */ jsx(CapacityApprovalQueueView, {
+		...props,
+		handleApprove: async (req, amt) => {
+			if (shouldApply) {
+				if (req.meterSlug === "credits" || req.resourceLabel === "cr") await createGrant.mutateAsync({
+					amountCredits: amt,
+					reason: req.justification || `Approved capacity request ${req.id}`,
+					actorUserId: props.actorUserId ?? "admin",
+					idempotencyKey: `approval-${req.id}`
+				});
+				else {
+					const slug = req.meterSlug ?? req.resourceLabel;
+					const match = (caps.data?.items ?? []).find((c) => c.meterSlug === slug && (req.subjectId ? c.dimensionKey === "subjectId" && c.dimensionValue === req.subjectId : !c.dimensionKey));
+					if (match) {
+						const cur = match.hardCapMicro ? Number(BigInt(match.hardCapMicro)) / 1e6 : 0;
+						await updateCap.mutateAsync({
+							capId: match.id,
+							body: { hardCap: String(cur + Number(amt)) }
+						});
+					} else await createCap.mutateAsync({
+						meterSlug: slug,
+						window: MeterCapWindowENUM.MONTH,
+						...req.subjectId ? {
+							dimensionKey: "subjectId",
+							dimensionValue: req.subjectId
+						} : {},
+						hardCap: amt
+					});
+				}
+			}
+			await props.onApprove?.(req, amt);
+		},
+		handleDeny: async (req) => {
+			await props.onDeny?.(req);
+		}
+	});
+}
+function CapacityApprovalQueue(props) {
+	if (useOptionalTokenSvc()) return /* @__PURE__ */ jsx(CapacityApprovalQueueConnected, { ...props });
+	return /* @__PURE__ */ jsx(CapacityApprovalQueueView, {
+		...props,
+		handleApprove: async (req, amt) => {
+			await props.onApprove?.(req, amt);
+		},
+		handleDeny: async (req) => {
+			await props.onDeny?.(req);
+		}
+	});
+}
+// src/components/widgets/manager/OrgPoolAllocator.tsx
+function OrgPoolAllocatorView(props) {
+	const { unitLabel = "cr", step = 1e3, defaultSharedCeiling = true, onSaveAllocations, resolvedTotalPool, resolvedTargets, onPersist } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-pool-allocator", props);
+	const [allocations, setAllocations] = useState(() => {
+		const init = {};
+		for (const t of resolvedTargets) init[t.id] = t.allocated;
+		return init;
+	});
+	const [sharedCeiling, setSharedCeiling] = useState(defaultSharedCeiling);
+	const [savedMsg, setSavedMsg] = useState(null);
+	const sum = resolvedTargets.reduce((acc, t) => acc + (allocations[t.id] ?? t.allocated), 0);
+	const unallocated = resolvedTotalPool - sum;
+	const overAllocated = unallocated < 0;
+	const pct = resolvedTotalPool > 0 ? Math.min(100, Math.round(sum / resolvedTotalPool * 100)) : 0;
+	function splitEvenly() {
+		if (resolvedTargets.length === 0) return;
+		const share = Math.floor(resolvedTotalPool / resolvedTargets.length / step) * step;
+		const next = {};
+		for (const t of resolvedTargets) next[t.id] = share;
+		setAllocations(next);
+		setSavedMsg(null);
+	}
+	async function handleSave() {
+		const payload = {
+			allocations,
+			sharedCeiling,
+			unallocated
+		};
+		if (onPersist) {
+			await onPersist(payload);
+			setSavedMsg("Allocations saved.");
+		}
+		onSaveAllocations?.(payload);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": overAllocated ? "over-allocated" : "balanced" }),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-start justify-between gap-2"),
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: [
+						"Allocate Org Pool — ",
+						formatCompactNumber(resolvedTotalPool),
+						" ",
+						unitLabel
+					]
+				}), /* @__PURE__ */ jsx("p", {
+					...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "Distribute capacity across teams while maintaining a reserve buffer"
+				})] }), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: splitEvenly,
+						...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium"),
+						children: "Split Evenly"
+					}), /* @__PURE__ */ jsxs("label", {
+						className: "flex cursor-pointer items-center gap-1.5 text-xs",
+						children: [/* @__PURE__ */ jsx("button", {
+							type: "button",
+							role: "switch",
+							"aria-checked": sharedCeiling,
+							"aria-label": "Shared pool with team ceiling",
+							onClick: () => setSharedCeiling((prev) => !prev),
+							...slotProps("button", `relative h-5 w-9 cursor-pointer rounded-full border-0 p-0 transition-colors ${sharedCeiling ? "bg-[var(--tsui-accent,#2563eb)]" : "bg-zinc-300"}`),
+							children: /* @__PURE__ */ jsx("span", { className: `block h-4 w-4 rounded-full bg-white shadow transition-transform ${sharedCeiling ? "translate-x-4.5" : "translate-x-0.5"}` })
+						}), /* @__PURE__ */ jsx("span", { children: "Shared pool ceiling" })]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "mt-3 space-y-3"),
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-2 text-xs",
+						children: [/* @__PURE__ */ jsx("strong", {
+							className: overAllocated ? "text-red-700" : "",
+							children: overAllocated ? `Over-allocated by ${formatCompactNumber(Math.abs(unallocated))} ${unitLabel}!` : `Unallocated buffer: ${formatCompactNumber(unallocated)} ${unitLabel} (${resolvedTotalPool > 0 ? Math.round(unallocated / resolvedTotalPool * 100) : 0}%)`
+						}), /* @__PURE__ */ jsxs("span", {
+							className: "font-mono text-[var(--tsui-text-muted,#52525b)]",
+							children: [
+								"Allocated: ",
+								formatCompactNumber(sum),
+								" / ",
+								formatCompactNumber(resolvedTotalPool),
+								" ",
+								unitLabel
+							]
+						})]
+					}), /* @__PURE__ */ jsx("div", {
+						...slotProps("trackInner", "h-2.5 w-full overflow-hidden rounded-full bg-zinc-200"),
+						role: "progressbar",
+						"aria-valuemin": 0,
+						"aria-valuemax": 100,
+						"aria-valuenow": pct,
+						children: /* @__PURE__ */ jsx("div", {
+							...slotProps("actual", `h-full rounded-full transition-all ${overAllocated ? "bg-red-600" : unallocated === 0 ? "bg-amber-500" : "bg-emerald-600"}`),
+							style: { width: `${pct}%` }
+						})
+					})]
+				}), /* @__PURE__ */ jsx("div", {
+					className: "space-y-2.5",
+					children: resolvedTargets.length === 0 ? /* @__PURE__ */ jsx("p", {
+						...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+						children: "No dimension-scoped caps configured yet."
+					}) : resolvedTargets.map((target) => {
+						const val = allocations[target.id] ?? target.allocated;
+						return /* @__PURE__ */ jsxs("div", {
+							...slotProps("row", "grid grid-cols-1 items-center gap-2 text-xs sm:grid-cols-[150px_1fr_95px]"),
+							children: [
+								/* @__PURE__ */ jsx("strong", { children: target.label }),
+								/* @__PURE__ */ jsx("input", {
+									type: "range",
+									min: 0,
+									max: Math.max(step, resolvedTotalPool),
+									step,
+									value: val,
+									"aria-label": `${target.label} allocation`,
+									onChange: (e) => {
+										setAllocations((prev) => ({
+											...prev,
+											[target.id]: Number(e.target.value)
+										}));
+										setSavedMsg(null);
+									},
+									...slotProps("input", "w-full cursor-pointer accent-blue-600")
+								}),
+								/* @__PURE__ */ jsxs("span", {
+									className: "text-right font-mono",
+									children: [
+										formatCompactNumber(val),
+										" ",
+										unitLabel
+									]
+								})
+							]
+						}, target.id);
+					})
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs text-emerald-700",
+					role: "status",
+					children: savedMsg ?? ""
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled: overAllocated,
+					onClick: () => void handleSave(),
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3.5 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"),
+					children: "Save Allocations"
+				})]
+			})
+		]
+	});
+}
+function OrgPoolAllocatorConnected(props) {
+	const meterSlug = props.meterSlug ?? "outcomes";
+	const dimKey = props.targetDimension ?? "teamId";
+	const caps = useOrgMeterCaps(props.orgId);
+	const balance = useOrgCreditBalance(meterSlug === "credits" ? props.orgId : void 0);
+	const createCap = useCreateOrgMeterCap(props.orgId);
+	const updateCap = useUpdateOrgMeterCap(props.orgId);
+	const allCaps = caps.data?.items ?? [];
+	const orgCap = allCaps.find((c) => c.meterSlug === meterSlug && !c.dimensionKey);
+	const resolvedTargets = props.targets ?? allCaps.filter((c) => c.meterSlug === meterSlug && c.dimensionKey === dimKey && c.dimensionValue).map((c) => ({
+		id: c.dimensionValue,
+		label: c.dimensionValue,
+		allocated: c.hardCapMicro ? Number(BigInt(c.hardCapMicro)) / 1e6 : 0,
+		capId: c.id
+	}));
+	const resolvedTotalPool = props.totalPool ?? (meterSlug === "credits" ? parseNumeric(balance.data?.effectiveLimitCredits) : orgCap?.hardCapMicro ? Number(BigInt(orgCap.hardCapMicro)) / 1e6 : resolvedTargets.reduce((sum, t) => sum + t.allocated, 0));
+	return /* @__PURE__ */ jsx(OrgPoolAllocatorView, {
+		...props,
+		resolvedTotalPool,
+		resolvedTargets,
+		onPersist: async ({ allocations, sharedCeiling }) => {
+			for (const t of resolvedTargets) {
+				const val = allocations[t.id] ?? t.allocated;
+				if (t.capId) await updateCap.mutateAsync({
+					capId: t.capId,
+					body: {
+						hardCap: String(val),
+						enforceHardCap: sharedCeiling
+					}
+				});
+				else await createCap.mutateAsync({
+					meterSlug,
+					window: MeterCapWindowENUM.MONTH,
+					dimensionKey: dimKey,
+					dimensionValue: t.id,
+					hardCap: String(val),
+					enforceHardCap: sharedCeiling
+				});
+			}
+		}
+	});
+}
+function OrgPoolAllocator(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.targets && props.totalPool !== void 0 && props.onSaveAllocations && !ctx) return /* @__PURE__ */ jsx(OrgPoolAllocatorView, {
+		...props,
+		resolvedTotalPool: props.totalPool,
+		resolvedTargets: props.targets
+	});
+	if (ctx) return /* @__PURE__ */ jsx(OrgPoolAllocatorConnected, { ...props });
+	return /* @__PURE__ */ jsx(OrgPoolAllocatorView, {
+		...props,
+		resolvedTotalPool: props.totalPool ?? 0,
+		resolvedTargets: props.targets ?? []
+	});
+}
+// src/components/widgets/org/OrgOverviewDashboard.tsx
+function OrgOverviewDashboardView(props) {
+	const { orgName = "Organization Overview", showProjection = false, capMode = "overage", reservedPercent = 0, projectedPercent, runOutEstimate, creditsPerUsd, onTopUp, onManagePlan, balData, entData } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("org-overview-dashboard", props, { displayMode: props.displayMode });
+	const used = parseNumeric(balData?.spentCredits);
+	const limitRaw = parseNumeric(balData?.effectiveLimitCredits);
+	const unlimited = limitRaw <= 0;
+	const actualPercent = unlimited ? 0 : used / limitRaw * 100;
+	const bounds = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+	const autoCreditProj = showProjection && projectedPercent === void 0 && !unlimited ? computeLinearProjection({
+		used,
+		limit: limitRaw,
+		periodStart: bounds.start,
+		periodEnd: bounds.end
+	}) : null;
+	const effectiveProjectedPercent = projectedPercent ?? autoCreditProj?.projectedPercent ?? void 0;
+	const effectiveRunOut = runOutEstimate ?? (autoCreditProj?.hitDate ? autoCreditProj.hitDate.toLocaleDateString() : void 0);
+	const featureEntries = Object.entries(entData?.entitlements ?? {});
+	const caps = entData?.meterCaps ?? [];
+	const stateAttr = balData && !balData.canProceed ? "blocked" : balData?.softCapExceeded || actualPercent >= 80 ? "warning" : "healthy";
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm", { "data-tsui-state": stateAttr }),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: orgName
+				}), /* @__PURE__ */ jsx("span", {
+					...slotProps("badge", "rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800"),
+					children: entData?.plan ? entData.plan.name : "No plan"
+				})]
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [onManagePlan && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onManagePlan,
+					...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium"),
+					children: "Upgrade Plan"
+				}), onTopUp && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onTopUp,
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-2.5 py-1 text-xs font-semibold text-white"),
+					children: "Buy Credits"
+				})]
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("body", "mt-3 grid grid-cols-1 gap-4 md:grid-cols-2"),
+			children: [/* @__PURE__ */ jsxs("div", {
+				...slotProps("kpiTile", "space-y-2 rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-3"),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between gap-2 text-xs",
+						children: [/* @__PURE__ */ jsx("strong", { children: "Primary Credit Pool" }), /* @__PURE__ */ jsx("span", {
+							className: "font-mono",
+							children: formatRatioDisplayValue({
+								used,
+								limit: unlimited ? null : limitRaw,
+								usdUsed: creditsPerUsd ? used / creditsPerUsd : null,
+								usdLimit: creditsPerUsd && !unlimited ? limitRaw / creditsPerUsd : null,
+								displayMode,
+								unitSuffix: "cr"
+							})
+						})]
+					}),
+					/* @__PURE__ */ jsx(UtilizationBar, {
+						actualPercent,
+						reservedPercent,
+						projectedPercent: effectiveProjectedPercent,
+						showProjection,
+						capMode,
+						unlimited,
+						insufficientProjectionData: autoCreditProj?.insufficientData ?? false,
+						softCapPercent: 80,
+						size: "lg",
+						shortfallLabel: autoCreditProj && autoCreditProj.shortfall > 0 ? `${Math.round(autoCreditProj.shortfall)} cr` : void 0,
+						hitDateLabel: effectiveRunOut,
+						label: "Primary credit pool",
+						unstyled: props.unstyled
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							"Allotment: ",
+							balData?.allotmentCredits ?? "0",
+							" · Grants: ",
+							balData?.grantedCredits ?? "0"
+						] }), effectiveRunOut && /* @__PURE__ */ jsxs("span", { children: ["Est. run-out: ", effectiveRunOut] })]
+					}),
+					featureEntries.length > 0 && /* @__PURE__ */ jsxs("div", {
+						className: "border-t border-[var(--tsui-border,#e4e4e7)] pt-2",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "mb-1 text-[10.5px] font-semibold uppercase text-[var(--tsui-text-soft,#71717a)]",
+							children: "Feature Entitlements"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "flex flex-wrap gap-1.5",
+							children: featureEntries.map(([k, v]) => /* @__PURE__ */ jsxs("span", {
+								...slotProps("badge", `rounded-md border px-1.5 py-0.5 font-mono text-[11px] ${v === true ? "border-emerald-200 bg-emerald-50 text-emerald-800" : v === false ? "border-zinc-200 bg-zinc-100 text-zinc-500" : "border-blue-200 bg-blue-50 text-blue-800"}`),
+								children: [
+									k,
+									": ",
+									String(v)
+								]
+							}, k))
+						})]
+					})
+				]
+			}), /* @__PURE__ */ jsx("div", {
+				className: "space-y-2.5",
+				children: caps.length === 0 ? /* @__PURE__ */ jsx("p", {
+					...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+					children: "No meter caps configured."
+				}) : caps.map((cap) => {
+					const lim = cap.hardCapDecimal ?? cap.softCapDecimal;
+					const limNum = lim !== null ? parseNumeric(lim) : null;
+					const usedNum = parseNumeric(cap.usedDecimal);
+					const pct = cap.utilizationPercent ?? (limNum && limNum > 0 ? usedNum / limNum * 100 : 0);
+					const mp = showProjection && limNum && limNum > 0 ? computeLinearProjection({
+						used: usedNum,
+						limit: limNum,
+						periodStart: bounds.start,
+						periodEnd: bounds.end
+					}) : null;
+					return /* @__PURE__ */ jsxs("div", {
+						...slotProps("row", "space-y-1"),
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ jsxs("span", {
+								className: "font-medium",
+								children: [cap.meterDisplayName, /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `ml-1.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${cap.enforceHardCap ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-900"}`),
+									children: cap.enforceHardCap ? "Hard stop" : "Overage"
+								})]
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "font-mono text-[var(--tsui-text-muted,#52525b)]",
+								children: [
+									cap.usedDecimal,
+									" / ",
+									lim ?? "∞",
+									" ",
+									cap.unit
+								]
+							})]
+						}), /* @__PURE__ */ jsx(UtilizationBar, {
+							actualPercent: pct,
+							projectedPercent: mp?.projectedPercent ?? void 0,
+							insufficientProjectionData: mp?.insufficientData ?? false,
+							showProjection,
+							capMode: cap.enforceHardCap ? "hard_stop" : "overage",
+							unlimited: limNum === null || limNum <= 0,
+							size: "sm",
+							label: cap.meterDisplayName,
+							unstyled: props.unstyled
+						})]
+					}, cap.capId);
+				})
+			})]
+		})]
+	});
+}
+function OrgOverviewDashboardConnected(props) {
+	const balance = useOrgCreditBalance(props.orgId);
+	const entitlements = useOrgEntitlements(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("org-overview-dashboard", props);
+	if (balance.isPending || entitlements.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	return /* @__PURE__ */ jsx(OrgOverviewDashboardView, {
+		...props,
+		balData: balance.data,
+		entData: entitlements.data
+	});
+}
+function OrgOverviewDashboard(props) {
+	if (props.balance !== void 0 || props.entitlements !== void 0) return /* @__PURE__ */ jsx(OrgOverviewDashboardView, {
+		...props,
+		balData: props.balance,
+		entData: props.entitlements
+	});
+	return /* @__PURE__ */ jsx(OrgOverviewDashboardConnected, { ...props });
+}
+// src/components/widgets/org/OrgDimensionBreakdown.tsx
+function OrgDimensionBreakdownView(props) {
+	const { showProjection = false, capMode = "overage", defaultExpandedIds, resolvedGroups } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-dimension-breakdown", props);
+	const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds ?? (resolvedGroups[0] ? [resolvedGroups[0].id] : [])));
+	function toggleGroup(id) {
+		setExpanded((prev) => {
+			const next = new Set(prev);
+			if (next.has(id)) next.delete(id);
+			else next.add(id);
+			return next;
+		});
+	}
+	const totalCredits = resolvedGroups.reduce((acc, g) => acc + g.creditsUsed, 0);
+	const totalUsd = resolvedGroups.reduce((acc, g) => acc + g.usd, 0);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Org Breakdown"
+			}), /* @__PURE__ */ jsx("p", {
+				...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: "Click any group row to expand individual consumers"
+			})] }), /* @__PURE__ */ jsxs("span", {
+				...slotProps("badge", "rounded-full border border-[var(--tsui-border,#e4e4e7)] px-2.5 py-0.5 font-mono text-xs"),
+				children: [
+					"Total: ",
+					formatCompactNumber(totalCredits),
+					" cr · ",
+					formatUsd(totalUsd)
+				]
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 overflow-x-auto"),
+			children: resolvedGroups.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No breakdown data available."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Group / Member"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "w-44 border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Utilization"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Usage"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Est. USD"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5",
+							children: "Status"
+						})
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: resolvedGroups.map((g) => {
+					const isOpen = expanded.has(g.id);
+					const gBadge = g.status === "blocked" ? "bg-red-100 text-red-800" : g.status === "warning" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+					return /* @__PURE__ */ jsx(GroupRows, {
+						group: g,
+						isOpen,
+						badgeClass: gBadge,
+						showProjection,
+						capMode,
+						unstyled: props.unstyled,
+						slotProps,
+						onToggle: () => toggleGroup(g.id)
+					}, g.id);
+				}) })]
+			})
+		})]
+	});
+}
+function GroupRows({ group, isOpen, badgeClass, showProjection, capMode, unstyled, slotProps, onToggle }) {
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("tr", {
+		...slotProps("row", "cursor-pointer border-b border-zinc-200 hover:bg-zinc-50"),
+		onClick: onToggle,
+		children: [
+			/* @__PURE__ */ jsx("td", {
+				className: "py-2 pr-2",
+				children: /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"aria-expanded": isOpen,
+					className: "cursor-pointer border-0 bg-transparent p-0 text-left text-xs font-semibold text-[var(--tsui-text,#18181b)]",
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: `mr-1.5 inline-block transition-transform ${isOpen ? "rotate-90" : ""}`,
+							children: "▸"
+						}),
+						group.label,
+						group.memberCount !== void 0 && /* @__PURE__ */ jsxs("span", {
+							className: "ml-1 font-normal text-[var(--tsui-text-soft,#71717a)]",
+							children: [
+								"(",
+								group.memberCount,
+								")"
+							]
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ jsx("td", {
+				className: "py-2 pr-2",
+				children: /* @__PURE__ */ jsx(UtilizationBar, {
+					actualPercent: group.utilizationPercent,
+					projectedPercent: group.projectedPercent,
+					showProjection,
+					capMode,
+					size: "sm",
+					compact: true,
+					label: group.label,
+					unstyled
+				})
+			}),
+			/* @__PURE__ */ jsx("td", {
+				className: "py-2 pr-2 text-right font-mono font-semibold",
+				children: formatCompactNumber(group.creditsUsed)
+			}),
+			/* @__PURE__ */ jsx("td", {
+				className: "py-2 pr-2 text-right font-mono font-semibold",
+				children: formatUsd(group.usd)
+			}),
+			/* @__PURE__ */ jsx("td", {
+				className: "py-2",
+				children: /* @__PURE__ */ jsx("span", {
+					...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize ${badgeClass}`),
+					children: group.status
+				})
+			})
+		]
+	}), isOpen && group.children.map((child) => {
+		const cBadge = child.status === "blocked" ? "bg-red-100 text-red-800" : child.status === "warning" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+		return /* @__PURE__ */ jsxs("tr", {
+			...slotProps("row", "border-b border-zinc-100 bg-[var(--tsui-surface-subtle,#fafafa)] text-[var(--tsui-text-muted,#52525b)]"),
+			children: [
+				/* @__PURE__ */ jsx("td", {
+					className: "py-1.5 pr-2 pl-6",
+					children: child.label
+				}),
+				/* @__PURE__ */ jsx("td", {
+					className: "py-1.5 pr-2",
+					children: /* @__PURE__ */ jsx(UtilizationBar, {
+						actualPercent: child.utilizationPercent,
+						projectedPercent: child.projectedPercent,
+						showProjection,
+						capMode,
+						size: "sm",
+						compact: true,
+						label: child.label,
+						unstyled
+					})
+				}),
+				/* @__PURE__ */ jsx("td", {
+					className: "py-1.5 pr-2 text-right font-mono",
+					children: formatCompactNumber(child.creditsUsed)
+				}),
+				/* @__PURE__ */ jsx("td", {
+					className: "py-1.5 pr-2 text-right font-mono",
+					children: formatUsd(child.usd)
+				}),
+				/* @__PURE__ */ jsx("td", {
+					className: "py-1.5",
+					children: /* @__PURE__ */ jsx("span", {
+						...slotProps("badge", `rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${cBadge}`),
+						children: child.status
+					})
+				})
+			]
+		}, child.id);
+	})] });
+}
+function OrgDimensionBreakdownConnected(props) {
+	const bounds = useMemo(() => periodBoundsUtc(props.period ?? "month", /* @__PURE__ */ new Date()), [props.period]);
+	const from = props.from ?? bounds.start.toISOString();
+	const to = props.to ?? bounds.end.toISOString();
+	const meterSlug = props.meterSlug ?? "outcomes";
+	const parentQuery = useOrgMeterUsageBreakdown(props.orgId, {
+		meterSlug,
+		from,
+		to,
+		granularity: "day",
+		groupBy: props.groupBy ?? "teamId"
+	});
+	const childQuery = useOrgMeterUsageBreakdown(props.orgId, {
+		meterSlug,
+		from,
+		to,
+		granularity: "day",
+		groupBy: props.drilldownBy ?? "subjectId"
+	});
+	const entitlements = useOrgEntitlements(props.orgId);
+	const parentGroups = parentQuery.data?.groups ?? [];
+	const childGroups = childQuery.data?.groups ?? [];
+	const caps = entitlements.data?.meterCaps ?? [];
+	const orgCap = caps.find((c) => c.meterSlug === meterSlug && !c.dimensionKey);
+	const orgLimit = orgCap?.hardCapDecimal ? parseNumeric(orgCap.hardCapDecimal) : null;
+	const maxQty = parentGroups.length > 0 ? Math.max(1, ...parentGroups.map((g) => parseNumeric(g.quantityDecimal))) : 1;
+	const childItems = childGroups.map((c) => {
+		const qty = parseNumeric(c.quantityDecimal);
+		const pct = orgLimit && orgLimit > 0 ? Math.round(qty / orgLimit * 100) : Math.round(qty / maxQty * 100);
+		const proj = computeLinearProjection({
+			used: qty,
+			limit: orgLimit ?? maxQty,
+			periodStart: bounds.start,
+			periodEnd: bounds.end
+		});
+		return {
+			id: c.key,
+			label: c.key,
+			utilizationPercent: pct,
+			projectedPercent: proj.projectedPercent,
+			creditsUsed: qty,
+			usd: 0,
+			status: pct >= 100 ? "blocked" : pct >= 80 ? "warning" : "healthy"
+		};
+	});
+	const resolvedGroups = parentGroups.map((g, idx) => {
+		const qty = parseNumeric(g.quantityDecimal);
+		const dimCap = caps.find((c) => c.meterSlug === meterSlug && c.dimensionKey === (props.groupBy ?? "teamId") && c.dimensionValue === g.key);
+		const lim = dimCap?.hardCapDecimal ? parseNumeric(dimCap.hardCapDecimal) : orgLimit ?? maxQty;
+		const pct = lim > 0 ? Math.round(qty / lim * 100) : 0;
+		const proj = computeLinearProjection({
+			used: qty,
+			limit: lim,
+			periodStart: bounds.start,
+			periodEnd: bounds.end
+		});
+		return {
+			id: g.key,
+			label: g.key,
+			memberCount: idx === 0 ? childItems.length : void 0,
+			utilizationPercent: pct,
+			projectedPercent: proj.projectedPercent,
+			creditsUsed: qty,
+			usd: 0,
+			status: pct >= 100 ? "blocked" : pct >= 80 ? "warning" : "healthy",
+			children: idx === 0 ? childItems : []
+		};
+	});
+	return /* @__PURE__ */ jsx(OrgDimensionBreakdownView, {
+		...props,
+		resolvedGroups
+	});
+}
+function OrgDimensionBreakdown(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.groups) return /* @__PURE__ */ jsx(OrgDimensionBreakdownView, {
+		...props,
+		resolvedGroups: props.groups
+	});
+	if (ctx) return /* @__PURE__ */ jsx(OrgDimensionBreakdownConnected, { ...props });
+	return /* @__PURE__ */ jsx(OrgDimensionBreakdownView, {
+		...props,
+		resolvedGroups: []
+	});
+}
+// src/components/widgets/org/OrgUsageTrendsChart.tsx
+function rangeForPreset(preset) {
+	const now = /* @__PURE__ */ new Date();
+	if (preset === "month") {
+		const { start, end } = periodBoundsUtc("month", now);
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}
+	const days = preset === "7d" ? 7 : 30;
+	return {
+		from: (/* @__PURE__ */ new Date(now.getTime() - days * 864e5)).toISOString(),
+		to: now.toISOString()
+	};
+}
+function OrgUsageTrendsChartView(props) {
+	const { presets = [
+		"7d",
+		"30d",
+		"month"
+	], points, preset, onPresetChange } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-usage-trends-chart", props);
+	const [metric, setMetric] = useState(props.metric ?? "credits");
+	const maxVal = points.length > 0 ? Math.max(1, ...points.map((p) => p[metric])) : 1;
+	const w = 460;
+	const h = 150;
+	const padT = 10;
+	const plotH = 116;
+	const step = points.length > 0 ? w / points.length : w;
+	const barW = Math.min(42, step * .56);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Usage Trends"
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [/* @__PURE__ */ jsx("div", {
+					...slotProps("tabs", "inline-flex rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-zinc-100 p-0.5"),
+					role: "tablist",
+					children: presets.map((p) => /* @__PURE__ */ jsx("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": preset === p,
+						onClick: () => onPresetChange(p),
+						...slotProps("tab", `cursor-pointer rounded px-2 py-0.5 text-xs font-medium ${preset === p ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600"}`),
+						children: p === "month" ? "This Month" : p
+					}, p))
+				}), /* @__PURE__ */ jsxs("select", {
+					"aria-label": "Trend metric",
+					value: metric,
+					onChange: (e) => setMetric(e.target.value),
+					...slotProps("input", "rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 text-xs"),
+					children: [
+						/* @__PURE__ */ jsx("option", {
+							value: "credits",
+							children: "Credits"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: "usd",
+							children: "USD Cost"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: "events",
+							children: "Events"
+						})
+					]
+				})]
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("chart", "mt-3"),
+			children: points.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No trend data for this period."
+			}) : /* @__PURE__ */ jsxs("svg", {
+				viewBox: `0 0 ${w} ${h}`,
+				width: "100%",
+				height: h,
+				role: "img",
+				"aria-label": `Usage trend chart (${metric}, ${preset})`,
+				children: [[
+					.25,
+					.5,
+					.75,
+					1
+				].map((f) => {
+					const y = padT + plotH * (1 - f);
+					return /* @__PURE__ */ jsx("line", {
+						x1: 0,
+						y1: y,
+						x2: w,
+						y2: y,
+						stroke: "#e4e4e7",
+						strokeDasharray: "3 3"
+					}, f);
+				}), points.map((pt, idx) => {
+					const val = pt[metric];
+					const bh = Math.max(2, val / maxVal * plotH);
+					const x = idx * step + (step - barW) / 2;
+					const y = 126 - bh;
+					return /* @__PURE__ */ jsxs("g", { children: [/* @__PURE__ */ jsx("rect", {
+						x,
+						y,
+						width: barW,
+						height: bh,
+						rx: 2,
+						fill: "var(--tsui-accent, #2563eb)",
+						children: /* @__PURE__ */ jsxs("title", { children: [
+							pt.label,
+							": ",
+							val.toLocaleString(),
+							" ",
+							metric
+						] })
+					}), /* @__PURE__ */ jsx("text", {
+						x: x + barW / 2,
+						y: 144,
+						textAnchor: "middle",
+						fontSize: "10",
+						fill: "#71717a",
+						children: pt.label
+					})] }, pt.label);
+				})]
+			})
+		})]
+	});
+}
+function OrgUsageTrendsChartConnected(props) {
+	const [preset, setPreset] = useState(props.presets?.[0] ?? "7d");
+	const range = useMemo(() => rangeForPreset(preset), [preset]);
+	const points = (useAdminUsageRollups({
+		orgId: props.orgId,
+		from: range.from,
+		to: range.to
+	}).data?.items ?? []).map((item) => ({
+		label: item.day.slice(5),
+		credits: Number(BigInt(item.totalCreditsMicro) / 1000000n),
+		usd: parseNumeric(item.totalCostCents) / 100,
+		events: parseNumeric(item.eventCount)
+	}));
+	return /* @__PURE__ */ jsx(OrgUsageTrendsChartView, {
+		...props,
+		points,
+		preset,
+		onPresetChange: setPreset
+	});
+}
+function OrgUsageTrendsChart(props) {
+	const [preset, setPreset] = useState(props.presets?.[0] ?? "7d");
+	if (props.series) return /* @__PURE__ */ jsx(OrgUsageTrendsChartView, {
+		...props,
+		points: props.series,
+		preset,
+		onPresetChange: setPreset
+	});
+	return /* @__PURE__ */ jsx(OrgUsageTrendsChartConnected, { ...props });
+}
+// src/components/widgets/org/OrgChargesBreakdownCard.tsx
+function OrgChargesBreakdownCardView(props) {
+	const { allowExport = false, onExportCsv, data } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-charges-breakdown-card", props);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Projected Period Charges"
+			}), /* @__PURE__ */ jsx("p", {
+				...slotProps("subtitle", "m-0 mt-0.5 text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: data.from && data.to ? `${data.from.slice(0, 10)} – ${data.to.slice(0, 10)}` : "Current period"
+			})] }), allowExport && onExportCsv && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: onExportCsv,
+				...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium"),
+				children: "Download CSV"
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 overflow-x-auto"),
+			children: data.lines.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No charges accrued yet."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [
+					/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+						children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Line Item"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Kind"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+								children: "Qty"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+								children: "Amount"
+							})
+						]
+					}) }),
+					/* @__PURE__ */ jsx("tbody", { children: data.lines.map((line) => /* @__PURE__ */ jsxs("tr", {
+						...slotProps("row", "border-b border-zinc-100"),
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 font-medium",
+								children: line.name
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", "rounded-full bg-zinc-100 px-2 py-0.5 text-[10.5px] font-medium"),
+									children: line.kind
+								})
+							}),
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-2 pr-2 text-right font-mono",
+								children: [
+									line.quantityDecimal,
+									" ",
+									line.unit
+								]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 text-right font-mono font-semibold",
+								children: line.totalUsd
+							})
+						]
+					}, `${line.kind}:${line.sku}`)) }),
+					/* @__PURE__ */ jsx("tfoot", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "border-t-2 border-[var(--tsui-border,#e4e4e7)]",
+						children: [/* @__PURE__ */ jsx("td", {
+							colSpan: 3,
+							className: "py-2 font-semibold",
+							children: "Projected Period Total"
+						}), /* @__PURE__ */ jsx("td", {
+							className: "py-2 text-right font-mono text-sm font-bold",
+							children: data.totalUsd
+						})]
+					}) })
+				]
+			})
+		})]
+	});
+}
+function OrgChargesBreakdownCardConnected(props) {
+	const defaultRange = useMemo(() => {
+		const { start, end } = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}, []);
+	const query = useOrgMeterUsageSummary(props.orgId, {
+		from: props.from ?? defaultRange.from,
+		to: props.to ?? defaultRange.to
+	});
+	const { rootProps, slotProps } = useWidgetStyling("org-charges-breakdown-card", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (query.isError || !query.data) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load period charges."
+		})
+	});
+	return /* @__PURE__ */ jsx(OrgChargesBreakdownCardView, {
+		...props,
+		data: query.data
+	});
+}
+function OrgChargesBreakdownCard(props) {
+	if (props.summary) return /* @__PURE__ */ jsx(OrgChargesBreakdownCardView, {
+		...props,
+		data: props.summary
+	});
+	return /* @__PURE__ */ jsx(OrgChargesBreakdownCardConnected, { ...props });
+}
+// src/components/widgets/org/OrgSpendControlsCard.tsx
+var THRESHOLD_OPTIONS = [
+	50,
+	75,
+	90,
+	100
+];
+function OrgSpendControlsCardView(props) {
+	const { allowVelocityCaps = true, allowAlertThresholds = true, seed, onSaved, onPersist } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-spend-controls-card", props);
+	const [dailyWarning, setDailyWarning] = useState(seed.dailyWarningCredits ?? "");
+	const [dailyCutoff, setDailyCutoff] = useState(seed.dailyCutoffCredits ?? "");
+	const [weeklyWarning, setWeeklyWarning] = useState(seed.weeklyWarningCredits ?? "");
+	const [weeklyCutoff, setWeeklyCutoff] = useState(seed.weeklyCutoffCredits ?? "");
+	const [thresholds, setThresholds] = useState(seed.thresholdPercents ?? [75, 90]);
+	const [savedMsg, setSavedMsg] = useState(null);
+	function toggleThreshold(val) {
+		setThresholds((prev) => prev.includes(val) ? prev.filter((n) => n !== val) : [...prev, val].sort((a, b) => a - b));
+		setSavedMsg(null);
+	}
+	async function handleSave() {
+		const payload = {
+			dailyWarningCredits: dailyWarning.trim() || null,
+			dailyCutoffCredits: dailyCutoff.trim() || null,
+			weeklyWarningCredits: weeklyWarning.trim() || null,
+			weeklyCutoffCredits: weeklyCutoff.trim() || null,
+			thresholdPercents: thresholds
+		};
+		if (onPersist) await onPersist(payload);
+		onSaved?.(payload);
+		setSavedMsg("Controls saved.");
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("header", "mb-3"),
+				children: /* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Spend Guardrails & Alerts"
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("body", "space-y-3 text-xs"),
+				children: [allowVelocityCaps && /* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", {
+						className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+						children: "Daily Warning / Cutoff (cr)"
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex items-center gap-1.5",
+						children: [
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": "Daily warning credits",
+								value: dailyWarning,
+								onChange: (e) => setDailyWarning(e.target.value),
+								...slotProps("input", "w-24 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs")
+							}),
+							/* @__PURE__ */ jsx("span", { children: "/" }),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": "Daily cutoff credits",
+								value: dailyCutoff,
+								onChange: (e) => setDailyCutoff(e.target.value),
+								...slotProps("input", "w-24 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs")
+							})
+						]
+					})] }), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", {
+						className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+						children: "Weekly Warning / Cutoff (cr)"
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex items-center gap-1.5",
+						children: [
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": "Weekly warning credits",
+								value: weeklyWarning,
+								onChange: (e) => setWeeklyWarning(e.target.value),
+								...slotProps("input", "w-24 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs")
+							}),
+							/* @__PURE__ */ jsx("span", { children: "/" }),
+							/* @__PURE__ */ jsx("input", {
+								"aria-label": "Weekly cutoff credits",
+								value: weeklyCutoff,
+								onChange: (e) => setWeeklyCutoff(e.target.value),
+								...slotProps("input", "w-24 rounded border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2 py-1 font-mono text-xs")
+							})
+						]
+					})] })]
+				}), allowAlertThresholds && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", {
+					className: "mb-1.5 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+					children: "Alert Thresholds"
+				}), /* @__PURE__ */ jsx("div", {
+					className: "flex flex-wrap gap-1.5",
+					children: THRESHOLD_OPTIONS.map((pct) => {
+						const active = thresholds.includes(pct);
+						return /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							"aria-pressed": active,
+							onClick: () => toggleThreshold(pct),
+							...slotProps("button", `cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium ${active ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+							children: [pct, "%"]
+						}, pct);
+					})
+				})] })]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs text-emerald-700",
+					role: "status",
+					children: savedMsg ?? ""
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => void handleSave(),
+					...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3.5 py-1.5 text-xs font-semibold text-white"),
+					children: "Save Controls"
+				})]
+			})
+		]
+	});
+}
+function OrgSpendControlsCardConnected(props) {
+	const query = useOrgCreditPolicy(props.orgId);
+	const update = useUpdateOrgCreditPolicy(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("org-spend-controls-card", props);
+	if (query.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (query.isError || !query.data) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load spend policy."
+		})
+	});
+	return /* @__PURE__ */ jsx(OrgSpendControlsCardView, {
+		...props,
+		seed: query.data,
+		onPersist: async (payload) => {
+			await update.mutateAsync(payload);
+		}
+	});
+}
+function OrgSpendControlsCard(props) {
+	if (props.policy) return /* @__PURE__ */ jsx(OrgSpendControlsCardView, {
+		...props,
+		seed: props.policy
+	});
+	return /* @__PURE__ */ jsx(OrgSpendControlsCardConnected, { ...props });
+}
+// src/components/widgets/org/OrgUsageExplorer.tsx
+function OrgUsageExplorerView(props) {
+	const { allowExport = false, items, onExport, onLoadMore, hasMore } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-usage-explorer", props);
+	const [filterModel, setFilterModel] = useState("all");
+	const [search, setSearch] = useState("");
+	const models = useMemo(() => Array.from(new Set(items.map((i) => i.model))), [items]);
+	const visible = useMemo(() => {
+		const q = search.trim().toLowerCase();
+		return items.filter((item) => {
+			if (filterModel !== "all" && item.model !== filterModel) return false;
+			if (q && !`${item.name} ${item.model} ${item.llm}`.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		items,
+		filterModel,
+		search
+	]);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+				children: [/* @__PURE__ */ jsx("h3", {
+					...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+					children: "Usage Explorer"
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "search",
+						value: search,
+						placeholder: "Search event or model…",
+						"aria-label": "Search usage events",
+						onChange: (e) => setSearch(e.target.value),
+						...slotProps("input", "w-44 rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1 text-xs")
+					}), allowExport && onExport && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: onExport,
+						...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1 text-xs font-medium"),
+						children: "Export CSV"
+					})]
+				})]
+			}),
+			models.length > 0 && /* @__PURE__ */ jsxs("div", {
+				...slotProps("tabs", "mt-2.5 flex flex-wrap gap-1.5"),
+				role: "tablist",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": filterModel === "all",
+					onClick: () => setFilterModel("all"),
+					...slotProps("tab", `cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium ${filterModel === "all" ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+					children: "All"
+				}), models.map((m) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": filterModel === m,
+					onClick: () => setFilterModel(m),
+					...slotProps("tab", `cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-xs ${filterModel === m ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+					children: m
+				}, m))]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...slotProps("body", "mt-3 overflow-x-auto"),
+				children: visible.length === 0 ? /* @__PURE__ */ jsx("p", {
+					...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+					children: "No usage events match this filter."
+				}) : /* @__PURE__ */ jsxs("table", {
+					...slotProps("table", "w-full border-collapse text-xs"),
+					children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+						children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Event"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+								children: "Model"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+								children: "Tokens"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+								children: "Cost"
+							})
+						]
+					}) }), /* @__PURE__ */ jsx("tbody", { children: visible.map((r) => {
+						const toks = BigInt(r.inputTokens) + BigInt(r.outputTokens);
+						return /* @__PURE__ */ jsxs("tr", {
+							...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-2 pr-2 font-medium",
+									children: r.name
+								}),
+								/* @__PURE__ */ jsxs("td", {
+									className: "py-2 pr-2 font-mono text-[var(--tsui-text-muted,#52525b)]",
+									children: [
+										r.llm,
+										" / ",
+										r.model
+									]
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-2 pr-2 text-right font-mono",
+									children: toks.toLocaleString()
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-2 text-right font-mono font-semibold",
+									children: formatCost({
+										cents: r.costCents,
+										currency: r.currency
+									})
+								})
+							]
+						}, r.id);
+					}) })]
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				...slotProps("footer", "mt-3 flex items-center justify-between text-xs text-[var(--tsui-text-soft,#71717a)]"),
+				children: [/* @__PURE__ */ jsxs("span", { children: [
+					"Showing ",
+					visible.length,
+					" events"
+				] }), hasMore && onLoadMore && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onLoadMore,
+					...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-transparent px-2.5 py-1 text-xs font-medium"),
+					children: "Load more"
+				})]
+			})
+		]
+	});
+}
+function OrgUsageExplorerConnected(props) {
+	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
+	const from = props.from ?? defaultBounds.start.toISOString();
+	const to = props.to ?? defaultBounds.end.toISOString();
+	const usage = useOrgUsage({
+		orgId: props.orgId,
+		from,
+		to,
+		pageSize: props.pageSize ?? 50
+	});
+	const download = useDownloadUsageCsv(props.orgId);
+	const items = usage.data?.pages.flatMap((p) => p.items) ?? [];
+	return /* @__PURE__ */ jsx(OrgUsageExplorerView, {
+		...props,
+		items,
+		hasMore: usage.hasNextPage,
+		onLoadMore: () => void usage.fetchNextPage(),
+		onExport: () => void download.mutateAsync({
+			from,
+			to
+		})
+	});
+}
+function OrgUsageExplorer(props) {
+	if (props.rows) return /* @__PURE__ */ jsx(OrgUsageExplorerView, {
+		...props,
+		items: props.rows
+	});
+	return /* @__PURE__ */ jsx(OrgUsageExplorerConnected, { ...props });
+}
+// src/components/widgets/org/BillingHistoryCard.tsx
+function BillingHistoryCardView(props) {
+	const { allowCsvExport = true, onOpenInvoice, rows, onCsv } = props;
+	const { rootProps, slotProps } = useWidgetStyling("billing-history-card", props);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsx("div", {
+			...slotProps("header", "mb-3"),
+			children: /* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Past Billing Periods"
+			})
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "overflow-x-auto"),
+			children: rows.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No past billing periods yet."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Period"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Base + Meters"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Overages"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Total"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Status"
+						}),
+						/* @__PURE__ */ jsx("th", { className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right" })
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: rows.map((row) => /* @__PURE__ */ jsxs("tr", {
+					...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 font-semibold",
+							children: row.periodLabel
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 text-right font-mono",
+							children: row.baseAndMetersUsd
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 text-right font-mono",
+							children: row.overagesUsd
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2 text-right font-mono font-bold",
+							children: row.totalUsd
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-2",
+							children: /* @__PURE__ */ jsx("span", {
+								...slotProps("badge", "rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800"),
+								children: row.status
+							})
+						}),
+						/* @__PURE__ */ jsxs("td", {
+							className: "py-2 text-right whitespace-nowrap",
+							children: [allowCsvExport && onCsv && /* @__PURE__ */ jsx("button", {
+								type: "button",
+								onClick: () => onCsv(row),
+								...slotProps("cta", "mr-2 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+								children: "CSV"
+							}), onOpenInvoice && /* @__PURE__ */ jsx("button", {
+								type: "button",
+								onClick: () => onOpenInvoice(row.id),
+								...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+								children: "PDF"
+							})]
+						})
+					]
+				}, row.id)) })]
+			})
+		})]
+	});
+}
+function BillingHistoryCardConnected(props) {
+	const runs = useBillingExportRuns({ orgId: props.orgId });
+	const download = useDownloadExportCsv(props.orgId);
+	const rows = (runs.data?.pages.flatMap((p) => p.items) ?? []).slice(0, props.periods ?? 6).map((r) => {
+		const formatted = formatMoney({
+			cents: BigInt(r.totalCostCents),
+			currency: r.currency
+		});
+		return {
+			id: r.id,
+			periodLabel: `${r.periodStart.slice(0, 7)}`,
+			baseAndMetersUsd: formatted,
+			overagesUsd: "$0.00",
+			totalUsd: formatted,
+			status: r.status,
+			exportId: r.id
+		};
+	});
+	return /* @__PURE__ */ jsx(BillingHistoryCardView, {
+		...props,
+		rows,
+		onCsv: (row) => {
+			if (props.onDownloadCsv) props.onDownloadCsv(row.id);
+			else if (row.exportId) download.mutateAsync({
+				exportId: row.exportId,
+				fallbackFilename: `billing-${row.periodLabel}.csv`
+			});
+		}
+	});
+}
+function BillingHistoryCard(props) {
+	if (props.items) return /* @__PURE__ */ jsx(BillingHistoryCardView, {
+		...props,
+		rows: props.items,
+		onCsv: props.onDownloadCsv ? (row) => props.onDownloadCsv?.(row.id) : void 0
+	});
+	return /* @__PURE__ */ jsx(BillingHistoryCardConnected, { ...props });
+}
+// src/components/widgets/org/AlertActivityFeed.tsx
+function AlertActivityFeedView(props) {
+	const { onAdjustCap, rows, onReplay } = props;
+	const { rootProps, slotProps } = useWidgetStyling("alert-activity-feed", props);
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsx("div", {
+			...slotProps("header", "mb-2"),
+			children: /* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Alert Activity Feed"
+			})
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "divide-y divide-zinc-100"),
+			children: rows.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "py-2 text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No recent alerts."
+			}) : rows.map((ev) => {
+				const tone = ev.severity === "critical" ? "bg-red-100 text-red-800" : ev.severity === "warning" ? "bg-amber-100 text-amber-900" : "bg-zinc-100 text-zinc-700";
+				return /* @__PURE__ */ jsxs("div", {
+					...slotProps("row", "flex items-start justify-between gap-3 py-2.5 text-xs"),
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "space-y-1",
+						children: [
+							/* @__PURE__ */ jsx("span", {
+								...slotProps("badge", `rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${tone}`),
+								children: ev.eventType
+							}),
+							/* @__PURE__ */ jsx("div", {
+								className: "text-[var(--tsui-text,#18181b)]",
+								children: ev.message
+							}),
+							/* @__PURE__ */ jsx("div", {
+								className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+								children: ev.timestampLabel
+							})
+						]
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex shrink-0 items-center gap-1.5",
+						children: [onAdjustCap && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => onAdjustCap(ev),
+							...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-transparent px-2 py-1 text-[11px] font-medium"),
+							children: "Adjust Cap"
+						}), onReplay && ev.deliveryId && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => onReplay(ev.deliveryId),
+							...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+							children: "Replay"
+						})]
+					})]
+				}, ev.id);
+			})
+		})]
+	});
+}
+function AlertActivityFeedConnected(props) {
+	const deliveries = useOrgWebhookDeliveriesInfinite(props.orgId, { limit: props.limit ?? 10 });
+	const replay = useReplayOrgWebhookDelivery(props.orgId);
+	const rows = (deliveries.data?.pages.flatMap((p) => p.items) ?? []).slice(0, props.limit ?? 10).map((d) => ({
+		id: d.id,
+		eventType: String(d.eventType),
+		message: d.errorMessage ?? `Delivered to ${d.url} (${d.httpStatus ?? d.status})`,
+		timestampLabel: new Date(d.createdAt).toLocaleString(),
+		severity: String(d.eventType).includes("hard_cap") ? "critical" : String(d.eventType).includes("soft_cap") || String(d.eventType).includes("cutoff") ? "warning" : "info",
+		deliveryId: d.id
+	}));
+	return /* @__PURE__ */ jsx(AlertActivityFeedView, {
+		...props,
+		rows,
+		onReplay: (id) => {
+			if (props.onReplayDelivery) props.onReplayDelivery(id);
+			else replay.mutateAsync(id);
+		}
+	});
+}
+function AlertActivityFeed(props) {
+	if (props.items) return /* @__PURE__ */ jsx(AlertActivityFeedView, {
+		...props,
+		rows: props.items,
+		onReplay: props.onReplayDelivery
+	});
+	return /* @__PURE__ */ jsx(AlertActivityFeedConnected, { ...props });
+}
+// src/components/widgets/org/OrgWebhookAlertsCard.tsx
+var ALERT_EVENTS = [
+	WebhookEventTypeENUM.CREDIT_THRESHOLD_REACHED,
+	WebhookEventTypeENUM.CREDIT_SOFT_CAP_REACHED,
+	WebhookEventTypeENUM.CREDIT_HARD_CAP_REACHED,
+	WebhookEventTypeENUM.METER_SOFT_CAP_REACHED,
+	WebhookEventTypeENUM.METER_HARD_CAP_REACHED
+];
+function OrgWebhookAlertsCardView(props) {
+	const { allowTestPing = true, allowReplay = true, hookData, deliveryRows, onRotateSecret, onSaveUrl, onPing, onReplay } = props;
+	const { rootProps, slotProps } = useWidgetStyling("org-webhook-alerts-card", props);
+	const [url, setUrl] = useState(hookData.alertWebhookUrl ?? "");
+	const [selectedEvents, setSelectedEvents] = useState(hookData.alertEventFilter ?? []);
+	const [pingResult, setPingResult] = useState(null);
+	function toggleEvent(ev) {
+		setSelectedEvents((prev) => prev.includes(ev) ? prev.filter((e) => e !== ev) : [...prev, ev]);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "mb-3 flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "Alert Webhooks"
+			}), hookData.alertWebhookConfigured && /* @__PURE__ */ jsx("span", {
+				...slotProps("badge", "rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800"),
+				children: "Configured"
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			...slotProps("body", "space-y-3 text-xs"),
+			children: [
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("label", {
+					className: "mb-1 block font-semibold text-[var(--tsui-text-muted,#52525b)]",
+					children: "Endpoint URL"
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap gap-2",
+					children: [
+						/* @__PURE__ */ jsx("input", {
+							type: "url",
+							value: url,
+							onChange: (e) => setUrl(e.target.value),
+							placeholder: "https://api.example.com/hooks/usage-alerts",
+							...slotProps("input", "min-w-44 flex-1 rounded-md border border-[var(--tsui-border-strong,#d4d4d8)] bg-white px-2.5 py-1.5 font-mono text-xs")
+						}),
+						onSaveUrl && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => void onSaveUrl(url, selectedEvents),
+							...slotProps("cta", "cursor-pointer rounded-md border-0 bg-[var(--tsui-accent,#2563eb)] px-3 py-1.5 text-xs font-semibold text-white"),
+							children: "Save"
+						}),
+						allowTestPing && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => {
+								(onPing ? onPing() : Promise.resolve()).then(() => setPingResult("webhook.test sent (200 OK)"));
+							},
+							...slotProps("button", "cursor-pointer rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] px-2.5 py-1.5 text-xs font-medium"),
+							children: "Send Test Ping"
+						})
+					]
+				})] }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsxs("span", { children: ["Signing secret: ", /* @__PURE__ */ jsx("code", {
+						className: "font-mono",
+						children: "whsec_••••••••"
+					})] }), onRotateSecret && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: onRotateSecret,
+						...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+						children: "Rotate"
+					})]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "flex flex-wrap gap-1.5",
+					children: ALERT_EVENTS.map((ev) => {
+						const active = selectedEvents.includes(ev);
+						return /* @__PURE__ */ jsx("button", {
+							type: "button",
+							"aria-pressed": active,
+							onClick: () => toggleEvent(ev),
+							...slotProps("button", `cursor-pointer rounded-full border px-2 py-0.5 font-mono text-[10.5px] ${active ? "border-blue-300 bg-blue-50 text-blue-800" : "border-[var(--tsui-border,#e4e4e7)] bg-transparent text-[var(--tsui-text-muted,#52525b)]"}`),
+							children: ev
+						}, ev);
+					})
+				}),
+				pingResult && /* @__PURE__ */ jsx("div", {
+					...slotProps("banner", "rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800"),
+					role: "status",
+					children: pingResult
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "overflow-x-auto",
+					children: deliveryRows.length === 0 ? /* @__PURE__ */ jsx("p", {
+						...slotProps("empty", "text-xs text-[var(--tsui-text-soft,#71717a)]"),
+						children: "No recent deliveries."
+					}) : /* @__PURE__ */ jsxs("table", {
+						...slotProps("table", "w-full border-collapse text-xs"),
+						children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+							className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+							children: [
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1 pr-2",
+									children: "Event"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1 pr-2",
+									children: "Status"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1 pr-2 text-right",
+									children: "Latency"
+								}),
+								allowReplay && /* @__PURE__ */ jsx("th", { className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1 text-right" })
+							]
+						}) }), /* @__PURE__ */ jsx("tbody", { children: deliveryRows.slice(0, 5).map((d) => /* @__PURE__ */ jsxs("tr", {
+							...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2 font-mono",
+									children: String(d.eventType)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2",
+									children: /* @__PURE__ */ jsx("span", {
+										...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${d.httpStatus && d.httpStatus >= 200 && d.httpStatus < 300 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`),
+										children: d.httpStatus ?? d.status
+									})
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1.5 pr-2 text-right font-mono",
+									children: d.latencyMs !== null ? `${d.latencyMs}ms` : "—"
+								}),
+								allowReplay && /* @__PURE__ */ jsx("td", {
+									className: "py-1.5 text-right",
+									children: onReplay && /* @__PURE__ */ jsx("button", {
+										type: "button",
+										onClick: () => onReplay(d.id),
+										...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+										children: "Replay"
+									})
+								})
+							]
+						}, d.id)) })]
+					})
+				})
+			]
+		})]
+	});
+}
+function OrgWebhookAlertsCardConnected(props) {
+	const hook = useOrgWebhooks(props.orgId);
+	const update = useUpdateOrgWebhooks(props.orgId);
+	const testPing = useTestOrgWebhook(props.orgId);
+	const deliveries = useOrgWebhookDeliveriesInfinite(props.orgId, { limit: 10 });
+	const replay = useReplayOrgWebhookDelivery(props.orgId);
+	const { rootProps, slotProps } = useWidgetStyling("org-webhook-alerts-card", props);
+	if (hook.isPending) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-white p-4 text-sm text-zinc-500"),
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("loading"),
+			children: "Loading…"
+		})
+	});
+	if (hook.isError || !hook.data) return /* @__PURE__ */ jsx("div", {
+		...rootProps("rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"),
+		role: "alert",
+		children: /* @__PURE__ */ jsx("span", {
+			...slotProps("error"),
+			children: "Couldn't load webhook settings."
+		})
+	});
+	const rows = deliveries.data?.pages.flatMap((p) => p.items) ?? [];
+	return /* @__PURE__ */ jsx(OrgWebhookAlertsCardView, {
+		...props,
+		hookData: hook.data,
+		deliveryRows: rows,
+		onSaveUrl: async (url, alertEventFilter) => {
+			await update.mutateAsync({
+				alertWebhookUrl: url || null,
+				alertEventFilter
+			});
+		},
+		onPing: async () => {
+			await testPing.mutateAsync(void 0);
+		},
+		onReplay: (id) => void replay.mutateAsync(id)
+	});
+}
+function OrgWebhookAlertsCard(props) {
+	if (props.webhooks) return /* @__PURE__ */ jsx(OrgWebhookAlertsCardView, {
+		...props,
+		hookData: props.webhooks,
+		deliveryRows: props.deliveries ?? [],
+		onPing: props.onSendTestPing ? async () => {
+			await props.onSendTestPing?.();
+		} : void 0,
+		onReplay: props.onReplayDelivery
+	});
+	return /* @__PURE__ */ jsx(OrgWebhookAlertsCardConnected, { ...props });
+}
+// src/components/widgets/org/ModelMixBreakdownCard.tsx
+var PALETTE = [
+	"#2563eb",
+	"#059669",
+	"#7c3aed",
+	"#f59e0b",
+	"#0d9488"
+];
+function ModelMixBreakdownCardView(props) {
+	const { showOptimizationHint = true, optimizationHintText, rows } = props;
+	const { displayMode, rootProps, slotProps } = useWidgetStyling("model-mix-breakdown-card", props, { displayMode: props.displayMode });
+	const totalCredits = rows.reduce((acc, r) => acc + r.credits, 0);
+	const totalUsd = rows.reduce((acc, r) => acc + r.usd, 0);
+	const baseTotal = totalCredits > 0 ? totalCredits : totalUsd;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("header", "flex flex-wrap items-center justify-between gap-2"),
+			children: [/* @__PURE__ */ jsx("h3", {
+				...slotProps("title", "m-0 text-base font-semibold text-[var(--tsui-text,#18181b)]"),
+				children: "LLM Model Mix"
+			}), /* @__PURE__ */ jsx("span", {
+				className: "font-mono text-xs text-[var(--tsui-text-muted,#52525b)]",
+				children: formatDisplayValue({
+					credits: totalCredits,
+					usd: totalUsd,
+					displayMode,
+					unitSuffix: "cr"
+				})
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "mt-3 space-y-3"),
+			children: rows.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No model usage recorded."
+			}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
+				/* @__PURE__ */ jsx("div", {
+					...slotProps("trackInner", "flex h-3.5 w-full gap-0.5 overflow-hidden rounded-full bg-zinc-200"),
+					role: "img",
+					"aria-label": "Proportional model mix bar",
+					children: rows.map((r, i) => {
+						const metricVal = totalCredits > 0 ? r.credits : r.usd;
+						const share = baseTotal > 0 ? metricVal / baseTotal * 100 : 0;
+						return /* @__PURE__ */ jsx("div", {
+							style: {
+								width: `${share.toFixed(2)}%`,
+								backgroundColor: r.color ?? PALETTE[i % PALETTE.length]
+							},
+							title: `${r.model} (${Math.round(share)}%)`
+						}, r.model);
+					})
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ jsxs("table", {
+						...slotProps("table", "w-full border-collapse text-xs"),
+						children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+							className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+							children: [
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+									children: "Model"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+									children: "Calls"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+									children: "Avg / call"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+									children: "Total"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right",
+									children: "Share"
+								})
+							]
+						}) }), /* @__PURE__ */ jsx("tbody", { children: rows.map((r, i) => {
+							const metricVal = totalCredits > 0 ? r.credits : r.usd;
+							const share = baseTotal > 0 ? Math.round(metricVal / baseTotal * 100) : 0;
+							const avgCr = r.calls > 0 ? r.credits / r.calls : 0;
+							return /* @__PURE__ */ jsxs("tr", {
+								...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+								children: [
+									/* @__PURE__ */ jsxs("td", {
+										className: "py-1.5 pr-2",
+										children: [/* @__PURE__ */ jsx("span", {
+											className: "mr-1.5 inline-block h-2 w-2 rounded-xs",
+											style: { backgroundColor: r.color ?? PALETTE[i % PALETTE.length] }
+										}), /* @__PURE__ */ jsx("span", {
+											className: "font-mono font-medium",
+											children: r.model
+										})]
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "py-1.5 pr-2 text-right font-mono",
+										children: formatCompactNumber(r.calls)
+									}),
+									/* @__PURE__ */ jsxs("td", {
+										className: "py-1.5 pr-2 text-right font-mono",
+										children: [avgCr.toFixed(1), " cr"]
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "py-1.5 pr-2 text-right font-mono font-semibold",
+										children: formatDisplayValue({
+											credits: r.credits,
+											usd: r.usd,
+											displayMode,
+											unitSuffix: "cr"
+										})
+									}),
+									/* @__PURE__ */ jsxs("td", {
+										className: "py-1.5 text-right font-mono",
+										children: [share, "%"]
+									})
+								]
+							}, r.model);
+						}) })]
+					})
+				}),
+				showOptimizationHint && optimizationHintText && /* @__PURE__ */ jsxs("div", {
+					...slotProps("banner", "rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900"),
+					children: [
+						/* @__PURE__ */ jsx("strong", { children: "Optimization hint:" }),
+						" ",
+						optimizationHintText
+					]
+				})
+			] })
+		})]
+	});
+}
+function ModelMixBreakdownCardConnected(props) {
+	const defaultRange = useMemo(() => {
+		const { start, end } = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}, []);
+	const rows = (useAdminUsageBreakdown({
+		orgId: props.orgId,
+		from: props.from ?? defaultRange.from,
+		to: props.to ?? defaultRange.to,
+		by: "MODEL"
+	}).data?.items ?? []).map((item) => ({
+		model: item.key,
+		calls: parseNumeric(item.eventCount),
+		credits: Number(BigInt(item.totalCreditsMicro) / 1000000n),
+		usd: parseNumeric(item.totalCostCents) / 100
+	}));
+	return /* @__PURE__ */ jsx(ModelMixBreakdownCardView, {
+		...props,
+		rows
+	});
+}
+function ModelMixBreakdownCard(props) {
+	if (props.items) return /* @__PURE__ */ jsx(ModelMixBreakdownCardView, {
+		...props,
+		rows: props.items
+	});
+	return /* @__PURE__ */ jsx(ModelMixBreakdownCardConnected, { ...props });
+}
+// src/components/widgets/platform/CrossOrgConsumptionMatrix.tsx
+function CrossOrgConsumptionMatrixView(props) {
+	const { sortBy = "totalUsd", showProjection = false, capMode = "overage", showMargin = true, showCapAlerts = true, onSelectOrg, dataRows } = props;
+	const { rootProps, slotProps } = useWidgetStyling("cross-org-consumption-matrix", props);
+	const sorted = useMemo(() => {
+		const copy = [...dataRows];
+		copy.sort((a, b) => {
+			if (sortBy === "orgName") return a.orgName.localeCompare(b.orgName);
+			if (sortBy === "utilization") return (b.utilizationPercent ?? 0) - (a.utilizationPercent ?? 0);
+			return b.totalUsd - a.totalUsd;
+		});
+		return copy;
+	}, [dataRows, sortBy]);
+	const totalUsd = sorted.reduce((acc, r) => acc + r.totalUsd, 0);
+	const alertsCount = sorted.filter((r) => r.status === "warning" || r.status === "blocked").length;
+	return /* @__PURE__ */ jsxs("div", {
+		...rootProps("rounded-lg border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface,#ffffff)] p-4 shadow-sm"),
+		children: [/* @__PURE__ */ jsxs("div", {
+			...slotProps("kpiGrid", "mb-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3"),
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2.5"),
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+						children: "Total Billed USD"
+					}), /* @__PURE__ */ jsx("div", {
+						className: "font-mono text-base font-bold",
+						children: formatUsd(totalUsd)
+					})]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2.5"),
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+						children: "Active Orgs"
+					}), /* @__PURE__ */ jsx("div", {
+						className: "font-mono text-base font-bold",
+						children: sorted.length
+					})]
+				}),
+				showCapAlerts && /* @__PURE__ */ jsxs("div", {
+					...slotProps("kpiTile", "rounded-md border border-[var(--tsui-border,#e4e4e7)] bg-[var(--tsui-surface-subtle,#fafafa)] p-2.5"),
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "text-[11px] text-[var(--tsui-text-soft,#71717a)]",
+						children: "Cap Alerts"
+					}), /* @__PURE__ */ jsxs("div", {
+						className: `font-mono text-base font-bold ${alertsCount > 0 ? "text-amber-700" : ""}`,
+						children: [alertsCount, " orgs"]
+					})]
+				})
+			]
+		}), /* @__PURE__ */ jsx("div", {
+			...slotProps("body", "overflow-x-auto"),
+			children: sorted.length === 0 ? /* @__PURE__ */ jsx("p", {
+				...slotProps("empty", "text-sm text-[var(--tsui-text-soft,#71717a)]"),
+				children: "No organizations to display."
+			}) : /* @__PURE__ */ jsxs("table", {
+				...slotProps("table", "w-full border-collapse text-xs"),
+				children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+					className: "text-left text-[11px] uppercase text-[var(--tsui-text-soft,#71717a)]",
+					children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Organization"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Plan"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "w-44 border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Utilization"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Billed USD"
+						}),
+						showMargin && /* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2 text-right",
+							children: "Margin"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 pr-2",
+							children: "Status"
+						}),
+						onSelectOrg && /* @__PURE__ */ jsx("th", { className: "border-b border-[var(--tsui-border,#e4e4e7)] py-1.5 text-right" })
+					]
+				}) }), /* @__PURE__ */ jsx("tbody", { children: sorted.map((row) => {
+					const status = row.status ?? "healthy";
+					const tone = status === "blocked" ? "bg-red-100 text-red-800" : status === "warning" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
+					return /* @__PURE__ */ jsxs("tr", {
+						...slotProps("row", "border-b border-zinc-100 last:border-b-0"),
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 font-semibold",
+								children: row.orgName
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", "rounded-full bg-zinc-100 px-2 py-0.5 text-[10.5px] font-medium"),
+									children: row.planName ?? "—"
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx(UtilizationBar, {
+									actualPercent: row.utilizationPercent ?? 0,
+									projectedPercent: row.projectedPercent,
+									showProjection,
+									capMode,
+									size: "sm",
+									compact: true,
+									label: `${row.orgName} utilization`,
+									unstyled: props.unstyled
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 text-right font-mono font-semibold",
+								children: formatUsd(row.totalUsd)
+							}),
+							showMargin && /* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2 text-right font-mono",
+								children: row.marginPercent !== void 0 ? `${row.marginPercent.toFixed(1)}%` : "—"
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-2",
+								children: /* @__PURE__ */ jsx("span", {
+									...slotProps("badge", `rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize ${tone}`),
+									children: status
+								})
+							}),
+							onSelectOrg && /* @__PURE__ */ jsx("td", {
+								className: "py-2 text-right",
+								children: /* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => onSelectOrg(row.orgId),
+									...slotProps("cta", "cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--tsui-accent,#2563eb)] hover:underline"),
+									children: "Inspect →"
+								})
+							})
+						]
+					}, row.orgId);
+				}) })]
+			})
+		})]
+	});
+}
+function CrossOrgConsumptionMatrixConnected(props) {
+	const defaultRange = useMemo(() => {
+		const { start, end } = periodBoundsUtc("month", /* @__PURE__ */ new Date());
+		return {
+			from: start.toISOString(),
+			to: end.toISOString()
+		};
+	}, []);
+	const query = useCrossOrgRatingSummary({
+		from: props.from ?? defaultRange.from,
+		to: props.to ?? defaultRange.to,
+		onlyActive: props.onlyActive ?? true
+	});
+	const costQuery = useCrossOrgCostSummary();
+	const costByOrg = new Map((costQuery.data?.items ?? []).map((c) => [c.orgId, c]));
+	const rows = (query.data?.orgs ?? []).map((item) => {
+		const totalUsd = parseNumeric(item.totalCents) / 100;
+		const costRow = costByOrg.get(item.orgId);
+		const cost7dUsd = costRow ? parseNumeric(costRow.cost7dCents) / 100 : null;
+		const marginPercent = cost7dUsd !== null && totalUsd > 0 ? Math.max(-100, Math.min(100, (totalUsd - cost7dUsd) / totalUsd * 100)) : void 0;
+		return {
+			orgId: item.orgId,
+			orgName: item.orgName,
+			totalUsd,
+			marginPercent,
+			status: item.isActive ? "healthy" : "warning"
+		};
+	});
+	return /* @__PURE__ */ jsx(CrossOrgConsumptionMatrixView, {
+		...props,
+		dataRows: rows
+	});
+}
+function CrossOrgConsumptionMatrix(props) {
+	const ctx = useOptionalTokenSvc();
+	if (props.rows) return /* @__PURE__ */ jsx(CrossOrgConsumptionMatrixView, {
+		...props,
+		dataRows: props.rows
+	});
+	if (ctx) return /* @__PURE__ */ jsx(CrossOrgConsumptionMatrixConnected, { ...props });
+	return /* @__PURE__ */ jsx(CrossOrgConsumptionMatrixView, {
+		...props,
+		dataRows: []
+	});
+}
 // node_modules/@ai-sdk/provider/dist/index.js
 /**
 * Symbol used for identifying AI SDK Error instances.
@@ -23242,6 +25048,6 @@ function AiSettingsPanel({ className }) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version$1;
-export { AdminConsole, AiProposalCard, AiSettingsPanel, BFF_ROUTES, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantSourceENUM, CreditRateCardStatusENUM, DIRECT_ROUTES, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, MoneyInput, NotAuthorized, OrgCreditBalanceCard, OrgEntitlementsCard, OrgMetersUsageCard, OrgUsageHistory, PricingModelENUM, STRINGS, SetupWizard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useMeterRateCards, useMeters, useModelPriceHistory, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent };
+export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, formatCredits, formatMoney, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
 
 //# sourceMappingURL=index.js.map

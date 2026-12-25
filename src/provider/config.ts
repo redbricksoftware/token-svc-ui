@@ -1,5 +1,8 @@
 import type { StringsOverride } from '../strings';
+import type { TokenSvcAppearance } from '../styling/types';
 import type { TokenSvcApiStyle, TokenSvcRoutes } from './routes';
+
+export type { TokenSvcAppearance };
 
 export type TokenSvcAuthMode =
   | { mode: 'cookie' }
@@ -34,4 +37,10 @@ export interface TokenSvcConfig {
    * components.
    */
   strings?: StringsOverride;
+  /**
+   * Global Bring Your Own Styles (BYOS) appearance configuration: theme, CSS
+   * custom properties (`--tsui-*`), per-slot class overrides, `unstyled` mode,
+   * and default credit/USD display mode.
+   */
+  appearance?: TokenSvcAppearance;
 }

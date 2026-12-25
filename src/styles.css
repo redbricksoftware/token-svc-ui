@@ -2,3 +2,105 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @source "./components";
+@source "./styling";
+
+:root {
+  --tsui-surface: #ffffff;
+  --tsui-surface-subtle: #fafafa;
+  --tsui-border: #e4e4e7;
+  --tsui-border-strong: #d4d4d8;
+  --tsui-text: #18181b;
+  --tsui-text-muted: #52525b;
+  --tsui-text-soft: #71717a;
+  --tsui-accent: #2563eb;
+  --tsui-accent-hover: #1d4ed8;
+  --tsui-accent-fg: #ffffff;
+  --tsui-ok: #059669;
+  --tsui-ok-bg: #ecfdf5;
+  --tsui-warn: #f59e0b;
+  --tsui-warn-bg: #fffbeb;
+  --tsui-danger: #dc2626;
+  --tsui-danger-bg: #fef2f2;
+  --tsui-reserved: #4f46e5;
+  --tsui-radius: 0.5rem;
+  --tsui-radius-sm: 0.375rem;
+  --tsui-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-tsui-theme="dark"],
+[data-theme="dark"],
+.tsui-dark {
+  --tsui-surface: #18181b;
+  --tsui-surface-subtle: #1f1f23;
+  --tsui-border: #27272a;
+  --tsui-border-strong: #3f3f46;
+  --tsui-text: #fafafa;
+  --tsui-text-muted: #d4d4d8;
+  --tsui-text-soft: #a1a1aa;
+  --tsui-accent: #3b82f6;
+  --tsui-accent-hover: #2563eb;
+  --tsui-accent-fg: #ffffff;
+  --tsui-ok: #10b981;
+  --tsui-ok-bg: rgba(16, 185, 129, 0.14);
+  --tsui-warn: #fbbf24;
+  --tsui-warn-bg: rgba(245, 158, 11, 0.14);
+  --tsui-danger: #f87171;
+  --tsui-danger-bg: rgba(220, 38, 38, 0.16);
+  --tsui-reserved: #818cf8;
+  --tsui-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes tsui-pulse {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.52; }
+}
+
+.tsui-hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(37, 99, 235, 0.34) 0px,
+    rgba(37, 99, 235, 0.34) 3.5px,
+    rgba(37, 99, 235, 0.08) 3.5px,
+    rgba(37, 99, 235, 0.08) 7px
+  );
+  border-left: 1px solid rgba(37, 99, 235, 0.35);
+}
+
+.tsui-hatched-warn {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.45) 0px,
+    rgba(245, 158, 11, 0.45) 3.5px,
+    rgba(245, 158, 11, 0.12) 3.5px,
+    rgba(245, 158, 11, 0.12) 7px
+  );
+  border-left: 1px solid rgba(217, 119, 6, 0.45);
+}
+
+.tsui-hatched-overage {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(220, 38, 38, 0.48) 0px,
+    rgba(220, 38, 38, 0.48) 3.5px,
+    rgba(220, 38, 38, 0.14) 3.5px,
+    rgba(220, 38, 38, 0.14) 7px
+  );
+  border-left: 1px solid rgba(185, 28, 28, 0.55);
+}
+
+.tsui-reserved-slice {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(79, 70, 229, 0.72) 0px,
+    rgba(79, 70, 229, 0.72) 3px,
+    rgba(79, 70, 229, 0.22) 3px,
+    rgba(79, 70, 229, 0.22) 6px
+  );
+  border-left: 1px solid rgba(79, 70, 229, 0.85);
+  border-right: 1px solid rgba(79, 70, 229, 0.85);
+  animation: tsui-pulse 2.2s ease-in-out infinite;
+}
+
+.tsui-unlimited-bar {
+  background: linear-gradient(90deg, var(--tsui-accent) 0%, #60a5fa 60%, rgba(96, 165, 250, 0.18) 100%);
+}

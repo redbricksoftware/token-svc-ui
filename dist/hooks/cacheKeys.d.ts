@@ -54,6 +54,9 @@ export declare const cacheKeys: {
             to: string;
             onlyActive?: boolean;
         }) => readonly ["tokenSvc", "admin", "rating", "cross-org-summary", string, string, string];
+        readonly crossOrgCostSummary: (args?: {
+            asOf?: string;
+        }) => readonly ["tokenSvc", "admin", "cost", "cross-org-summary", string];
         readonly plans: readonly ["tokenSvc", "admin", "plans"];
         readonly orgPlan: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "plan"];
         readonly orgEntitlements: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "entitlements"];

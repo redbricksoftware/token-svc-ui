@@ -1,0 +1,6 @@
+import { ConsumeCreditRequestDTO, ConsumeCreditResponseDTO, ExtendCreditRequestDTO, ExtendCreditResponseDTO, ReleaseCreditRequestDTO, ReleaseCreditResponseDTO, ReserveCreditRequestDTO, ReserveCreditResponseDTO } from '../../types';
+export declare function useReserveCredit(orgId: string): import('@tanstack/react-query').UseMutationResult<ReserveCreditResponseDTO, unknown, ReserveCreditRequestDTO, unknown>;
+export declare function useExtendCreditReservation(orgId: string): import('@tanstack/react-query').UseMutationResult<ExtendCreditResponseDTO, unknown, ExtendCreditRequestDTO, unknown>;
+export declare function useConsumeCreditReservation(orgId: string): import('@tanstack/react-query').UseMutationResult<ConsumeCreditResponseDTO, unknown, ConsumeCreditRequestDTO, unknown>;
+export declare function useReleaseCreditReservation(orgId: string): import('@tanstack/react-query').UseMutationResult<ReleaseCreditResponseDTO, unknown, ReleaseCreditRequestDTO, unknown>;
+//# sourceMappingURL=useCreditReservations.d.ts.map

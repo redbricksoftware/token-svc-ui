@@ -124,6 +124,17 @@ export type {
   CrossOrgRatingSummaryParams,
   CrossOrgRatingRowDTO,
   CrossOrgRatingSummaryDTO,
+  CrossOrgCostSummaryParams,
+  CrossOrgCostSummaryRowDTO,
+  CrossOrgCostSummaryDTO,
+  ReserveCreditRequestDTO,
+  ReserveCreditResponseDTO,
+  ExtendCreditRequestDTO,
+  ExtendCreditResponseDTO,
+  ConsumeCreditRequestDTO,
+  ConsumeCreditResponseDTO,
+  ReleaseCreditRequestDTO,
+  ReleaseCreditResponseDTO,
 } from '@redbricksoftware/token-svc-sdk/types';
 
 export {

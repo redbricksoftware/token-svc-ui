@@ -15,6 +15,10 @@ export interface TokenSvcRoutes {
     adminOrgCreditPolicy: (orgId: string) => string;
     adminOrgCreditMetering: (orgId: string) => string;
     adminOrgCreditGrants: (orgId: string) => string;
+    adminOrgCreditReserve: (orgId: string) => string;
+    adminOrgCreditExtend: (orgId: string) => string;
+    adminOrgCreditConsume: (orgId: string) => string;
+    adminOrgCreditRelease: (orgId: string) => string;
     adminCreditPeg: () => string;
     adminCreditRateCards: () => string;
     adminCreditRateCard: (id: string) => string;
@@ -39,6 +43,7 @@ export interface TokenSvcRoutes {
     adminOrgMeterCap: (orgId: string, capId: string) => string;
     adminOrgMeterBreakdown: (orgId: string) => string;
     adminCrossOrgRatingSummary: () => string;
+    adminCrossOrgCostSummary: () => string;
     adminPlans: () => string;
     adminPlan: (id: string) => string;
     adminOrgPlan: (orgId: string) => string;

@@ -1,7 +1,12 @@
 export { useTokenSvc } from './provider/tokenSvcContext';
-export type { TokenSvcConfig, TokenSvcAuthMode } from './provider/config';
+export type { TokenSvcConfig, TokenSvcAuthMode, TokenSvcAppearance } from './provider/config';
 export { DIRECT_ROUTES, BFF_ROUTES, resolveTokenSvcRoutes } from './provider/routes';
 export type { TokenSvcApiStyle, TokenSvcRoutes } from './provider/routes';
+export { useWidgetStyling, useOptionalTokenSvc } from './styling/useWidgetStyling';
+export type { WidgetStylingOptions, WidgetStylingResult } from './styling/useWidgetStyling';
+export type { DisplayUnitMode, CapBehaviorMode, WidgetTheme, WidgetSlotName, StylableWidgetProps, } from './styling/types';
+export { computeLinearProjection, computeBarGeometry } from './projection/computeProjection';
+export type { LinearProjectionInput, LinearProjectionResult, BarGeometryInput, BarGeometryResult, } from './projection/computeProjection';
 export * from './hooks/admin/useTokenSvcOrgs';
 export * from './hooks/admin/useTokenSvcOrg';
 export * from './hooks/admin/useCreateOrg';
@@ -29,6 +34,7 @@ export * from './hooks/admin/useUpdateOrgCreditPolicy';
 export * from './hooks/admin/useSetOrgCreditMetering';
 export * from './hooks/admin/useOrgCreditGrants';
 export * from './hooks/admin/useCreateOrgCreditGrant';
+export * from './hooks/admin/useCreditReservations';
 export * from './hooks/admin/useCreditPeg';
 export * from './hooks/admin/useSetCreditPeg';
 export * from './hooks/admin/useCreditRateCards';
@@ -54,4 +60,5 @@ export * from './hooks/org/useDownloadUsageCsv';
 export * from './hooks/catalog/usePublicCatalogLlms';
 export * from './hooks/catalog/usePublicCatalogModels';
 export * from './hooks/ai/useAi';
+export * from './hooks/useInvalidateTokenSvc';
 //# sourceMappingURL=hooks.d.ts.map

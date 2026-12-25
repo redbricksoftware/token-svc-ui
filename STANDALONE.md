@@ -65,6 +65,32 @@ Do **not** import `styles.css`. Instead, scan the package's `dist/` directory:
   ],
   ```
 
+### Option C — Bring Your Own Styles (BYOS)
+
+All 32 embeddable widgets (`QuotaPill`, `ResourceQuotaBar`, `UserAllocationCard`, `PreFlightCostEstimate`, `QuotaStatusBanner`, `UserActivityLedger`, `EntitlementGuard`, `LiveReservationBadge`, `CreditTopUpPicker`, `ResourceCapacityOrderer`, `PlanUpgradeSwitcher`, `AutoTopUpSettingsCard`, `CapacityRequestForm`, `PricingCalculatorWidget`, `CreditGrantLedger`, `TeamUsageRollupCard`, `TeamMemberUsageTable`, `UserCapManagerPanel`, `TopConsumersLeaderboard`, `CapacityApprovalQueue`, `OrgPoolAllocator`, `OrgOverviewDashboard`, `OrgDimensionBreakdown`, `OrgUsageTrendsChart`, `OrgChargesBreakdownCard`, `OrgSpendControlsCard`, `OrgUsageExplorer`, `BillingHistoryCard`, `AlertActivityFeed`, `OrgWebhookAlertsCard`, `ModelMixBreakdownCard`, `CrossOrgConsumptionMatrix`) + `UtilizationBar` support 4 BYOS layers:
+
+1. **CSS Custom Properties (`--tsui-*`):** Override semantic tokens in CSS or pass `config.appearance.variables`.
+2. **Theme mode:** Set `config.appearance.theme: 'light' | 'dark' | 'system'` (sets `data-tsui-theme`) or apply `[data-theme="dark"]` / `.tsui-dark`.
+3. **Slot targeting:** Every widget renders `data-tsui-widget` and `data-tsui-slot` attributes and accepts per-slot `classNames` and `styles` props (plus global `config.appearance.classNames`).
+4. **Headless `unstyled` mode:** Pass `unstyled` per widget or `config.appearance.unstyled: true` globally to strip all default visual classes while keeping accessible markup, `data-tsui-*` hooks, and functional bar geometry intact.
+
+```tsx
+<TokenSvcProvider
+  config={{
+    baseUrl: '/api',
+    auth: { mode: 'cookie' },
+    appearance: {
+      theme: 'dark',
+      displayMode: 'both', // 'credits' | 'usd' | 'both'
+      variables: { '--tsui-accent': '#6366f1' },
+      classNames: { root: 'my-card', cta: 'my-primary-btn' },
+    },
+  }}
+>
+  <QuotaPill orgId="org_acme" showProjection capMode="hard_stop" />
+</TokenSvcProvider>
+```
+
 ---
 
 ## 4. Routing, Auth & Runtime Strings
