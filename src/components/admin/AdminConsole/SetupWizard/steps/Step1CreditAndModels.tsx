@@ -12,6 +12,8 @@ import {
   centsToUsdInput,
   formatMarginReadout,
   hasSubCentMicroRemainder,
+  isZeroMicroCents,
+  isZeroUsd,
   markupPctToBps,
   microCentsToUsdDisplay,
   parseUsdToCents,
@@ -56,6 +58,14 @@ const TOKEN_FIELDS: Array<['inUsd' | 'outUsd' | 'cacheReadUsd' | 'cacheWriteUsd'
   ['cacheReadUsd', 'Cache read'],
   ['cacheWriteUsd', 'Cache write'],
 ];
+
+function activeTokenFieldsForCost(
+  cost: WizardProviderCostDraft | undefined,
+): Array<['inUsd' | 'outUsd' | 'cacheReadUsd' | 'cacheWriteUsd', string]> {
+  if (!cost) return TOKEN_FIELDS;
+  const nonZero = TOKEN_FIELDS.filter(([k]) => !isZeroUsd(cost[k]));
+  return nonZero.length > 0 ? nonZero : TOKEN_FIELDS;
+}
 
 function applyMarkupPctToUsdPer1M(rawUsd: string, markupPct: number): string {
   const parsed = parseUsdToCents(rawUsd);
@@ -167,6 +177,9 @@ function validateRateDraft(
     return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
   }
   const floorBps = markupPctToBps(floorNum);
+  const hasAnyPositiveCost = Boolean(
+    cost && TOKEN_FIELDS.some(([k]) => !isZeroUsd(cost[k])),
+  );
 
   const fields: Array<[string, string, string | undefined]> = [
     ['Input', rate.inUsd, cost?.inUsd],
@@ -176,6 +189,7 @@ function validateRateDraft(
   ];
 
   for (const [name, clientRaw, costRaw] of fields) {
+    if (hasAnyPositiveCost && isZeroUsd(costRaw) && isZeroUsd(clientRaw)) continue;
     if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
     const parsedClient = parseUsdToCents(clientRaw);
     if ('error' in parsedClient) {
@@ -946,11 +960,19 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
 
                     {!sel && (m.price || (m.card && effectivePegMicroCents)) && (
                       <p className="mt-1 text-xs text-zinc-500">
-                        {m.price && (
-                          <span>
-                            Vendor: in {centsToUsdDisplay(m.price.inputMicroCentsPerToken)} · out {centsToUsdDisplay(m.price.outputMicroCentsPerToken)} · cr {centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken)} · cw {centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken)} / 1M
-                          </span>
-                        )}
+                        {m.price && (() => {
+                          const entries: Array<[string, string]> = [
+                            ['in', m.price.inputMicroCentsPerToken],
+                            ['out', m.price.outputMicroCentsPerToken],
+                            ['cr', m.price.cacheReadMicroCentsPerToken],
+                            ['cw', m.price.cacheWriteMicroCentsPerToken],
+                          ];
+                          const nonZero = entries.filter(([, val]) => !isZeroMicroCents(val));
+                          const shown = (nonZero.length > 0 ? nonZero : entries)
+                            .map(([lbl, val]) => `${lbl} ${centsToUsdDisplay(val)}`)
+                            .join(' · ');
+                          return <span>Vendor: {shown} / 1M</span>;
+                        })()}
                         {m.price && m.card && effectivePegMicroCents && ' · '}
                         {m.card && effectivePegMicroCents && (
                           <span>
@@ -1108,10 +1130,12 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
 
                           {!isCostExpanded && displayCost ? (
                             <p className="text-xs text-zinc-700">
-                              Input <strong>{formatCostPart(displayCost.inUsd)}</strong> ·{' '}
-                              Output <strong>{formatCostPart(displayCost.outUsd)}</strong> ·{' '}
-                              Cache read <strong>{formatCostPart(displayCost.cacheReadUsd)}</strong> ·{' '}
-                              Cache write <strong>{formatCostPart(displayCost.cacheWriteUsd)}</strong>{' '}
+                              {activeTokenFieldsForCost(displayCost).map(([k, lbl], idx) => (
+                                <span key={k}>
+                                  {idx > 0 && ' · '}
+                                  {lbl} <strong>{formatCostPart(displayCost[k])}</strong>
+                                </span>
+                              ))}{' '}
                               <span className="text-zinc-500">/ 1M tokens</span>
                             </p>
                           ) : isCostExpanded && sel.providerCostDraft ? (
@@ -1208,22 +1232,34 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                       Edit client pricing
                                     </Button>
                                   </div>
-                                  {effectivePegMicroCents ? (
-                                    <p className="mt-1 text-xs text-zinc-700">
-                                      Input <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                      Output <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                      Cache read <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents))}</strong> ·{' '}
-                                      Cache write <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents))}</strong>{' '}
-                                      <span className="text-zinc-500">/ 1M tokens</span>
-                                      {effectivePegMicroCents !== activePegMicroCents ? (
-                                        <span className="ml-2 text-amber-700">· markup shifts after ratio update</span>
-                                      ) : c.computedBlendedMarginBps !== null ? (
-                                        <span className="ml-2 font-medium text-emerald-700">
-                                          · {formatMarginReadout(c.computedBlendedMarginBps)}
-                                        </span>
-                                      ) : null}
-                                    </p>
-                                  ) : (
+                                  {effectivePegMicroCents ? (() => {
+                                    const entries: Array<[string, bigint]> = [
+                                      ['Input', tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents)],
+                                      ['Output', tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents)],
+                                      ['Cache read', tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents)],
+                                      ['Cache write', tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents)],
+                                    ];
+                                    const nonZero = entries.filter(([, cents]) => cents > 0n);
+                                    const shown = nonZero.length > 0 ? nonZero : entries;
+                                    return (
+                                      <p className="mt-1 text-xs text-zinc-700">
+                                        {shown.map(([lbl, cents], idx) => (
+                                          <span key={lbl}>
+                                            {idx > 0 && ' · '}
+                                            {lbl} <strong>{centsToUsdDisplay(cents)}</strong>
+                                          </span>
+                                        ))}{' '}
+                                        <span className="text-zinc-500">/ 1M tokens</span>
+                                        {effectivePegMicroCents !== activePegMicroCents ? (
+                                          <span className="ml-2 text-amber-700">· markup shifts after ratio update</span>
+                                        ) : c.computedBlendedMarginBps !== null ? (
+                                          <span className="ml-2 font-medium text-emerald-700">
+                                            · {formatMarginReadout(c.computedBlendedMarginBps)}
+                                          </span>
+                                        ) : null}
+                                      </p>
+                                    );
+                                  })() : (
                                     <p className="mt-1 text-xs text-zinc-500">
                                       Set a credit-to-currency ratio above to preview USD / 1M rates.
                                     </p>
@@ -1246,7 +1282,13 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                         Will publish v1.0
                                       </span>
                                       <div className="mt-0.5 text-zinc-600">
-                                        in ${extra.rate.inUsd} · out ${extra.rate.outUsd} · cr ${extra.rate.cacheReadUsd} · cw ${extra.rate.cacheWriteUsd} / 1M
+                                        {activeTokenFieldsForCost(costForSel)
+                                          .map(([k]) => {
+                                            const short = k === 'inUsd' ? 'in' : k === 'outUsd' ? 'out' : k === 'cacheReadUsd' ? 'cr' : 'cw';
+                                            return `${short} $${extra.rate[k] || '0.00'}`;
+                                          })
+                                          .join(' · ')}{' '}
+                                        / 1M
                                       </div>
                                     </div>
                                     <Button
@@ -1408,7 +1450,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                     </div>
                                   </div>
                                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                    {TOKEN_FIELDS.map(([k, lbl]) => {
+                                    {activeTokenFieldsForCost(costForSel).map(([k, lbl]) => {
                                       const costVal = costForSel?.[k];
                                       const clientVal = rate[k];
                                       const parsedCost = costVal ? parseUsdToCents(costVal) : null;
@@ -1457,7 +1499,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                     </div>
                                   )}
                                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                    {TOKEN_FIELDS.map(([k, lbl]) => {
+                                    {activeTokenFieldsForCost(costForSel).map(([k, lbl]) => {
                                       const parsedCost = costForSel?.[k] ? parseUsdToCents(costForSel[k]) : null;
                                       return (
                                         <div key={k} className="text-xs">
@@ -1836,7 +1878,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {TOKEN_FIELDS.map(([k, lbl]) => {
+                        {activeTokenFieldsForCost(newCost).map(([k, lbl]) => {
                           const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
                           const parsedClient = newRate[k] ? parseUsdToCents(newRate[k]) : null;
                           return (
@@ -1884,7 +1926,9 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                           ['outUsd', 'New model client output'],
                           ['cacheReadUsd', 'New model client cache read'],
                           ['cacheWriteUsd', 'New model client cache write'],
-                        ] as const).map(([k, lbl]) => {
+                        ] as const)
+                          .filter(([k]) => activeTokenFieldsForCost(newCost).some(([ak]) => ak === k))
+                          .map(([k, lbl]) => {
                           const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
                           return (
                             <div key={k} className="text-xs">

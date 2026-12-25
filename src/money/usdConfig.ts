@@ -5,6 +5,18 @@ import { parseMoneyInput } from './parseMoneyInput';
 
 export const MICROS_PER_CENT = 1_000_000n;
 export const MICROS_PER_UNIT = 1_000_000n;
+export const UNBILLED_TOKENS_PER_CREDIT = 2_000_000_000;
+
+export function isZeroUsd(raw: string | undefined | null): boolean {
+  if (!raw?.trim()) return true;
+  const parsed = parseUsdToCents(raw);
+  return !('error' in parsed) && parsed.cents === 0n;
+}
+
+export function isZeroMicroCents(raw: string | undefined | null): boolean {
+  if (!raw?.trim()) return true;
+  return /^0+$/.test(raw.trim());
+}
 
 export type ParseUsdError = 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
 
@@ -100,10 +112,16 @@ export function microCentsPerTokenToUsdPer1MDisplay(raw: string | bigint): strin
 export function usdPer1MToTokensPerCredit(
   clientUsdPer1M: string,
   pegMicroCents: string | bigint,
+  opts: { allowZero?: boolean } = {},
 ): { tokensPerCredit: number; effectiveCentsPer1M: bigint } | { error: 'INVALID_USD' | 'ZERO_RATE' | 'EXCEEDS_PEG' } {
   const parsed = parseUsdToCents(clientUsdPer1M);
   if ('error' in parsed) return { error: 'INVALID_USD' };
-  if (parsed.cents <= 0n) return { error: 'ZERO_RATE' };
+  if (parsed.cents <= 0n) {
+    if (parsed.cents === 0n && opts.allowZero) {
+      return { tokensPerCredit: UNBILLED_TOKENS_PER_CREDIT, effectiveCentsPer1M: 0n };
+    }
+    return { error: 'ZERO_RATE' };
+  }
   const peg = typeof pegMicroCents === 'string' ? BigInt(pegMicroCents) : pegMicroCents;
   if (peg <= 0n || parsed.cents > peg) return { error: 'EXCEEDS_PEG' };
   const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);

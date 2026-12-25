@@ -18,6 +18,7 @@ import {
   centsToUsdDisplay,
   formatMarginReadout,
   hasSubCentMicroRemainder,
+  isZeroUsd,
   markupPctToBps,
   microCentsToUsdDisplay,
   parseUsdToCents,
@@ -84,7 +85,7 @@ function RatePreviewHint({
   rawUsd: string;
   pegMicroCents: string | null;
 }) {
-  if (!rawUsd.trim() || !pegMicroCents) return null;
+  if (!rawUsd.trim() || !pegMicroCents || isZeroUsd(rawUsd)) return null;
   const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
   if ('error' in res) return null;
   const parsed = parseUsdToCents(rawUsd);
@@ -97,11 +98,32 @@ function RatePreviewHint({
   );
 }
 
-function rateFieldError(rawUsd: string, pegMicroCents: string | null): string | null {
+function formatCardClientRates(
+  card: {
+    inPerCredit: number;
+    outPerCredit: number;
+    cacheReadPerCredit: number;
+    cacheWritePerCredit: number;
+  },
+  pegMicroCents: string,
+): string {
+  const entries: Array<[string, bigint]> = [
+    ['in', tokensPerCreditToUsdPer1M(card.inPerCredit, pegMicroCents)],
+    ['out', tokensPerCreditToUsdPer1M(card.outPerCredit, pegMicroCents)],
+    ['cr', tokensPerCreditToUsdPer1M(card.cacheReadPerCredit, pegMicroCents)],
+    ['cw', tokensPerCreditToUsdPer1M(card.cacheWritePerCredit, pegMicroCents)],
+  ];
+  const nonZero = entries.filter(([, cents]) => cents > 0n);
+  return (nonZero.length > 0 ? nonZero : entries)
+    .map(([lbl, cents]) => `${lbl} ${centsToUsdDisplay(cents)}`)
+    .join(' · ');
+}
+
+function rateFieldError(rawUsd: string, pegMicroCents: string | null, allowZero = false): string | null {
   if (!rawUsd.trim() || !pegMicroCents) return null;
   const parsed = parseUsdToCents(rawUsd);
   if ('error' in parsed) return usdParseErrorMessage(parsed.error);
-  const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+  const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents, { allowZero });
   if (!('error' in res)) return null;
   if (res.error === 'EXCEEDS_PEG') return STRINGS.money.exceedsPeg;
   if (res.error === 'ZERO_RATE') return 'Enter a rate greater than $0.00.';
@@ -168,8 +190,8 @@ export function CreditPricingTab() {
   const activePegMicroCents = peg.data?.creditValueMicroCents ?? null;
   const inErr = rateFieldError(inUsd, activePegMicroCents);
   const outErr = rateFieldError(outUsd, activePegMicroCents);
-  const crErr = rateFieldError(cacheReadUsd, activePegMicroCents);
-  const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents);
+  const crErr = rateFieldError(cacheReadUsd, activePegMicroCents, true);
+  const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents, true);
   const hasRateError = Boolean(inErr || outErr || crErr || cwErr);
 
   const parsedFloorMarkup = floorMarkupPct.trim() === '' ? NaN : Number(floorMarkupPct);
@@ -227,8 +249,8 @@ export function CreditPricingTab() {
     }
     const rIn = usdPer1MToTokensPerCredit(inUsd, activePegMicroCents);
     const rOut = usdPer1MToTokensPerCredit(outUsd, activePegMicroCents);
-    const rCr = usdPer1MToTokensPerCredit(cacheReadUsd, activePegMicroCents);
-    const rCw = usdPer1MToTokensPerCredit(cacheWriteUsd, activePegMicroCents);
+    const rCr = usdPer1MToTokensPerCredit(cacheReadUsd.trim() || '0.00', activePegMicroCents, { allowZero: true });
+    const rCw = usdPer1MToTokensPerCredit(cacheWriteUsd.trim() || '0.00', activePegMicroCents, { allowZero: true });
     if ('error' in rIn || 'error' in rOut || 'error' in rCr || 'error' in rCw) {
       setCardError('Check client token rates above.');
       return;
@@ -411,12 +433,12 @@ export function CreditPricingTab() {
           </div>
           <div className="block text-xs">
             <label htmlFor={crInputId} className="block">{STRINGS.credits.cacheReadPerCredit}</label>
-            <UsdInput id={crInputId} required className="mt-1" value={cacheReadUsd} onChange={setCacheReadUsd} error={crErr} />
+            <UsdInput id={crInputId} className="mt-1" value={cacheReadUsd} onChange={setCacheReadUsd} error={crErr} />
             <RatePreviewHint rawUsd={cacheReadUsd} pegMicroCents={activePegMicroCents} />
           </div>
           <div className="block text-xs">
             <label htmlFor={cwInputId} className="block">{STRINGS.credits.cacheWritePerCredit}</label>
-            <UsdInput id={cwInputId} required className="mt-1" value={cacheWriteUsd} onChange={setCacheWriteUsd} error={cwErr} />
+            <UsdInput id={cwInputId} className="mt-1" value={cacheWriteUsd} onChange={setCacheWriteUsd} error={cwErr} />
             <RatePreviewHint rawUsd={cacheWriteUsd} pegMicroCents={activePegMicroCents} />
           </div>
           <label className="block text-xs">
@@ -480,7 +502,7 @@ export function CreditPricingTab() {
                   </td>
                   <td className="text-xs text-zinc-600">
                     {activePegMicroCents
-                      ? `in ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, activePegMicroCents))} · out ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, activePegMicroCents))} · cr ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, activePegMicroCents))} · cw ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, activePegMicroCents))}`
+                      ? formatCardClientRates(c, activePegMicroCents)
                       : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`}
                   </td>
                   <td>{c.status}</td>

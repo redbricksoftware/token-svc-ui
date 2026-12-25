@@ -1,6 +1,9 @@
 import { PricingModelENUM } from '../types';
 export declare const MICROS_PER_CENT = 1000000n;
 export declare const MICROS_PER_UNIT = 1000000n;
+export declare const UNBILLED_TOKENS_PER_CREDIT = 2000000000;
+export declare function isZeroUsd(raw: string | undefined | null): boolean;
+export declare function isZeroMicroCents(raw: string | undefined | null): boolean;
 export type ParseUsdError = 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
 export type ParseUsdResult = {
     cents: bigint;
@@ -24,7 +27,9 @@ export declare function microCentsToUsdDisplay(microCents: string | bigint): str
 export declare function microCentsToUsdInput(microCents: string | bigint): string;
 export declare function usdPer1MToMicroCentsPerToken(raw: string): string | null;
 export declare function microCentsPerTokenToUsdPer1MDisplay(raw: string | bigint): string;
-export declare function usdPer1MToTokensPerCredit(clientUsdPer1M: string, pegMicroCents: string | bigint): {
+export declare function usdPer1MToTokensPerCredit(clientUsdPer1M: string, pegMicroCents: string | bigint, opts?: {
+    allowZero?: boolean;
+}): {
     tokensPerCredit: number;
     effectiveCentsPer1M: bigint;
 } | {

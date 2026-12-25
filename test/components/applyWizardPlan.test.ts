@@ -833,4 +833,48 @@ describe('applyWizardPlan', () => {
     );
     expect(api.publishCreditRateCard).toHaveBeenCalledTimes(2);
   });
+
+  it('encodes $0.00 unsupported cache write rate as UNBILLED_TOKENS_PER_CREDIT (2_000_000_000)', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedModels: [
+        {
+          modelId: 'm-gem',
+          llmSlug: 'google',
+          modelSlug: 'gemini-2-5-pro',
+          displayName: 'Gemini 2.5 Pro',
+          mode: 'configure',
+          clientRateDraft: {
+            inUsd: '1.88',
+            outUsd: '15.00',
+            cacheReadUsd: '0.47',
+            cacheWriteUsd: '0.00',
+            targetMarkupPct: '50',
+            floorMarkupPct: '20',
+          },
+        },
+      ],
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'skip',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem).toBeUndefined();
+    expect(api.createCreditRateCard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        llmSlug: 'google',
+        modelSlug: 'gemini-2-5-pro',
+        cacheWritePerCredit: 2_000_000_000,
+      }),
+    );
+  });
 });

@@ -2511,6 +2511,16 @@ function WebhooksSubTab({ orgId }) {
 // src/money/usdConfig.ts
 var MICROS_PER_CENT = 1000000n;
 var MICROS_PER_UNIT = 1000000n;
+var UNBILLED_TOKENS_PER_CREDIT = 2e9;
+function isZeroUsd(raw) {
+	if (!raw?.trim()) return true;
+	const parsed = parseUsdToCents(raw);
+	return !("error" in parsed) && parsed.cents === 0n;
+}
+function isZeroMicroCents(raw) {
+	if (!raw?.trim()) return true;
+	return /^0+$/.test(raw.trim());
+}
 function usdParseErrorMessage(error) {
 	if (error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
 	if (error === "NEGATIVE") return STRINGS.money.nonNegative;
@@ -2571,10 +2581,16 @@ function usdPer1MToMicroCentsPerToken(raw) {
 function microCentsPerTokenToUsdPer1MDisplay(raw) {
 	return `${centsToUsdDisplay(raw)} / 1M`;
 }
-function usdPer1MToTokensPerCredit(clientUsdPer1M, pegMicroCents) {
+function usdPer1MToTokensPerCredit(clientUsdPer1M, pegMicroCents, opts = {}) {
 	const parsed = parseUsdToCents(clientUsdPer1M);
 	if ("error" in parsed) return { error: "INVALID_USD" };
-	if (parsed.cents <= 0n) return { error: "ZERO_RATE" };
+	if (parsed.cents <= 0n) {
+		if (parsed.cents === 0n && opts.allowZero) return {
+			tokensPerCredit: UNBILLED_TOKENS_PER_CREDIT,
+			effectiveCentsPer1M: 0n
+		};
+		return { error: "ZERO_RATE" };
+	}
 	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
 	if (peg <= 0n || parsed.cents > peg) return { error: "EXCEEDS_PEG" };
 	const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);
@@ -4736,10 +4752,10 @@ function buildProviderPricePayload(cost) {
 	};
 }
 function buildCreditRateCardPayload(slug, version, llmSlug, modelSlug, rate, pegMicroCents) {
-	const rIn = usdPer1MToTokensPerCredit(rate.inUsd, pegMicroCents);
-	const rOut = usdPer1MToTokensPerCredit(rate.outUsd, pegMicroCents);
-	const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd, pegMicroCents);
-	const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd, pegMicroCents);
+	const rIn = usdPer1MToTokensPerCredit(rate.inUsd.trim() || "0.00", pegMicroCents, { allowZero: true });
+	const rOut = usdPer1MToTokensPerCredit(rate.outUsd.trim() || "0.00", pegMicroCents, { allowZero: true });
+	const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd.trim() || "0.00", pegMicroCents, { allowZero: true });
+	const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd.trim() || "0.00", pegMicroCents, { allowZero: true });
 	if ("error" in rIn || "error" in rOut || "error" in rCr || "error" in rCw) throw new Error("Invalid client token rates for current credit-to-currency ratio.");
 	const targetMarkup = Number(rate.targetMarkupPct || "50");
 	const floorMarkup = Number(rate.floorMarkupPct || "20");
@@ -5730,6 +5746,11 @@ var TOKEN_FIELDS$1 = [
 	["cacheReadUsd", "Cache read"],
 	["cacheWriteUsd", "Cache write"]
 ];
+function activeTokenFieldsForCost$1(cost) {
+	if (!cost) return TOKEN_FIELDS$1;
+	const nonZero = TOKEN_FIELDS$1.filter(([k]) => !isZeroUsd(cost[k]));
+	return nonZero.length > 0 ? nonZero : TOKEN_FIELDS$1;
+}
 function applyMarkup(rawUsd, markupPct) {
 	const parsed = parseUsdToCents(rawUsd);
 	if ("error" in parsed || !Number.isFinite(markupPct) || markupPct < 0) return "";
@@ -5767,8 +5788,11 @@ function validateProfileRate(cost, rate, pegMicroCents, label) {
 	if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) return `${label}: Enter valid margin guardrail percentages.`;
 	if (targetNum < floorNum) return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
 	const floorBps = markupPctToBps(floorNum);
+	const hasAnyPositiveCost = Boolean(cost && TOKEN_FIELDS$1.some(([k]) => !isZeroUsd(cost[k])));
 	for (const [k, name] of TOKEN_FIELDS$1) {
 		const clientRaw = rate[k];
+		const costRaw = cost?.[k];
+		if (hasAnyPositiveCost && isZeroUsd(costRaw) && isZeroUsd(clientRaw)) continue;
 		if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
 		const parsedClient = parseUsdToCents(clientRaw);
 		if ("error" in parsedClient) return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
@@ -5778,7 +5802,6 @@ function validateProfileRate(cost, rate, pegMicroCents, label) {
 			if (conv.error === "ZERO_RATE") return `${label} (${name}): Rate must be greater than $0.00.`;
 			return `${label} (${name}): ${STRINGS.money.notANumber}`;
 		}
-		const costRaw = cost?.[k];
 		if (costRaw?.trim()) {
 			const parsedCost = parseUsdToCents(costRaw);
 			if (!("error" in parsedCost) && parsedCost.cents > 0n) {
@@ -5938,7 +5961,7 @@ function PricingProfileEditor({ modelDisplayName, cost, pegMicroCents, existingS
 					]
 				}), /* @__PURE__ */ jsx("div", {
 					className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-					children: TOKEN_FIELDS$1.map(([k, lbl]) => {
+					children: activeTokenFieldsForCost$1(cost).map(([k, lbl]) => {
 						const parsedCost = cost?.[k] ? parseUsdToCents(cost[k]) : null;
 						const parsedClient = rate[k] ? parseUsdToCents(rate[k]) : null;
 						return /* @__PURE__ */ jsxs("div", {
@@ -5963,7 +5986,7 @@ function PricingProfileEditor({ modelDisplayName, cost, pegMicroCents, existingS
 				})]
 			}) : /* @__PURE__ */ jsx("div", {
 				className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-				children: TOKEN_FIELDS$1.map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
+				children: activeTokenFieldsForCost$1(cost).map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
 					className: "text-xs",
 					children: [/* @__PURE__ */ jsxs("label", {
 						htmlFor: `${uid}-${k}`,
@@ -6044,6 +6067,11 @@ var TOKEN_FIELDS = [
 	["cacheReadUsd", "Cache read"],
 	["cacheWriteUsd", "Cache write"]
 ];
+function activeTokenFieldsForCost(cost) {
+	if (!cost) return TOKEN_FIELDS;
+	const nonZero = TOKEN_FIELDS.filter(([k]) => !isZeroUsd(cost[k]));
+	return nonZero.length > 0 ? nonZero : TOKEN_FIELDS;
+}
 function applyMarkupPctToUsdPer1M(rawUsd, markupPct) {
 	const parsed = parseUsdToCents(rawUsd);
 	if ("error" in parsed || !Number.isFinite(markupPct) || markupPct < 0) return "";
@@ -6129,6 +6157,7 @@ function validateRateDraft(cost, rate, pegMicroCents, label) {
 	if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) return `${label}: Enter valid margin guardrail percentages.`;
 	if (targetNum < floorNum) return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
 	const floorBps = markupPctToBps(floorNum);
+	const hasAnyPositiveCost = Boolean(cost && TOKEN_FIELDS.some(([k]) => !isZeroUsd(cost[k])));
 	const fields = [
 		[
 			"Input",
@@ -6152,6 +6181,7 @@ function validateRateDraft(cost, rate, pegMicroCents, label) {
 		]
 	];
 	for (const [name, clientRaw, costRaw] of fields) {
+		if (hasAnyPositiveCost && isZeroUsd(costRaw) && isZeroUsd(clientRaw)) continue;
 		if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
 		const parsedClient = parseUsdToCents(clientRaw);
 		if ("error" in parsedClient) return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
@@ -6917,17 +6947,21 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 										!sel && (m.price || m.card && effectivePegMicroCents) && /* @__PURE__ */ jsxs("p", {
 											className: "mt-1 text-xs text-zinc-500",
 											children: [
-												m.price && /* @__PURE__ */ jsxs("span", { children: [
-													"Vendor: in ",
-													centsToUsdDisplay(m.price.inputMicroCentsPerToken),
-													" · out ",
-													centsToUsdDisplay(m.price.outputMicroCentsPerToken),
-													" · cr ",
-													centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken),
-													" · cw ",
-													centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken),
-													" / 1M"
-												] }),
+												m.price && (() => {
+													const entries = [
+														["in", m.price.inputMicroCentsPerToken],
+														["out", m.price.outputMicroCentsPerToken],
+														["cr", m.price.cacheReadMicroCentsPerToken],
+														["cw", m.price.cacheWriteMicroCentsPerToken]
+													];
+													const nonZero = entries.filter(([, val]) => !isZeroMicroCents(val));
+													const shown = (nonZero.length > 0 ? nonZero : entries).map(([lbl, val]) => `${lbl} ${centsToUsdDisplay(val)}`).join(" · ");
+													return /* @__PURE__ */ jsxs("span", { children: [
+														"Vendor: ",
+														shown,
+														" / 1M"
+													] });
+												})(),
 												m.price && m.card && effectivePegMicroCents && " · ",
 												m.card && effectivePegMicroCents && /* @__PURE__ */ jsxs("span", { children: [
 													"Client: in ",
@@ -7084,20 +7118,12 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 														}), !isCostExpanded && displayCost ? /* @__PURE__ */ jsxs("p", {
 															className: "text-xs text-zinc-700",
 															children: [
-																"Input ",
-																/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.inUsd) }),
-																" ·",
-																" ",
-																"Output ",
-																/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.outUsd) }),
-																" ·",
-																" ",
-																"Cache read ",
-																/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.cacheReadUsd) }),
-																" ·",
-																" ",
-																"Cache write ",
-																/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.cacheWriteUsd) }),
+																activeTokenFieldsForCost(displayCost).map(([k, lbl], idx) => /* @__PURE__ */ jsxs("span", { children: [
+																	idx > 0 && " · ",
+																	lbl,
+																	" ",
+																	/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost[k]) })
+																] }, k)),
 																" ",
 																/* @__PURE__ */ jsx("span", {
 																	className: "text-zinc-500",
@@ -7209,37 +7235,39 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																			}),
 																			children: "Edit client pricing"
 																		})]
-																	}), effectivePegMicroCents ? /* @__PURE__ */ jsxs("p", {
-																		className: "mt-1 text-xs text-zinc-700",
-																		children: [
-																			"Input ",
-																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents)) }),
-																			" ·",
-																			" ",
-																			"Output ",
-																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents)) }),
-																			" ·",
-																			" ",
-																			"Cache read ",
-																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents)) }),
-																			" ·",
-																			" ",
-																			"Cache write ",
-																			/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents)) }),
-																			" ",
-																			/* @__PURE__ */ jsx("span", {
-																				className: "text-zinc-500",
-																				children: "/ 1M tokens"
-																			}),
-																			effectivePegMicroCents !== activePegMicroCents ? /* @__PURE__ */ jsx("span", {
-																				className: "ml-2 text-amber-700",
-																				children: "· markup shifts after ratio update"
-																			}) : c.computedBlendedMarginBps !== null ? /* @__PURE__ */ jsxs("span", {
-																				className: "ml-2 font-medium text-emerald-700",
-																				children: ["· ", formatMarginReadout(c.computedBlendedMarginBps)]
-																			}) : null
-																		]
-																	}) : /* @__PURE__ */ jsx("p", {
+																	}), effectivePegMicroCents ? (() => {
+																		const entries = [
+																			["Input", tokensPerCreditToUsdPer1M(c.inPerCredit, effectivePegMicroCents)],
+																			["Output", tokensPerCreditToUsdPer1M(c.outPerCredit, effectivePegMicroCents)],
+																			["Cache read", tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, effectivePegMicroCents)],
+																			["Cache write", tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, effectivePegMicroCents)]
+																		];
+																		const nonZero = entries.filter(([, cents]) => cents > 0n);
+																		const shown = nonZero.length > 0 ? nonZero : entries;
+																		return /* @__PURE__ */ jsxs("p", {
+																			className: "mt-1 text-xs text-zinc-700",
+																			children: [
+																				shown.map(([lbl, cents], idx) => /* @__PURE__ */ jsxs("span", { children: [
+																					idx > 0 && " · ",
+																					lbl,
+																					" ",
+																					/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(cents) })
+																				] }, lbl)),
+																				" ",
+																				/* @__PURE__ */ jsx("span", {
+																					className: "text-zinc-500",
+																					children: "/ 1M tokens"
+																				}),
+																				effectivePegMicroCents !== activePegMicroCents ? /* @__PURE__ */ jsx("span", {
+																					className: "ml-2 text-amber-700",
+																					children: "· markup shifts after ratio update"
+																				}) : c.computedBlendedMarginBps !== null ? /* @__PURE__ */ jsxs("span", {
+																					className: "ml-2 font-medium text-emerald-700",
+																					children: ["· ", formatMarginReadout(c.computedBlendedMarginBps)]
+																				}) : null
+																			]
+																		});
+																	})() : /* @__PURE__ */ jsx("p", {
 																		className: "mt-1 text-xs text-zinc-500",
 																		children: "Set a credit-to-currency ratio above to preview USD / 1M rates."
 																	})]
@@ -7269,15 +7297,11 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																		/* @__PURE__ */ jsxs("div", {
 																			className: "mt-0.5 text-zinc-600",
 																			children: [
-																				"in $",
-																				extra.rate.inUsd,
-																				" · out $",
-																				extra.rate.outUsd,
-																				" · cr $",
-																				extra.rate.cacheReadUsd,
-																				" · cw $",
-																				extra.rate.cacheWriteUsd,
-																				" / 1M"
+																				activeTokenFieldsForCost(costForSel).map(([k]) => {
+																					return `${k === "inUsd" ? "in" : k === "outUsd" ? "out" : k === "cacheReadUsd" ? "cr" : "cw"} $${extra.rate[k] || "0.00"}`;
+																				}).join(" · "),
+																				" ",
+																				"/ 1M"
 																			]
 																		})
 																	] }), /* @__PURE__ */ jsx(Button, {
@@ -7420,7 +7444,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																		]
 																	}), /* @__PURE__ */ jsx("div", {
 																		className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-																		children: TOKEN_FIELDS.map(([k, lbl]) => {
+																		children: activeTokenFieldsForCost(costForSel).map(([k, lbl]) => {
 																			const costVal = costForSel?.[k];
 																			const clientVal = rate[k];
 																			const parsedCost = costVal ? parseUsdToCents(costVal) : null;
@@ -7470,7 +7494,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																		}, lbl))
 																	}), /* @__PURE__ */ jsx("div", {
 																		className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-																		children: TOKEN_FIELDS.map(([k, lbl]) => {
+																		children: activeTokenFieldsForCost(costForSel).map(([k, lbl]) => {
 																			const parsedCost = costForSel?.[k] ? parseUsdToCents(costForSel[k]) : null;
 																			return /* @__PURE__ */ jsxs("div", {
 																				className: "text-xs",
@@ -7853,7 +7877,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											]
 										}), /* @__PURE__ */ jsx("div", {
 											className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-											children: TOKEN_FIELDS.map(([k, lbl]) => {
+											children: activeTokenFieldsForCost(newCost).map(([k, lbl]) => {
 												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
 												const parsedClient = newRate[k] ? parseUsdToCents(newRate[k]) : null;
 												return /* @__PURE__ */ jsxs("div", {
@@ -7906,7 +7930,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 												["outUsd", "New model client output"],
 												["cacheReadUsd", "New model client cache read"],
 												["cacheWriteUsd", "New model client cache write"]
-											].map(([k, lbl]) => {
+											].filter(([k]) => activeTokenFieldsForCost(newCost).some(([ak]) => ak === k)).map(([k, lbl]) => {
 												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
 												return /* @__PURE__ */ jsxs("div", {
 													className: "text-xs",
@@ -10340,12 +10364,14 @@ function ModelsView({ basePath }) {
 	const modelRows = models.data?.items ?? [];
 	const llmById = new Map((llms.data?.items ?? []).map((l) => [l.id, l]));
 	function formatVendorPrice(price) {
-		let summary = `${[
-			`in ${centsToUsdDisplay(price.inputMicroCentsPerToken)}`,
-			`out ${centsToUsdDisplay(price.outputMicroCentsPerToken)}`,
-			`cr ${centsToUsdDisplay(price.cacheReadMicroCentsPerToken)}`,
-			`cw ${centsToUsdDisplay(price.cacheWriteMicroCentsPerToken)}`
-		].join(" · ")} / 1M`;
+		const tokenEntries = [
+			["in", price.inputMicroCentsPerToken],
+			["out", price.outputMicroCentsPerToken],
+			["cr", price.cacheReadMicroCentsPerToken],
+			["cw", price.cacheWriteMicroCentsPerToken]
+		];
+		const nonZero = tokenEntries.filter(([, val]) => !isZeroMicroCents(val));
+		let summary = `${(nonZero.length > 0 ? nonZero : tokenEntries).map(([lbl, val]) => `${lbl} ${centsToUsdDisplay(val)}`).join(" · ")} / 1M`;
 		const extras = [];
 		if (price.audioSecondMicroCents && price.audioSecondMicroCents !== "0") extras.push(`audio ${microCentsToUsdDisplay(price.audioSecondMicroCents)}/s`);
 		if (price.charMicroCents && price.charMicroCents !== "0") extras.push(`chars ${centsToUsdDisplay(price.charMicroCents)}/1M`);
@@ -12451,7 +12477,7 @@ function MarginReadoutPanel({ rateCardId }) {
 	});
 }
 function RatePreviewHint({ rawUsd, pegMicroCents }) {
-	if (!rawUsd.trim() || !pegMicroCents) return null;
+	if (!rawUsd.trim() || !pegMicroCents || isZeroUsd(rawUsd)) return null;
 	const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
 	if ("error" in res) return null;
 	const parsed = parseUsdToCents(rawUsd);
@@ -12466,11 +12492,21 @@ function RatePreviewHint({ rawUsd, pegMicroCents }) {
 		]
 	});
 }
-function rateFieldError(rawUsd, pegMicroCents) {
+function formatCardClientRates(card, pegMicroCents) {
+	const entries = [
+		["in", tokensPerCreditToUsdPer1M(card.inPerCredit, pegMicroCents)],
+		["out", tokensPerCreditToUsdPer1M(card.outPerCredit, pegMicroCents)],
+		["cr", tokensPerCreditToUsdPer1M(card.cacheReadPerCredit, pegMicroCents)],
+		["cw", tokensPerCreditToUsdPer1M(card.cacheWritePerCredit, pegMicroCents)]
+	];
+	const nonZero = entries.filter(([, cents]) => cents > 0n);
+	return (nonZero.length > 0 ? nonZero : entries).map(([lbl, cents]) => `${lbl} ${centsToUsdDisplay(cents)}`).join(" · ");
+}
+function rateFieldError(rawUsd, pegMicroCents, allowZero = false) {
 	if (!rawUsd.trim() || !pegMicroCents) return null;
 	const parsed = parseUsdToCents(rawUsd);
 	if ("error" in parsed) return usdParseErrorMessage(parsed.error);
-	const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+	const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents, { allowZero });
 	if (!("error" in res)) return null;
 	if (res.error === "EXCEEDS_PEG") return STRINGS.money.exceedsPeg;
 	if (res.error === "ZERO_RATE") return "Enter a rate greater than $0.00.";
@@ -12522,8 +12558,8 @@ function CreditPricingTab() {
 	const activePegMicroCents = peg.data?.creditValueMicroCents ?? null;
 	const inErr = rateFieldError(inUsd, activePegMicroCents);
 	const outErr = rateFieldError(outUsd, activePegMicroCents);
-	const crErr = rateFieldError(cacheReadUsd, activePegMicroCents);
-	const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents);
+	const crErr = rateFieldError(cacheReadUsd, activePegMicroCents, true);
+	const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents, true);
 	const hasRateError = Boolean(inErr || outErr || crErr || cwErr);
 	const parsedFloorMarkup = floorMarkupPct.trim() === "" ? NaN : Number(floorMarkupPct);
 	const floorBps = Number.isFinite(parsedFloorMarkup) ? markupPctToBps(parsedFloorMarkup) : 12e3;
@@ -12584,8 +12620,8 @@ function CreditPricingTab() {
 		}
 		const rIn = usdPer1MToTokensPerCredit(inUsd, activePegMicroCents);
 		const rOut = usdPer1MToTokensPerCredit(outUsd, activePegMicroCents);
-		const rCr = usdPer1MToTokensPerCredit(cacheReadUsd, activePegMicroCents);
-		const rCw = usdPer1MToTokensPerCredit(cacheWriteUsd, activePegMicroCents);
+		const rCr = usdPer1MToTokensPerCredit(cacheReadUsd.trim() || "0.00", activePegMicroCents, { allowZero: true });
+		const rCw = usdPer1MToTokensPerCredit(cacheWriteUsd.trim() || "0.00", activePegMicroCents, { allowZero: true });
 		if ("error" in rIn || "error" in rOut || "error" in rCr || "error" in rCw) {
 			setCardError("Check client token rates above.");
 			return;
@@ -12850,7 +12886,6 @@ function CreditPricingTab() {
 								}),
 								/* @__PURE__ */ jsx(UsdInput, {
 									id: crInputId,
-									required: true,
 									className: "mt-1",
 									value: cacheReadUsd,
 									onChange: setCacheReadUsd,
@@ -12872,7 +12907,6 @@ function CreditPricingTab() {
 								}),
 								/* @__PURE__ */ jsx(UsdInput, {
 									id: cwInputId,
-									required: true,
 									className: "mt-1",
 									value: cacheWriteUsd,
 									onChange: setCacheWriteUsd,
@@ -12995,7 +13029,7 @@ function CreditPricingTab() {
 							] }),
 							/* @__PURE__ */ jsx("td", {
 								className: "text-xs text-zinc-600",
-								children: activePegMicroCents ? `in ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, activePegMicroCents))} · out ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, activePegMicroCents))} · cr ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheReadPerCredit, activePegMicroCents))} · cw ${centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.cacheWritePerCredit, activePegMicroCents))}` : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`
+								children: activePegMicroCents ? formatCardClientRates(c, activePegMicroCents) : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`
 							}),
 							/* @__PURE__ */ jsx("td", { children: c.status }),
 							/* @__PURE__ */ jsx("td", {

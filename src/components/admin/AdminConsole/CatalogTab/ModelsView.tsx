@@ -4,7 +4,7 @@ import { useCatalogLlms } from '../../../../hooks/admin/useCatalogLlms';
 import { useCatalogModels } from '../../../../hooks/admin/useCatalogModels';
 import { useCreateModel } from '../../../../hooks/admin/useCreateModel';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
-import { centsToUsdDisplay, microCentsToUsdDisplay } from '../../../../money/usdConfig';
+import { centsToUsdDisplay, isZeroMicroCents, microCentsToUsdDisplay } from '../../../../money/usdConfig';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
@@ -40,12 +40,16 @@ export function ModelsView({ basePath }: { basePath: string }) {
   const llmById = new Map((llms.data?.items ?? []).map((l) => [l.id, l]));
 
   function formatVendorPrice(price: NonNullable<(typeof modelRows)[number]['currentPrice']>): string {
-    const parts = [
-      `in ${centsToUsdDisplay(price.inputMicroCentsPerToken)}`,
-      `out ${centsToUsdDisplay(price.outputMicroCentsPerToken)}`,
-      `cr ${centsToUsdDisplay(price.cacheReadMicroCentsPerToken)}`,
-      `cw ${centsToUsdDisplay(price.cacheWriteMicroCentsPerToken)}`,
+    const tokenEntries: Array<[string, string]> = [
+      ['in', price.inputMicroCentsPerToken],
+      ['out', price.outputMicroCentsPerToken],
+      ['cr', price.cacheReadMicroCentsPerToken],
+      ['cw', price.cacheWriteMicroCentsPerToken],
     ];
+    const nonZero = tokenEntries.filter(([, val]) => !isZeroMicroCents(val));
+    const parts = (nonZero.length > 0 ? nonZero : tokenEntries).map(
+      ([lbl, val]) => `${lbl} ${centsToUsdDisplay(val)}`,
+    );
     let summary = `${parts.join(' · ')} / 1M`;
     const extras: string[] = [];
     if (price.audioSecondMicroCents && price.audioSecondMicroCents !== '0') {

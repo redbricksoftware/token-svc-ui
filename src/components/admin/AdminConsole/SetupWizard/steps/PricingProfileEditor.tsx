@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import {
   centsToUsdDisplay,
   centsToUsdInput,
+  isZeroUsd,
   markupPctToBps,
   parseUsdToCents,
   roundDivBigInt,
@@ -30,6 +31,14 @@ const TOKEN_FIELDS: Array<['inUsd' | 'outUsd' | 'cacheReadUsd' | 'cacheWriteUsd'
   ['cacheReadUsd', 'Cache read'],
   ['cacheWriteUsd', 'Cache write'],
 ];
+
+function activeTokenFieldsForCost(
+  cost: WizardProviderCostDraft | undefined,
+): Array<['inUsd' | 'outUsd' | 'cacheReadUsd' | 'cacheWriteUsd', string]> {
+  if (!cost) return TOKEN_FIELDS;
+  const nonZero = TOKEN_FIELDS.filter(([k]) => !isZeroUsd(cost[k]));
+  return nonZero.length > 0 ? nonZero : TOKEN_FIELDS;
+}
 
 function applyMarkup(rawUsd: string, markupPct: number): string {
   const parsed = parseUsdToCents(rawUsd);
@@ -82,8 +91,13 @@ function validateProfileRate(
     return `${label}: Target margin alert % must be greater than or equal to minimum margin floor %.`;
   }
   const floorBps = markupPctToBps(floorNum);
+  const hasAnyPositiveCost = Boolean(
+    cost && TOKEN_FIELDS.some(([k]) => !isZeroUsd(cost[k])),
+  );
   for (const [k, name] of TOKEN_FIELDS) {
     const clientRaw = rate[k];
+    const costRaw = cost?.[k];
+    if (hasAnyPositiveCost && isZeroUsd(costRaw) && isZeroUsd(clientRaw)) continue;
     if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
     const parsedClient = parseUsdToCents(clientRaw);
     if ('error' in parsedClient) return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
@@ -93,7 +107,6 @@ function validateProfileRate(
       if (conv.error === 'ZERO_RATE') return `${label} (${name}): Rate must be greater than $0.00.`;
       return `${label} (${name}): ${STRINGS.money.notANumber}`;
     }
-    const costRaw = cost?.[k];
     if (costRaw?.trim()) {
       const parsedCost = parseUsdToCents(costRaw);
       if (!('error' in parsedCost) && parsedCost.cents > 0n) {
@@ -271,7 +284,7 @@ export function PricingProfileEditor({
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {TOKEN_FIELDS.map(([k, lbl]) => {
+            {activeTokenFieldsForCost(cost).map(([k, lbl]) => {
               const parsedCost = cost?.[k] ? parseUsdToCents(cost[k]) : null;
               const parsedClient = rate[k] ? parseUsdToCents(rate[k]) : null;
               return (
@@ -292,7 +305,7 @@ export function PricingProfileEditor({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {TOKEN_FIELDS.map(([k, lbl]) => (
+          {activeTokenFieldsForCost(cost).map(([k, lbl]) => (
             <div key={k} className="text-xs">
               <label htmlFor={`${uid}-${k}`} className="block">
                 Profile {lbl} ($ / 1M)

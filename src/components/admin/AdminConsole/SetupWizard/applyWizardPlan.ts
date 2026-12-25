@@ -152,10 +152,10 @@ function buildCreditRateCardPayload(
   rate: WizardClientRateDraft,
   pegMicroCents: string,
 ): CreateCreditRateCardDTO {
-  const rIn = usdPer1MToTokensPerCredit(rate.inUsd, pegMicroCents);
-  const rOut = usdPer1MToTokensPerCredit(rate.outUsd, pegMicroCents);
-  const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd, pegMicroCents);
-  const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd, pegMicroCents);
+  const rIn = usdPer1MToTokensPerCredit(rate.inUsd.trim() || '0.00', pegMicroCents, { allowZero: true });
+  const rOut = usdPer1MToTokensPerCredit(rate.outUsd.trim() || '0.00', pegMicroCents, { allowZero: true });
+  const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd.trim() || '0.00', pegMicroCents, { allowZero: true });
+  const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd.trim() || '0.00', pegMicroCents, { allowZero: true });
   if ('error' in rIn || 'error' in rOut || 'error' in rCr || 'error' in rCw) {
     throw new Error('Invalid client token rates for current credit-to-currency ratio.');
   }

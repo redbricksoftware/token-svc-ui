@@ -415,6 +415,82 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(await screen.findByText('batch-summarizer')).toBeInTheDocument();
     expect(screen.getByText('Will publish v1.0')).toBeInTheDocument();
   });
+
+  it('hides $0.00 unsupported token types (e.g. cache write on Gemini) and allows Next and adding profiles', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
+        HttpResponse.json({
+          items: [{ id: 'lg', slug: 'google', displayName: 'Google' }],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [{ id: 'm-gem', llmId: 'lg', slug: 'gemini-2-5-pro', displayName: 'Gemini 2.5 Pro', isActive: true, retiredAt: null }],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-gem',
+              llmSlug: 'google',
+              slug: 'gemini-2-5-pro',
+              displayName: 'Gemini 2.5 Pro',
+              isActive: true,
+              currentPrice: {
+                inputMicroCentsPerToken: '125',
+                outputMicroCentsPerToken: '1000',
+                cacheReadMicroCentsPerToken: '31',
+                cacheWriteMicroCentsPerToken: '0',
+                currency: 'USD',
+                effectiveFrom: '2026-01-01T00:00:00Z',
+              },
+            },
+          ],
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/credit/rate-cards', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+
+    const onNext = vi.fn();
+    renderWithProviders(<Step1Harness onNext={onNext} />);
+
+    // Unchecked preview omits cw $0.00
+    expect(await screen.findByText(/Vendor: in \$1\.25 · out \$10\.00 · cr \$0\.31 \/ 1M/)).toBeInTheDocument();
+    expect(screen.queryByText(/cw \$0\.00/)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Gemini 2\.5 Pro/i }));
+
+    // Vendor summary and flat markup preview hide Cache write
+    expect(screen.queryByText(/Cache write/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+
+    // Custom mode also hides Cache write input
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.pricingModeCustom }));
+    expect(screen.queryByLabelText(/Gemini 2\.5 Pro Cache write/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+
+    // Adding an extra pricing profile succeeds without Cache write
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.addPricingProfile }));
+    await userEvent.type(screen.getByLabelText('Profile name'), 'Gemini Search');
+    expect(screen.queryByText(/Cache write/i)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add profile' }));
+    expect(await screen.findByText('gemini-search')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('SetupWizard Step2Meters', () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   MICROS_PER_CENT,
+  UNBILLED_TOKENS_PER_CREDIT,
   bpsToMarkupPct,
   bumpVersionString,
   centsToUsdDisplay,
@@ -10,6 +11,8 @@ import {
   estimateMeterUsdCents,
   formatMarginReadout,
   hasSubCentMicroRemainder,
+  isZeroMicroCents,
+  isZeroUsd,
   markupPctToBps,
   microCentsPerTokenToUsdPer1MDisplay,
   microCentsToCentsRounded,
@@ -88,6 +91,20 @@ describe('usdConfig', () => {
       effectiveCentsPer1M: 300n,
     });
     expect(usdPer1MToTokensPerCredit('$0.00', '1000000')).toEqual({ error: 'ZERO_RATE' });
+    expect(usdPer1MToTokensPerCredit('$0.00', '1000000', { allowZero: true })).toEqual({
+      tokensPerCredit: UNBILLED_TOKENS_PER_CREDIT,
+      effectiveCentsPer1M: 0n,
+    });
+    expect(UNBILLED_TOKENS_PER_CREDIT).toBe(2_000_000_000);
+    expect(tokensPerCreditToUsdPer1M(UNBILLED_TOKENS_PER_CREDIT, '1000000')).toBe(0n);
+    expect(isZeroUsd('')).toBe(true);
+    expect(isZeroUsd('0.00')).toBe(true);
+    expect(isZeroUsd('$0')).toBe(true);
+    expect(isZeroUsd('0.01')).toBe(false);
+    expect(isZeroMicroCents('')).toBe(true);
+    expect(isZeroMicroCents('0')).toBe(true);
+    expect(isZeroMicroCents('000')).toBe(true);
+    expect(isZeroMicroCents('100')).toBe(false);
     expect(usdPer1MToTokensPerCredit('$15000.00', '1000000')).toEqual({ error: 'EXCEEDS_PEG' });
     expect(usdPer1MToTokensPerCredit('bad', '1000000')).toEqual({ error: 'INVALID_USD' });
     expect(tokensPerCreditToUsdPer1M(1000, '1000000')).toBe(1000n);

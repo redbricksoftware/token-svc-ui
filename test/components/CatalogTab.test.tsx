@@ -291,6 +291,21 @@ describe('CatalogTab / ModelsView', () => {
               isActive: true,
               currentPrice: null,
             },
+            {
+              id: 'm-gemini',
+              llmId: 'l2',
+              slug: 'gemini-2-5-pro',
+              displayName: 'Gemini 2.5 Pro',
+              isActive: true,
+              currentPrice: {
+                inputMicroCentsPerToken: '125',
+                outputMicroCentsPerToken: '1000',
+                cacheReadMicroCentsPerToken: '31',
+                cacheWriteMicroCentsPerToken: '0',
+                currency: 'USD',
+                effectiveFrom: '2026-01-01T00:00:00Z',
+              },
+            },
           ],
         }),
       ),
@@ -298,6 +313,8 @@ describe('CatalogTab / ModelsView', () => {
 
     renderAdminConsole('/admin/token-svc/catalog/models');
     expect(await screen.findByText(/in \$5\.00 · out \$10\.00 · cr \$1\.00 · cw \$6\.25 \/ 1M/)).toBeInTheDocument();
+    expect(screen.getByText(/in \$1\.25 · out \$10\.00 · cr \$0\.31 \/ 1M/)).toBeInTheDocument();
+    expect(screen.queryByText(/cw \$0\.00/)).not.toBeInTheDocument();
     expect(screen.getByText('No vendor cost')).toBeInTheDocument();
   });
 
