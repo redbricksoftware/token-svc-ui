@@ -114,7 +114,7 @@ describe('a11y smoke', () => {
 
   it('CreditPricingTab has no detectable axe violations', async () => {
     const { container } = renderWithProviders(<CreditPricingTab />);
-    await waitFor(() => expect(screen.getByText(/Credit peg/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Credit-to-Currency Ratio/i)).toBeInTheDocument());
     const result = await axe.run(container);
     expect(result.violations).toEqual([]);
   });

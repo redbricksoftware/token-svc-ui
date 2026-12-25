@@ -1,8 +1,6 @@
 import { useId, useState } from 'react';
 import { usePlans } from '../../../../../hooks/admin/usePlans';
 import {
-  centsToUsdInput,
-  creditsToUsdCents,
   parseUsdToCents,
   slugify,
   usdParseErrorMessage,
@@ -13,60 +11,18 @@ import {
   ChargeCadenceENUM,
   ChargeKindENUM,
   CreditBillingPeriodENUM,
-  type EntitlementValue,
-  type PlanDTO,
 } from '../../../../../types';
 import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
 import { buildAllowedModelsValue } from '../applyWizardPlan';
+import { planToCloneDraft } from '../planHelpers';
 import type {
   WizardDraft,
-  WizardEntitlementDraft,
   WizardPlanDraft,
   WizardStep,
 } from '../types';
-
-function entitlementsToDrafts(map: Record<string, EntitlementValue>): WizardEntitlementDraft[] {
-  return Object.entries(map).map(([key, val]) => ({
-    key,
-    kind: typeof val === 'boolean' ? 'boolean' : typeof val === 'number' ? 'number' : 'string',
-    value: String(val),
-  }));
-}
-
-function planToCloneDraft(plan: PlanDTO, activePegMicroCents: string | null): WizardPlanDraft {
-  const cpd = plan.creditPolicyDefaults;
-  const toUsd = (raw: string | null | undefined) =>
-    raw && activePegMicroCents ? centsToUsdInput(creditsToUsdCents(raw, activePegMicroCents)) : '';
-  return {
-    mode: 'clone',
-    sourcePlanId: plan.id,
-    slug: `${plan.slug}-copy`,
-    name: `${plan.name} (Copy)`,
-    description: plan.description ?? '',
-    includeCreditDefaults: Boolean(cpd),
-    billingMode: cpd?.billingMode ?? BillingModeENUM.PREPAID,
-    billingPeriod: cpd?.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY,
-    allotmentUsd: cpd ? (toUsd(cpd.allotmentCredits) || '50.00') : '50.00',
-    overageCapUsd: toUsd(cpd?.overageCapCredits),
-    rolloverPercent: String(cpd?.rolloverPercent ?? 0),
-    thresholdPercentsRaw: (cpd?.thresholdPercents ?? [80, 95]).join(','),
-    dailyWarningUsd: toUsd(cpd?.dailyWarningCredits),
-    dailyCutoffUsd: toUsd(cpd?.dailyCutoffCredits),
-    weeklyWarningUsd: toUsd(cpd?.weeklyWarningCredits),
-    weeklyCutoffUsd: toUsd(cpd?.weeklyCutoffCredits),
-    fees: (plan.feeDefaults ?? []).map((f) => ({
-      kind: f.kind,
-      cadence: f.cadence,
-      sku: f.sku,
-      name: f.name,
-      amountUsd: centsToUsdInput(f.amountCents),
-    })),
-    entitlements: entitlementsToDrafts(plan.entitlements ?? {}),
-  };
-}
 
 export interface Step3PlanAndFeesProps {
   draft: WizardDraft;
@@ -99,7 +55,7 @@ export function Step3PlanAndFees({
   const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
 
   const planValidationError = (() => {
-    if (p.mode === 'reuse') return null;
+    if (p.mode === 'reuse' || p.mode === 'skip') return null;
     if (p.includeCreditDefaults && activePegMicroCents) {
       const checks: Array<[string, string, boolean]> = [
         [STRINGS.credits.allotment, p.allotmentUsd, true],
@@ -127,9 +83,11 @@ export function Step3PlanAndFees({
   })();
 
   const canProceed =
-    p.mode === 'reuse'
-      ? Boolean(p.sourcePlanId || selectedSourcePlan?.id)
-      : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
+    p.mode === 'skip'
+      ? true
+      : p.mode === 'reuse'
+        ? Boolean(p.sourcePlanId || selectedSourcePlan?.id)
+        : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
 
   function handleNextClick() {
     if (p.mode === 'reuse' && !p.sourcePlanId && selectedSourcePlan) {
@@ -187,9 +145,24 @@ export function Step3PlanAndFees({
                 }
               }}
             />
-            Clone & customize existing plan
+            {STRINGS.wizard.modeClonePlan}
+          </label>
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="radio"
+              name={`${uid}-plan-mode`}
+              checked={p.mode === 'skip'}
+              onChange={() => onChange({ plan: { ...p, mode: 'skip', sourcePlanId: undefined }, saveAllowedModels: false })}
+            />
+            {STRINGS.wizard.modeSkipPlan}
           </label>
         </div>
+
+        {p.mode === 'skip' && (
+          <p className="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+            {STRINGS.wizard.skipPlanNotice}
+          </p>
+        )}
 
         {(p.mode === 'reuse' || p.mode === 'clone') && (
           <div className="mb-4">
@@ -264,7 +237,7 @@ export function Step3PlanAndFees({
           </div>
         )}
 
-        {p.mode !== 'reuse' && (
+        {p.mode !== 'reuse' && p.mode !== 'skip' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="block text-xs">
@@ -536,7 +509,7 @@ export function Step3PlanAndFees({
         </Button>
         <Button
           type="button"
-          disabled={!canProceed || (p.mode !== 'reuse' && p.includeCreditDefaults && !activePegMicroCents)}
+          disabled={!canProceed || (p.mode !== 'reuse' && p.mode !== 'skip' && p.includeCreditDefaults && !activePegMicroCents)}
           onClick={handleNextClick}
         >
           {STRINGS.wizard.next}

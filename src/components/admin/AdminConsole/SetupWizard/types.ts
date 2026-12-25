@@ -91,7 +91,7 @@ export interface WizardCapDraft {
 }
 
 export interface WizardPlanDraft {
-  mode: 'create' | 'reuse' | 'clone';
+  mode: 'create' | 'reuse' | 'clone' | 'skip';
   sourcePlanId?: string;
   slug: string;
   name: string;

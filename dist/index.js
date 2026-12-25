@@ -189,7 +189,7 @@ var DEFAULT_STRINGS = {
 		policyTitle: "Credit policy & caps",
 		meteringTitle: "Metering",
 		grantsTitle: "Credit grants & clawbacks",
-		pegTitle: "USD-per-credit peg",
+		pegTitle: "Credit-to-Currency Ratio settings",
 		rateCardsTitle: "Token-to-credit rate cards",
 		reconciliationTitle: "Realized margin reconciliation",
 		billingMode: "Billing mode",
@@ -221,8 +221,8 @@ var DEFAULT_STRINGS = {
 		issueGrant: "Issue grant",
 		pegMicroCents: "Credit value ($ per credit)",
 		effectiveFrom: "Effective from",
-		setPeg: "Set peg",
-		noPegConfigured: "No credit peg configured yet.",
+		setPeg: "Save ratio",
+		noPegConfigured: "No credit-to-currency ratio configured yet.",
 		subCentPegNote: "Exact value configured via API (rounded to nearest cent for display).",
 		inPerCredit: "Input ($ / 1M tokens)",
 		outPerCredit: "Output ($ / 1M tokens)",
@@ -230,7 +230,7 @@ var DEFAULT_STRINGS = {
 		cacheWritePerCredit: "Cache write ($ / 1M tokens)",
 		marginTargetBps: "Target markup (%)",
 		marginFloorBps: "Minimum markup (%)",
-		setPegFirst: "Set a credit value ($ / credit) above before creating token rate cards.",
+		setPegFirst: "Set a credit-to-currency ratio ($ / credit) above before creating token rate cards.",
 		belowFloorWarning: "Warning: one or more token rates fall below your minimum markup floor.",
 		rateChangeNote: "Rate change note",
 		createDraft: "Create draft",
@@ -518,12 +518,19 @@ var DEFAULT_STRINGS = {
 		badgeReady: "Ready",
 		badgeNeedsPricing: "Needs client pricing",
 		badgeNeedsCost: "Needs provider cost",
-		pegBlastRadiusWarning: "Changing the credit value shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.",
+		badgeSkipped: "Skipped",
+		planHeaderTitle: "Setup goal & plan",
+		modeCreatePlan: "Create new plan",
+		modeReusePlan: "Reuse existing plan as-is",
+		modeClonePlan: "Clone & customize existing plan",
+		modeSkipPlan: "Catalog & pricing only (no plan)",
+		skipPlanNotice: "Only credit-to-currency ratio, AI models, rate cards, and meters will be applied. No plan will be created or assigned.",
+		pegBlastRadiusWarning: "Changing the credit-to-currency ratio shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.",
 		saveAllowedModels: "Save selected models to this plan's allowedModels entitlement",
 		allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or apply allowedModels as a per-client override in Step 5.",
 		cloneToCustomize: "Clone & customize",
 		applyAllowedModelsAsOverride: "Apply allowedModels as per-client override in Step 5",
-		noPegCreditBudgetPrompt: "Set a credit value ($ / credit) in Step 1 to configure a USD credit budget.",
+		noPegCreditBudgetPrompt: "Set a credit-to-currency ratio ($ / credit) in Step 1 to configure a USD credit budget.",
 		goToStep1: "Go to Step 1",
 		completeTitle: "Setup complete",
 		completeSubtitle: "Your configuration is live. You can inspect or fine-tune everything in the Advanced Mode tabs."
@@ -8292,7 +8299,7 @@ function buildAllowedModelsValue(draft) {
 	return Array.from(new Set(keys)).join(",");
 }
 function effectivePlanAllowedModelsMode(draft) {
-	if (!draft.saveAllowedModels) return "none";
+	if (!draft.saveAllowedModels || draft.plan.mode === "skip") return "none";
 	if (draft.plan.mode !== "reuse") return "plan_entitlement";
 	if (draft.clientAssignment.enabled && draft.clientAssignment.applyAllowedModelsAsClientOverride) return "client_override";
 	return "needs_choice";
@@ -8344,7 +8351,7 @@ function buildCreditRateCardPayload(slug, version, llmSlug, modelSlug, rate, peg
 	const rOut = usdPer1MToTokensPerCredit(rate.outUsd, pegMicroCents);
 	const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd, pegMicroCents);
 	const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd, pegMicroCents);
-	if ("error" in rIn || "error" in rOut || "error" in rCr || "error" in rCw) throw new Error("Invalid client token rates for current credit peg.");
+	if ("error" in rIn || "error" in rOut || "error" in rCr || "error" in rCw) throw new Error("Invalid client token rates for current credit-to-currency ratio.");
 	const targetMarkup = Number(rate.targetMarkupPct || "50");
 	const floorMarkup = Number(rate.floorMarkupPct || "20");
 	return {
@@ -8435,13 +8442,13 @@ async function applyWizardPlan(args) {
 	if (draft.pegMode === "set") {
 		let pegMicro;
 		try {
-			const pegCents = requireUsdCents(draft.pendingPegUsd, "Credit value");
-			if (pegCents < 1n) throw new Error("Credit value must be at least $0.01.");
+			const pegCents = requireUsdCents(draft.pendingPegUsd, "Credit-to-currency ratio");
+			if (pegCents < 1n) throw new Error("Credit-to-currency ratio must be at least $0.01.");
 			pegMicro = (pegCents * MICROS_PER_CENT).toString();
 		} catch (err) {
 			const failed = {
 				key: "peg",
-				label: "Set credit value",
+				label: "Set credit-to-currency ratio",
 				status: "failed",
 				error: errorMessage(err)
 			};
@@ -8455,7 +8462,7 @@ async function applyWizardPlan(args) {
 		}
 		effectivePeg = pegMicro;
 		if (exec.items.peg?.status !== "done") {
-			const res = await runItem("peg", `Set credit value to $${draft.pendingPegUsd} / credit`, () => api.setPeg({
+			const res = await runItem("peg", `Set credit-to-currency ratio to $${draft.pendingPegUsd} / credit`, () => api.setPeg({
 				creditValueMicroCents: pegMicro,
 				effectiveFrom: (/* @__PURE__ */ new Date()).toISOString()
 			}), (_v, next) => {
@@ -8672,15 +8679,15 @@ async function applyWizardPlan(args) {
 			};
 		}
 	}
-	let planId = draft.plan.mode === "reuse" ? draft.plan.sourcePlanId : exec.createdIds.planId;
+	let planId = draft.plan.mode === "reuse" ? draft.plan.sourcePlanId : draft.plan.mode === "skip" ? void 0 : exec.createdIds.planId;
 	const allowedModelsValue = buildAllowedModelsValue(draft);
 	const allowedMode = effectivePlanAllowedModelsMode(draft);
-	if (draft.plan.mode !== "reuse") {
+	if (draft.plan.mode === "create" || draft.plan.mode === "clone") {
 		if (exec.items.plan?.status !== "done" || !planId) {
 			const res = await runItem("plan", `Create plan ${draft.plan.name || draft.plan.slug}`, () => {
 				let creditPolicyDefaults = null;
 				if (draft.plan.includeCreditDefaults) {
-					if (!effectivePeg) throw new Error("Credit value ($ / credit) is required for USD credit defaults.");
+					if (!effectivePeg) throw new Error("Credit-to-currency ratio ($ / credit) is required for USD credit defaults.");
 					const allotCents = requireUsdCents(draft.plan.allotmentUsd.trim() === "" ? "0" : draft.plan.allotmentUsd, "Allotment");
 					const overageCredits = optionalUsdCreditsString(draft.plan.overageCapUsd, "Overage cap", effectivePeg);
 					const dwCredits = optionalUsdCreditsString(draft.plan.dailyWarningUsd, "Daily warning", effectivePeg);
@@ -8806,7 +8813,7 @@ async function applyWizardPlan(args) {
 					key: "grant",
 					label: "Issue promotional credit grant",
 					status: "failed",
-					error: "Credit value ($ / credit) is required to issue a USD credit grant."
+					error: "Credit-to-currency ratio ($ / credit) is required to issue a USD credit grant."
 				};
 				const next = cloneExec(exec);
 				next.items.grant = failed;
@@ -8880,6 +8887,44 @@ function clearWizardState(baseUrl) {
 		window.sessionStorage.removeItem(wizardStorageKey(baseUrl));
 	} catch {}
 }
+// src/components/admin/AdminConsole/SetupWizard/planHelpers.ts
+function entitlementsToDrafts(map) {
+	return Object.entries(map).map(([key, val]) => ({
+		key,
+		kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
+		value: String(val)
+	}));
+}
+function planToCloneDraft(plan, activePegMicroCents) {
+	const cpd = plan.creditPolicyDefaults;
+	const toUsd = (raw) => raw && activePegMicroCents ? centsToUsdInput(creditsToUsdCents(raw, activePegMicroCents)) : "";
+	return {
+		mode: "clone",
+		sourcePlanId: plan.id,
+		slug: `${plan.slug}-copy`,
+		name: `${plan.name} (Copy)`,
+		description: plan.description ?? "",
+		includeCreditDefaults: Boolean(cpd),
+		billingMode: cpd?.billingMode ?? BillingModeENUM.PREPAID,
+		billingPeriod: cpd?.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY,
+		allotmentUsd: cpd ? toUsd(cpd.allotmentCredits) || "50.00" : "50.00",
+		overageCapUsd: toUsd(cpd?.overageCapCredits),
+		rolloverPercent: String(cpd?.rolloverPercent ?? 0),
+		thresholdPercentsRaw: (cpd?.thresholdPercents ?? [80, 95]).join(","),
+		dailyWarningUsd: toUsd(cpd?.dailyWarningCredits),
+		dailyCutoffUsd: toUsd(cpd?.dailyCutoffCredits),
+		weeklyWarningUsd: toUsd(cpd?.weeklyWarningCredits),
+		weeklyCutoffUsd: toUsd(cpd?.weeklyCutoffCredits),
+		fees: (plan.feeDefaults ?? []).map((f) => ({
+			kind: f.kind,
+			cadence: f.cadence,
+			sku: f.sku,
+			name: f.name,
+			amountUsd: centsToUsdInput(f.amountCents)
+		})),
+		entitlements: entitlementsToDrafts(plan.entitlements ?? {})
+	};
+}
 // src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels.tsx
 function multiplyUsdPer1M(rawUsd, multiplierTenths) {
 	const parsed = parseUsdToCents(rawUsd);
@@ -8929,7 +8974,7 @@ function validateProviderCostDraft(cost, label) {
 }
 function validateRateDraft(cost, rate, pegMicroCents, label) {
 	if (!rate) return null;
-	if (!pegMicroCents) return `${label}: Set a credit value ($ / credit) first.`;
+	if (!pegMicroCents) return `${label}: Set a credit-to-currency ratio ($ / credit) first.`;
 	const targetNum = rate.targetMarkupPct.trim() === "" ? NaN : Number(rate.targetMarkupPct);
 	const floorNum = rate.floorMarkupPct.trim() === "" ? NaN : Number(rate.floorMarkupPct);
 	if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) return `${label}: Enter valid markup percentages.`;
@@ -9019,6 +9064,8 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const adminModels = useCatalogModels({ enabled: true });
 	const publicModels = usePublicCatalogModels();
 	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
+	const plans = usePlans();
+	const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
 	const [showNewModel, setShowNewModel] = useState(false);
 	const [newLlmMode, setNewLlmMode] = useState("existing");
 	const [newLlmSlug, setNewLlmSlug] = useState("");
@@ -9046,6 +9093,15 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const effectivePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : activePegMicroCents;
 	const llmItems = useMemo(() => llms.data?.items ?? [], [llms.data?.items]);
 	const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
+	const planList = plans.data?.items ?? [];
+	const p = draft.plan;
+	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
+	function patchPlan(patch) {
+		onChange({ plan: {
+			...p,
+			...patch
+		} });
+	}
 	const priceByModelId = useMemo(() => {
 		const map = /* @__PURE__ */ new Map();
 		for (const m of publicModels.data?.items ?? []) if (m.currentPrice) map.set(m.id, m.currentPrice);
@@ -9097,9 +9153,9 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	]);
 	const validationError = useMemo(() => {
 		if (draft.pegMode === "set") {
-			if (!draft.pendingPegUsd.trim()) return "Enter a new credit value ($ / credit) or keep the current value.";
+			if (!draft.pendingPegUsd.trim()) return "Enter a new credit-to-currency ratio ($ / credit) or keep the current value.";
 			const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
-			if ("error" in parsedPeg) return `Credit value: ${usdParseErrorMessage(parsedPeg.error)}`;
+			if ("error" in parsedPeg) return `Credit-to-currency ratio: ${usdParseErrorMessage(parsedPeg.error)}`;
 			if (parsedPeg.cents < 1n) return STRINGS.money.minAmount("0.01");
 		}
 		for (const sel of draft.selectedModels) {
@@ -9213,6 +9269,173 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: "space-y-4",
 		children: [
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.planHeaderTitle }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap gap-4 text-sm",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "create",
+								onChange: () => patchPlan({
+									mode: "create",
+									sourcePlanId: void 0
+								})
+							}), STRINGS.wizard.modeCreatePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "reuse",
+								onChange: () => {
+									const first = selectedSourcePlan;
+									patchPlan({
+										mode: "reuse",
+										sourcePlanId: first?.id,
+										slug: first?.slug ?? "",
+										name: first?.name ?? ""
+									});
+								}
+							}), STRINGS.wizard.modeReusePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "clone",
+								onChange: () => {
+									if (selectedSourcePlan) {
+										setPlanSlugEdited(true);
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents) });
+									} else patchPlan({ mode: "clone" });
+								}
+							}), STRINGS.wizard.modeClonePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "skip",
+								onChange: () => onChange({
+									plan: {
+										...p,
+										mode: "skip",
+										sourcePlanId: void 0
+									},
+									saveAllowedModels: false
+								})
+							}), STRINGS.wizard.modeSkipPlan]
+						})
+					]
+				}),
+				(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
+					className: "mb-3",
+					children: /* @__PURE__ */ jsxs("label", {
+						className: "block max-w-md text-xs",
+						children: ["Existing plan", /* @__PURE__ */ jsxs("select", {
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: p.sourcePlanId ?? selectedSourcePlan?.id ?? "",
+							onChange: (e) => {
+								const chosen = planList.find((x) => x.id === e.target.value);
+								if (!chosen) return;
+								if (p.mode === "reuse") patchPlan({
+									sourcePlanId: chosen.id,
+									slug: chosen.slug,
+									name: chosen.name
+								});
+								else {
+									setPlanSlugEdited(true);
+									onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents) });
+								}
+							},
+							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
+								value: "",
+								children: "No plans yet"
+							}), planList.map((item) => /* @__PURE__ */ jsxs("option", {
+								value: item.id,
+								children: [
+									item.name,
+									" (",
+									item.slug,
+									")"
+								]
+							}, item.id))]
+						})]
+					})
+				}),
+				p.mode === "reuse" && selectedSourcePlan && /* @__PURE__ */ jsxs("p", {
+					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
+					children: [
+						/* @__PURE__ */ jsx("strong", {
+							className: "text-zinc-800",
+							children: selectedSourcePlan.name
+						}),
+						" (",
+						selectedSourcePlan.slug,
+						") ·",
+						" ",
+						selectedSourcePlan.feeDefaults.length,
+						" fee default(s) · ",
+						selectedSourcePlan.meterCapDefaults.length,
+						" cap default(s) ·",
+						" ",
+						Object.keys(selectedSourcePlan.entitlements).length,
+						" entitlement(s)"
+					]
+				}),
+				(p.mode === "create" || p.mode === "clone") && /* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+								placeholder: "e.g. Starter Plan",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: p.name,
+								onChange: (e) => {
+									const name = e.target.value;
+									patchPlan({
+										name,
+										...planSlugEdited ? {} : { slug: slugify(name) }
+									});
+								}
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+								placeholder: "e.g. starter-plan",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: p.slug,
+								onChange: (e) => {
+									setPlanSlugEdited(true);
+									patchPlan({ slug: e.target.value });
+								}
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+								placeholder: "Optional short description",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: p.description,
+								onChange: (e) => patchPlan({ description: e.target.value })
+							})]
+						})
+					]
+				}),
+				p.mode === "skip" && /* @__PURE__ */ jsx("p", {
+					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
+					children: STRINGS.wizard.skipPlanNotice
+				})
+			] }),
 			/* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.pegTitle }),
 				/* @__PURE__ */ jsxs("p", {
@@ -9340,7 +9563,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											" / 1M · out ",
 											centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents)),
 											" / 1M",
-											effectivePegMicroCents !== activePegMicroCents ? " · markup shifts after peg update" : m.card.computedBlendedMarginBps !== null ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}` : ""
+											effectivePegMicroCents !== activePegMicroCents ? " · markup shifts after ratio update" : m.card.computedBlendedMarginBps !== null ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}` : ""
 										]
 									}),
 									sel && sel.mode === "reprice" && m.card && /* @__PURE__ */ jsxs("p", {
@@ -9718,7 +9941,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 						})
 					]
 				}),
-				/* @__PURE__ */ jsxs("label", {
+				p.mode !== "skip" && /* @__PURE__ */ jsxs("label", {
 					className: "mt-4 flex items-center gap-2 text-sm",
 					children: [/* @__PURE__ */ jsx("input", {
 						type: "checkbox",
@@ -10242,43 +10465,6 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 	});
 }
 // src/components/admin/AdminConsole/SetupWizard/steps/Step3PlanAndFees.tsx
-function entitlementsToDrafts(map) {
-	return Object.entries(map).map(([key, val]) => ({
-		key,
-		kind: typeof val === "boolean" ? "boolean" : typeof val === "number" ? "number" : "string",
-		value: String(val)
-	}));
-}
-function planToCloneDraft(plan, activePegMicroCents) {
-	const cpd = plan.creditPolicyDefaults;
-	const toUsd = (raw) => raw && activePegMicroCents ? centsToUsdInput(creditsToUsdCents(raw, activePegMicroCents)) : "";
-	return {
-		mode: "clone",
-		sourcePlanId: plan.id,
-		slug: `${plan.slug}-copy`,
-		name: `${plan.name} (Copy)`,
-		description: plan.description ?? "",
-		includeCreditDefaults: Boolean(cpd),
-		billingMode: cpd?.billingMode ?? BillingModeENUM.PREPAID,
-		billingPeriod: cpd?.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY,
-		allotmentUsd: cpd ? toUsd(cpd.allotmentCredits) || "50.00" : "50.00",
-		overageCapUsd: toUsd(cpd?.overageCapCredits),
-		rolloverPercent: String(cpd?.rolloverPercent ?? 0),
-		thresholdPercentsRaw: (cpd?.thresholdPercents ?? [80, 95]).join(","),
-		dailyWarningUsd: toUsd(cpd?.dailyWarningCredits),
-		dailyCutoffUsd: toUsd(cpd?.dailyCutoffCredits),
-		weeklyWarningUsd: toUsd(cpd?.weeklyWarningCredits),
-		weeklyCutoffUsd: toUsd(cpd?.weeklyCutoffCredits),
-		fees: (plan.feeDefaults ?? []).map((f) => ({
-			kind: f.kind,
-			cadence: f.cadence,
-			sku: f.sku,
-			name: f.name,
-			amountUsd: centsToUsdInput(f.amountCents)
-		})),
-		entitlements: entitlementsToDrafts(plan.entitlements ?? {})
-	};
-}
 function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJumpToStep, onNext }) {
 	const uid = useId();
 	const plans = usePlans();
@@ -10294,7 +10480,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
 	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
 	const planValidationError = (() => {
-		if (p.mode === "reuse") return null;
+		if (p.mode === "reuse" || p.mode === "skip") return null;
 		if (p.includeCreditDefaults && activePegMicroCents) {
 			const checks = [
 				[
@@ -10344,7 +10530,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 		}
 		return null;
 	})();
-	const canProceed = p.mode === "reuse" ? Boolean(p.sourcePlanId || selectedSourcePlan?.id) : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
+	const canProceed = p.mode === "skip" ? true : p.mode === "reuse" ? Boolean(p.sourcePlanId || selectedSourcePlan?.id) : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
 	function handleNextClick() {
 		if (p.mode === "reuse" && !p.sourcePlanId && selectedSourcePlan) patchPlan({
 			sourcePlanId: selectedSourcePlan.id,
@@ -10402,9 +10588,29 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
 									} else patchPlan({ mode: "clone" });
 								}
-							}), "Clone & customize existing plan"]
+							}), STRINGS.wizard.modeClonePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-plan-mode`,
+								checked: p.mode === "skip",
+								onChange: () => onChange({
+									plan: {
+										...p,
+										mode: "skip",
+										sourcePlanId: void 0
+									},
+									saveAllowedModels: false
+								})
+							}), STRINGS.wizard.modeSkipPlan]
 						})
 					]
+				}),
+				p.mode === "skip" && /* @__PURE__ */ jsx("p", {
+					className: "rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600",
+					children: STRINGS.wizard.skipPlanNotice
 				}),
 				(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
 					className: "mb-4",
@@ -10498,7 +10704,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 						})
 					]
 				}),
-				p.mode !== "reuse" && /* @__PURE__ */ jsxs("div", {
+				p.mode !== "reuse" && p.mode !== "skip" && /* @__PURE__ */ jsxs("div", {
 					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ jsxs("div", {
@@ -10926,7 +11132,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 					children: STRINGS.wizard.back
 				}), /* @__PURE__ */ jsx(Button, {
 					type: "button",
-					disabled: !canProceed || p.mode !== "reuse" && p.includeCreditDefaults && !activePegMicroCents,
+					disabled: !canProceed || p.mode !== "reuse" && p.mode !== "skip" && p.includeCreditDefaults && !activePegMicroCents,
 					onClick: handleNextClick,
 					children: STRINGS.wizard.next
 				})]
@@ -10951,7 +11157,7 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 		meters.data?.items
 	]);
 	useEffect(() => {
-		if (draft.plan.mode === "reuse") return;
+		if (draft.plan.mode === "reuse" || draft.plan.mode === "skip") return;
 		if (draft.capsInitialized) return;
 		const step2Slugs = Array.from(/* @__PURE__ */ new Set([...draft.selectedMeterSlugs, ...draft.newMeters.map((m) => m.slug.trim()).filter(Boolean)]));
 		if (draft.caps.length === 0 && step2Slugs.length > 0) onChange({
@@ -10971,14 +11177,17 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 		className: "space-y-4",
 		children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsxs("div", {
 			className: "mb-3 flex flex-wrap items-center justify-between gap-2",
-			children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.meterCapsTitle }), draft.plan.mode !== "reuse" && /* @__PURE__ */ jsx(Button, {
+			children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.meters.meterCapsTitle }), draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && /* @__PURE__ */ jsx(Button, {
 				type: "button",
 				size: "sm",
 				variant: "secondary",
 				onClick: () => onChange({ caps: [...draft.caps, makeDefaultCap(availableMeterSlugs[0] ?? "")] }),
 				children: STRINGS.meters.addCap
 			})]
-		}), draft.plan.mode === "reuse" ? /* @__PURE__ */ jsxs("div", {
+		}), draft.plan.mode === "skip" ? /* @__PURE__ */ jsx("p", {
+			className: "rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600",
+			children: "Meter caps attach to a plan. Skipping plan creation — continue to Step 5 to review and apply your catalog & pricing changes."
+		}) : draft.plan.mode === "reuse" ? /* @__PURE__ */ jsxs("div", {
 			className: "space-y-2 text-sm",
 			children: [/* @__PURE__ */ jsxs("p", {
 				className: "text-xs text-zinc-600",
@@ -11292,24 +11501,28 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 					}, m.tempId)),
 					/* @__PURE__ */ jsxs("div", {
 						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
+						children: [/* @__PURE__ */ jsx("span", { children: draft.plan.mode === "skip" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+							"Plan: ",
+							/* @__PURE__ */ jsx("strong", { children: "None" }),
+							" (catalog & pricing only)"
+						] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
 							"Plan: ",
 							/* @__PURE__ */ jsx("strong", { children: draft.plan.name || draft.plan.slug }),
 							draft.plan.mode !== "reuse" && draft.plan.includeCreditDefaults ? ` · $${draft.plan.allotmentUsd} ${draft.plan.billingMode.toLowerCase()}` : ""
-						] }), /* @__PURE__ */ jsx(Badge, {
-							label: draft.plan.mode === "reuse" ? STRINGS.wizard.badgeReusing : STRINGS.wizard.badgeWillCreate,
-							tone: draft.plan.mode === "reuse" ? "gray" : "blue"
+						] }) }), /* @__PURE__ */ jsx(Badge, {
+							label: draft.plan.mode === "skip" ? STRINGS.wizard.badgeSkipped : draft.plan.mode === "reuse" ? STRINGS.wizard.badgeReusing : STRINGS.wizard.badgeWillCreate,
+							tone: draft.plan.mode === "reuse" || draft.plan.mode === "skip" ? "gray" : "blue"
 						})]
 					}),
-					draft.plan.mode !== "reuse" && draft.caps.length > 0 && /* @__PURE__ */ jsxs("p", {
+					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.caps.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
 						children: [draft.caps.length, " meter cap default(s) included on this plan."]
 					}),
-					draft.plan.mode !== "reuse" && draft.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", {
+					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
 						children: ["Fees: ", draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || "0.00"} ${f.cadence.toLowerCase()})`).join(", ")]
 					}),
-					draft.plan.mode !== "reuse" && draft.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", {
+					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
 						children: ["Entitlements: ", draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(", ")]
 					}),
@@ -11344,10 +11557,14 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 					type: "checkbox",
 					checked: ca.enabled,
 					onChange: (e) => patchClient({ enabled: e.target.checked })
-				}), "Assign this plan to a client now (optional)"]
+				}), draft.plan.mode === "skip" ? "Also onboard or update a client now (optional)" : "Assign this plan to a client now (optional)"]
 			}), ca.enabled && /* @__PURE__ */ jsxs("div", {
 				className: "mt-4 space-y-3",
 				children: [
+					draft.plan.mode === "skip" && /* @__PURE__ */ jsx("p", {
+						className: "rounded-md border border-zinc-200 bg-zinc-50 p-2 text-xs text-zinc-600",
+						children: "No plan will be assigned in catalog & pricing only mode. You can still create a client, issue a promo credit grant, or create an API key below."
+					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "flex gap-4 text-sm",
 						children: [/* @__PURE__ */ jsxs("label", {
@@ -11403,7 +11620,7 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 							})]
 						})]
 					}),
-					/* @__PURE__ */ jsxs("label", {
+					draft.plan.mode !== "skip" && /* @__PURE__ */ jsxs("label", {
 						className: "flex items-center gap-2 text-xs",
 						children: [/* @__PURE__ */ jsx("input", {
 							type: "checkbox",
@@ -11448,7 +11665,7 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 									}),
 									!effectivePegExists && /* @__PURE__ */ jsx("span", {
 										className: "mt-0.5 block text-amber-700",
-										children: "Set a credit value in Step 1 first."
+										children: "Set a credit-to-currency ratio in Step 1 first."
 									})
 								]
 							}),
@@ -11470,7 +11687,7 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("div", {
+					draft.plan.mode !== "skip" && /* @__PURE__ */ jsxs("div", {
 						className: "space-y-2 border-t border-zinc-200 pt-3",
 						children: [/* @__PURE__ */ jsxs("div", {
 							className: "flex items-center justify-between",

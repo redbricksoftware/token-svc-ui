@@ -190,6 +190,20 @@ describe('SetupWizard Step3PlanAndFees', () => {
     expect(await screen.findByLabelText(STRINGS.credits.weeklyWarning)).toBeInTheDocument();
     expect(screen.getByLabelText(STRINGS.credits.weeklyCutoff)).toBeInTheDocument();
   });
+
+  it('allows skipping plan creation in Step 3 even with no plan name or credit ratio', async () => {
+    const onNext = vi.fn();
+    const initial: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: { ...createEmptyDraft().plan, mode: 'skip' },
+    };
+    renderWithProviders(<Step3Harness initial={initial} activePegMicroCents={null} onNext={onNext} />);
+    expect(screen.getByText(STRINGS.wizard.skipPlanNotice)).toBeInTheDocument();
+    const nextBtn = screen.getByRole('button', { name: STRINGS.wizard.next });
+    expect(nextBtn).toBeEnabled();
+    await userEvent.click(nextBtn);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('SetupWizard Step4Caps', () => {
@@ -249,6 +263,17 @@ describe('SetupWizard Step4Caps', () => {
     };
     renderWithProviders(<Step4Harness initial={initial} />);
     expect(await screen.findByText(/No meter caps added/i)).toBeInTheDocument();
+  });
+
+  it('shows skipped notice and hides Add cap in catalog-only (skip) mode', () => {
+    const initial: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedMeterSlugs: ['api-calls'],
+      plan: { ...createEmptyDraft().plan, mode: 'skip' },
+    };
+    renderWithProviders(<Step4Harness initial={initial} />);
+    expect(screen.getByText(/Meter caps attach to a plan/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STRINGS.meters.addCap })).not.toBeInTheDocument();
   });
 });
 
@@ -336,5 +361,20 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     renderWithProviders(<Step5Harness initial={draft} />);
     expect(screen.getByRole('button', { name: STRINGS.wizard.apply })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Add entitlement override/i })).toBeInTheDocument();
+  });
+
+  it('shows Skipped badge and hides applyDefaults/entitlement overrides in catalog-only mode', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: { ...createEmptyDraft().plan, mode: 'skip' },
+    };
+    renderWithProviders(<Step5Harness initial={draft} />);
+    expect(screen.getByText(STRINGS.wizard.badgeSkipped)).toBeInTheDocument();
+    expect(screen.getByText(/None/i)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText(/Also onboard or update a client now/i));
+    expect(screen.getByText(/No plan will be assigned/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(STRINGS.plans.applyDefaults)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /\+ Add entitlement override/i })).not.toBeInTheDocument();
   });
 });

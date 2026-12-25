@@ -207,26 +207,38 @@ export function Step5ReviewAndAssign({
 
           <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
             <span>
-              Plan: <strong>{draft.plan.name || draft.plan.slug}</strong>
-              {draft.plan.mode !== 'reuse' && draft.plan.includeCreditDefaults
-                ? ` · $${draft.plan.allotmentUsd} ${draft.plan.billingMode.toLowerCase()}`
-                : ''}
+              {draft.plan.mode === 'skip' ? (
+                <>Plan: <strong>None</strong> (catalog &amp; pricing only)</>
+              ) : (
+                <>
+                  Plan: <strong>{draft.plan.name || draft.plan.slug}</strong>
+                  {draft.plan.mode !== 'reuse' && draft.plan.includeCreditDefaults
+                    ? ` · $${draft.plan.allotmentUsd} ${draft.plan.billingMode.toLowerCase()}`
+                    : ''}
+                </>
+              )}
             </span>
             <Badge
-              label={draft.plan.mode === 'reuse' ? STRINGS.wizard.badgeReusing : STRINGS.wizard.badgeWillCreate}
-              tone={draft.plan.mode === 'reuse' ? 'gray' : 'blue'}
+              label={
+                draft.plan.mode === 'skip'
+                  ? STRINGS.wizard.badgeSkipped
+                  : draft.plan.mode === 'reuse'
+                    ? STRINGS.wizard.badgeReusing
+                    : STRINGS.wizard.badgeWillCreate
+              }
+              tone={draft.plan.mode === 'reuse' || draft.plan.mode === 'skip' ? 'gray' : 'blue'}
             />
           </div>
 
-          {draft.plan.mode !== 'reuse' && draft.caps.length > 0 && (
+          {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.caps.length > 0 && (
             <p className="text-xs text-zinc-600">{draft.caps.length} meter cap default(s) included on this plan.</p>
           )}
-          {draft.plan.mode !== 'reuse' && draft.plan.fees.length > 0 && (
+          {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.plan.fees.length > 0 && (
             <p className="text-xs text-zinc-600">
               Fees: {draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || '0.00'} ${f.cadence.toLowerCase()})`).join(', ')}
             </p>
           )}
-          {draft.plan.mode !== 'reuse' && draft.plan.entitlements.length > 0 && (
+          {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.plan.entitlements.length > 0 && (
             <p className="text-xs text-zinc-600">
               Entitlements: {draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(', ')}
             </p>
@@ -262,11 +274,18 @@ export function Step5ReviewAndAssign({
             checked={ca.enabled}
             onChange={(e) => patchClient({ enabled: e.target.checked })}
           />
-          Assign this plan to a client now (optional)
+          {draft.plan.mode === 'skip'
+            ? 'Also onboard or update a client now (optional)'
+            : 'Assign this plan to a client now (optional)'}
         </label>
 
         {ca.enabled && (
           <div className="mt-4 space-y-3">
+            {draft.plan.mode === 'skip' && (
+              <p className="rounded-md border border-zinc-200 bg-zinc-50 p-2 text-xs text-zinc-600">
+                No plan will be assigned in catalog &amp; pricing only mode. You can still create a client, issue a promo credit grant, or create an API key below.
+              </p>
+            )}
             <div className="flex gap-4 text-sm">
               <label className="inline-flex items-center gap-1.5">
                 <input
@@ -326,14 +345,16 @@ export function Step5ReviewAndAssign({
               </div>
             )}
 
-            <label className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                checked={ca.applyDefaults}
-                onChange={(e) => patchClient({ applyDefaults: e.target.checked })}
-              />
-              {STRINGS.plans.applyDefaults}
-            </label>
+            {draft.plan.mode !== 'skip' && (
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={ca.applyDefaults}
+                  onChange={(e) => patchClient({ applyDefaults: e.target.checked })}
+                />
+                {STRINGS.plans.applyDefaults}
+              </label>
+            )}
 
             {draft.saveAllowedModels && draft.plan.mode === 'reuse' && (
               <label className="flex items-center gap-2 text-xs">
@@ -363,7 +384,7 @@ export function Step5ReviewAndAssign({
                   </span>
                 )}
                 {!effectivePegExists && (
-                  <span className="mt-0.5 block text-amber-700">Set a credit value in Step 1 first.</span>
+                  <span className="mt-0.5 block text-amber-700">Set a credit-to-currency ratio in Step 1 first.</span>
                 )}
               </div>
               <label className="block text-xs">
@@ -384,6 +405,7 @@ export function Step5ReviewAndAssign({
               </label>
             </div>
 
+            {draft.plan.mode !== 'skip' && (
             <div className="space-y-2 border-t border-zinc-200 pt-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-700">Entitlement overrides (optional)</span>
@@ -483,6 +505,7 @@ export function Step5ReviewAndAssign({
                 </div>
               ))}
             </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3">
               <label className="inline-flex items-center gap-2 text-xs">

@@ -78,7 +78,7 @@ export function buildAllowedModelsValue(draft: WizardDraft): string {
 export function effectivePlanAllowedModelsMode(
   draft: WizardDraft,
 ): 'none' | 'plan_entitlement' | 'client_override' | 'needs_choice' {
-  if (!draft.saveAllowedModels) return 'none';
+  if (!draft.saveAllowedModels || draft.plan.mode === 'skip') return 'none';
   if (draft.plan.mode !== 'reuse') return 'plan_entitlement';
   if (draft.clientAssignment.enabled && draft.clientAssignment.applyAllowedModelsAsClientOverride) {
     return 'client_override';
@@ -157,7 +157,7 @@ function buildCreditRateCardPayload(
   const rCr = usdPer1MToTokensPerCredit(rate.cacheReadUsd, pegMicroCents);
   const rCw = usdPer1MToTokensPerCredit(rate.cacheWriteUsd, pegMicroCents);
   if ('error' in rIn || 'error' in rOut || 'error' in rCr || 'error' in rCw) {
-    throw new Error('Invalid client token rates for current credit peg.');
+    throw new Error('Invalid client token rates for current credit-to-currency ratio.');
   }
   const targetMarkup = Number(rate.targetMarkupPct || '50');
   const floorMarkup = Number(rate.floorMarkupPct || '20');
@@ -257,17 +257,17 @@ export async function applyWizardPlan(args: {
     }
   }
 
-  // 1. Credit peg
+  // 1. Credit-to-currency ratio
   if (draft.pegMode === 'set') {
     let pegMicro: string;
     try {
-      const pegCents = requireUsdCents(draft.pendingPegUsd, 'Credit value');
-      if (pegCents < 1n) throw new Error('Credit value must be at least $0.01.');
+      const pegCents = requireUsdCents(draft.pendingPegUsd, 'Credit-to-currency ratio');
+      if (pegCents < 1n) throw new Error('Credit-to-currency ratio must be at least $0.01.');
       pegMicro = (pegCents * MICROS_PER_CENT).toString();
     } catch (err) {
       const failed: WizardExecItemRecord = {
         key: 'peg',
-        label: 'Set credit value',
+        label: 'Set credit-to-currency ratio',
         status: 'failed',
         error: errorMessage(err),
       };
@@ -280,7 +280,7 @@ export async function applyWizardPlan(args: {
     if (exec.items.peg?.status !== 'done') {
       const res = await runItem(
         'peg',
-        `Set credit value to $${draft.pendingPegUsd} / credit`,
+        `Set credit-to-currency ratio to $${draft.pendingPegUsd} / credit`,
         () => api.setPeg({ creditValueMicroCents: pegMicro, effectiveFrom: new Date().toISOString() }),
         (_v, next) => {
           next.createdIds.pegSet = true;
@@ -534,11 +534,15 @@ export async function applyWizardPlan(args: {
 
   // 4. Plan
   let planId: string | undefined =
-    draft.plan.mode === 'reuse' ? draft.plan.sourcePlanId : exec.createdIds.planId;
+    draft.plan.mode === 'reuse'
+      ? draft.plan.sourcePlanId
+      : draft.plan.mode === 'skip'
+        ? undefined
+        : exec.createdIds.planId;
   const allowedModelsValue = buildAllowedModelsValue(draft);
   const allowedMode = effectivePlanAllowedModelsMode(draft);
 
-  if (draft.plan.mode !== 'reuse') {
+  if (draft.plan.mode === 'create' || draft.plan.mode === 'clone') {
     if (exec.items.plan?.status !== 'done' || !planId) {
       const res = await runItem(
         'plan',
@@ -547,7 +551,7 @@ export async function applyWizardPlan(args: {
           let creditPolicyDefaults: CreatePlanDTO['creditPolicyDefaults'] = null;
           if (draft.plan.includeCreditDefaults) {
             if (!effectivePeg) {
-              throw new Error('Credit value ($ / credit) is required for USD credit defaults.');
+              throw new Error('Credit-to-currency ratio ($ / credit) is required for USD credit defaults.');
             }
             const allotCents = requireUsdCents(
               draft.plan.allotmentUsd.trim() === '' ? '0' : draft.plan.allotmentUsd,
@@ -712,7 +716,7 @@ export async function applyWizardPlan(args: {
           key: 'grant',
           label: 'Issue promotional credit grant',
           status: 'failed',
-          error: 'Credit value ($ / credit) is required to issue a USD credit grant.',
+          error: 'Credit-to-currency ratio ($ / credit) is required to issue a USD credit grant.',
         };
         const next = cloneExec(exec);
         next.items.grant = failed;

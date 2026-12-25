@@ -676,4 +676,37 @@ describe('applyWizardPlan', () => {
     expect(res.failedItem?.error).toMatch(/between 1 and 28/i);
     expect(api.updateOrg).not.toHaveBeenCalled();
   });
+
+  it('skips plan creation and assignment when plan.mode is skip while still applying ratio', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      pegMode: 'set',
+      pendingPegUsd: '0.01',
+      saveAllowedModels: true,
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'skip',
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'new',
+        newOrgName: 'CatalogOnly Co',
+      },
+    };
+    const { api, calls } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem).toBeUndefined();
+    expect(calls).toContain('setPeg:1000000');
+    expect(api.createPlan).not.toHaveBeenCalled();
+    expect(api.assignOrgPlan).not.toHaveBeenCalled();
+    expect(api.createOrg).toHaveBeenCalledWith({ name: 'CatalogOnly Co' });
+  });
 });

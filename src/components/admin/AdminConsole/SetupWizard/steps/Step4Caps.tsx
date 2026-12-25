@@ -29,7 +29,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
 
   // Pre-populate cap rows from Step 2 meters once per draft (never re-add after user deletes them).
   useEffect(() => {
-    if (draft.plan.mode === 'reuse') return;
+    if (draft.plan.mode === 'reuse' || draft.plan.mode === 'skip') return;
     if (draft.capsInitialized) return;
     const step2Slugs = Array.from(
       new Set([
@@ -60,7 +60,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <CardTitle>{STRINGS.meters.meterCapsTitle}</CardTitle>
-          {draft.plan.mode !== 'reuse' && (
+          {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && (
             <Button
               type="button"
               size="sm"
@@ -72,7 +72,11 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
           )}
         </div>
 
-        {draft.plan.mode === 'reuse' ? (
+        {draft.plan.mode === 'skip' ? (
+          <p className="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+            Meter caps attach to a plan. Skipping plan creation — continue to Step 5 to review and apply your catalog &amp; pricing changes.
+          </p>
+        ) : draft.plan.mode === 'reuse' ? (
           <div className="space-y-2 text-sm">
             <p className="text-xs text-zinc-600">
               Reusing existing plan <strong>{reusedPlan?.name ?? draft.plan.name}</strong> as-is. Its caps below will remain unchanged.

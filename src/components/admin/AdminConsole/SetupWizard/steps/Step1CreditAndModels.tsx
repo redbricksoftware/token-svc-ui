@@ -4,6 +4,7 @@ import { useCatalogModels } from '../../../../../hooks/admin/useCatalogModels';
 import { useCreditPeg } from '../../../../../hooks/admin/useCreditPeg';
 import { useCreditRateCards } from '../../../../../hooks/admin/useCreditRateCards';
 import { useModelPriceHistory } from '../../../../../hooks/admin/useModelPriceHistory';
+import { usePlans } from '../../../../../hooks/admin/usePlans';
 import { usePublicCatalogModels } from '../../../../../hooks/catalog/usePublicCatalogModels';
 import {
   bumpVersionString,
@@ -30,11 +31,13 @@ import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
+import { planToCloneDraft } from '../planHelpers';
 import type {
   WizardClientRateDraft,
   WizardDraft,
   WizardModelSelection,
   WizardNewModelDraft,
+  WizardPlanDraft,
   WizardProviderCostDraft,
 } from '../types';
 
@@ -92,7 +95,7 @@ function validateRateDraft(
   label: string,
 ): string | null {
   if (!rate) return null;
-  if (!pegMicroCents) return `${label}: Set a credit value ($ / credit) first.`;
+  if (!pegMicroCents) return `${label}: Set a credit-to-currency ratio ($ / credit) first.`;
   const targetNum = rate.targetMarkupPct.trim() === '' ? NaN : Number(rate.targetMarkupPct);
   const floorNum = rate.floorMarkupPct.trim() === '' ? NaN : Number(rate.floorMarkupPct);
   if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) {
@@ -188,7 +191,9 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const adminModels = useCatalogModels({ enabled: true });
   const publicModels = usePublicCatalogModels();
   const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
+  const plans = usePlans();
 
+  const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
   const [showNewModel, setShowNewModel] = useState(false);
   const [newLlmMode, setNewLlmMode] = useState<'existing' | 'new'>('existing');
   const [newLlmSlug, setNewLlmSlug] = useState('');
@@ -221,6 +226,13 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
 
   const llmItems = useMemo(() => llms.data?.items ?? [], [llms.data?.items]);
   const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
+  const planList = plans.data?.items ?? [];
+  const p = draft.plan;
+  const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
+
+  function patchPlan(patch: Partial<WizardPlanDraft>) {
+    onChange({ plan: { ...p, ...patch } });
+  }
 
   const priceByModelId = useMemo(() => {
     const map = new Map<string, PublicModelPriceDTO>();
@@ -278,11 +290,11 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const validationError = useMemo(() => {
     if (draft.pegMode === 'set') {
       if (!draft.pendingPegUsd.trim()) {
-        return 'Enter a new credit value ($ / credit) or keep the current value.';
+        return 'Enter a new credit-to-currency ratio ($ / credit) or keep the current value.';
       }
       const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
       if ('error' in parsedPeg) {
-        return `Credit value: ${usdParseErrorMessage(parsedPeg.error)}`;
+        return `Credit-to-currency ratio: ${usdParseErrorMessage(parsedPeg.error)}`;
       }
       if (parsedPeg.cents < 1n) {
         return STRINGS.money.minAmount('0.01');
@@ -388,6 +400,149 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
 
   return (
     <div className="space-y-4">
+      <Card>
+        <CardTitle>{STRINGS.wizard.planHeaderTitle}</CardTitle>
+        <div className="mb-3 flex flex-wrap gap-4 text-sm">
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="radio"
+              name={`${uid}-step1-plan-mode`}
+              checked={p.mode === 'create'}
+              onChange={() => patchPlan({ mode: 'create', sourcePlanId: undefined })}
+            />
+            {STRINGS.wizard.modeCreatePlan}
+          </label>
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="radio"
+              name={`${uid}-step1-plan-mode`}
+              checked={p.mode === 'reuse'}
+              onChange={() => {
+                const first = selectedSourcePlan;
+                patchPlan({
+                  mode: 'reuse',
+                  sourcePlanId: first?.id,
+                  slug: first?.slug ?? '',
+                  name: first?.name ?? '',
+                });
+              }}
+            />
+            {STRINGS.wizard.modeReusePlan}
+          </label>
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="radio"
+              name={`${uid}-step1-plan-mode`}
+              checked={p.mode === 'clone'}
+              onChange={() => {
+                if (selectedSourcePlan) {
+                  setPlanSlugEdited(true);
+                  onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents) });
+                } else {
+                  patchPlan({ mode: 'clone' });
+                }
+              }}
+            />
+            {STRINGS.wizard.modeClonePlan}
+          </label>
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="radio"
+              name={`${uid}-step1-plan-mode`}
+              checked={p.mode === 'skip'}
+              onChange={() =>
+                onChange({
+                  plan: { ...p, mode: 'skip', sourcePlanId: undefined },
+                  saveAllowedModels: false,
+                })
+              }
+            />
+            {STRINGS.wizard.modeSkipPlan}
+          </label>
+        </div>
+
+        {(p.mode === 'reuse' || p.mode === 'clone') && (
+          <div className="mb-3">
+            <label className="block max-w-md text-xs">
+              Existing plan
+              <select
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                value={p.sourcePlanId ?? selectedSourcePlan?.id ?? ''}
+                onChange={(e) => {
+                  const chosen = planList.find((x) => x.id === e.target.value);
+                  if (!chosen) return;
+                  if (p.mode === 'reuse') {
+                    patchPlan({ sourcePlanId: chosen.id, slug: chosen.slug, name: chosen.name });
+                  } else {
+                    setPlanSlugEdited(true);
+                    onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents) });
+                  }
+                }}
+              >
+                {planList.length === 0 && <option value="">No plans yet</option>}
+                {planList.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} ({item.slug})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {p.mode === 'reuse' && selectedSourcePlan && (
+          <p className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
+            <strong className="text-zinc-800">{selectedSourcePlan.name}</strong> ({selectedSourcePlan.slug}) ·{' '}
+            {selectedSourcePlan.feeDefaults.length} fee default(s) · {selectedSourcePlan.meterCapDefaults.length} cap default(s) ·{' '}
+            {Object.keys(selectedSourcePlan.entitlements).length} entitlement(s)
+          </p>
+        )}
+
+        {(p.mode === 'create' || p.mode === 'clone') && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label className="block text-xs">
+              {STRINGS.plans.name}
+              <input
+                placeholder="e.g. Starter Plan"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                value={p.name}
+                onChange={(e) => {
+                  const name = e.target.value;
+                  patchPlan({ name, ...(planSlugEdited ? {} : { slug: slugify(name) }) });
+                }}
+              />
+            </label>
+            <label className="block text-xs">
+              {STRINGS.plans.slug}
+              <input
+                placeholder="e.g. starter-plan"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                value={p.slug}
+                onChange={(e) => {
+                  setPlanSlugEdited(true);
+                  patchPlan({ slug: e.target.value });
+                }}
+              />
+            </label>
+            <label className="block text-xs">
+              {STRINGS.plans.description}
+              <input
+                placeholder="Optional short description"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                value={p.description}
+                onChange={(e) => patchPlan({ description: e.target.value })}
+              />
+            </label>
+          </div>
+        )}
+
+        {p.mode === 'skip' && (
+          <p className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
+            {STRINGS.wizard.skipPlanNotice}
+          </p>
+        )}
+      </Card>
+
       <Card>
         <CardTitle>{STRINGS.credits.pegTitle}</CardTitle>
         <p className="mb-3 text-sm text-zinc-700">
@@ -513,7 +668,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                       <p className="mt-1 text-xs text-zinc-600">
                         Current rate ({m.card.slug}@{m.card.version}): in {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))} / 1M · out {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))} / 1M
                         {effectivePegMicroCents !== activePegMicroCents
-                          ? ' · markup shifts after peg update'
+                          ? ' · markup shifts after ratio update'
                           : m.card.computedBlendedMarginBps !== null
                             ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}`
                             : ''}
@@ -851,14 +1006,16 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
           </div>
         )}
 
-        <label className="mt-4 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={draft.saveAllowedModels}
-            onChange={(e) => onChange({ saveAllowedModels: e.target.checked })}
-          />
-          {STRINGS.wizard.saveAllowedModels}
-        </label>
+        {p.mode !== 'skip' && (
+          <label className="mt-4 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.saveAllowedModels}
+              onChange={(e) => onChange({ saveAllowedModels: e.target.checked })}
+            />
+            {STRINGS.wizard.saveAllowedModels}
+          </label>
+        )}
       </Card>
 
       {validationError && (

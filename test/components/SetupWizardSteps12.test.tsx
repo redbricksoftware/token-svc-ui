@@ -52,6 +52,26 @@ function seedCatalogAndCards() {
     http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
       HttpResponse.json({ creditValueMicroCents: '1000000' }),
     ),
+    http.get('http://test.local/api/admin/token-svc/plans', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: 'plan-1',
+            slug: 'starter',
+            name: 'Starter Plan',
+            description: 'Starter description',
+            isActive: true,
+            creditPolicyDefaults: null,
+            feeDefaults: [],
+            meterCapDefaults: [],
+            entitlements: { maxSeats: 5 },
+            createdAt: '2026-06-01T00:00:00Z',
+            updatedAt: '2026-06-01T00:00:00Z',
+          },
+        ],
+        nextCursor: null,
+      }),
+    ),
     http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
       HttpResponse.json({
         items: [{ id: 'l1', slug: 'anthropic', displayName: 'Anthropic' }],
@@ -228,7 +248,35 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
     await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
     expect(screen.queryByText(/\+100\.0% markup/)).not.toBeInTheDocument();
-    expect(screen.getByText(/markup shifts after peg update/i)).toBeInTheDocument();
+    expect(screen.getByText(/markup shifts after ratio update/i)).toBeInTheDocument();
+  });
+
+  it('supports Plan header modes: Create (auto-slug), Reuse, Clone, and Skip (hides allowedModels)', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    expect(await screen.findByText(STRINGS.wizard.planHeaderTitle)).toBeInTheDocument();
+
+    // Create mode: Name auto-populates slug + accepts description
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Pro Tier');
+    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('pro-tier');
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.description), 'Best for teams');
+    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Best for teams');
+
+    // Reuse mode shows existing plan summary
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeReusePlan }));
+    expect(await screen.findByText(/1 entitlement\(s\)/)).toBeInTheDocument();
+
+    // Clone mode populates name/slug/description
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeClonePlan }));
+    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('starter-copy');
+    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Starter description');
+
+    // Skip mode hides allowedModels checkbox and shows notice
+    await userEvent.click(screen.getByText(STRINGS.wizard.saveAllowedModels));
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeSkipPlan }));
+    expect(screen.getByText(STRINGS.wizard.skipPlanNotice)).toBeInTheDocument();
+    expect(screen.queryByText(STRINGS.wizard.saveAllowedModels)).not.toBeInTheDocument();
   });
 });
 
