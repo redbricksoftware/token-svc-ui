@@ -503,7 +503,7 @@ export function Step3PlanAndFees({
         </p>
       )}
 
-      <div className="flex justify-between">
+      <div className="flex justify-between pr-16">
         <Button type="button" variant="secondary" onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

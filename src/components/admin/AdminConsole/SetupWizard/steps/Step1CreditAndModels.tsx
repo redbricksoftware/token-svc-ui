@@ -99,6 +99,30 @@ function makeDefaultClientRate(cost?: WizardProviderCostDraft): WizardClientRate
   };
 }
 
+function bpsToMarkupPctString(bps: number | null | undefined, fallback: string): string {
+  if (typeof bps !== 'number' || !Number.isFinite(bps)) return fallback;
+  const pct = (bps - 10_000) / 100;
+  return Number.isFinite(pct) && pct >= 0 ? String(pct) : fallback;
+}
+
+function cardToClientRateDraft(
+  card: CreditRateCardDTO,
+  pegMicroCents: string | null,
+  fallbackCost?: WizardProviderCostDraft,
+): WizardClientRateDraft {
+  if (!pegMicroCents) return makeDefaultClientRate(fallbackCost);
+  return {
+    inUsd: centsToUsdInput(tokensPerCreditToUsdPer1M(card.inPerCredit, pegMicroCents)),
+    outUsd: centsToUsdInput(tokensPerCreditToUsdPer1M(card.outPerCredit, pegMicroCents)),
+    cacheReadUsd: centsToUsdInput(tokensPerCreditToUsdPer1M(card.cacheReadPerCredit, pegMicroCents)),
+    cacheWriteUsd: centsToUsdInput(tokensPerCreditToUsdPer1M(card.cacheWritePerCredit, pegMicroCents)),
+    targetMarkupPct: bpsToMarkupPctString(card.marginTargetBps, '50'),
+    floorMarkupPct: bpsToMarkupPctString(card.marginFloorBps, '20'),
+    pricingMode: 'custom',
+    flatMarkupPct: '100',
+  };
+}
+
 function validateProviderCostDraft(cost: WizardProviderCostDraft | undefined, label: string): string | null {
   if (!cost) return `${label}: Vendor cost is required.`;
   const entries: Array<[string, string]> = [
@@ -901,25 +925,6 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badgeClass}`}>
                           {badgeText}
                         </span>
-                        {sel && isReady && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={sel.mode === 'reprice' ? 'primary' : 'ghost'}
-                            onClick={() => {
-                              if (sel.mode === 'reprice') {
-                                updateSelected(m.id, { mode: 'reuse', clientRateDraft: undefined });
-                              } else {
-                                updateSelected(m.id, {
-                                  mode: 'reprice',
-                                  clientRateDraft: makeDefaultClientRate(costForSel),
-                                });
-                              }
-                            }}
-                          >
-                            {sel.mode === 'reprice' ? 'Keep current rate' : 'Reprice'}
-                          </Button>
-                        )}
                       </div>
                     </div>
 
@@ -939,23 +944,6 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                               : ''}
                           </span>
                         )}
-                      </p>
-                    )}
-
-                    {sel && m.card && effectivePegMicroCents && (
-                      <p className="mt-1 text-xs text-zinc-600">
-                        Current rate ({m.card.slug}@{m.card.version}): in {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))} / 1M · out {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))} / 1M
-                        {effectivePegMicroCents !== activePegMicroCents
-                          ? ' · markup shifts after ratio update'
-                          : m.card.computedBlendedMarginBps !== null
-                            ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}`
-                            : ''}
-                      </p>
-                    )}
-
-                    {sel && sel.mode === 'reprice' && m.card && (
-                      <p className="mt-1 text-xs font-medium text-blue-700">
-                        Will reprice as v{bumpVersionString(m.card.version)}
                       </p>
                     )}
 
@@ -1152,6 +1140,54 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                           )}
                         </div>
 
+                        {!sel.clientRateDraft && m.card && (
+                          <div className="space-y-2 rounded-md border border-blue-200 bg-blue-50/30 p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-semibold text-zinc-800">
+                                  2. Client pricing (what you charge customers — $ / 1M tokens)
+                                </span>
+                                <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 ring-1 ring-zinc-200">
+                                  v{m.card.version}
+                                </span>
+                              </div>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  updateSelected(m.id, {
+                                    mode: 'reprice',
+                                    clientRateDraft: cardToClientRateDraft(m.card!, effectivePegMicroCents, costForSel),
+                                  })
+                                }
+                              >
+                                Edit client pricing
+                              </Button>
+                            </div>
+                            {effectivePegMicroCents ? (
+                              <p className="text-xs text-zinc-700">
+                                Input <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                Output <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                Cache read <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheReadPerCredit, effectivePegMicroCents))}</strong> ·{' '}
+                                Cache write <strong>{centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.cacheWritePerCredit, effectivePegMicroCents))}</strong>{' '}
+                                <span className="text-zinc-500">/ 1M tokens</span>
+                                {effectivePegMicroCents !== activePegMicroCents ? (
+                                  <span className="ml-2 text-amber-700">· markup shifts after ratio update</span>
+                                ) : m.card.computedBlendedMarginBps !== null ? (
+                                  <span className="ml-2 font-medium text-emerald-700">
+                                    · {formatMarginReadout(m.card.computedBlendedMarginBps)}
+                                  </span>
+                                ) : null}
+                              </p>
+                            ) : (
+                              <p className="text-xs text-zinc-500">
+                                Set a credit-to-currency ratio above to preview USD / 1M rates.
+                              </p>
+                            )}
+                          </div>
+                        )}
+
                         {sel.clientRateDraft && (() => {
                           const rate = sel.clientRateDraft!;
                           const mode = rate.pricingMode ?? 'custom';
@@ -1160,10 +1196,17 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                           return (
                             <div className="space-y-3 rounded-md border border-blue-200 bg-blue-50/30 p-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-zinc-800">
-                                  2. Client pricing (what you charge customers)
-                                </span>
-                                <div className="flex flex-wrap gap-3 text-xs">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-xs font-semibold text-zinc-800">
+                                    2. Client pricing (what you charge customers)
+                                  </span>
+                                  {sel.mode === 'reprice' && m.card && (
+                                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800">
+                                      Will publish as v{bumpVersionString(m.card.version)}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3 text-xs">
                                   <label className="inline-flex items-center gap-1.5">
                                     <input
                                       type="radio"
@@ -1195,6 +1238,18 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                     />
                                     {STRINGS.wizard.pricingModeCustom}
                                   </label>
+                                  {sel.mode === 'reprice' && m.card && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        updateSelected(m.id, { mode: 'reuse', clientRateDraft: undefined })
+                                      }
+                                    >
+                                      Cancel
+                                    </Button>
+                                  )}
                                 </div>
                               </div>
 
@@ -1723,7 +1778,7 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
         </p>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pr-16">
         <Button type="button" disabled={Boolean(validationError)} onClick={onNext}>
           {STRINGS.wizard.next}
         </Button>

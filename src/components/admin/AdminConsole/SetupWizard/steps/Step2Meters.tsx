@@ -360,7 +360,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
         )}
       </Card>
 
-      <div className="flex justify-between">
+      <div className="flex justify-between pr-16">
         <Button type="button" variant="secondary" onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

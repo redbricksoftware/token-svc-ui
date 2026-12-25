@@ -579,7 +579,7 @@ export function Step5ReviewAndAssign({
         </p>
       )}
 
-      <div className="flex justify-between">
+      <div className="flex justify-between pr-16">
         <Button type="button" variant="secondary" disabled={isApplying} onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>

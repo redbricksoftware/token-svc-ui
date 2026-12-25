@@ -173,12 +173,18 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(await screen.findByText(STRINGS.wizard.pegBlastRadiusWarning)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
 
-    // Select Ready model and verify vendor cost is visible, then toggle Reprice
+    // Select Ready model and verify both Vendor cost & Client pricing cards are visible, then edit client pricing
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
     expect(screen.getByText(/1\. Vendor cost/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Edit vendor cost/i })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Reprice/i }));
-    expect(await screen.findByText(/Will reprice as v1\.1/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Client pricing/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit client pricing/i })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Edit client pricing/i }));
+    expect(await screen.findByText(/Will publish as v1\.1/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('button', { name: /Edit client pricing/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Edit client pricing/i }));
     await userEvent.click(screen.getByRole('button', { name: '+100% (2x)' }));
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
@@ -335,7 +341,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Revert' }));
     expect(screen.queryByText('Will update (on Step 5)')).not.toBeInTheDocument();
-    expect(screen.getByText('$10.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$10.00').length).toBeGreaterThanOrEqual(2);
   });
 });
 
