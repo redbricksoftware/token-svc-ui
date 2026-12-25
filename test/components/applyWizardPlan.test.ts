@@ -560,4 +560,88 @@ describe('applyWizardPlan', () => {
     expect(calls).toContain('createOrg:Globex');
     expect(calls).toContain('updateOrg:org-acme:day15');
   });
+
+  it('persists and reuses grantIdempotencyKey when createCreditGrant fails and retries after reload', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'reuse',
+        sourcePlanId: 'plan-1',
+        slug: 'starter',
+        name: 'Starter',
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'existing',
+        existingOrgId: 'org-1',
+        grantAmountUsd: '10.00',
+        grantReason: 'Bonus',
+      },
+    };
+
+    const { api } = makeMockApi();
+    const seenKeys: string[] = [];
+    let shouldFail = true;
+    vi.mocked(api.createCreditGrant).mockImplementation(async (_orgId, body) => {
+      seenKeys.push(body.idempotencyKey);
+      if (shouldFail) throw new Error('Network drop');
+      return { id: 'grant-ok' };
+    });
+
+    const first = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: (next) => {
+        saveWizardState('http://test.local/api', { draft, execution: next, step: 5 });
+      },
+    });
+    expect(first.failedItem?.key).toBe('grant');
+
+    const restored = loadWizardState('http://test.local/api')!;
+    expect(restored.execution.grantIdempotencyKey).toBeTruthy();
+
+    shouldFail = false;
+    const second = await applyWizardPlan({
+      draft: restored.draft,
+      execution: restored.execution,
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(second.failedItem).toBeUndefined();
+    expect(seenKeys.length).toBe(2);
+    expect(seenKeys[0]).toBe(seenKeys[1]);
+  });
+
+  it('rejects invalid USD fee or overage cap instead of coercing to 0 or null', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'create',
+        slug: 'bad-usd',
+        name: 'Bad USD',
+        includeCreditDefaults: true,
+        allotmentUsd: '50.00',
+        overageCapUsd: '100.005',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem?.key).toBe('plan');
+    expect(api.createPlan).not.toHaveBeenCalled();
+  });
 });

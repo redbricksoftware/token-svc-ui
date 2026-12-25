@@ -16,9 +16,13 @@ import {
 } from '../../../../../hooks/admin/useFeesAndCaps';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
 import {
+  MICROS_PER_CENT,
   centsToUsdDisplay,
   centsToUsdInput,
   creditsToUsdCents,
+  parseUsdToCents,
+  roundDivBigInt,
+  usdParseErrorMessage,
   usdToCentsString,
   usdToCreditsString,
 } from '../../../../../money/usdConfig';
@@ -81,14 +85,23 @@ function CreditPolicyForm({
   const [policyMsg, setPolicyMsg] = useState<string | null>(null);
   const [policyErr, setPolicyErr] = useState<string | null>(null);
 
-  function resolveField(key: keyof typeof policyUsd, rawFallback: string, allowNull: boolean): string | null {
+  function resolveField(
+    key: keyof typeof policyUsd,
+    label: string,
+    rawFallback: string,
+    allowNull: boolean,
+  ): { ok: true; value: string | null } | { ok: false; error: string } {
     if (!activePeg || !dirtyUsd[key]) {
       const trimmed = rawFallback.trim();
-      return trimmed === '' ? (allowNull ? null : '0') : trimmed;
+      return { ok: true, value: trimmed === '' ? (allowNull ? null : '0') : trimmed };
     }
     const v = policyUsd[key].trim();
-    if (v === '') return allowNull ? null : '0';
-    return usdToCreditsString(v, activePeg) ?? (allowNull ? null : '0');
+    if (v === '') return { ok: true, value: allowNull ? null : '0' };
+    const parsed = parseUsdToCents(v);
+    if ('error' in parsed) {
+      return { ok: false, error: `${label}: ${usdParseErrorMessage(parsed.error)}` };
+    }
+    return { ok: true, value: roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(activePeg)).toString() };
   }
 
   async function handlePolicySubmit(e: FormEvent) {
@@ -101,18 +114,30 @@ function CreditPolicyForm({
       .filter(Boolean)
       .map((s) => Number(s))
       .filter((n) => Number.isFinite(n));
+    const rAllot = resolveField('allotment', STRINGS.credits.allotment, allotmentCredits, false);
+    if (!rAllot.ok) { setPolicyErr(rAllot.error); return; }
+    const rOverage = resolveField('overage', STRINGS.credits.overageCap, overageCapCredits, true);
+    if (!rOverage.ok) { setPolicyErr(rOverage.error); return; }
+    const rDc = resolveField('dailyCutoff', STRINGS.credits.dailyCutoff, dailyCutoffCredits, true);
+    if (!rDc.ok) { setPolicyErr(rDc.error); return; }
+    const rWc = resolveField('weeklyCutoff', STRINGS.credits.weeklyCutoff, weeklyCutoffCredits, true);
+    if (!rWc.ok) { setPolicyErr(rWc.error); return; }
+    const rDw = resolveField('dailyWarning', STRINGS.credits.dailyWarning, dailyWarningCredits, true);
+    if (!rDw.ok) { setPolicyErr(rDw.error); return; }
+    const rWw = resolveField('weeklyWarning', STRINGS.credits.weeklyWarning, weeklyWarningCredits, true);
+    if (!rWw.ok) { setPolicyErr(rWw.error); return; }
     try {
       await updatePolicy.mutateAsync({
         billingMode,
         billingPeriod,
-        allotmentCredits: resolveField('allotment', allotmentCredits, false) ?? '0',
-        overageCapCredits: resolveField('overage', overageCapCredits, true),
+        allotmentCredits: rAllot.value ?? '0',
+        overageCapCredits: rOverage.value,
         rolloverPercent: Number(rolloverPercent) || 0,
         thresholdPercents: parsedThresholds,
-        dailyCutoffCredits: resolveField('dailyCutoff', dailyCutoffCredits, true),
-        weeklyCutoffCredits: resolveField('weeklyCutoff', weeklyCutoffCredits, true),
-        dailyWarningCredits: resolveField('dailyWarning', dailyWarningCredits, true),
-        weeklyWarningCredits: resolveField('weeklyWarning', weeklyWarningCredits, true),
+        dailyCutoffCredits: rDc.value,
+        weeklyCutoffCredits: rWc.value,
+        dailyWarningCredits: rDw.value,
+        weeklyWarningCredits: rWw.value,
       });
       setPolicyMsg(STRINGS.state.saved);
       setDirtyUsd({});
@@ -310,9 +335,17 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   async function handleGrantSubmit(e: FormEvent) {
     e.preventDefault();
     setGrantErr(null);
-    const resolvedAmount = activePeg
-      ? usdToCreditsString(grantAmount, activePeg, { allowNegative: true })
-      : grantAmount.trim();
+    let resolvedAmount: string;
+    if (activePeg) {
+      const parsed = parseUsdToCents(grantAmount, { allowNegative: true });
+      if ('error' in parsed) {
+        setGrantErr(usdParseErrorMessage(parsed.error));
+        return;
+      }
+      resolvedAmount = roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+    } else {
+      resolvedAmount = grantAmount.trim();
+    }
     if (!resolvedAmount) {
       setGrantErr(STRINGS.money.notANumber);
       return;

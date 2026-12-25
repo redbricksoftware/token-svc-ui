@@ -63,6 +63,7 @@ export function SetupWizard({
   );
   const [actorUserId, setActorUserId] = useState(actorUserIdProp);
   const [isApplying, setIsApplying] = useState(false);
+  const [noOpCompleted, setNoOpCompleted] = useState(false);
   const [issuedApiKeyPlaintext, setIssuedApiKeyPlaintext] = useState<string | undefined>(undefined);
 
   const activePegMicroCents =
@@ -91,6 +92,7 @@ export function SetupWizard({
     clearWizardState(config.baseUrl);
     setDraft(createEmptyDraft());
     setExecution(createEmptyExecutionState());
+    setNoOpCompleted(false);
     setIssuedApiKeyPlaintext(undefined);
     setStep(1);
   }
@@ -144,6 +146,7 @@ export function SetupWizard({
       });
       setExecution(result.execution);
       persist(step, draft, result.execution);
+      setNoOpCompleted(!result.failedItem && Object.keys(result.execution.items).length === 0);
       if (result.issuedApiKeyPlaintext) {
         setIssuedApiKeyPlaintext(result.issuedApiKeyPlaintext);
       }
@@ -247,6 +250,7 @@ export function SetupWizard({
           actorUserId={actorUserId}
           onActorUserIdChange={setActorUserId}
           isApplying={isApplying}
+          noOpCompleted={noOpCompleted}
           issuedApiKeyPlaintext={issuedApiKeyPlaintext}
           onChange={updateDraft}
           onBack={() => goToStep(4)}

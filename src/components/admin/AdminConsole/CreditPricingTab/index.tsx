@@ -14,14 +14,15 @@ import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import { formatCredits } from '../../../../money/formatCredits';
 import {
+  MICROS_PER_CENT,
   centsToUsdDisplay,
   formatMarginReadout,
   hasSubCentMicroRemainder,
   markupPctToBps,
   microCentsToUsdDisplay,
   parseUsdToCents,
+  usdParseErrorMessage,
   usdPer1MToTokensPerCredit,
-  usdToMicroCentsString,
 } from '../../../../money/usdConfig';
 import { CreditRateCardStatusENUM } from '../../../../types';
 import { UsdInput } from '../../../shared/UsdInput';
@@ -97,11 +98,13 @@ function RatePreviewHint({
 
 function rateFieldError(rawUsd: string, pegMicroCents: string | null): string | null {
   if (!rawUsd.trim() || !pegMicroCents) return null;
+  const parsed = parseUsdToCents(rawUsd);
+  if ('error' in parsed) return usdParseErrorMessage(parsed.error);
   const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
   if (!('error' in res)) return null;
   if (res.error === 'EXCEEDS_PEG') return STRINGS.money.exceedsPeg;
   if (res.error === 'ZERO_RATE') return 'Enter a rate greater than $0.00.';
-  return STRINGS.money.tooManyDecimals;
+  return STRINGS.money.notANumber;
 }
 
 export function CreditPricingTab() {
@@ -136,8 +139,13 @@ export function CreditPricingTab() {
 
   const catalogModels = useCatalogModels({ enabled: true });
   const matchedModel = useMemo(
-    () => (catalogModels.data?.items ?? []).find((m) => m.slug === modelSlug.trim()),
-    [catalogModels.data?.items, modelSlug],
+    () =>
+      (catalogModels.data?.items ?? []).find(
+        (m) =>
+          m.slug === modelSlug.trim() &&
+          (!llmSlug.trim() || m.llm?.slug === llmSlug.trim()),
+      ),
+    [catalogModels.data?.items, llmSlug, modelSlug],
   );
   const matchedPrices = useModelPriceHistory(matchedModel?.id ?? '');
   const currentCost = useMemo(
@@ -158,10 +166,10 @@ export function CreditPricingTab() {
   const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents);
   const hasRateError = Boolean(inErr || outErr || crErr || cwErr);
 
-  const parsedFloorMarkup = Number(floorMarkupPct);
+  const parsedFloorMarkup = floorMarkupPct.trim() === '' ? NaN : Number(floorMarkupPct);
   const floorBps = Number.isFinite(parsedFloorMarkup) ? markupPctToBps(parsedFloorMarkup) : 12000;
   const isBelowFloor = useMemo(() => {
-    if (!currentCost) return false;
+    if (!currentCost || !activePegMicroCents) return false;
     const checks: Array<[string, string]> = [
       [inUsd, currentCost.inputMicroCentsPerToken],
       [outUsd, currentCost.outputMicroCentsPerToken],
@@ -170,29 +178,32 @@ export function CreditPricingTab() {
     ];
     for (const [usd, costMicroStr] of checks) {
       if (!usd.trim()) continue;
-      const parsed = parseUsdToCents(usd);
-      if ('error' in parsed) continue;
+      const conv = usdPer1MToTokensPerCredit(usd, activePegMicroCents);
+      if ('error' in conv) continue;
       const costCents = BigInt(costMicroStr);
       if (costCents <= 0n) continue;
-      // Check (clientCents * 10000) < costCents * floorBps
-      if (parsed.cents * 10_000n < costCents * BigInt(floorBps)) {
+      if (conv.effectiveCentsPer1M * 10_000n < costCents * BigInt(floorBps)) {
         return true;
       }
     }
     return false;
-  }, [currentCost, inUsd, outUsd, cacheReadUsd, cacheWriteUsd, floorBps]);
+  }, [currentCost, activePegMicroCents, inUsd, outUsd, cacheReadUsd, cacheWriteUsd, floorBps]);
 
   async function handleSetPeg(e: FormEvent) {
     e.preventDefault();
     setPegError(null);
-    const micro = usdToMicroCentsString(pegValue);
-    if (!micro || BigInt(micro) < 1_000_000n) {
+    const parsed = parseUsdToCents(pegValue);
+    if ('error' in parsed) {
+      setPegError(usdParseErrorMessage(parsed.error));
+      return;
+    }
+    if (parsed.cents < 1n) {
       setPegError(STRINGS.money.minAmount('0.01'));
       return;
     }
     try {
       await setPeg.mutateAsync({
-        creditValueMicroCents: micro,
+        creditValueMicroCents: (parsed.cents * MICROS_PER_CENT).toString(),
         effectiveFrom: new Date(pegEffectiveFrom).toISOString(),
       });
       setPegValue('');
@@ -216,10 +227,14 @@ export function CreditPricingTab() {
       setCardError('Check client token rates above.');
       return;
     }
-    const tMarkup = Number(targetMarkupPct);
-    const fMarkup = Number(floorMarkupPct);
+    const tMarkup = targetMarkupPct.trim() === '' ? NaN : Number(targetMarkupPct);
+    const fMarkup = floorMarkupPct.trim() === '' ? NaN : Number(floorMarkupPct);
     if (!Number.isFinite(tMarkup) || !Number.isFinite(fMarkup)) {
       setCardError('Enter valid markup percentages.');
+      return;
+    }
+    if (tMarkup < fMarkup) {
+      setCardError('Target markup % must be greater than or equal to minimum markup %.');
       return;
     }
     try {

@@ -126,4 +126,80 @@ describe('PlansTab', () => {
     expect(await screen.findByLabelText(STRINGS.credits.allotmentCredits)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.credits.noPegConfigured)).toBeInTheDocument();
   });
+
+  it('blocks submit when overage cap has invalid sub-penny USD instead of coercing to null', async () => {
+    let posted = false;
+    server.use(
+      http.post('http://test.local/api/admin/token-svc/plans', () => {
+        posted = true;
+        return HttpResponse.json({ id: 'p-bad' }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<PlansTab />);
+    await userEvent.type(await screen.findByLabelText(STRINGS.plans.slug), 'bad-plan');
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Bad Plan');
+    await userEvent.click(screen.getByLabelText(STRINGS.plans.creditDefaultsTitle));
+    await userEvent.type(await screen.findByLabelText(STRINGS.credits.overageCap), '100.005');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.plans.createPlan }));
+
+    expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
+    expect(posted).toBe(false);
+  });
+
+  it('preserves untouched non-exact legacy credit counts when editing a plan', async () => {
+    let patchedBody: Record<string, unknown> | null = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1350000' }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p-leg',
+              slug: 'legacy',
+              name: 'Legacy Plan',
+              description: null,
+              isActive: true,
+              creditPolicyDefaults: {
+                billingMode: 'PREPAID',
+                billingPeriod: 'MONTHLY',
+                allotmentCredits: '3333',
+                overageCapCredits: '777',
+                rolloverPercent: 0,
+                thresholdPercents: [80, 95],
+              },
+              feeDefaults: [],
+              meterCapDefaults: [],
+              entitlements: {},
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/plans/p-leg', async ({ request }) => {
+        patchedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ id: 'p-leg', ...patchedBody, slug: 'legacy', isActive: true, createdAt: '', updatedAt: '' });
+      }),
+    );
+
+    renderWithProviders(<PlansTab />);
+    expect(await screen.findByText('Legacy Plan')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.editTarget }));
+    const nameInput = screen.getByLabelText(STRINGS.plans.name);
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, 'Legacy Plan Renamed');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.saveChanges }));
+
+    await waitFor(() => expect(patchedBody).not.toBeNull());
+    expect(patchedBody).toMatchObject({
+      name: 'Legacy Plan Renamed',
+      creditPolicyDefaults: {
+        allotmentCredits: '3333',
+        overageCapCredits: '777',
+      },
+    });
+  });
 });

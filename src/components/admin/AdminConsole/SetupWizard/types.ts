@@ -136,6 +136,7 @@ export interface WizardDraft {
   newMeters: WizardNewMeterDraft[];
   plan: WizardPlanDraft;
   caps: WizardCapDraft[];
+  capsInitialized?: boolean;
   clientAssignment: WizardClientAssignmentDraft;
 }
 

@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useTokenSvcOrgs } from '../../../../../hooks/admin/useTokenSvcOrgs';
+import { parseUsdToCents } from '../../../../../money/usdConfig';
 import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
-import { effectivePlanAllowedModelsMode } from '../applyWizardPlan';
+import { buildAllowedModelsValue, effectivePlanAllowedModelsMode } from '../applyWizardPlan';
 import type {
   WizardClientAssignmentDraft,
   WizardDraft,
@@ -20,6 +21,7 @@ export interface Step5ReviewAndAssignProps {
   actorUserId: string;
   onActorUserIdChange?: (value: string) => void;
   isApplying: boolean;
+  noOpCompleted?: boolean;
   issuedApiKeyPlaintext?: string;
   onChange: (patch: Partial<WizardDraft>) => void;
   onBack: () => void;
@@ -48,6 +50,7 @@ export function Step5ReviewAndAssign({
   actorUserId,
   onActorUserIdChange,
   isApplying,
+  noOpCompleted,
   issuedApiKeyPlaintext,
   onChange,
   onBack,
@@ -71,7 +74,17 @@ export function Step5ReviewAndAssign({
   const isComplete = hasDone && !failedItem && !isApplying && execItems.every((i) => i.status === 'done');
 
   const allowedMode = effectivePlanAllowedModelsMode(draft);
+  const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
   const effectivePegExists = Boolean(activePegMicroCents || (draft.pegMode === 'set' && draft.pendingPegUsd.trim()));
+  const grantInvalid =
+    ca.enabled &&
+    ca.grantAmountUsd.trim() !== '' &&
+    'error' in parseUsdToCents(ca.grantAmountUsd);
+  const clientMissing =
+    ca.enabled &&
+    ((ca.mode === 'existing' && !ca.existingOrgId.trim()) ||
+      (ca.mode === 'new' && !ca.newOrgName.trim()));
+  const applyDisabled = isApplying || clientMissing || grantInvalid;
 
   async function handleCopy() {
     if (!issuedApiKeyPlaintext) return;
@@ -203,6 +216,28 @@ export function Step5ReviewAndAssign({
 
           {draft.plan.mode !== 'reuse' && draft.caps.length > 0 && (
             <p className="text-xs text-zinc-600">{draft.caps.length} meter cap default(s) included on this plan.</p>
+          )}
+          {draft.plan.mode !== 'reuse' && draft.plan.fees.length > 0 && (
+            <p className="text-xs text-zinc-600">
+              Fees: {draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || '0.00'} ${f.cadence.toLowerCase()})`).join(', ')}
+            </p>
+          )}
+          {draft.plan.mode !== 'reuse' && draft.plan.entitlements.length > 0 && (
+            <p className="text-xs text-zinc-600">
+              Entitlements: {draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(', ')}
+            </p>
+          )}
+          {allowedModelsPreview && (
+            <p className="font-mono text-xs text-zinc-600">
+              allowedModels: {allowedModelsPreview}
+            </p>
+          )}
+          {ca.enabled && (
+            <p className="text-xs text-zinc-600">
+              Assigning to: <strong>{ca.mode === 'new' ? (ca.newOrgName || 'New client') : (orgs.data?.pages.flatMap((p) => p.items).find((o) => o.id === ca.existingOrgId)?.name || 'Selected client')}</strong>
+              {ca.grantAmountUsd.trim() ? ` · $${ca.grantAmountUsd} promo grant` : ''}
+              {ca.issueApiKey ? ` · API key "${ca.apiKeyLabel}"` : ''}
+            </p>
           )}
 
           {allowedMode === 'needs_choice' && (
@@ -340,6 +375,106 @@ export function Step5ReviewAndAssign({
               </label>
             </div>
 
+            <div className="space-y-2 border-t border-zinc-200 pt-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-700">Entitlement overrides (optional)</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    patchClient({
+                      entitlementOverrides: [
+                        ...ca.entitlementOverrides,
+                        { key: '', kind: 'number', value: '0' },
+                      ],
+                    })
+                  }
+                >
+                  + Add entitlement override
+                </Button>
+              </div>
+              {ca.entitlementOverrides.map((ov, idx) => (
+                <div key={idx} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4">
+                  <input
+                    aria-label={`Override key ${idx + 1}`}
+                    placeholder="maxSeats"
+                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    value={ov.key}
+                    onChange={(e) =>
+                      patchClient({
+                        entitlementOverrides: ca.entitlementOverrides.map((r, i) =>
+                          i === idx ? { ...r, key: e.target.value } : r,
+                        ),
+                      })
+                    }
+                  />
+                  <select
+                    aria-label={`Override type ${idx + 1}`}
+                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    value={ov.kind}
+                    onChange={(e) => {
+                      const kind = e.target.value as 'boolean' | 'number' | 'string';
+                      patchClient({
+                        entitlementOverrides: ca.entitlementOverrides.map((r, i) =>
+                          i === idx
+                            ? { ...r, kind, value: kind === 'boolean' ? 'true' : kind === 'number' ? '0' : '' }
+                            : r,
+                        ),
+                      });
+                    }}
+                  >
+                    <option value="boolean">boolean</option>
+                    <option value="number">number</option>
+                    <option value="string">string</option>
+                  </select>
+                  {ov.kind === 'boolean' ? (
+                    <select
+                      aria-label={`Override value ${idx + 1}`}
+                      className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                      value={ov.value}
+                      onChange={(e) =>
+                        patchClient({
+                          entitlementOverrides: ca.entitlementOverrides.map((r, i) =>
+                            i === idx ? { ...r, value: e.target.value } : r,
+                          ),
+                        })
+                      }
+                    >
+                      <option value="true">true</option>
+                      <option value="false">false</option>
+                    </select>
+                  ) : (
+                    <input
+                      aria-label={`Override value ${idx + 1}`}
+                      type={ov.kind === 'number' ? 'number' : 'text'}
+                      className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                      value={ov.value}
+                      onChange={(e) =>
+                        patchClient({
+                          entitlementOverrides: ca.entitlementOverrides.map((r, i) =>
+                            i === idx ? { ...r, value: e.target.value } : r,
+                          ),
+                        })
+                      }
+                    />
+                  )}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      patchClient({
+                        entitlementOverrides: ca.entitlementOverrides.filter((_, i) => i !== idx),
+                      })
+                    }
+                  >
+                    {STRINGS.targets.remove}
+                  </Button>
+                </div>
+              ))}
+            </div>
+
             <div className="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3">
               <label className="inline-flex items-center gap-2 text-xs">
                 <input
@@ -384,11 +519,17 @@ export function Step5ReviewAndAssign({
         </Card>
       )}
 
+      {noOpCompleted && execItems.length === 0 && (
+        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          Nothing to change — all selected items are already configured.
+        </p>
+      )}
+
       <div className="flex justify-between">
         <Button type="button" variant="secondary" disabled={isApplying} onClick={onBack}>
           {STRINGS.wizard.back}
         </Button>
-        <Button type="button" disabled={isApplying} onClick={onApply}>
+        <Button type="button" disabled={applyDisabled} onClick={onApply}>
           {isApplying
             ? STRINGS.wizard.applying
             : failedItem

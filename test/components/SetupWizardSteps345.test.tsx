@@ -180,6 +180,12 @@ describe('SetupWizard Step3PlanAndFees', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.goToStep1 }));
     expect(onJumpToStep).toHaveBeenCalledWith(1);
   });
+
+  it('renders weekly velocity warning and cutoff inputs when credit budget is enabled', async () => {
+    renderWithProviders(<Step3Harness />);
+    expect(await screen.findByLabelText(STRINGS.credits.weeklyWarning)).toBeInTheDocument();
+    expect(screen.getByLabelText(STRINGS.credits.weeklyCutoff)).toBeInTheDocument();
+  });
 });
 
 describe('SetupWizard Step4Caps', () => {
@@ -228,6 +234,17 @@ describe('SetupWizard Step4Caps', () => {
     await waitFor(() => {
       expect(screen.getByDisplayValue('api-calls')).toBeInTheDocument();
     });
+  });
+
+  it('does not re-populate removed caps when capsInitialized is true', async () => {
+    const initial: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedMeterSlugs: ['api-calls'],
+      caps: [],
+      capsInitialized: true,
+    };
+    renderWithProviders(<Step4Harness initial={initial} />);
+    expect(await screen.findByText(/No meter caps added/i)).toBeInTheDocument();
   });
 });
 
@@ -300,5 +317,20 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     );
     expect(screen.getByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
     expect(screen.getByText('tok_live_once_999')).toBeInTheDocument();
+  });
+
+  it('disables Apply when client assignment is enabled without selecting an org and shows entitlement overrides editor', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'existing',
+        existingOrgId: '',
+      },
+    };
+    renderWithProviders(<Step5Harness initial={draft} />);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.apply })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Add entitlement override/i })).toBeInTheDocument();
   });
 });

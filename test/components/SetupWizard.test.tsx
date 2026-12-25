@@ -192,4 +192,110 @@ describe('SetupWizard integration', () => {
       expect(window.sessionStorage.getItem(wizardStorageKey('http://test.local/api'))).toBeNull();
     });
   });
+
+  it('reuses existing model, meter, and plan without issuing duplicate POST calls', async () => {
+    const postCalls: string[] = [];
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
+        HttpResponse.json({ items: [{ id: 'l1', slug: 'anthropic', displayName: 'Anthropic' }], nextCursor: null }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [{ id: 'm1', llmId: 'l1', slug: 'claude-opus', displayName: 'Claude Opus', isActive: true, retiredAt: null }],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm1',
+              llmId: 'l1',
+              slug: 'claude-opus',
+              displayName: 'Claude Opus',
+              isActive: true,
+              retiredAt: null,
+              llm: { id: 'l1', slug: 'anthropic', displayName: 'Anthropic' },
+              currentPrice: {
+                inputMicroCentsPerToken: '500',
+                outputMicroCentsPerToken: '1000',
+                cacheWriteMicroCentsPerToken: '625',
+                cacheReadMicroCentsPerToken: '100',
+                currency: 'USD',
+                effectiveFrom: '2026-01-01T00:00:00Z',
+              },
+            },
+          ],
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/credit/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc1',
+              slug: 'opus-card',
+              version: '1.0',
+              status: 'PUBLISHED',
+              llmSlug: 'anthropic',
+              modelSlug: 'claude-opus',
+              inPerCredit: 1000,
+              outPerCredit: 500,
+              cacheReadPerCredit: 3333,
+              cacheWritePerCredit: 800,
+              marginTargetBps: 15000,
+              marginFloorBps: 12000,
+              computedBlendedMarginBps: 20000,
+              modelPriceIdAtPublish: 'p1',
+              rateChangeNote: null,
+              publishedAt: '2026-01-01T00:00:00Z',
+              publishedBy: null,
+              createdAt: '2026-01-01T00:00:00Z',
+              revision: 2,
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [{ id: 'mtr1', slug: 'seats', displayName: 'Seats', unit: 'seat', aggregation: 'UNIQUE_COUNT', description: null, isActive: true, createdAt: '', updatedAt: '' }],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [{ id: 'pl1', slug: 'starter', name: 'Starter Plan', description: null, isActive: true, creditPolicyDefaults: null, feeDefaults: [], meterCapDefaults: [], entitlements: {}, createdAt: '', updatedAt: '' }],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/catalog/models', () => {
+        postCalls.push('model');
+        return HttpResponse.json({}, { status: 201 });
+      }),
+      http.post('http://test.local/api/admin/token-svc/meters', () => {
+        postCalls.push('meter');
+        return HttpResponse.json({}, { status: 201 });
+      }),
+      http.post('http://test.local/api/admin/token-svc/plans', () => {
+        postCalls.push('plan');
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+
+    renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Claude Opus/i }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Seats/i }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Reuse existing plan/i }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
+
+    expect(await screen.findByText(/Nothing to change/i)).toBeInTheDocument();
+    expect(postCalls).toEqual([]);
+  });
 });

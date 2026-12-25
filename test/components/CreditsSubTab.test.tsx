@@ -166,4 +166,36 @@ describe('CreditsSubTab', () => {
       }),
     );
   });
+
+  it('aborts credit policy save when a dirty USD cap input is invalid instead of sending null', async () => {
+    let patched = false;
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: true,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '500',
+          grantedCredits: '500',
+          spentCredits: '100',
+          remainingCredits: '400',
+          overageCapCredits: null,
+          effectiveLimitCredits: '500',
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/orgs/o1/credit/policy', () => {
+        patched = true;
+        return HttpResponse.json({ orgId: 'o1' });
+      }),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    await screen.findByText(/Within your credit balance/i);
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.overageCap), '50.005');
+    await userEvent.click(screen.getAllByRole('button', { name: STRINGS.cta.save })[0]!);
+    expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
+    expect(patched).toBe(false);
+  });
 });

@@ -6115,6 +6115,11 @@ function WebhooksSubTab({ orgId }) {
 // src/money/usdConfig.ts
 var MICROS_PER_CENT = 1000000n;
 var MICROS_PER_UNIT = 1000000n;
+function usdParseErrorMessage(error) {
+	if (error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
+	if (error === "NEGATIVE") return STRINGS.money.nonNegative;
+	return STRINGS.money.notANumber;
+}
 function roundDivBigInt(numer, denom) {
 	if (denom <= 0n) throw new Error("denom must be positive");
 	if (numer < 0n) return -((-numer + denom / 2n) / denom);
@@ -6324,19 +6329,13 @@ function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", requir
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const errorId = `${inputId}-error`;
-	const [localError, setLocalError] = useState(null);
-	const displayedError = externalError ?? localError;
-	function validate(raw) {
-		if (raw.trim() === "") return null;
-		const parsed = parseUsdToCents(raw, { allowNegative });
-		if ("error" in parsed) {
-			if (parsed.error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
-			if (parsed.error === "NEGATIVE") return STRINGS.money.nonNegative;
-			return STRINGS.money.notANumber;
-		}
-		if (minCents !== void 0 && parsed.cents < minCents) return STRINGS.money.minAmount(centsToUsdInput(minCents));
-		return null;
+	let localError = null;
+	if (value.trim() !== "") {
+		const parsed = parseUsdToCents(value, { allowNegative });
+		if ("error" in parsed) localError = usdParseErrorMessage(parsed.error);
+		else if (minCents !== void 0 && parsed.cents < minCents) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
 	}
+	const displayedError = externalError ?? localError;
 	return /* @__PURE__ */ jsxs("div", {
 		className: cn("w-full", className),
 		children: [/* @__PURE__ */ jsxs("div", {
@@ -6356,22 +6355,11 @@ function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", requir
 				disabled,
 				placeholder,
 				value,
-				onChange: (e) => {
-					const next = e.target.value;
-					onChange(next);
-					setLocalError(validate(next));
-				},
+				onChange: (e) => onChange(e.target.value),
 				onBlur: () => {
-					if (value.trim() === "") {
-						setLocalError(null);
-						return;
-					}
-					const err = validate(value);
-					setLocalError(err);
-					if (!err) {
-						const parsed = parseUsdToCents(value, { allowNegative });
-						if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
-					}
+					if (value.trim() === "" || localError) return;
+					const parsed = parseUsdToCents(value, { allowNegative });
+					if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
 				},
 				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100", displayedError && "border-red-500")
 			})]
@@ -6416,32 +6404,76 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 	const [dirtyUsd, setDirtyUsd] = useState({});
 	const [policyMsg, setPolicyMsg] = useState(null);
 	const [policyErr, setPolicyErr] = useState(null);
-	function resolveField(key, rawFallback, allowNull) {
+	function resolveField(key, label, rawFallback, allowNull) {
 		if (!activePeg || !dirtyUsd[key]) {
 			const trimmed = rawFallback.trim();
-			return trimmed === "" ? allowNull ? null : "0" : trimmed;
+			return {
+				ok: true,
+				value: trimmed === "" ? allowNull ? null : "0" : trimmed
+			};
 		}
 		const v = policyUsd[key].trim();
-		if (v === "") return allowNull ? null : "0";
-		return usdToCreditsString(v, activePeg) ?? (allowNull ? null : "0");
+		if (v === "") return {
+			ok: true,
+			value: allowNull ? null : "0"
+		};
+		const parsed = parseUsdToCents(v);
+		if ("error" in parsed) return {
+			ok: false,
+			error: `${label}: ${usdParseErrorMessage(parsed.error)}`
+		};
+		return {
+			ok: true,
+			value: roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(activePeg)).toString()
+		};
 	}
 	async function handlePolicySubmit(e) {
 		e.preventDefault();
 		setPolicyErr(null);
 		setPolicyMsg(null);
 		const parsedThresholds = thresholdPercents.split(",").map((s) => s.trim()).filter(Boolean).map((s) => Number(s)).filter((n) => Number.isFinite(n));
+		const rAllot = resolveField("allotment", STRINGS.credits.allotment, allotmentCredits, false);
+		if (!rAllot.ok) {
+			setPolicyErr(rAllot.error);
+			return;
+		}
+		const rOverage = resolveField("overage", STRINGS.credits.overageCap, overageCapCredits, true);
+		if (!rOverage.ok) {
+			setPolicyErr(rOverage.error);
+			return;
+		}
+		const rDc = resolveField("dailyCutoff", STRINGS.credits.dailyCutoff, dailyCutoffCredits, true);
+		if (!rDc.ok) {
+			setPolicyErr(rDc.error);
+			return;
+		}
+		const rWc = resolveField("weeklyCutoff", STRINGS.credits.weeklyCutoff, weeklyCutoffCredits, true);
+		if (!rWc.ok) {
+			setPolicyErr(rWc.error);
+			return;
+		}
+		const rDw = resolveField("dailyWarning", STRINGS.credits.dailyWarning, dailyWarningCredits, true);
+		if (!rDw.ok) {
+			setPolicyErr(rDw.error);
+			return;
+		}
+		const rWw = resolveField("weeklyWarning", STRINGS.credits.weeklyWarning, weeklyWarningCredits, true);
+		if (!rWw.ok) {
+			setPolicyErr(rWw.error);
+			return;
+		}
 		try {
 			await updatePolicy.mutateAsync({
 				billingMode,
 				billingPeriod,
-				allotmentCredits: resolveField("allotment", allotmentCredits, false) ?? "0",
-				overageCapCredits: resolveField("overage", overageCapCredits, true),
+				allotmentCredits: rAllot.value ?? "0",
+				overageCapCredits: rOverage.value,
 				rolloverPercent: Number(rolloverPercent) || 0,
 				thresholdPercents: parsedThresholds,
-				dailyCutoffCredits: resolveField("dailyCutoff", dailyCutoffCredits, true),
-				weeklyCutoffCredits: resolveField("weeklyCutoff", weeklyCutoffCredits, true),
-				dailyWarningCredits: resolveField("dailyWarning", dailyWarningCredits, true),
-				weeklyWarningCredits: resolveField("weeklyWarning", weeklyWarningCredits, true)
+				dailyCutoffCredits: rDc.value,
+				weeklyCutoffCredits: rWc.value,
+				dailyWarningCredits: rDw.value,
+				weeklyWarningCredits: rWw.value
 			});
 			setPolicyMsg(STRINGS.state.saved);
 			setDirtyUsd({});
@@ -6710,7 +6742,15 @@ function CreditsSubTab({ orgId }) {
 	async function handleGrantSubmit(e) {
 		e.preventDefault();
 		setGrantErr(null);
-		const resolvedAmount = activePeg ? usdToCreditsString(grantAmount, activePeg, { allowNegative: true }) : grantAmount.trim();
+		let resolvedAmount;
+		if (activePeg) {
+			const parsed = parseUsdToCents(grantAmount, { allowNegative: true });
+			if ("error" in parsed) {
+				setGrantErr(usdParseErrorMessage(parsed.error));
+				return;
+			}
+			resolvedAmount = roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+		} else resolvedAmount = grantAmount.trim();
 		if (!resolvedAmount) {
 			setGrantErr(STRINGS.money.notANumber);
 			return;
@@ -8116,12 +8156,25 @@ function OrganizationsTab({ basePath }) {
 }
 // src/components/admin/AdminConsole/MetersTab/TierBracketsEditor.tsx
 function tierRowsToDtos(rows) {
-	return rows.map((r) => {
-		const flatCents = r.flatFeeUsd.trim() ? usdToCentsString(r.flatFeeUsd) : null;
+	return rows.map((r, idx) => {
+		const unitParsed = parseUsdToCents(r.unitPriceUsd.trim() === "" ? "0" : r.unitPriceUsd);
+		if ("error" in unitParsed) throw new Error(`Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+		let flatFeeCents;
+		if (r.flatFeeUsd.trim()) {
+			const flatParsed = parseUsdToCents(r.flatFeeUsd);
+			if ("error" in flatParsed) throw new Error(`Tier ${idx + 1} flat fee: ${usdParseErrorMessage(flatParsed.error)}`);
+			flatFeeCents = flatParsed.cents.toString();
+		}
+		let upToUnitsMicro = null;
+		if (r.upToUnits.trim()) {
+			const parsedCap = decimalToMicroString(r.upToUnits);
+			if (parsedCap === null) throw new Error(`Tier ${idx + 1} upper bound must be a valid non-negative number.`);
+			upToUnitsMicro = parsedCap;
+		}
 		return {
-			upToUnitsMicro: decimalToMicroString(r.upToUnits),
-			unitPriceMicroCents: usdToMicroCentsString(r.unitPriceUsd || "0") ?? "0",
-			...flatCents ? { flatFeeCents: flatCents } : {}
+			upToUnitsMicro,
+			unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
+			...flatFeeCents !== void 0 ? { flatFeeCents } : {}
 		};
 	});
 }
@@ -8234,6 +8287,19 @@ function parseEntitlementDrafts(rows) {
 	}
 	return out;
 }
+function requireUsdCents(raw, label, opts) {
+	const parsed = parseUsdToCents(raw, opts);
+	if ("error" in parsed) throw new Error(`${label}: ${usdParseErrorMessage(parsed.error)}`);
+	return parsed.cents;
+}
+function optionalUsdCentsString(raw, label) {
+	if (!raw.trim()) return null;
+	return requireUsdCents(raw, label).toString();
+}
+function optionalUsdCreditsString(raw, label, pegMicroCents) {
+	if (!raw.trim()) return null;
+	return roundDivBigInt(requireUsdCents(raw, label) * MICROS_PER_CENT, BigInt(pegMicroCents)).toString();
+}
 function parseThresholds(raw) {
 	return raw.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
 }
@@ -8343,14 +8409,18 @@ async function applyWizardPlan(args) {
 			};
 		}
 	}
-	if (draft.pegMode === "set" && draft.pendingPegUsd.trim()) {
-		const pegMicro = usdToMicroCentsString(draft.pendingPegUsd);
-		if (!pegMicro || BigInt(pegMicro) < 1000000n) {
+	if (draft.pegMode === "set") {
+		let pegMicro;
+		try {
+			const pegCents = requireUsdCents(draft.pendingPegUsd, "Credit value");
+			if (pegCents < 1n) throw new Error("Credit value must be at least $0.01.");
+			pegMicro = (pegCents * MICROS_PER_CENT).toString();
+		} catch (err) {
 			const failed = {
 				key: "peg",
 				label: "Set credit value",
 				status: "failed",
-				error: "Credit value must be at least $0.01."
+				error: errorMessage(err)
 			};
 			const next = cloneExec(exec);
 			next.items.peg = failed;
@@ -8542,14 +8612,18 @@ async function applyWizardPlan(args) {
 		if (exec.items[rcKey]?.status !== "done" || !mrcId) {
 			const res = await runItem(rcKey, `Create meter rate card for ${slug}`, () => {
 				const isTiered = m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
-				const unitMicro = usdToMicroCentsString(m.unitPriceUsd || "0") ?? "0";
-				const pkgMicro = m.pricingModel === PricingModelENUM.PACKAGE && m.packageSize.trim() ? decimalToMicroString(m.packageSize) : null;
-				const minCents = m.minChargeUsd.trim() ? usdToCentsString(m.minChargeUsd) : null;
-				const maxCents = m.maxChargeUsd.trim() ? usdToCentsString(m.maxChargeUsd) : null;
+				const unitCents = requireUsdCents(m.unitPriceUsd.trim() === "" ? "0" : m.unitPriceUsd, "Unit price");
+				let pkgMicro = null;
+				if (m.pricingModel === PricingModelENUM.PACKAGE) {
+					pkgMicro = decimalToMicroString(m.packageSize);
+					if (!pkgMicro || BigInt(pkgMicro) <= 0n) throw new Error("Package size must be greater than 0.");
+				}
+				const minCents = optionalUsdCentsString(m.minChargeUsd, "Min charge");
+				const maxCents = optionalUsdCentsString(m.maxChargeUsd, "Max charge");
 				return api.createMeterRateCard(meterId, {
 					version: "1.0",
 					pricingModel: m.pricingModel,
-					unitPriceMicroCents: unitMicro,
+					unitPriceMicroCents: (unitCents * MICROS_PER_CENT).toString(),
 					packageSizeMicro: pkgMicro,
 					...m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {},
 					minimumChargeCents: minCents,
@@ -8584,17 +8658,23 @@ async function applyWizardPlan(args) {
 				let creditPolicyDefaults = null;
 				if (draft.plan.includeCreditDefaults) {
 					if (!effectivePeg) throw new Error("Credit value ($ / credit) is required for USD credit defaults.");
+					const allotCents = requireUsdCents(draft.plan.allotmentUsd.trim() === "" ? "0" : draft.plan.allotmentUsd, "Allotment");
+					const overageCredits = optionalUsdCreditsString(draft.plan.overageCapUsd, "Overage cap", effectivePeg);
+					const dwCredits = optionalUsdCreditsString(draft.plan.dailyWarningUsd, "Daily warning", effectivePeg);
+					const dcCredits = optionalUsdCreditsString(draft.plan.dailyCutoffUsd, "Daily cutoff", effectivePeg);
+					const wwCredits = optionalUsdCreditsString(draft.plan.weeklyWarningUsd, "Weekly warning", effectivePeg);
+					const wcCredits = optionalUsdCreditsString(draft.plan.weeklyCutoffUsd, "Weekly cutoff", effectivePeg);
 					creditPolicyDefaults = {
 						billingMode: draft.plan.billingMode,
 						billingPeriod: draft.plan.billingPeriod,
-						allotmentCredits: usdToCreditsString(draft.plan.allotmentUsd || "0", effectivePeg) ?? "0",
-						overageCapCredits: draft.plan.overageCapUsd.trim() ? usdToCreditsString(draft.plan.overageCapUsd, effectivePeg) : null,
+						allotmentCredits: roundDivBigInt(allotCents * MICROS_PER_CENT, BigInt(effectivePeg)).toString(),
+						overageCapCredits: overageCredits,
 						rolloverPercent: Number(draft.plan.rolloverPercent) || 0,
 						thresholdPercents: parseThresholds(draft.plan.thresholdPercentsRaw),
-						...draft.plan.dailyWarningUsd.trim() ? { dailyWarningCredits: usdToCreditsString(draft.plan.dailyWarningUsd, effectivePeg) } : {},
-						...draft.plan.dailyCutoffUsd.trim() ? { dailyCutoffCredits: usdToCreditsString(draft.plan.dailyCutoffUsd, effectivePeg) } : {},
-						...draft.plan.weeklyWarningUsd.trim() ? { weeklyWarningCredits: usdToCreditsString(draft.plan.weeklyWarningUsd, effectivePeg) } : {},
-						...draft.plan.weeklyCutoffUsd.trim() ? { weeklyCutoffCredits: usdToCreditsString(draft.plan.weeklyCutoffUsd, effectivePeg) } : {}
+						...dwCredits !== null ? { dailyWarningCredits: dwCredits } : {},
+						...dcCredits !== null ? { dailyCutoffCredits: dcCredits } : {},
+						...wwCredits !== null ? { weeklyWarningCredits: wwCredits } : {},
+						...wcCredits !== null ? { weeklyCutoffCredits: wcCredits } : {}
 					};
 				}
 				const feeDefaults = draft.plan.fees.filter((f) => f.sku.trim() && f.name.trim()).map((f) => ({
@@ -8602,7 +8682,7 @@ async function applyWizardPlan(args) {
 					cadence: f.cadence,
 					sku: f.sku.trim(),
 					name: f.name.trim(),
-					amountCents: usdToCentsString(f.amountUsd || "0") ?? "0"
+					amountCents: requireUsdCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd, `Fee "${f.name}"`).toString()
 				}));
 				const meterCapDefaults = draft.caps.filter((c) => c.meterSlug.trim() && (c.softCap.trim() || c.hardCap.trim())).map((c) => ({
 					meterSlug: c.meterSlug.trim(),
@@ -8695,10 +8775,9 @@ async function applyWizardPlan(args) {
 					failedItem: failed
 				};
 			}
-			const credits = usdToCreditsString(draft.clientAssignment.grantAmountUsd, effectivePeg);
 			const idempotencyKey = exec.grantIdempotencyKey;
 			const res = await runItem("grant", `Issue $${draft.clientAssignment.grantAmountUsd} promo credit grant`, () => {
-				if (!credits) throw new Error("Invalid promo credit grant amount.");
+				const credits = roundDivBigInt(requireUsdCents(draft.clientAssignment.grantAmountUsd, "Promo credit grant") * MICROS_PER_CENT, BigInt(effectivePeg)).toString();
 				return api.createCreditGrant(orgId, {
 					amountCredits: credits,
 					reason: draft.clientAssignment.grantReason.trim() || "Setup wizard onboarding grant",
@@ -8792,11 +8871,28 @@ function makeDefaultClientRate(cost) {
 		floorMarkupPct: "20"
 	};
 }
+function validateProviderCostDraft(cost, label) {
+	if (!cost) return `${label}: Provider cost is required.`;
+	const entries = [
+		["Input", cost.inUsd],
+		["Output", cost.outUsd],
+		["Cache read", cost.cacheReadUsd],
+		["Cache write", cost.cacheWriteUsd]
+	];
+	for (const [name, raw] of entries) {
+		if (!raw.trim()) return `${label}: ${name} provider cost is required.`;
+		const parsed = parseUsdToCents(raw);
+		if ("error" in parsed) return `${label} (${name} cost): ${usdParseErrorMessage(parsed.error)}`;
+	}
+	return null;
+}
 function validateRateDraft(cost, rate, pegMicroCents, label) {
 	if (!rate) return null;
 	if (!pegMicroCents) return `${label}: Set a credit value ($ / credit) first.`;
-	const floorNum = Number(rate.floorMarkupPct || "20");
-	if (!Number.isFinite(floorNum)) return `${label}: Enter a valid minimum markup %.`;
+	const targetNum = rate.targetMarkupPct.trim() === "" ? NaN : Number(rate.targetMarkupPct);
+	const floorNum = rate.floorMarkupPct.trim() === "" ? NaN : Number(rate.floorMarkupPct);
+	if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) return `${label}: Enter valid markup percentages.`;
+	if (targetNum < floorNum) return `${label}: Target markup % must be greater than or equal to minimum markup %.`;
 	const floorBps = markupPctToBps(floorNum);
 	const fields = [
 		[
@@ -8822,21 +8918,37 @@ function validateRateDraft(cost, rate, pegMicroCents, label) {
 	];
 	for (const [name, clientRaw, costRaw] of fields) {
 		if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
+		const parsedClient = parseUsdToCents(clientRaw);
+		if ("error" in parsedClient) return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
 		const conv = usdPer1MToTokensPerCredit(clientRaw, pegMicroCents);
 		if ("error" in conv) {
 			if (conv.error === "EXCEEDS_PEG") return `${label} (${name}): ${STRINGS.money.exceedsPeg}`;
 			if (conv.error === "ZERO_RATE") return `${label} (${name}): Rate must be greater than $0.00.`;
-			return `${label} (${name}): ${STRINGS.money.tooManyDecimals}`;
+			return `${label} (${name}): ${STRINGS.money.notANumber}`;
 		}
 		if (costRaw?.trim()) {
 			const parsedCost = parseUsdToCents(costRaw);
-			const parsedClient = parseUsdToCents(clientRaw);
-			if (!("error" in parsedCost) && !("error" in parsedClient) && parsedCost.cents > 0n) {
-				if (parsedClient.cents * 10000n < parsedCost.cents * BigInt(floorBps)) return `${label} (${name}): Client rate is below the ${floorNum}% minimum markup floor.`;
+			if (!("error" in parsedCost) && parsedCost.cents > 0n) {
+				if (conv.effectiveCentsPer1M * 10000n < parsedCost.cents * BigInt(floorBps)) return `${label} (${name}): Effective client rate (${centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M) is below the ${floorNum}% minimum markup floor.`;
 			}
 		}
 	}
 	return null;
+}
+function TokenRateHint({ rawUsd, pegMicroCents }) {
+	if (!rawUsd.trim() || !pegMicroCents) return null;
+	const conv = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+	if ("error" in conv) return null;
+	return /* @__PURE__ */ jsxs("span", {
+		className: "mt-0.5 block text-[11px] text-zinc-500",
+		children: [
+			"= ",
+			conv.tokensPerCredit.toLocaleString("en-US"),
+			" tok/cr (",
+			centsToUsdDisplay(conv.effectiveCentsPer1M),
+			" / 1M)"
+		]
+	});
 }
 function LazyPriceProbe({ modelId, onLoaded }) {
 	const history = useModelPriceHistory(modelId);
@@ -8935,20 +9047,17 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		cardByModelKey
 	]);
 	const validationError = useMemo(() => {
-		if (draft.pegMode === "set" && draft.pendingPegUsd.trim()) {
-			const micro = usdToMicroCentsString(draft.pendingPegUsd);
-			if (!micro || BigInt(micro) < 1000000n) return STRINGS.money.minAmount("0.01");
+		if (draft.pegMode === "set") {
+			if (!draft.pendingPegUsd.trim()) return "Enter a new credit value ($ / credit) or keep the current value.";
+			const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
+			if ("error" in parsedPeg) return `Credit value: ${usdParseErrorMessage(parsedPeg.error)}`;
+			if (parsedPeg.cents < 1n) return STRINGS.money.minAmount("0.01");
 		}
 		for (const sel of draft.selectedModels) {
 			if (sel.mode === "reuse") continue;
-			if (sel.providerCostDraft) for (const [label, v] of [
-				["Input", sel.providerCostDraft.inUsd],
-				["Output", sel.providerCostDraft.outUsd],
-				["Cache read", sel.providerCostDraft.cacheReadUsd],
-				["Cache write", sel.providerCostDraft.cacheWriteUsd]
-			]) {
-				if (!v.trim()) return `${sel.displayName}: ${label} provider cost is required.`;
-				if ("error" in parseUsdToCents(v)) return `${sel.displayName} (${label}): ${STRINGS.money.tooManyDecimals}`;
+			if (sel.providerCostDraft) {
+				const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
+				if (costErr) return costErr;
 			}
 			const price = priceByModelId.get(sel.modelId);
 			const err = validateRateDraft(sel.providerCostDraft ?? (price ? priceToCostDraft(price) : void 0), sel.clientRateDraft, effectivePegMicroCents, sel.displayName);
@@ -8956,6 +9065,8 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		}
 		for (const nm of draft.newModels) {
 			if (!nm.llmSlug.trim() || !nm.modelSlug.trim()) return "New model requires a provider and model slug.";
+			const costErr = validateProviderCostDraft(nm.providerCost, nm.modelDisplayName || nm.modelSlug);
+			if (costErr) return costErr;
 			const err = validateRateDraft(nm.providerCost, nm.clientRate, effectivePegMicroCents, nm.modelDisplayName || nm.modelSlug);
 			if (err) return err;
 		}
@@ -9007,6 +9118,11 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		const resolvedModelSlug = newModelSlug.trim() || slugify(newModelName);
 		if (!resolvedLlmSlug || !resolvedModelSlug) {
 			setNewModelError("Enter a provider and model name.");
+			return;
+		}
+		const costErr = validateProviderCostDraft(newCost, newModelName || resolvedModelSlug);
+		if (costErr) {
+			setNewModelError(costErr);
 			return;
 		}
 		const err = validateRateDraft(newCost, newRate, effectivePegMicroCents, newModelName || resolvedModelSlug);
@@ -9175,7 +9291,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											" / 1M · out ",
 											centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents)),
 											" / 1M",
-											m.card.computedBlendedMarginBps !== null ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}` : ""
+											effectivePegMicroCents !== activePegMicroCents ? " · markup shifts after peg update" : m.card.computedBlendedMarginBps !== null ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}` : ""
 										]
 									}),
 									sel && sel.mode === "reprice" && m.card && /* @__PURE__ */ jsxs("p", {
@@ -9228,60 +9344,94 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											})]
 										}), sel.clientRateDraft && /* @__PURE__ */ jsxs("div", {
 											className: "space-y-2",
-											children: [/* @__PURE__ */ jsxs("div", {
-												className: "flex flex-wrap items-center justify-between gap-2",
-												children: [/* @__PURE__ */ jsx("span", {
-													className: "text-xs font-medium text-zinc-700",
-													children: "Client rate ($ / 1M tokens)"
-												}), costForSel && /* @__PURE__ */ jsx("div", {
-													className: "flex gap-1",
-													children: [
-														["1.5x", 15n],
-														["2x", 20n],
-														["3x", 30n]
-													].map(([lbl, mult]) => /* @__PURE__ */ jsx(Button, {
-														type: "button",
-														size: "sm",
-														variant: "secondary",
-														onClick: () => updateSelected(m.id, { clientRateDraft: {
-															...sel.clientRateDraft,
-															inUsd: multiplyUsdPer1M(costForSel.inUsd, mult),
-															outUsd: multiplyUsdPer1M(costForSel.outUsd, mult),
-															cacheReadUsd: multiplyUsdPer1M(costForSel.cacheReadUsd, mult),
-															cacheWriteUsd: multiplyUsdPer1M(costForSel.cacheWriteUsd, mult)
-														} }),
-														children: lbl
-													}, lbl))
-												})]
-											}), /* @__PURE__ */ jsx("div", {
-												className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-												children: [
-													["inUsd", "Input"],
-													["outUsd", "Output"],
-													["cacheReadUsd", "Cache read"],
-													["cacheWriteUsd", "Cache write"]
-												].map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
-													className: "text-xs",
-													children: [/* @__PURE__ */ jsxs("label", {
-														htmlFor: `${uid}-${m.id}-rate-${k}`,
-														className: "block",
+											children: [
+												/* @__PURE__ */ jsxs("div", {
+													className: "flex flex-wrap items-center justify-between gap-2",
+													children: [/* @__PURE__ */ jsx("span", {
+														className: "text-xs font-medium text-zinc-700",
+														children: "Client rate ($ / 1M tokens)"
+													}), costForSel && /* @__PURE__ */ jsx("div", {
+														className: "flex gap-1",
 														children: [
-															m.displayName,
-															" ",
-															lbl,
-															" ($ / 1M)"
-														]
-													}), /* @__PURE__ */ jsx(UsdInput, {
-														id: `${uid}-${m.id}-rate-${k}`,
-														className: "mt-1",
-														value: sel.clientRateDraft[k],
-														onChange: (v) => updateSelected(m.id, { clientRateDraft: {
-															...sel.clientRateDraft,
-															[k]: v
-														} })
+															["1.5x", 15n],
+															["2x", 20n],
+															["3x", 30n]
+														].map(([lbl, mult]) => /* @__PURE__ */ jsx(Button, {
+															type: "button",
+															size: "sm",
+															variant: "secondary",
+															onClick: () => updateSelected(m.id, { clientRateDraft: {
+																...sel.clientRateDraft,
+																inUsd: multiplyUsdPer1M(costForSel.inUsd, mult),
+																outUsd: multiplyUsdPer1M(costForSel.outUsd, mult),
+																cacheReadUsd: multiplyUsdPer1M(costForSel.cacheReadUsd, mult),
+																cacheWriteUsd: multiplyUsdPer1M(costForSel.cacheWriteUsd, mult)
+															} }),
+															children: lbl
+														}, lbl))
 													})]
-												}, k))
-											})]
+												}),
+												/* @__PURE__ */ jsx("div", {
+													className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+													children: [
+														["inUsd", "Input"],
+														["outUsd", "Output"],
+														["cacheReadUsd", "Cache read"],
+														["cacheWriteUsd", "Cache write"]
+													].map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
+														className: "text-xs",
+														children: [
+															/* @__PURE__ */ jsxs("label", {
+																htmlFor: `${uid}-${m.id}-rate-${k}`,
+																className: "block",
+																children: [
+																	m.displayName,
+																	" ",
+																	lbl,
+																	" ($ / 1M)"
+																]
+															}),
+															/* @__PURE__ */ jsx(UsdInput, {
+																id: `${uid}-${m.id}-rate-${k}`,
+																className: "mt-1",
+																value: sel.clientRateDraft[k],
+																onChange: (v) => updateSelected(m.id, { clientRateDraft: {
+																	...sel.clientRateDraft,
+																	[k]: v
+																} })
+															}),
+															/* @__PURE__ */ jsx(TokenRateHint, {
+																rawUsd: sel.clientRateDraft[k],
+																pegMicroCents: effectivePegMicroCents
+															})
+														]
+													}, k))
+												}),
+												/* @__PURE__ */ jsxs("div", {
+													className: "grid grid-cols-2 gap-2 sm:w-80",
+													children: [/* @__PURE__ */ jsxs("label", {
+														className: "block text-xs",
+														children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+															className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+															value: sel.clientRateDraft.targetMarkupPct,
+															onChange: (e) => updateSelected(m.id, { clientRateDraft: {
+																...sel.clientRateDraft,
+																targetMarkupPct: e.target.value
+															} })
+														})]
+													}), /* @__PURE__ */ jsxs("label", {
+														className: "block text-xs",
+														children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+															className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+															value: sel.clientRateDraft.floorMarkupPct,
+															onChange: (e) => updateSelected(m.id, { clientRateDraft: {
+																...sel.clientRateDraft,
+																floorMarkupPct: e.target.value
+															} })
+														})]
+													})]
+												})
+											]
 										})]
 									})
 								]
@@ -9460,20 +9610,51 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 								["cacheWriteUsd", "New model client cache write"]
 							].map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
 								className: "text-xs",
-								children: [/* @__PURE__ */ jsx("label", {
-									htmlFor: `${uid}-new-rate-${k}`,
-									className: "block",
-									children: lbl
-								}), /* @__PURE__ */ jsx(UsdInput, {
-									id: `${uid}-new-rate-${k}`,
-									className: "mt-1",
-									value: newRate[k],
-									onChange: (v) => setNewRate((prev) => ({
+								children: [
+									/* @__PURE__ */ jsx("label", {
+										htmlFor: `${uid}-new-rate-${k}`,
+										className: "block",
+										children: lbl
+									}),
+									/* @__PURE__ */ jsx(UsdInput, {
+										id: `${uid}-new-rate-${k}`,
+										className: "mt-1",
+										value: newRate[k],
+										onChange: (v) => setNewRate((prev) => ({
+											...prev,
+											[k]: v
+										}))
+									}),
+									/* @__PURE__ */ jsx(TokenRateHint, {
+										rawUsd: newRate[k],
+										pegMicroCents: effectivePegMicroCents
+									})
+								]
+							}, k))
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "grid grid-cols-2 gap-2 sm:w-80",
+							children: [/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: newRate.targetMarkupPct,
+									onChange: (e) => setNewRate((prev) => ({
 										...prev,
-										[k]: v
+										targetMarkupPct: e.target.value
 									}))
 								})]
-							}, k))
+							}), /* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: newRate.floorMarkupPct,
+									onChange: (e) => setNewRate((prev) => ({
+										...prev,
+										floorMarkupPct: e.target.value
+									}))
+								})]
+							})]
 						}),
 						newModelError && /* @__PURE__ */ jsx("p", {
 							role: "alert",
@@ -9669,6 +9850,41 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 		const resolvedSlug = meterDraft.slug.trim() || slugify(meterDraft.displayName);
 		if (!resolvedSlug || !meterDraft.displayName.trim()) {
 			setError("Enter a meter name and slug.");
+			return;
+		}
+		const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === "" ? "0" : meterDraft.unitPriceUsd);
+		if ("error" in unitParsed) {
+			setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+			return;
+		}
+		if (meterDraft.pricingModel === PricingModelENUM.PACKAGE) {
+			const pkg = decimalToMicroString(meterDraft.packageSize);
+			if (!pkg || BigInt(pkg) <= 0n) {
+				setError("Package size must be greater than 0.");
+				return;
+			}
+		}
+		if (meterDraft.minChargeUsd.trim()) {
+			const p = parseUsdToCents(meterDraft.minChargeUsd);
+			if ("error" in p) {
+				setError(`Min charge: ${usdParseErrorMessage(p.error)}`);
+				return;
+			}
+		}
+		if (meterDraft.maxChargeUsd.trim()) {
+			const p = parseUsdToCents(meterDraft.maxChargeUsd);
+			if ("error" in p) {
+				setError(`Max charge: ${usdParseErrorMessage(p.error)}`);
+				return;
+			}
+		}
+		if (meterDraft.pricingModel === PricingModelENUM.GRADUATED || meterDraft.pricingModel === PricingModelENUM.VOLUME) try {
+			if (tierRowsToDtos(meterDraft.tiers).length === 0) {
+				setError("Add at least one tier bracket.");
+				return;
+			}
+		} catch (err) {
+			setError(err instanceof Error ? err.message : STRINGS.money.notANumber);
 			return;
 		}
 		const created = {
@@ -10028,542 +10244,637 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 	}
 	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
 	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
-	const canProceed = p.mode === "reuse" ? Boolean(p.sourcePlanId || selectedSourcePlan?.id) : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)));
+	const planValidationError = (() => {
+		if (p.mode === "reuse") return null;
+		if (p.includeCreditDefaults && activePegMicroCents) {
+			const checks = [
+				[
+					STRINGS.credits.allotment,
+					p.allotmentUsd,
+					true
+				],
+				[
+					STRINGS.credits.overageCap,
+					p.overageCapUsd,
+					false
+				],
+				[
+					STRINGS.credits.dailyWarning,
+					p.dailyWarningUsd,
+					false
+				],
+				[
+					STRINGS.credits.dailyCutoff,
+					p.dailyCutoffUsd,
+					false
+				],
+				[
+					STRINGS.credits.weeklyWarning,
+					p.weeklyWarningUsd,
+					false
+				],
+				[
+					STRINGS.credits.weeklyCutoff,
+					p.weeklyCutoffUsd,
+					false
+				]
+			];
+			for (const [label, raw, required] of checks) {
+				if (!raw.trim()) {
+					if (required) return `${label}: ${STRINGS.money.required}`;
+					continue;
+				}
+				const parsed = parseUsdToCents(raw);
+				if ("error" in parsed) return `${label}: ${usdParseErrorMessage(parsed.error)}`;
+			}
+		}
+		for (const f of p.fees) {
+			if (!f.sku.trim() || !f.name.trim()) continue;
+			const parsed = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
+			if ("error" in parsed) return `Fee "${f.name}": ${usdParseErrorMessage(parsed.error)}`;
+		}
+		return null;
+	})();
+	const canProceed = p.mode === "reuse" ? Boolean(p.sourcePlanId || selectedSourcePlan?.id) : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
+	function handleNextClick() {
+		if (p.mode === "reuse" && !p.sourcePlanId && selectedSourcePlan) patchPlan({
+			sourcePlanId: selectedSourcePlan.id,
+			slug: selectedSourcePlan.slug,
+			name: selectedSourcePlan.name
+		});
+		onNext();
+	}
 	return /* @__PURE__ */ jsxs("div", {
 		className: "space-y-4",
-		children: [/* @__PURE__ */ jsxs(Card, { children: [
-			/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.stepPlanFees }),
-			/* @__PURE__ */ jsxs("div", {
-				className: "mb-4 flex flex-wrap gap-4 text-sm",
-				children: [
-					/* @__PURE__ */ jsxs("label", {
-						className: "inline-flex items-center gap-2",
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: `${uid}-plan-mode`,
-							checked: p.mode === "create",
-							onChange: () => patchPlan({
-								mode: "create",
-								sourcePlanId: void 0
-							})
-						}), "Create new plan"]
-					}),
-					/* @__PURE__ */ jsxs("label", {
-						className: "inline-flex items-center gap-2",
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: `${uid}-plan-mode`,
-							checked: p.mode === "reuse",
-							onChange: () => {
-								const first = selectedSourcePlan;
-								patchPlan({
-									mode: "reuse",
-									sourcePlanId: first?.id,
-									slug: first?.slug ?? "",
-									name: first?.name ?? ""
+		children: [
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.stepPlanFees }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-4 flex flex-wrap gap-4 text-sm",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-plan-mode`,
+								checked: p.mode === "create",
+								onChange: () => patchPlan({
+									mode: "create",
+									sourcePlanId: void 0
+								})
+							}), "Create new plan"]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-plan-mode`,
+								checked: p.mode === "reuse",
+								onChange: () => {
+									const first = selectedSourcePlan;
+									patchPlan({
+										mode: "reuse",
+										sourcePlanId: first?.id,
+										slug: first?.slug ?? "",
+										name: first?.name ?? ""
+									});
+								}
+							}), "Reuse existing plan as-is"]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-plan-mode`,
+								checked: p.mode === "clone",
+								onChange: () => {
+									if (selectedSourcePlan) onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+									else patchPlan({ mode: "clone" });
+								}
+							}), "Clone & customize existing plan"]
+						})
+					]
+				}),
+				(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
+					className: "mb-4",
+					children: /* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: ["Existing plan", /* @__PURE__ */ jsxs("select", {
+							className: "mt-1 box-border block h-9 w-full max-w-md rounded-md border border-zinc-300 px-2 text-sm",
+							value: p.sourcePlanId ?? selectedSourcePlan?.id ?? "",
+							onChange: (e) => {
+								const chosen = planList.find((x) => x.id === e.target.value);
+								if (!chosen) return;
+								if (p.mode === "reuse") patchPlan({
+									sourcePlanId: chosen.id,
+									slug: chosen.slug,
+									name: chosen.name
 								});
-							}
-						}), "Reuse existing plan as-is"]
-					}),
-					/* @__PURE__ */ jsxs("label", {
-						className: "inline-flex items-center gap-2",
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: `${uid}-plan-mode`,
-							checked: p.mode === "clone",
-							onChange: () => {
-								if (selectedSourcePlan) onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
-								else patchPlan({ mode: "clone" });
-							}
-						}), "Clone & customize existing plan"]
-					})
-				]
-			}),
-			(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
-				className: "mb-4",
-				children: /* @__PURE__ */ jsxs("label", {
-					className: "block text-xs",
-					children: ["Existing plan", /* @__PURE__ */ jsxs("select", {
-						className: "mt-1 box-border block h-9 w-full max-w-md rounded-md border border-zinc-300 px-2 text-sm",
-						value: p.sourcePlanId ?? selectedSourcePlan?.id ?? "",
-						onChange: (e) => {
-							const chosen = planList.find((x) => x.id === e.target.value);
-							if (!chosen) return;
-							if (p.mode === "reuse") patchPlan({
-								sourcePlanId: chosen.id,
-								slug: chosen.slug,
-								name: chosen.name
-							});
-							else onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
-						},
-						children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
-							value: "",
-							children: "No plans yet"
-						}), planList.map((item) => /* @__PURE__ */ jsxs("option", {
-							value: item.id,
-							children: [
-								item.name,
-								" (",
-								item.slug,
-								")"
-							]
-						}, item.id))]
-					})]
-				})
-			}),
-			p.mode === "reuse" && selectedSourcePlan && /* @__PURE__ */ jsxs("div", {
-				className: "space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm",
-				children: [
-					/* @__PURE__ */ jsxs("p", {
-						className: "font-medium",
-						children: [
-							selectedSourcePlan.name,
-							" ",
-							/* @__PURE__ */ jsxs("span", {
-								className: "font-mono text-xs text-zinc-500",
+								else onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
+							},
+							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
+								value: "",
+								children: "No plans yet"
+							}), planList.map((item) => /* @__PURE__ */ jsxs("option", {
+								value: item.id,
 								children: [
-									"(",
-									selectedSourcePlan.slug,
+									item.name,
+									" (",
+									item.slug,
 									")"
 								]
-							})
-						]
-					}),
-					/* @__PURE__ */ jsxs("p", {
-						className: "text-xs text-zinc-600",
-						children: [
-							selectedSourcePlan.feeDefaults.length,
-							" fee default(s) · ",
-							selectedSourcePlan.meterCapDefaults.length,
-							" cap default(s) · ",
-							Object.keys(selectedSourcePlan.entitlements).length,
-							" entitlement(s)"
-						]
-					}),
-					draft.saveAllowedModels && /* @__PURE__ */ jsxs("div", {
-						className: "space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900",
-						children: [/* @__PURE__ */ jsx("p", { children: STRINGS.wizard.allowedModelsReuseNotice }), /* @__PURE__ */ jsxs("div", {
-							className: "flex flex-wrap items-center gap-3",
-							children: [/* @__PURE__ */ jsx(Button, {
-								type: "button",
-								size: "sm",
-								variant: "secondary",
-								onClick: () => onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) }),
-								children: STRINGS.wizard.cloneToCustomize
-							}), /* @__PURE__ */ jsxs("label", {
-								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ jsx("input", {
-									type: "checkbox",
-									checked: draft.clientAssignment.applyAllowedModelsAsClientOverride,
-									onChange: (e) => onChange({ clientAssignment: {
-										...draft.clientAssignment,
-										applyAllowedModelsAsClientOverride: e.target.checked
-									} })
-								}), STRINGS.wizard.applyAllowedModelsAsOverride]
-							})]
+							}, item.id))]
 						})]
 					})
-				]
-			}),
-			p.mode !== "reuse" && /* @__PURE__ */ jsxs("div", {
-				className: "space-y-4",
-				children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-						children: [
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
-									required: true,
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.name,
-									onChange: (e) => {
-										const name = e.target.value;
-										patchPlan({
-											name,
-											...slugEdited ? {} : { slug: slugify(name) }
-										});
-									}
-								})]
-							}),
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
-									required: true,
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.slug,
-									onChange: (e) => {
-										setSlugEdited(true);
-										patchPlan({ slug: e.target.value });
-									}
-								})]
-							}),
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.description,
-									onChange: (e) => patchPlan({ description: e.target.value })
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "space-y-3 rounded-md border border-zinc-200 p-3",
-						children: [
-							/* @__PURE__ */ jsxs("label", {
-								className: "flex items-center gap-2 text-sm font-medium",
-								children: [/* @__PURE__ */ jsx("input", {
-									type: "checkbox",
-									checked: p.includeCreditDefaults,
-									onChange: (e) => patchPlan({ includeCreditDefaults: e.target.checked })
-								}), "Include monthly credit budget"]
-							}),
-							p.includeCreditDefaults && !activePegMicroCents && /* @__PURE__ */ jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800",
-								children: [/* @__PURE__ */ jsx("span", { children: STRINGS.wizard.noPegCreditBudgetPrompt }), /* @__PURE__ */ jsx(Button, {
+				}),
+				p.mode === "reuse" && selectedSourcePlan && /* @__PURE__ */ jsxs("div", {
+					className: "space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm",
+					children: [
+						/* @__PURE__ */ jsxs("p", {
+							className: "font-medium",
+							children: [
+								selectedSourcePlan.name,
+								" ",
+								/* @__PURE__ */ jsxs("span", {
+									className: "font-mono text-xs text-zinc-500",
+									children: [
+										"(",
+										selectedSourcePlan.slug,
+										")"
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("p", {
+							className: "text-xs text-zinc-600",
+							children: [
+								selectedSourcePlan.feeDefaults.length,
+								" fee default(s) · ",
+								selectedSourcePlan.meterCapDefaults.length,
+								" cap default(s) · ",
+								Object.keys(selectedSourcePlan.entitlements).length,
+								" entitlement(s)"
+							]
+						}),
+						draft.saveAllowedModels && /* @__PURE__ */ jsxs("div", {
+							className: "space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900",
+							children: [/* @__PURE__ */ jsx("p", { children: STRINGS.wizard.allowedModelsReuseNotice }), /* @__PURE__ */ jsxs("div", {
+								className: "flex flex-wrap items-center gap-3",
+								children: [/* @__PURE__ */ jsx(Button, {
 									type: "button",
 									size: "sm",
 									variant: "secondary",
-									onClick: () => onJumpToStep(1),
-									children: STRINGS.wizard.goToStep1
+									onClick: () => onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) }),
+									children: STRINGS.wizard.cloneToCustomize
+								}), /* @__PURE__ */ jsxs("label", {
+									className: "inline-flex items-center gap-1.5",
+									children: [/* @__PURE__ */ jsx("input", {
+										type: "checkbox",
+										checked: draft.clientAssignment.applyAllowedModelsAsClientOverride,
+										onChange: (e) => onChange({ clientAssignment: {
+											...draft.clientAssignment,
+											applyAllowedModelsAsClientOverride: e.target.checked
+										} })
+									}), STRINGS.wizard.applyAllowedModelsAsOverride]
 								})]
-							}),
-							p.includeCreditDefaults && activePegMicroCents && /* @__PURE__ */ jsxs("div", {
-								className: "grid grid-cols-2 gap-3 sm:grid-cols-3",
-								children: [
-									/* @__PURE__ */ jsxs("label", {
-										className: "block text-xs",
-										children: [STRINGS.credits.billingMode, /* @__PURE__ */ jsxs("select", {
-											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-											value: p.billingMode,
-											onChange: (e) => patchPlan({ billingMode: e.target.value }),
-											children: [/* @__PURE__ */ jsx("option", {
-												value: BillingModeENUM.PREPAID,
-												children: "PREPAID"
-											}), /* @__PURE__ */ jsx("option", {
-												value: BillingModeENUM.POSTPAID,
-												children: "POSTPAID"
-											})]
-										})]
-									}),
-									/* @__PURE__ */ jsxs("label", {
-										className: "block text-xs",
-										children: [STRINGS.credits.billingPeriod, /* @__PURE__ */ jsxs("select", {
-											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-											value: p.billingPeriod,
-											onChange: (e) => patchPlan({ billingPeriod: e.target.value }),
-											children: [
-												/* @__PURE__ */ jsx("option", {
-													value: CreditBillingPeriodENUM.MONTHLY,
-													children: "MONTHLY"
-												}),
-												/* @__PURE__ */ jsx("option", {
-													value: CreditBillingPeriodENUM.QUARTERLY,
-													children: "QUARTERLY"
-												}),
-												/* @__PURE__ */ jsx("option", {
-													value: CreditBillingPeriodENUM.ANNUALLY,
-													children: "ANNUALLY"
-												})
-											]
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "block text-xs",
-										children: [
-											/* @__PURE__ */ jsx("label", {
-												htmlFor: `${uid}-allot`,
-												className: "block",
-												children: STRINGS.credits.allotment
-											}),
-											/* @__PURE__ */ jsx(UsdInput, {
-												id: `${uid}-allot`,
-												className: "mt-1",
-												value: p.allotmentUsd,
-												onChange: (v) => patchPlan({ allotmentUsd: v })
-											}),
-											usdToCreditsString(p.allotmentUsd || "0", activePegMicroCents) !== null && /* @__PURE__ */ jsxs("span", {
-												className: "mt-0.5 block text-zinc-500",
-												children: [
-													"= ",
-													BigInt(usdToCreditsString(p.allotmentUsd || "0", activePegMicroCents)).toLocaleString("en-US"),
-													" credits"
-												]
-											})
-										]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "block text-xs",
-										children: [/* @__PURE__ */ jsx("label", {
-											htmlFor: `${uid}-overage`,
-											className: "block",
-											children: STRINGS.credits.overageCap
-										}), /* @__PURE__ */ jsx(UsdInput, {
-											id: `${uid}-overage`,
-											className: "mt-1",
-											placeholder: "Unlimited",
-											value: p.overageCapUsd,
-											onChange: (v) => patchPlan({ overageCapUsd: v })
-										})]
-									}),
-									/* @__PURE__ */ jsxs("label", {
-										className: "block text-xs",
-										children: [STRINGS.credits.rolloverPercent, /* @__PURE__ */ jsx("input", {
-											type: "number",
-											min: 0,
-											max: 100,
-											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-											value: p.rolloverPercent,
-											onChange: (e) => patchPlan({ rolloverPercent: e.target.value })
-										})]
-									}),
-									/* @__PURE__ */ jsxs("label", {
-										className: "block text-xs",
-										children: [STRINGS.credits.thresholdPercents, /* @__PURE__ */ jsx("input", {
-											className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-											value: p.thresholdPercentsRaw,
-											onChange: (e) => patchPlan({ thresholdPercentsRaw: e.target.value })
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "block text-xs",
-										children: [/* @__PURE__ */ jsx("label", {
-											htmlFor: `${uid}-dw`,
-											className: "block",
-											children: STRINGS.credits.dailyWarning
-										}), /* @__PURE__ */ jsx(UsdInput, {
-											id: `${uid}-dw`,
-											className: "mt-1",
-											placeholder: "None",
-											value: p.dailyWarningUsd,
-											onChange: (v) => patchPlan({ dailyWarningUsd: v })
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "block text-xs",
-										children: [/* @__PURE__ */ jsx("label", {
-											htmlFor: `${uid}-dc`,
-											className: "block",
-											children: STRINGS.credits.dailyCutoff
-										}), /* @__PURE__ */ jsx(UsdInput, {
-											id: `${uid}-dc`,
-											className: "mt-1",
-											placeholder: "None",
-											value: p.dailyCutoffUsd,
-											onChange: (v) => patchPlan({ dailyCutoffUsd: v })
-										})]
-									})
-								]
-							})
-						]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "space-y-2 rounded-md border border-zinc-200 p-3",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "text-sm font-medium",
-								children: STRINGS.plans.feeDefaultsTitle
-							}), /* @__PURE__ */ jsx(Button, {
-								type: "button",
-								size: "sm",
-								variant: "secondary",
-								onClick: () => patchPlan({ fees: [...p.fees, {
-									kind: ChargeKindENUM.BASE_FEE,
-									cadence: ChargeCadenceENUM.MONTHLY,
-									sku: "",
-									name: "",
-									amountUsd: ""
-								}] }),
-								children: STRINGS.plans.addFeeDefault
 							})]
-						}), p.fees.map((f, idx) => /* @__PURE__ */ jsxs("div", {
-							className: "grid grid-cols-2 items-end gap-2 sm:grid-cols-6",
+						})
+					]
+				}),
+				p.mode !== "reuse" && /* @__PURE__ */ jsxs("div", {
+					className: "space-y-4",
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
 							children: [
-								/* @__PURE__ */ jsxs("select", {
-									"aria-label": `Wizard fee kind ${idx + 1}`,
-									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-									value: f.kind,
-									onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-										...row,
-										kind: e.target.value
-									} : row) }),
-									children: [/* @__PURE__ */ jsx("option", {
-										value: ChargeKindENUM.BASE_FEE,
-										children: "BASE_FEE"
-									}), /* @__PURE__ */ jsx("option", {
-										value: ChargeKindENUM.FLAT_FEE,
-										children: "FLAT_FEE"
+								/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+										required: true,
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+										value: p.name,
+										onChange: (e) => {
+											const name = e.target.value;
+											patchPlan({
+												name,
+												...slugEdited ? {} : { slug: slugify(name) }
+											});
+										}
 									})]
 								}),
-								/* @__PURE__ */ jsx("select", {
-									"aria-label": `Wizard fee cadence ${idx + 1}`,
-									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-									value: f.cadence,
-									onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-										...row,
-										cadence: e.target.value
-									} : row) }),
-									children: Object.values(ChargeCadenceENUM).map((c) => /* @__PURE__ */ jsx("option", {
-										value: c,
-										children: c
-									}, c))
+								/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+										required: true,
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+										value: p.slug,
+										onChange: (e) => {
+											setSlugEdited(true);
+											patchPlan({ slug: e.target.value });
+										}
+									})]
 								}),
-								/* @__PURE__ */ jsx("input", {
-									"aria-label": `Wizard fee SKU ${idx + 1}`,
-									placeholder: "SKU",
-									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-									value: f.sku,
-									onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-										...row,
-										sku: e.target.value
-									} : row) })
-								}),
-								/* @__PURE__ */ jsx("input", {
-									"aria-label": `Wizard fee name ${idx + 1}`,
-									placeholder: "Name",
-									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-									value: f.name,
-									onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-										...row,
-										name: e.target.value
-									} : row) })
-								}),
-								/* @__PURE__ */ jsx(UsdInput, {
-									ariaLabel: `Wizard fee amount ${idx + 1}`,
-									value: f.amountUsd,
-									onChange: (v) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-										...row,
-										amountUsd: v
-									} : row) })
-								}),
-								/* @__PURE__ */ jsx(Button, {
-									type: "button",
-									size: "sm",
-									variant: "ghost",
-									onClick: () => patchPlan({ fees: p.fees.filter((_, i) => i !== idx) }),
-									children: STRINGS.targets.remove
+								/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+										value: p.description,
+										onChange: (e) => patchPlan({ description: e.target.value })
+									})]
 								})
 							]
-						}, idx))]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "space-y-2 rounded-md border border-zinc-200 p-3",
-						children: [
-							/* @__PURE__ */ jsxs("div", {
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "space-y-3 rounded-md border border-zinc-200 p-3",
+							children: [
+								/* @__PURE__ */ jsxs("label", {
+									className: "flex items-center gap-2 text-sm font-medium",
+									children: [/* @__PURE__ */ jsx("input", {
+										type: "checkbox",
+										checked: p.includeCreditDefaults,
+										onChange: (e) => patchPlan({ includeCreditDefaults: e.target.checked })
+									}), "Include monthly credit budget"]
+								}),
+								p.includeCreditDefaults && !activePegMicroCents && /* @__PURE__ */ jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800",
+									children: [/* @__PURE__ */ jsx("span", { children: STRINGS.wizard.noPegCreditBudgetPrompt }), /* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "secondary",
+										onClick: () => onJumpToStep(1),
+										children: STRINGS.wizard.goToStep1
+									})]
+								}),
+								p.includeCreditDefaults && activePegMicroCents && /* @__PURE__ */ jsxs("div", {
+									className: "grid grid-cols-2 gap-3 sm:grid-cols-3",
+									children: [
+										/* @__PURE__ */ jsxs("label", {
+											className: "block text-xs",
+											children: [STRINGS.credits.billingMode, /* @__PURE__ */ jsxs("select", {
+												className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+												value: p.billingMode,
+												onChange: (e) => patchPlan({ billingMode: e.target.value }),
+												children: [/* @__PURE__ */ jsx("option", {
+													value: BillingModeENUM.PREPAID,
+													children: "PREPAID"
+												}), /* @__PURE__ */ jsx("option", {
+													value: BillingModeENUM.POSTPAID,
+													children: "POSTPAID"
+												})]
+											})]
+										}),
+										/* @__PURE__ */ jsxs("label", {
+											className: "block text-xs",
+											children: [STRINGS.credits.billingPeriod, /* @__PURE__ */ jsxs("select", {
+												className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+												value: p.billingPeriod,
+												onChange: (e) => patchPlan({ billingPeriod: e.target.value }),
+												children: [
+													/* @__PURE__ */ jsx("option", {
+														value: CreditBillingPeriodENUM.MONTHLY,
+														children: "MONTHLY"
+													}),
+													/* @__PURE__ */ jsx("option", {
+														value: CreditBillingPeriodENUM.QUARTERLY,
+														children: "QUARTERLY"
+													}),
+													/* @__PURE__ */ jsx("option", {
+														value: CreditBillingPeriodENUM.ANNUALLY,
+														children: "ANNUALLY"
+													})
+												]
+											})]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [
+												/* @__PURE__ */ jsx("label", {
+													htmlFor: `${uid}-allot`,
+													className: "block",
+													children: STRINGS.credits.allotment
+												}),
+												/* @__PURE__ */ jsx(UsdInput, {
+													id: `${uid}-allot`,
+													className: "mt-1",
+													value: p.allotmentUsd,
+													onChange: (v) => patchPlan({ allotmentUsd: v })
+												}),
+												usdToCreditsString(p.allotmentUsd || "0", activePegMicroCents) !== null && /* @__PURE__ */ jsxs("span", {
+													className: "mt-0.5 block text-zinc-500",
+													children: [
+														"= ",
+														BigInt(usdToCreditsString(p.allotmentUsd || "0", activePegMicroCents)).toLocaleString("en-US"),
+														" credits"
+													]
+												})
+											]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [/* @__PURE__ */ jsx("label", {
+												htmlFor: `${uid}-overage`,
+												className: "block",
+												children: STRINGS.credits.overageCap
+											}), /* @__PURE__ */ jsx(UsdInput, {
+												id: `${uid}-overage`,
+												className: "mt-1",
+												placeholder: "Unlimited",
+												value: p.overageCapUsd,
+												onChange: (v) => patchPlan({ overageCapUsd: v })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("label", {
+											className: "block text-xs",
+											children: [STRINGS.credits.rolloverPercent, /* @__PURE__ */ jsx("input", {
+												type: "number",
+												min: 0,
+												max: 100,
+												className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+												value: p.rolloverPercent,
+												onChange: (e) => patchPlan({ rolloverPercent: e.target.value })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("label", {
+											className: "block text-xs",
+											children: [STRINGS.credits.thresholdPercents, /* @__PURE__ */ jsx("input", {
+												className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+												value: p.thresholdPercentsRaw,
+												onChange: (e) => patchPlan({ thresholdPercentsRaw: e.target.value })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [/* @__PURE__ */ jsx("label", {
+												htmlFor: `${uid}-dw`,
+												className: "block",
+												children: STRINGS.credits.dailyWarning
+											}), /* @__PURE__ */ jsx(UsdInput, {
+												id: `${uid}-dw`,
+												className: "mt-1",
+												placeholder: "None",
+												value: p.dailyWarningUsd,
+												onChange: (v) => patchPlan({ dailyWarningUsd: v })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [/* @__PURE__ */ jsx("label", {
+												htmlFor: `${uid}-dc`,
+												className: "block",
+												children: STRINGS.credits.dailyCutoff
+											}), /* @__PURE__ */ jsx(UsdInput, {
+												id: `${uid}-dc`,
+												className: "mt-1",
+												placeholder: "None",
+												value: p.dailyCutoffUsd,
+												onChange: (v) => patchPlan({ dailyCutoffUsd: v })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [/* @__PURE__ */ jsx("label", {
+												htmlFor: `${uid}-ww`,
+												className: "block",
+												children: STRINGS.credits.weeklyWarning
+											}), /* @__PURE__ */ jsx(UsdInput, {
+												id: `${uid}-ww`,
+												className: "mt-1",
+												placeholder: "None",
+												value: p.weeklyWarningUsd,
+												onChange: (v) => patchPlan({ weeklyWarningUsd: v })
+											})]
+										}),
+										/* @__PURE__ */ jsxs("div", {
+											className: "block text-xs",
+											children: [/* @__PURE__ */ jsx("label", {
+												htmlFor: `${uid}-wc`,
+												className: "block",
+												children: STRINGS.credits.weeklyCutoff
+											}), /* @__PURE__ */ jsx(UsdInput, {
+												id: `${uid}-wc`,
+												className: "mt-1",
+												placeholder: "None",
+												value: p.weeklyCutoffUsd,
+												onChange: (v) => patchPlan({ weeklyCutoffUsd: v })
+											})]
+										})
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "space-y-2 rounded-md border border-zinc-200 p-3",
+							children: [/* @__PURE__ */ jsxs("div", {
 								className: "flex items-center justify-between",
 								children: [/* @__PURE__ */ jsx("span", {
 									className: "text-sm font-medium",
-									children: STRINGS.plans.entitlementsTitle
+									children: STRINGS.plans.feeDefaultsTitle
 								}), /* @__PURE__ */ jsx(Button, {
 									type: "button",
 									size: "sm",
 									variant: "secondary",
-									onClick: () => patchPlan({ entitlements: [...p.entitlements, {
-										key: "",
-										kind: "boolean",
-										value: "true"
+									onClick: () => patchPlan({ fees: [...p.fees, {
+										kind: ChargeKindENUM.BASE_FEE,
+										cadence: ChargeCadenceENUM.MONTHLY,
+										sku: "",
+										name: "",
+										amountUsd: ""
 									}] }),
-									children: STRINGS.plans.addEntitlement
+									children: STRINGS.plans.addFeeDefault
 								})]
-							}),
-							allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
-								className: "rounded bg-zinc-50 px-2 py-1 font-mono text-xs text-zinc-700",
-								children: ["allowedModels = ", allowedModelsPreview]
-							}),
-							p.entitlements.map((ent, idx) => /* @__PURE__ */ jsxs("div", {
-								className: "grid grid-cols-1 items-center gap-2 sm:grid-cols-4",
+							}), p.fees.map((f, idx) => /* @__PURE__ */ jsxs("div", {
+								className: "grid grid-cols-2 items-end gap-2 sm:grid-cols-6",
 								children: [
-									/* @__PURE__ */ jsx("input", {
-										"aria-label": `Wizard entitlement key ${idx + 1}`,
-										placeholder: "sso",
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-										value: ent.key,
-										onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-											...row,
-											key: e.target.value
-										} : row) })
-									}),
 									/* @__PURE__ */ jsxs("select", {
-										"aria-label": `Wizard entitlement type ${idx + 1}`,
+										"aria-label": `Wizard fee kind ${idx + 1}`,
 										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-										value: ent.kind,
-										onChange: (e) => {
-											const kind = e.target.value;
-											patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
-												...row,
-												kind,
-												value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
-											} : row) });
-										},
-										children: [
-											/* @__PURE__ */ jsx("option", {
-												value: "boolean",
-												children: "boolean"
-											}),
-											/* @__PURE__ */ jsx("option", {
-												value: "number",
-												children: "number"
-											}),
-											/* @__PURE__ */ jsx("option", {
-												value: "string",
-												children: "string"
-											})
-										]
-									}),
-									ent.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
-										"aria-label": `Wizard entitlement value ${idx + 1}`,
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-										value: ent.value,
-										onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+										value: f.kind,
+										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
-											value: e.target.value
+											kind: e.target.value
 										} : row) }),
 										children: [/* @__PURE__ */ jsx("option", {
-											value: "true",
-											children: "true"
+											value: ChargeKindENUM.BASE_FEE,
+											children: "BASE_FEE"
 										}), /* @__PURE__ */ jsx("option", {
-											value: "false",
-											children: "false"
+											value: ChargeKindENUM.FLAT_FEE,
+											children: "FLAT_FEE"
 										})]
-									}) : /* @__PURE__ */ jsx("input", {
-										"aria-label": `Wizard entitlement value ${idx + 1}`,
-										type: ent.kind === "number" ? "number" : "text",
+									}),
+									/* @__PURE__ */ jsx("select", {
+										"aria-label": `Wizard fee cadence ${idx + 1}`,
 										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
-										value: ent.value,
-										onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+										value: f.cadence,
+										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
-											value: e.target.value
+											cadence: e.target.value
+										} : row) }),
+										children: Object.values(ChargeCadenceENUM).map((c) => /* @__PURE__ */ jsx("option", {
+											value: c,
+											children: c
+										}, c))
+									}),
+									/* @__PURE__ */ jsx("input", {
+										"aria-label": `Wizard fee SKU ${idx + 1}`,
+										placeholder: "SKU",
+										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										value: f.sku,
+										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
+											...row,
+											sku: e.target.value
+										} : row) })
+									}),
+									/* @__PURE__ */ jsx("input", {
+										"aria-label": `Wizard fee name ${idx + 1}`,
+										placeholder: "Name",
+										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										value: f.name,
+										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
+											...row,
+											name: e.target.value
+										} : row) })
+									}),
+									/* @__PURE__ */ jsx(UsdInput, {
+										ariaLabel: `Wizard fee amount ${idx + 1}`,
+										value: f.amountUsd,
+										onChange: (v) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
+											...row,
+											amountUsd: v
 										} : row) })
 									}),
 									/* @__PURE__ */ jsx(Button, {
 										type: "button",
 										size: "sm",
 										variant: "ghost",
-										onClick: () => patchPlan({ entitlements: p.entitlements.filter((_, i) => i !== idx) }),
+										onClick: () => patchPlan({ fees: p.fees.filter((_, i) => i !== idx) }),
 										children: STRINGS.targets.remove
 									})
 								]
-							}, idx))
-						]
-					})
-				]
+							}, idx))]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "space-y-2 rounded-md border border-zinc-200 p-3",
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "text-sm font-medium",
+										children: STRINGS.plans.entitlementsTitle
+									}), /* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "secondary",
+										onClick: () => patchPlan({ entitlements: [...p.entitlements, {
+											key: "",
+											kind: "boolean",
+											value: "true"
+										}] }),
+										children: STRINGS.plans.addEntitlement
+									})]
+								}),
+								allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
+									className: "rounded bg-zinc-50 px-2 py-1 font-mono text-xs text-zinc-700",
+									children: ["allowedModels = ", allowedModelsPreview]
+								}),
+								p.entitlements.map((ent, idx) => /* @__PURE__ */ jsxs("div", {
+									className: "grid grid-cols-1 items-center gap-2 sm:grid-cols-4",
+									children: [
+										/* @__PURE__ */ jsx("input", {
+											"aria-label": `Wizard entitlement key ${idx + 1}`,
+											placeholder: "sso",
+											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+											value: ent.key,
+											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+												...row,
+												key: e.target.value
+											} : row) })
+										}),
+										/* @__PURE__ */ jsxs("select", {
+											"aria-label": `Wizard entitlement type ${idx + 1}`,
+											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+											value: ent.kind,
+											onChange: (e) => {
+												const kind = e.target.value;
+												patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+													...row,
+													kind,
+													value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
+												} : row) });
+											},
+											children: [
+												/* @__PURE__ */ jsx("option", {
+													value: "boolean",
+													children: "boolean"
+												}),
+												/* @__PURE__ */ jsx("option", {
+													value: "number",
+													children: "number"
+												}),
+												/* @__PURE__ */ jsx("option", {
+													value: "string",
+													children: "string"
+												})
+											]
+										}),
+										ent.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
+											"aria-label": `Wizard entitlement value ${idx + 1}`,
+											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+											value: ent.value,
+											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+												...row,
+												value: e.target.value
+											} : row) }),
+											children: [/* @__PURE__ */ jsx("option", {
+												value: "true",
+												children: "true"
+											}), /* @__PURE__ */ jsx("option", {
+												value: "false",
+												children: "false"
+											})]
+										}) : /* @__PURE__ */ jsx("input", {
+											"aria-label": `Wizard entitlement value ${idx + 1}`,
+											type: ent.kind === "number" ? "number" : "text",
+											className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+											value: ent.value,
+											onChange: (e) => patchPlan({ entitlements: p.entitlements.map((row, i) => i === idx ? {
+												...row,
+												value: e.target.value
+											} : row) })
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											onClick: () => patchPlan({ entitlements: p.entitlements.filter((_, i) => i !== idx) }),
+											children: STRINGS.targets.remove
+										})
+									]
+								}, idx))
+							]
+						})
+					]
+				})
+			] }),
+			planValidationError && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700",
+				children: planValidationError
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex justify-between",
+				children: [/* @__PURE__ */ jsx(Button, {
+					type: "button",
+					variant: "secondary",
+					onClick: onBack,
+					children: STRINGS.wizard.back
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					disabled: !canProceed || p.mode !== "reuse" && p.includeCreditDefaults && !activePegMicroCents,
+					onClick: handleNextClick,
+					children: STRINGS.wizard.next
+				})]
 			})
-		] }), /* @__PURE__ */ jsxs("div", {
-			className: "flex justify-between",
-			children: [/* @__PURE__ */ jsx(Button, {
-				type: "button",
-				variant: "secondary",
-				onClick: onBack,
-				children: STRINGS.wizard.back
-			}), /* @__PURE__ */ jsx(Button, {
-				type: "button",
-				disabled: !canProceed || p.mode !== "reuse" && p.includeCreditDefaults && !activePegMicroCents,
-				onClick: onNext,
-				children: STRINGS.wizard.next
-			})]
-		})]
+		]
 	});
 }
 // src/components/admin/AdminConsole/SetupWizard/steps/Step4Caps.tsx
@@ -10584,9 +10895,13 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 	]);
 	useEffect(() => {
 		if (draft.plan.mode === "reuse") return;
-		if (draft.caps.length > 0) return;
+		if (draft.capsInitialized) return;
 		const step2Slugs = Array.from(/* @__PURE__ */ new Set([...draft.selectedMeterSlugs, ...draft.newMeters.map((m) => m.slug.trim()).filter(Boolean)]));
-		if (step2Slugs.length > 0) onChange({ caps: step2Slugs.map((slug) => makeDefaultCap(slug)) });
+		if (draft.caps.length === 0 && step2Slugs.length > 0) onChange({
+			caps: step2Slugs.map((slug) => makeDefaultCap(slug)),
+			capsInitialized: true
+		});
+		else onChange({ capsInitialized: true });
 	}, []);
 	const reusedPlan = draft.plan.mode === "reuse" ? (plans.data?.items ?? []).find((p) => p.id === draft.plan.sourcePlanId) : void 0;
 	function updateCap(idx, patch) {
@@ -10759,7 +11074,7 @@ function Badge({ label, tone }) {
 		children: label
 	});
 }
-function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUserId, onActorUserIdChange, isApplying, issuedApiKeyPlaintext, onChange, onBack, onJumpToStep, onApply, onReset, basePath }) {
+function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUserId, onActorUserIdChange, isApplying, noOpCompleted, issuedApiKeyPlaintext, onChange, onBack, onJumpToStep, onApply, onReset, basePath }) {
 	const uid = useId();
 	const orgs = useTokenSvcOrgs();
 	const [copied, setCopied] = useState(false);
@@ -10774,7 +11089,11 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 	const failedItem = execItems.find((i) => i.status === "failed");
 	const isComplete = execItems.some((i) => i.status === "done") && !failedItem && !isApplying && execItems.every((i) => i.status === "done");
 	const allowedMode = effectivePlanAllowedModelsMode(draft);
+	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
 	const effectivePegExists = Boolean(activePegMicroCents || draft.pegMode === "set" && draft.pendingPegUsd.trim());
+	const grantInvalid = ca.enabled && ca.grantAmountUsd.trim() !== "" && "error" in parseUsdToCents(ca.grantAmountUsd);
+	const clientMissing = ca.enabled && (ca.mode === "existing" && !ca.existingOrgId.trim() || ca.mode === "new" && !ca.newOrgName.trim());
+	const applyDisabled = isApplying || clientMissing || grantInvalid;
 	async function handleCopy() {
 		if (!issuedApiKeyPlaintext) return;
 		try {
@@ -10928,6 +11247,27 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 						className: "text-xs text-zinc-600",
 						children: [draft.caps.length, " meter cap default(s) included on this plan."]
 					}),
+					draft.plan.mode !== "reuse" && draft.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", {
+						className: "text-xs text-zinc-600",
+						children: ["Fees: ", draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || "0.00"} ${f.cadence.toLowerCase()})`).join(", ")]
+					}),
+					draft.plan.mode !== "reuse" && draft.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", {
+						className: "text-xs text-zinc-600",
+						children: ["Entitlements: ", draft.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(", ")]
+					}),
+					allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
+						className: "font-mono text-xs text-zinc-600",
+						children: ["allowedModels: ", allowedModelsPreview]
+					}),
+					ca.enabled && /* @__PURE__ */ jsxs("p", {
+						className: "text-xs text-zinc-600",
+						children: [
+							"Assigning to: ",
+							/* @__PURE__ */ jsx("strong", { children: ca.mode === "new" ? ca.newOrgName || "New client" : orgs.data?.pages.flatMap((p) => p.items).find((o) => o.id === ca.existingOrgId)?.name || "Selected client" }),
+							ca.grantAmountUsd.trim() ? ` · $${ca.grantAmountUsd} promo grant` : "",
+							ca.issueApiKey ? ` · API key "${ca.apiKeyLabel}"` : ""
+						]
+					}),
 					allowedMode === "needs_choice" && /* @__PURE__ */ jsxs("div", {
 						className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900",
 						children: [/* @__PURE__ */ jsx("span", { children: STRINGS.wizard.allowedModelsReuseNotice }), /* @__PURE__ */ jsx(Button, {
@@ -11065,6 +11405,99 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 						]
 					}),
 					/* @__PURE__ */ jsxs("div", {
+						className: "space-y-2 border-t border-zinc-200 pt-3",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "text-xs font-medium text-zinc-700",
+								children: "Entitlement overrides (optional)"
+							}), /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "secondary",
+								onClick: () => patchClient({ entitlementOverrides: [...ca.entitlementOverrides, {
+									key: "",
+									kind: "number",
+									value: "0"
+								}] }),
+								children: "+ Add entitlement override"
+							})]
+						}), ca.entitlementOverrides.map((ov, idx) => /* @__PURE__ */ jsxs("div", {
+							className: "grid grid-cols-1 items-center gap-2 sm:grid-cols-4",
+							children: [
+								/* @__PURE__ */ jsx("input", {
+									"aria-label": `Override key ${idx + 1}`,
+									placeholder: "maxSeats",
+									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+									value: ov.key,
+									onChange: (e) => patchClient({ entitlementOverrides: ca.entitlementOverrides.map((r, i) => i === idx ? {
+										...r,
+										key: e.target.value
+									} : r) })
+								}),
+								/* @__PURE__ */ jsxs("select", {
+									"aria-label": `Override type ${idx + 1}`,
+									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+									value: ov.kind,
+									onChange: (e) => {
+										const kind = e.target.value;
+										patchClient({ entitlementOverrides: ca.entitlementOverrides.map((r, i) => i === idx ? {
+											...r,
+											kind,
+											value: kind === "boolean" ? "true" : kind === "number" ? "0" : ""
+										} : r) });
+									},
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: "boolean",
+											children: "boolean"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "number",
+											children: "number"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: "string",
+											children: "string"
+										})
+									]
+								}),
+								ov.kind === "boolean" ? /* @__PURE__ */ jsxs("select", {
+									"aria-label": `Override value ${idx + 1}`,
+									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+									value: ov.value,
+									onChange: (e) => patchClient({ entitlementOverrides: ca.entitlementOverrides.map((r, i) => i === idx ? {
+										...r,
+										value: e.target.value
+									} : r) }),
+									children: [/* @__PURE__ */ jsx("option", {
+										value: "true",
+										children: "true"
+									}), /* @__PURE__ */ jsx("option", {
+										value: "false",
+										children: "false"
+									})]
+								}) : /* @__PURE__ */ jsx("input", {
+									"aria-label": `Override value ${idx + 1}`,
+									type: ov.kind === "number" ? "number" : "text",
+									className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+									value: ov.value,
+									onChange: (e) => patchClient({ entitlementOverrides: ca.entitlementOverrides.map((r, i) => i === idx ? {
+										...r,
+										value: e.target.value
+									} : r) })
+								}),
+								/* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "ghost",
+									onClick: () => patchClient({ entitlementOverrides: ca.entitlementOverrides.filter((_, i) => i !== idx) }),
+									children: STRINGS.targets.remove
+								})
+							]
+						}, idx))]
+					}),
+					/* @__PURE__ */ jsxs("div", {
 						className: "flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-3",
 						children: [/* @__PURE__ */ jsxs("label", {
 							className: "inline-flex items-center gap-2 text-xs",
@@ -11105,6 +11538,11 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 					]
 				})
 			] }),
+			noOpCompleted && execItems.length === 0 && /* @__PURE__ */ jsx("p", {
+				role: "status",
+				className: "rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800",
+				children: "Nothing to change — all selected items are already configured."
+			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex justify-between",
 				children: [/* @__PURE__ */ jsx(Button, {
@@ -11115,7 +11553,7 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 					children: STRINGS.wizard.back
 				}), /* @__PURE__ */ jsx(Button, {
 					type: "button",
-					disabled: isApplying,
+					disabled: applyDisabled,
 					onClick: onApply,
 					children: isApplying ? STRINGS.wizard.applying : failedItem ? STRINGS.wizard.retryRemaining : STRINGS.wizard.apply
 				})]
@@ -11135,6 +11573,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 	const [execution, setExecution] = useState(() => initialPersisted?.execution ?? createEmptyExecutionState());
 	const [actorUserId, setActorUserId] = useState(actorUserIdProp);
 	const [isApplying, setIsApplying] = useState(false);
+	const [noOpCompleted, setNoOpCompleted] = useState(false);
 	const [issuedApiKeyPlaintext, setIssuedApiKeyPlaintext] = useState(void 0);
 	const activePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : peg.data?.creditValueMicroCents ?? null;
 	function persist(nextStep, nextDraft, nextExec) {
@@ -11162,6 +11601,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		clearWizardState(config.baseUrl);
 		setDraft(createEmptyDraft());
 		setExecution(createEmptyExecutionState());
+		setNoOpCompleted(false);
 		setIssuedApiKeyPlaintext(void 0);
 		setStep(1);
 	}
@@ -11198,6 +11638,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 			});
 			setExecution(result.execution);
 			persist(step, draft, result.execution);
+			setNoOpCompleted(!result.failedItem && Object.keys(result.execution.items).length === 0);
 			if (result.issuedApiKeyPlaintext) setIssuedApiKeyPlaintext(result.issuedApiKeyPlaintext);
 			queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditPeg });
 			queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditRateCardsPrefix });
@@ -11304,6 +11745,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 				actorUserId,
 				onActorUserIdChange: setActorUserId,
 				isApplying,
+				noOpCompleted,
 				issuedApiKeyPlaintext,
 				onChange: updateDraft,
 				onBack: () => goToStep(4),
@@ -11896,29 +12338,54 @@ function MeterRateCardsPanel({ meterId }) {
 		setError(null);
 		let tiers = null;
 		if (pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) {
-			tiers = tierRowsToDtos(tierRows);
+			try {
+				tiers = tierRowsToDtos(tierRows);
+			} catch (err) {
+				setError(err instanceof Error ? err.message : STRINGS.money.notANumber);
+				return;
+			}
 			if (tiers.length === 0) {
 				setError("Add at least one tier bracket");
 				return;
 			}
 		}
-		const unitMicro = usdToMicroCentsString(unitPriceUsd || "0");
-		if (unitMicro === null) {
-			setError(STRINGS.money.tooManyDecimals);
+		const unitParsed = parseUsdToCents(unitPriceUsd.trim() === "" ? "0" : unitPriceUsd);
+		if ("error" in unitParsed) {
+			setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
 			return;
 		}
-		const minCents = minimumChargeUsd.trim() ? usdToCentsString(minimumChargeUsd) : null;
-		const maxCents = maximumChargeUsd.trim() ? usdToCentsString(maximumChargeUsd) : null;
-		if (minimumChargeUsd.trim() && minCents === null || maximumChargeUsd.trim() && maxCents === null) {
-			setError(STRINGS.money.tooManyDecimals);
-			return;
+		let minCents = null;
+		if (minimumChargeUsd.trim()) {
+			const parsed = parseUsdToCents(minimumChargeUsd);
+			if ("error" in parsed) {
+				setError(`Min charge: ${usdParseErrorMessage(parsed.error)}`);
+				return;
+			}
+			minCents = parsed.cents.toString();
 		}
-		const pkgMicro = pricingModel === PricingModelENUM.PACKAGE && packageSize.trim() ? decimalToMicroString(packageSize) : null;
+		let maxCents = null;
+		if (maximumChargeUsd.trim()) {
+			const parsed = parseUsdToCents(maximumChargeUsd);
+			if ("error" in parsed) {
+				setError(`Max charge: ${usdParseErrorMessage(parsed.error)}`);
+				return;
+			}
+			maxCents = parsed.cents.toString();
+		}
+		let pkgMicro = null;
+		if (pricingModel === PricingModelENUM.PACKAGE) {
+			const parsedPkg = decimalToMicroString(packageSize);
+			if (!parsedPkg || BigInt(parsedPkg) <= 0n) {
+				setError("Package size must be greater than 0.");
+				return;
+			}
+			pkgMicro = parsedPkg;
+		}
 		try {
 			await createCard.mutateAsync({
 				version: version.trim(),
 				pricingModel,
-				unitPriceMicroCents: unitMicro,
+				unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
 				packageSizeMicro: pkgMicro,
 				...includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {},
 				minimumChargeCents: minCents,
@@ -12343,6 +12810,7 @@ function PlansTab() {
 	const [overageCapCredits, setOverageCapCredits] = useState("");
 	const [allotmentUsd, setAllotmentUsd] = useState("50.00");
 	const [overageCapUsd, setOverageCapUsd] = useState("");
+	const [dirtyUsd, setDirtyUsd] = useState({});
 	const [rolloverPercent, setRolloverPercent] = useState("0");
 	const [thresholdPercentsRaw, setThresholdPercentsRaw] = useState("80,95");
 	const [feeDefaults, setFeeDefaults] = useState([]);
@@ -12350,6 +12818,8 @@ function PlansTab() {
 	const [entitlementRows, setEntitlementRows] = useState([]);
 	const [error, setError] = useState(null);
 	const meterOptions = meters.data?.items ?? [];
+	const displayedAllotmentUsd = editingId && activePeg && !dirtyUsd.allotment ? centsToUsdInput(creditsToUsdCents(allotmentCredits || "0", activePeg)) : allotmentUsd;
+	const displayedOverageCapUsd = editingId && activePeg && !dirtyUsd.overage ? overageCapCredits ? centsToUsdInput(creditsToUsdCents(overageCapCredits, activePeg)) : "" : overageCapUsd;
 	function resetForm() {
 		setEditingId(null);
 		setSlug("");
@@ -12362,6 +12832,7 @@ function PlansTab() {
 		setOverageCapCredits("");
 		setAllotmentUsd("50.00");
 		setOverageCapUsd("");
+		setDirtyUsd({});
 		setRolloverPercent("0");
 		setThresholdPercentsRaw("80,95");
 		setFeeDefaults([]);
@@ -12374,6 +12845,7 @@ function PlansTab() {
 		setSlug(plan.slug);
 		setName(plan.name);
 		setDescription(plan.description ?? "");
+		setDirtyUsd({});
 		if (plan.creditPolicyDefaults) {
 			setIncludeCreditDefaults(true);
 			setBillingMode(plan.creditPolicyDefaults.billingMode ?? BillingModeENUM.PREPAID);
@@ -12405,8 +12877,29 @@ function PlansTab() {
 		e.preventDefault();
 		setError(null);
 		const parsedThresholds = thresholdPercentsRaw.split(",").map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
-		const resolvedAllotment = activePeg ? usdToCreditsString(allotmentUsd || "0", activePeg) ?? "0" : allotmentCredits.trim() || "0";
-		const resolvedOverage = activePeg ? overageCapUsd.trim() ? usdToCreditsString(overageCapUsd, activePeg) : null : overageCapCredits.trim() ? overageCapCredits.trim() : null;
+		let resolvedAllotment = allotmentCredits.trim() || "0";
+		let resolvedOverage = overageCapCredits.trim() ? overageCapCredits.trim() : null;
+		if (includeCreditDefaults && activePeg) {
+			if (!editingId || dirtyUsd.allotment) {
+				const parsedAllot = parseUsdToCents(allotmentUsd.trim() === "" ? "0" : allotmentUsd);
+				if ("error" in parsedAllot) {
+					setError(`Allotment: ${usdParseErrorMessage(parsedAllot.error)}`);
+					return;
+				}
+				resolvedAllotment = roundDivBigInt(parsedAllot.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+			}
+			if (!editingId || dirtyUsd.overage) {
+				if (overageCapUsd.trim() === "") resolvedOverage = null;
+				else {
+					const parsedOverage = parseUsdToCents(overageCapUsd);
+					if ("error" in parsedOverage) {
+						setError(`Overage cap: ${usdParseErrorMessage(parsedOverage.error)}`);
+						return;
+					}
+					resolvedOverage = roundDivBigInt(parsedOverage.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+				}
+			}
+		}
 		const creditPolicyDefaults = includeCreditDefaults ? {
 			billingMode,
 			billingPeriod,
@@ -12418,9 +12911,9 @@ function PlansTab() {
 		const cleanFees = [];
 		for (const f of feeDefaults) {
 			if (!f.sku.trim() || !f.name.trim()) continue;
-			const cents = usdToCentsString(f.amountUsd || "0");
-			if (cents === null) {
-				setError(STRINGS.money.tooManyDecimals);
+			const parsedFee = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
+			if ("error" in parsedFee) {
+				setError(`Fee "${f.name}": ${usdParseErrorMessage(parsedFee.error)}`);
 				return;
 			}
 			cleanFees.push({
@@ -12428,7 +12921,7 @@ function PlansTab() {
 				cadence: f.cadence,
 				sku: f.sku.trim(),
 				name: f.name.trim(),
-				amountCents: cents,
+				amountCents: parsedFee.cents.toString(),
 				...f.currency ? { currency: f.currency } : {}
 			});
 		}
@@ -12570,14 +13063,20 @@ function PlansTab() {
 									/* @__PURE__ */ jsx(UsdInput, {
 										id: "plan-allotment-usd",
 										className: "mt-1",
-										value: allotmentUsd,
-										onChange: setAllotmentUsd
+										value: displayedAllotmentUsd,
+										onChange: (v) => {
+											setAllotmentUsd(v);
+											setDirtyUsd((prev) => ({
+												...prev,
+												allotment: true
+											}));
+										}
 									}),
-									usdToCreditsString(allotmentUsd || "0", activePeg) !== null && /* @__PURE__ */ jsxs("span", {
+									usdToCreditsString(displayedAllotmentUsd || "0", activePeg) !== null && /* @__PURE__ */ jsxs("span", {
 										className: "mt-0.5 block text-xs text-zinc-500",
 										children: [
 											"= ",
-											BigInt(usdToCreditsString(allotmentUsd || "0", activePeg)).toLocaleString("en-US"),
+											BigInt(usdToCreditsString(displayedAllotmentUsd || "0", activePeg)).toLocaleString("en-US"),
 											" credits"
 										]
 									})
@@ -12594,14 +13093,20 @@ function PlansTab() {
 										id: "plan-overage-usd",
 										className: "mt-1",
 										placeholder: "Unlimited",
-										value: overageCapUsd,
-										onChange: setOverageCapUsd
+										value: displayedOverageCapUsd,
+										onChange: (v) => {
+											setOverageCapUsd(v);
+											setDirtyUsd((prev) => ({
+												...prev,
+												overage: true
+											}));
+										}
 									}),
-									overageCapUsd.trim() && usdToCreditsString(overageCapUsd, activePeg) !== null && /* @__PURE__ */ jsxs("span", {
+									displayedOverageCapUsd.trim() && usdToCreditsString(displayedOverageCapUsd, activePeg) !== null && /* @__PURE__ */ jsxs("span", {
 										className: "mt-0.5 block text-xs text-zinc-500",
 										children: [
 											"= ",
-											BigInt(usdToCreditsString(overageCapUsd, activePeg)).toLocaleString("en-US"),
+											BigInt(usdToCreditsString(displayedOverageCapUsd, activePeg)).toLocaleString("en-US"),
 											" credits"
 										]
 									})
@@ -13187,11 +13692,13 @@ function RatePreviewHint({ rawUsd, pegMicroCents }) {
 }
 function rateFieldError(rawUsd, pegMicroCents) {
 	if (!rawUsd.trim() || !pegMicroCents) return null;
+	const parsed = parseUsdToCents(rawUsd);
+	if ("error" in parsed) return usdParseErrorMessage(parsed.error);
 	const res = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
 	if (!("error" in res)) return null;
 	if (res.error === "EXCEEDS_PEG") return STRINGS.money.exceedsPeg;
 	if (res.error === "ZERO_RATE") return "Enter a rate greater than $0.00.";
-	return STRINGS.money.tooManyDecimals;
+	return STRINGS.money.notANumber;
 }
 function CreditPricingTab() {
 	const uid = useId();
@@ -13220,7 +13727,11 @@ function CreditPricingTab() {
 	const [floorMarkupPct, setFloorMarkupPct] = useState("20");
 	const [rateChangeNote, setRateChangeNote] = useState("");
 	const catalogModels = useCatalogModels({ enabled: true });
-	const matchedModel = useMemo(() => (catalogModels.data?.items ?? []).find((m) => m.slug === modelSlug.trim()), [catalogModels.data?.items, modelSlug]);
+	const matchedModel = useMemo(() => (catalogModels.data?.items ?? []).find((m) => m.slug === modelSlug.trim() && (!llmSlug.trim() || m.llm?.slug === llmSlug.trim())), [
+		catalogModels.data?.items,
+		llmSlug,
+		modelSlug
+	]);
 	const matchedPrices = useModelPriceHistory(matchedModel?.id ?? "");
 	const currentCost = useMemo(() => (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ?? null, [matchedPrices.data?.items]);
 	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
@@ -13238,10 +13749,10 @@ function CreditPricingTab() {
 	const crErr = rateFieldError(cacheReadUsd, activePegMicroCents);
 	const cwErr = rateFieldError(cacheWriteUsd, activePegMicroCents);
 	const hasRateError = Boolean(inErr || outErr || crErr || cwErr);
-	const parsedFloorMarkup = Number(floorMarkupPct);
+	const parsedFloorMarkup = floorMarkupPct.trim() === "" ? NaN : Number(floorMarkupPct);
 	const floorBps = Number.isFinite(parsedFloorMarkup) ? markupPctToBps(parsedFloorMarkup) : 12e3;
 	const isBelowFloor = useMemo(() => {
-		if (!currentCost) return false;
+		if (!currentCost || !activePegMicroCents) return false;
 		const checks = [
 			[inUsd, currentCost.inputMicroCentsPerToken],
 			[outUsd, currentCost.outputMicroCentsPerToken],
@@ -13250,15 +13761,16 @@ function CreditPricingTab() {
 		];
 		for (const [usd, costMicroStr] of checks) {
 			if (!usd.trim()) continue;
-			const parsed = parseUsdToCents(usd);
-			if ("error" in parsed) continue;
+			const conv = usdPer1MToTokensPerCredit(usd, activePegMicroCents);
+			if ("error" in conv) continue;
 			const costCents = BigInt(costMicroStr);
 			if (costCents <= 0n) continue;
-			if (parsed.cents * 10000n < costCents * BigInt(floorBps)) return true;
+			if (conv.effectiveCentsPer1M * 10000n < costCents * BigInt(floorBps)) return true;
 		}
 		return false;
 	}, [
 		currentCost,
+		activePegMicroCents,
 		inUsd,
 		outUsd,
 		cacheReadUsd,
@@ -13268,14 +13780,18 @@ function CreditPricingTab() {
 	async function handleSetPeg(e) {
 		e.preventDefault();
 		setPegError(null);
-		const micro = usdToMicroCentsString(pegValue);
-		if (!micro || BigInt(micro) < 1000000n) {
+		const parsed = parseUsdToCents(pegValue);
+		if ("error" in parsed) {
+			setPegError(usdParseErrorMessage(parsed.error));
+			return;
+		}
+		if (parsed.cents < 1n) {
 			setPegError(STRINGS.money.minAmount("0.01"));
 			return;
 		}
 		try {
 			await setPeg.mutateAsync({
-				creditValueMicroCents: micro,
+				creditValueMicroCents: (parsed.cents * MICROS_PER_CENT).toString(),
 				effectiveFrom: new Date(pegEffectiveFrom).toISOString()
 			});
 			setPegValue("");
@@ -13298,10 +13814,14 @@ function CreditPricingTab() {
 			setCardError("Check client token rates above.");
 			return;
 		}
-		const tMarkup = Number(targetMarkupPct);
-		const fMarkup = Number(floorMarkupPct);
+		const tMarkup = targetMarkupPct.trim() === "" ? NaN : Number(targetMarkupPct);
+		const fMarkup = floorMarkupPct.trim() === "" ? NaN : Number(floorMarkupPct);
 		if (!Number.isFinite(tMarkup) || !Number.isFinite(fMarkup)) {
 			setCardError("Enter valid markup percentages.");
+			return;
+		}
+		if (tMarkup < fMarkup) {
+			setCardError("Target markup % must be greater than or equal to minimum markup %.");
 			return;
 		}
 		try {

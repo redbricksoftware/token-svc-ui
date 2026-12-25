@@ -3,7 +3,9 @@ import { usePlans } from '../../../../../hooks/admin/usePlans';
 import {
   centsToUsdInput,
   creditsToUsdCents,
+  parseUsdToCents,
   slugify,
+  usdParseErrorMessage,
   usdToCreditsString,
 } from '../../../../../money/usdConfig';
 import {
@@ -96,10 +98,49 @@ export function Step3PlanAndFees({
   const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
   const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
 
+  const planValidationError = (() => {
+    if (p.mode === 'reuse') return null;
+    if (p.includeCreditDefaults && activePegMicroCents) {
+      const checks: Array<[string, string, boolean]> = [
+        [STRINGS.credits.allotment, p.allotmentUsd, true],
+        [STRINGS.credits.overageCap, p.overageCapUsd, false],
+        [STRINGS.credits.dailyWarning, p.dailyWarningUsd, false],
+        [STRINGS.credits.dailyCutoff, p.dailyCutoffUsd, false],
+        [STRINGS.credits.weeklyWarning, p.weeklyWarningUsd, false],
+        [STRINGS.credits.weeklyCutoff, p.weeklyCutoffUsd, false],
+      ];
+      for (const [label, raw, required] of checks) {
+        if (!raw.trim()) {
+          if (required) return `${label}: ${STRINGS.money.required}`;
+          continue;
+        }
+        const parsed = parseUsdToCents(raw);
+        if ('error' in parsed) return `${label}: ${usdParseErrorMessage(parsed.error)}`;
+      }
+    }
+    for (const f of p.fees) {
+      if (!f.sku.trim() || !f.name.trim()) continue;
+      const parsed = parseUsdToCents(f.amountUsd.trim() === '' ? '0' : f.amountUsd);
+      if ('error' in parsed) return `Fee "${f.name}": ${usdParseErrorMessage(parsed.error)}`;
+    }
+    return null;
+  })();
+
   const canProceed =
     p.mode === 'reuse'
       ? Boolean(p.sourcePlanId || selectedSourcePlan?.id)
-      : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)));
+      : Boolean(p.name.trim() && (p.slug.trim() || slugify(p.name)) && !planValidationError);
+
+  function handleNextClick() {
+    if (p.mode === 'reuse' && !p.sourcePlanId && selectedSourcePlan) {
+      patchPlan({
+        sourcePlanId: selectedSourcePlan.id,
+        slug: selectedSourcePlan.slug,
+        name: selectedSourcePlan.name,
+      });
+    }
+    onNext();
+  }
 
   return (
     <div className="space-y-4">
@@ -328,6 +369,14 @@ export function Step3PlanAndFees({
                     <label htmlFor={`${uid}-dc`} className="block">{STRINGS.credits.dailyCutoff}</label>
                     <UsdInput id={`${uid}-dc`} className="mt-1" placeholder="None" value={p.dailyCutoffUsd} onChange={(v) => patchPlan({ dailyCutoffUsd: v })} />
                   </div>
+                  <div className="block text-xs">
+                    <label htmlFor={`${uid}-ww`} className="block">{STRINGS.credits.weeklyWarning}</label>
+                    <UsdInput id={`${uid}-ww`} className="mt-1" placeholder="None" value={p.weeklyWarningUsd} onChange={(v) => patchPlan({ weeklyWarningUsd: v })} />
+                  </div>
+                  <div className="block text-xs">
+                    <label htmlFor={`${uid}-wc`} className="block">{STRINGS.credits.weeklyCutoff}</label>
+                    <UsdInput id={`${uid}-wc`} className="mt-1" placeholder="None" value={p.weeklyCutoffUsd} onChange={(v) => patchPlan({ weeklyCutoffUsd: v })} />
+                  </div>
                 </div>
               )}
             </div>
@@ -470,6 +519,12 @@ export function Step3PlanAndFees({
         )}
       </Card>
 
+      {planValidationError && (
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">
+          {planValidationError}
+        </p>
+      )}
+
       <div className="flex justify-between">
         <Button type="button" variant="secondary" onClick={onBack}>
           {STRINGS.wizard.back}
@@ -477,7 +532,7 @@ export function Step3PlanAndFees({
         <Button
           type="button"
           disabled={!canProceed || (p.mode !== 'reuse' && p.includeCreditDefaults && !activePegMicroCents)}
-          onClick={onNext}
+          onClick={handleNextClick}
         >
           {STRINGS.wizard.next}
         </Button>

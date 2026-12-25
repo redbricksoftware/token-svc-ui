@@ -12,7 +12,10 @@ import {
   centsToUsdDisplay,
   centsToUsdInput,
   creditsToUsdCents,
-  usdToCentsString,
+  parseUsdToCents,
+  roundDivBigInt,
+  MICROS_PER_CENT,
+  usdParseErrorMessage,
   usdToCreditsString,
 } from '../../../../money/usdConfig';
 import {
@@ -88,6 +91,7 @@ export function PlansTab() {
   const [overageCapCredits, setOverageCapCredits] = useState('');
   const [allotmentUsd, setAllotmentUsd] = useState('50.00');
   const [overageCapUsd, setOverageCapUsd] = useState('');
+  const [dirtyUsd, setDirtyUsd] = useState<{ allotment?: boolean; overage?: boolean }>({});
   const [rolloverPercent, setRolloverPercent] = useState('0');
   const [thresholdPercentsRaw, setThresholdPercentsRaw] = useState('80,95');
 
@@ -97,6 +101,15 @@ export function PlansTab() {
   const [error, setError] = useState<string | null>(null);
 
   const meterOptions = meters.data?.items ?? [];
+
+  const displayedAllotmentUsd =
+    editingId && activePeg && !dirtyUsd.allotment
+      ? centsToUsdInput(creditsToUsdCents(allotmentCredits || '0', activePeg))
+      : allotmentUsd;
+  const displayedOverageCapUsd =
+    editingId && activePeg && !dirtyUsd.overage
+      ? (overageCapCredits ? centsToUsdInput(creditsToUsdCents(overageCapCredits, activePeg)) : '')
+      : overageCapUsd;
 
   function resetForm() {
     setEditingId(null);
@@ -110,6 +123,7 @@ export function PlansTab() {
     setOverageCapCredits('');
     setAllotmentUsd('50.00');
     setOverageCapUsd('');
+    setDirtyUsd({});
     setRolloverPercent('0');
     setThresholdPercentsRaw('80,95');
     setFeeDefaults([]);
@@ -123,6 +137,7 @@ export function PlansTab() {
     setSlug(plan.slug);
     setName(plan.name);
     setDescription(plan.description ?? '');
+    setDirtyUsd({});
     if (plan.creditPolicyDefaults) {
       setIncludeCreditDefaults(true);
       setBillingMode(plan.creditPolicyDefaults.billingMode ?? BillingModeENUM.PREPAID);
@@ -164,12 +179,31 @@ export function PlansTab() {
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isInteger(n) && n >= 1 && n <= 100);
 
-    const resolvedAllotment = activePeg
-      ? (usdToCreditsString(allotmentUsd || '0', activePeg) ?? '0')
-      : (allotmentCredits.trim() || '0');
-    const resolvedOverage = activePeg
-      ? (overageCapUsd.trim() ? usdToCreditsString(overageCapUsd, activePeg) : null)
-      : (overageCapCredits.trim() ? overageCapCredits.trim() : null);
+    let resolvedAllotment = allotmentCredits.trim() || '0';
+    let resolvedOverage: string | null = overageCapCredits.trim() ? overageCapCredits.trim() : null;
+
+    if (includeCreditDefaults && activePeg) {
+      if (!editingId || dirtyUsd.allotment) {
+        const parsedAllot = parseUsdToCents(allotmentUsd.trim() === '' ? '0' : allotmentUsd);
+        if ('error' in parsedAllot) {
+          setError(`Allotment: ${usdParseErrorMessage(parsedAllot.error)}`);
+          return;
+        }
+        resolvedAllotment = roundDivBigInt(parsedAllot.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+      }
+      if (!editingId || dirtyUsd.overage) {
+        if (overageCapUsd.trim() === '') {
+          resolvedOverage = null;
+        } else {
+          const parsedOverage = parseUsdToCents(overageCapUsd);
+          if ('error' in parsedOverage) {
+            setError(`Overage cap: ${usdParseErrorMessage(parsedOverage.error)}`);
+            return;
+          }
+          resolvedOverage = roundDivBigInt(parsedOverage.cents * MICROS_PER_CENT, BigInt(activePeg)).toString();
+        }
+      }
+    }
 
     const creditPolicyDefaults = includeCreditDefaults
       ? {
@@ -185,9 +219,9 @@ export function PlansTab() {
     const cleanFees: PlanFeeDefaultDTO[] = [];
     for (const f of feeDefaults) {
       if (!f.sku.trim() || !f.name.trim()) continue;
-      const cents = usdToCentsString(f.amountUsd || '0');
-      if (cents === null) {
-        setError(STRINGS.money.tooManyDecimals);
+      const parsedFee = parseUsdToCents(f.amountUsd.trim() === '' ? '0' : f.amountUsd);
+      if ('error' in parsedFee) {
+        setError(`Fee "${f.name}": ${usdParseErrorMessage(parsedFee.error)}`);
         return;
       }
       cleanFees.push({
@@ -195,7 +229,7 @@ export function PlansTab() {
         cadence: f.cadence,
         sku: f.sku.trim(),
         name: f.name.trim(),
-        amountCents: cents,
+        amountCents: parsedFee.cents.toString(),
         ...(f.currency ? { currency: f.currency } : {}),
       });
     }
@@ -322,12 +356,15 @@ export function PlansTab() {
                       <UsdInput
                         id="plan-allotment-usd"
                         className="mt-1"
-                        value={allotmentUsd}
-                        onChange={setAllotmentUsd}
+                        value={displayedAllotmentUsd}
+                        onChange={(v) => {
+                          setAllotmentUsd(v);
+                          setDirtyUsd((prev) => ({ ...prev, allotment: true }));
+                        }}
                       />
-                      {usdToCreditsString(allotmentUsd || '0', activePeg) !== null && (
+                      {usdToCreditsString(displayedAllotmentUsd || '0', activePeg) !== null && (
                         <span className="mt-0.5 block text-xs text-zinc-500">
-                          = {BigInt(usdToCreditsString(allotmentUsd || '0', activePeg)!).toLocaleString('en-US')} credits
+                          = {BigInt(usdToCreditsString(displayedAllotmentUsd || '0', activePeg)!).toLocaleString('en-US')} credits
                         </span>
                       )}
                     </div>
@@ -337,12 +374,15 @@ export function PlansTab() {
                         id="plan-overage-usd"
                         className="mt-1"
                         placeholder="Unlimited"
-                        value={overageCapUsd}
-                        onChange={setOverageCapUsd}
+                        value={displayedOverageCapUsd}
+                        onChange={(v) => {
+                          setOverageCapUsd(v);
+                          setDirtyUsd((prev) => ({ ...prev, overage: true }));
+                        }}
                       />
-                      {overageCapUsd.trim() && usdToCreditsString(overageCapUsd, activePeg) !== null && (
+                      {displayedOverageCapUsd.trim() && usdToCreditsString(displayedOverageCapUsd, activePeg) !== null && (
                         <span className="mt-0.5 block text-xs text-zinc-500">
-                          = {BigInt(usdToCreditsString(overageCapUsd, activePeg)!).toLocaleString('en-US')} credits
+                          = {BigInt(usdToCreditsString(displayedOverageCapUsd, activePeg)!).toLocaleString('en-US')} credits
                         </span>
                       )}
                     </div>

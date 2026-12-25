@@ -198,6 +198,38 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it('rejects blank provider cost when adding a new model', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    await screen.findByText('Claude Opus 5.6');
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add new model/i }));
+    await userEvent.click(screen.getByRole('radio', { name: /New provider/i }));
+    await userEvent.type(screen.getByLabelText(/Provider name/i), 'Google');
+    await userEvent.type(screen.getByLabelText(/Model name/i), 'Gemini');
+    await userEvent.type(screen.getByLabelText(/New model client input/i), '1.00');
+    await userEvent.type(screen.getByLabelText(/New model client output/i), '2.00');
+    await userEvent.type(screen.getByLabelText(/New model client cache read/i), '0.50');
+    await userEvent.type(screen.getByLabelText(/New model client cache write/i), '1.00');
+    await userEvent.click(screen.getByRole('button', { name: /Add model to setup/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/provider cost/i);
+  });
+
+  it('hides stale backend markup when credit peg is changed on a Ready model', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    await screen.findByText('Claude Opus 5.6');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
+    expect(screen.getByText(/\+100\.0% markup/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
+    expect(screen.queryByText(/\+100\.0% markup/)).not.toBeInTheDocument();
+    expect(screen.getByText(/markup shifts after peg update/i)).toBeInTheDocument();
+  });
 });
 
 describe('SetupWizard Step2Meters', () => {

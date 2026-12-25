@@ -27,20 +27,22 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
     return Array.from(slugs);
   }, [draft.selectedMeterSlugs, draft.newMeters, meters.data?.items]);
 
-  // Pre-populate cap rows from Step 2 meters on first mount when caps is empty.
+  // Pre-populate cap rows from Step 2 meters once per draft (never re-add after user deletes them).
   useEffect(() => {
     if (draft.plan.mode === 'reuse') return;
-    if (draft.caps.length > 0) return;
+    if (draft.capsInitialized) return;
     const step2Slugs = Array.from(
       new Set([
         ...draft.selectedMeterSlugs,
         ...draft.newMeters.map((m) => m.slug.trim()).filter(Boolean),
       ]),
     );
-    if (step2Slugs.length > 0) {
-      onChange({ caps: step2Slugs.map((slug) => makeDefaultCap(slug)) });
+    if (draft.caps.length === 0 && step2Slugs.length > 0) {
+      onChange({ caps: step2Slugs.map((slug) => makeDefaultCap(slug)), capsInitialized: true });
+    } else {
+      onChange({ capsInitialized: true });
     }
-    // Only pre-populate when entering with an empty caps array.
+    // Only pre-populate once when entering Step 4 for the first time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

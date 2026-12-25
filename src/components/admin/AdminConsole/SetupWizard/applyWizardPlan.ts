@@ -1,13 +1,14 @@
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
+  MICROS_PER_CENT,
   bumpVersionString,
   decimalToMicroString,
   markupPctToBps,
+  parseUsdToCents,
+  roundDivBigInt,
+  usdParseErrorMessage,
   usdPer1MToMicroCentsPerToken,
   usdPer1MToTokensPerCredit,
-  usdToCentsString,
-  usdToCreditsString,
-  usdToMicroCentsString,
 } from '../../../../money/usdConfig';
 import {
   PricingModelENUM,
@@ -99,6 +100,25 @@ function parseEntitlementDrafts(rows: WizardEntitlementDraft[]): Record<string, 
     }
   }
   return out;
+}
+
+function requireUsdCents(raw: string, label: string, opts?: { allowNegative?: boolean }): bigint {
+  const parsed = parseUsdToCents(raw, opts);
+  if ('error' in parsed) {
+    throw new Error(`${label}: ${usdParseErrorMessage(parsed.error)}`);
+  }
+  return parsed.cents;
+}
+
+function optionalUsdCentsString(raw: string, label: string): string | null {
+  if (!raw.trim()) return null;
+  return requireUsdCents(raw, label).toString();
+}
+
+function optionalUsdCreditsString(raw: string, label: string, pegMicroCents: string): string | null {
+  if (!raw.trim()) return null;
+  const cents = requireUsdCents(raw, label);
+  return roundDivBigInt(cents * MICROS_PER_CENT, BigInt(pegMicroCents)).toString();
 }
 
 function parseThresholds(raw: string): number[] {
@@ -238,14 +258,18 @@ export async function applyWizardPlan(args: {
   }
 
   // 1. Credit peg
-  if (draft.pegMode === 'set' && draft.pendingPegUsd.trim()) {
-    const pegMicro = usdToMicroCentsString(draft.pendingPegUsd);
-    if (!pegMicro || BigInt(pegMicro) < 1_000_000n) {
+  if (draft.pegMode === 'set') {
+    let pegMicro: string;
+    try {
+      const pegCents = requireUsdCents(draft.pendingPegUsd, 'Credit value');
+      if (pegCents < 1n) throw new Error('Credit value must be at least $0.01.');
+      pegMicro = (pegCents * MICROS_PER_CENT).toString();
+    } catch (err) {
       const failed: WizardExecItemRecord = {
         key: 'peg',
         label: 'Set credit value',
         status: 'failed',
-        error: 'Credit value must be at least $0.01.',
+        error: errorMessage(err),
       };
       const next = cloneExec(exec);
       next.items.peg = failed;
@@ -466,17 +490,20 @@ export async function applyWizardPlan(args: {
         () => {
           const isTiered =
             m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
-          const unitMicro = usdToMicroCentsString(m.unitPriceUsd || '0') ?? '0';
-          const pkgMicro =
-            m.pricingModel === PricingModelENUM.PACKAGE && m.packageSize.trim()
-              ? decimalToMicroString(m.packageSize)
-              : null;
-          const minCents = m.minChargeUsd.trim() ? usdToCentsString(m.minChargeUsd) : null;
-          const maxCents = m.maxChargeUsd.trim() ? usdToCentsString(m.maxChargeUsd) : null;
+          const unitCents = requireUsdCents(m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd, 'Unit price');
+          let pkgMicro: string | null = null;
+          if (m.pricingModel === PricingModelENUM.PACKAGE) {
+            pkgMicro = decimalToMicroString(m.packageSize);
+            if (!pkgMicro || BigInt(pkgMicro) <= 0n) {
+              throw new Error('Package size must be greater than 0.');
+            }
+          }
+          const minCents = optionalUsdCentsString(m.minChargeUsd, 'Min charge');
+          const maxCents = optionalUsdCentsString(m.maxChargeUsd, 'Max charge');
           return api.createMeterRateCard(meterId, {
             version: '1.0',
             pricingModel: m.pricingModel,
-            unitPriceMicroCents: unitMicro,
+            unitPriceMicroCents: (unitCents * MICROS_PER_CENT).toString(),
             packageSizeMicro: pkgMicro,
             ...(m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {}),
             minimumChargeCents: minCents,
@@ -522,27 +549,26 @@ export async function applyWizardPlan(args: {
             if (!effectivePeg) {
               throw new Error('Credit value ($ / credit) is required for USD credit defaults.');
             }
+            const allotCents = requireUsdCents(
+              draft.plan.allotmentUsd.trim() === '' ? '0' : draft.plan.allotmentUsd,
+              'Allotment',
+            );
+            const overageCredits = optionalUsdCreditsString(draft.plan.overageCapUsd, 'Overage cap', effectivePeg);
+            const dwCredits = optionalUsdCreditsString(draft.plan.dailyWarningUsd, 'Daily warning', effectivePeg);
+            const dcCredits = optionalUsdCreditsString(draft.plan.dailyCutoffUsd, 'Daily cutoff', effectivePeg);
+            const wwCredits = optionalUsdCreditsString(draft.plan.weeklyWarningUsd, 'Weekly warning', effectivePeg);
+            const wcCredits = optionalUsdCreditsString(draft.plan.weeklyCutoffUsd, 'Weekly cutoff', effectivePeg);
             creditPolicyDefaults = {
               billingMode: draft.plan.billingMode,
               billingPeriod: draft.plan.billingPeriod,
-              allotmentCredits: usdToCreditsString(draft.plan.allotmentUsd || '0', effectivePeg) ?? '0',
-              overageCapCredits: draft.plan.overageCapUsd.trim()
-                ? usdToCreditsString(draft.plan.overageCapUsd, effectivePeg)
-                : null,
+              allotmentCredits: roundDivBigInt(allotCents * MICROS_PER_CENT, BigInt(effectivePeg)).toString(),
+              overageCapCredits: overageCredits,
               rolloverPercent: Number(draft.plan.rolloverPercent) || 0,
               thresholdPercents: parseThresholds(draft.plan.thresholdPercentsRaw),
-              ...(draft.plan.dailyWarningUsd.trim()
-                ? { dailyWarningCredits: usdToCreditsString(draft.plan.dailyWarningUsd, effectivePeg) }
-                : {}),
-              ...(draft.plan.dailyCutoffUsd.trim()
-                ? { dailyCutoffCredits: usdToCreditsString(draft.plan.dailyCutoffUsd, effectivePeg) }
-                : {}),
-              ...(draft.plan.weeklyWarningUsd.trim()
-                ? { weeklyWarningCredits: usdToCreditsString(draft.plan.weeklyWarningUsd, effectivePeg) }
-                : {}),
-              ...(draft.plan.weeklyCutoffUsd.trim()
-                ? { weeklyCutoffCredits: usdToCreditsString(draft.plan.weeklyCutoffUsd, effectivePeg) }
-                : {}),
+              ...(dwCredits !== null ? { dailyWarningCredits: dwCredits } : {}),
+              ...(dcCredits !== null ? { dailyCutoffCredits: dcCredits } : {}),
+              ...(wwCredits !== null ? { weeklyWarningCredits: wwCredits } : {}),
+              ...(wcCredits !== null ? { weeklyCutoffCredits: wcCredits } : {}),
             };
           }
 
@@ -553,7 +579,10 @@ export async function applyWizardPlan(args: {
               cadence: f.cadence,
               sku: f.sku.trim(),
               name: f.name.trim(),
-              amountCents: usdToCentsString(f.amountUsd || '0') ?? '0',
+              amountCents: requireUsdCents(
+                f.amountUsd.trim() === '' ? '0' : f.amountUsd,
+                `Fee "${f.name}"`,
+              ).toString(),
             }));
 
           const meterCapDefaults: PlanMeterCapDefaultDTO[] = draft.caps
@@ -677,13 +706,13 @@ export async function applyWizardPlan(args: {
         emit(next);
         return { execution: exec, failedItem: failed };
       }
-      const credits = usdToCreditsString(draft.clientAssignment.grantAmountUsd, effectivePeg);
       const idempotencyKey = exec.grantIdempotencyKey!;
       const res = await runItem(
         'grant',
         `Issue $${draft.clientAssignment.grantAmountUsd} promo credit grant`,
         () => {
-          if (!credits) throw new Error('Invalid promo credit grant amount.');
+          const cents = requireUsdCents(draft.clientAssignment.grantAmountUsd, 'Promo credit grant');
+          const credits = roundDivBigInt(cents * MICROS_PER_CENT, BigInt(effectivePeg!)).toString();
           return api.createCreditGrant(orgId!, {
             amountCredits: credits,
             reason: draft.clientAssignment.grantReason.trim() || 'Setup wizard onboarding grant',

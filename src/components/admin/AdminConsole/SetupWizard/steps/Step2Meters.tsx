@@ -6,8 +6,11 @@ import {
 } from '../../../../../hooks/admin/useMeters';
 import {
   centsToUsdDisplay,
+  decimalToMicroString,
   estimateMeterUsdCents,
+  parseUsdToCents,
   slugify,
+  usdParseErrorMessage,
 } from '../../../../../money/usdConfig';
 import {
   MeterAggregationENUM,
@@ -18,7 +21,7 @@ import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
-import { TierBracketsEditor } from '../../MetersTab/TierBracketsEditor';
+import { TierBracketsEditor, tierRowsToDtos } from '../../MetersTab/TierBracketsEditor';
 import { makeDefaultNewMeter, type WizardDraft, type WizardNewMeterDraft } from '../types';
 
 function ExistingMeterSimulator({ meterId }: { meterId: string }) {
@@ -98,6 +101,41 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
     if (!resolvedSlug || !meterDraft.displayName.trim()) {
       setError('Enter a meter name and slug.');
       return;
+    }
+    const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd);
+    if ('error' in unitParsed) {
+      setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+      return;
+    }
+    if (meterDraft.pricingModel === PricingModelENUM.PACKAGE) {
+      const pkg = decimalToMicroString(meterDraft.packageSize);
+      if (!pkg || BigInt(pkg) <= 0n) {
+        setError('Package size must be greater than 0.');
+        return;
+      }
+    }
+    if (meterDraft.minChargeUsd.trim()) {
+      const p = parseUsdToCents(meterDraft.minChargeUsd);
+      if ('error' in p) { setError(`Min charge: ${usdParseErrorMessage(p.error)}`); return; }
+    }
+    if (meterDraft.maxChargeUsd.trim()) {
+      const p = parseUsdToCents(meterDraft.maxChargeUsd);
+      if ('error' in p) { setError(`Max charge: ${usdParseErrorMessage(p.error)}`); return; }
+    }
+    if (
+      meterDraft.pricingModel === PricingModelENUM.GRADUATED ||
+      meterDraft.pricingModel === PricingModelENUM.VOLUME
+    ) {
+      try {
+        const dtos = tierRowsToDtos(meterDraft.tiers);
+        if (dtos.length === 0) {
+          setError('Add at least one tier bracket.');
+          return;
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : STRINGS.money.notANumber);
+        return;
+      }
     }
     const created: WizardNewMeterDraft = {
       ...meterDraft,

@@ -10,11 +10,12 @@ import {
 } from '../../../../hooks/admin/useMeters';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
+  MICROS_PER_CENT,
   centsToUsdDisplay,
   decimalToMicroString,
   microCentsToUsdDisplay,
-  usdToCentsString,
-  usdToMicroCentsString,
+  parseUsdToCents,
+  usdParseErrorMessage,
 } from '../../../../money/usdConfig';
 import {
   MeterAggregationENUM,
@@ -53,32 +54,54 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
     setError(null);
     let tiers: PricingTierDTO[] | null = null;
     if (pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) {
-      tiers = tierRowsToDtos(tierRows);
+      try {
+        tiers = tierRowsToDtos(tierRows);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : STRINGS.money.notANumber);
+        return;
+      }
       if (tiers.length === 0) {
         setError('Add at least one tier bracket');
         return;
       }
     }
-    const unitMicro = usdToMicroCentsString(unitPriceUsd || '0');
-    if (unitMicro === null) {
-      setError(STRINGS.money.tooManyDecimals);
+    const unitParsed = parseUsdToCents(unitPriceUsd.trim() === '' ? '0' : unitPriceUsd);
+    if ('error' in unitParsed) {
+      setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
       return;
     }
-    const minCents = minimumChargeUsd.trim() ? usdToCentsString(minimumChargeUsd) : null;
-    const maxCents = maximumChargeUsd.trim() ? usdToCentsString(maximumChargeUsd) : null;
-    if ((minimumChargeUsd.trim() && minCents === null) || (maximumChargeUsd.trim() && maxCents === null)) {
-      setError(STRINGS.money.tooManyDecimals);
-      return;
+    let minCents: string | null = null;
+    if (minimumChargeUsd.trim()) {
+      const parsed = parseUsdToCents(minimumChargeUsd);
+      if ('error' in parsed) {
+        setError(`Min charge: ${usdParseErrorMessage(parsed.error)}`);
+        return;
+      }
+      minCents = parsed.cents.toString();
     }
-    const pkgMicro =
-      pricingModel === PricingModelENUM.PACKAGE && packageSize.trim()
-        ? decimalToMicroString(packageSize)
-        : null;
+    let maxCents: string | null = null;
+    if (maximumChargeUsd.trim()) {
+      const parsed = parseUsdToCents(maximumChargeUsd);
+      if ('error' in parsed) {
+        setError(`Max charge: ${usdParseErrorMessage(parsed.error)}`);
+        return;
+      }
+      maxCents = parsed.cents.toString();
+    }
+    let pkgMicro: string | null = null;
+    if (pricingModel === PricingModelENUM.PACKAGE) {
+      const parsedPkg = decimalToMicroString(packageSize);
+      if (!parsedPkg || BigInt(parsedPkg) <= 0n) {
+        setError('Package size must be greater than 0.');
+        return;
+      }
+      pkgMicro = parsedPkg;
+    }
     try {
       await createCard.mutateAsync({
         version: version.trim(),
         pricingModel,
-        unitPriceMicroCents: unitMicro,
+        unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
         packageSizeMicro: pkgMicro,
         ...(includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {}),
         minimumChargeCents: minCents,

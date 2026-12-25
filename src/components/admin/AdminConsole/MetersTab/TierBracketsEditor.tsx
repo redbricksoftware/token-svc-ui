@@ -1,8 +1,9 @@
 import type { PricingTierDTO } from '../../../../types';
 import {
+  MICROS_PER_CENT,
   decimalToMicroString,
-  usdToCentsString,
-  usdToMicroCentsString,
+  parseUsdToCents,
+  usdParseErrorMessage,
 } from '../../../../money/usdConfig';
 import { UsdInput } from '../../../shared/UsdInput';
 import { Button } from '../../../shared/ui/Button';
@@ -17,12 +18,31 @@ export interface TierDraftRow {
 }
 
 export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
-  return rows.map((r) => {
-    const flatCents = r.flatFeeUsd.trim() ? usdToCentsString(r.flatFeeUsd) : null;
+  return rows.map((r, idx) => {
+    const unitParsed = parseUsdToCents(r.unitPriceUsd.trim() === '' ? '0' : r.unitPriceUsd);
+    if ('error' in unitParsed) {
+      throw new Error(`Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+    }
+    let flatFeeCents: string | undefined;
+    if (r.flatFeeUsd.trim()) {
+      const flatParsed = parseUsdToCents(r.flatFeeUsd);
+      if ('error' in flatParsed) {
+        throw new Error(`Tier ${idx + 1} flat fee: ${usdParseErrorMessage(flatParsed.error)}`);
+      }
+      flatFeeCents = flatParsed.cents.toString();
+    }
+    let upToUnitsMicro: string | null = null;
+    if (r.upToUnits.trim()) {
+      const parsedCap = decimalToMicroString(r.upToUnits);
+      if (parsedCap === null) {
+        throw new Error(`Tier ${idx + 1} upper bound must be a valid non-negative number.`);
+      }
+      upToUnitsMicro = parsedCap;
+    }
     return {
-      upToUnitsMicro: decimalToMicroString(r.upToUnits),
-      unitPriceMicroCents: usdToMicroCentsString(r.unitPriceUsd || '0') ?? '0',
-      ...(flatCents ? { flatFeeCents: flatCents } : {}),
+      upToUnitsMicro,
+      unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
+      ...(flatFeeCents !== undefined ? { flatFeeCents } : {}),
     };
   });
 }

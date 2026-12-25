@@ -6,6 +6,7 @@ export interface Step5ReviewAndAssignProps {
     actorUserId: string;
     onActorUserIdChange?: (value: string) => void;
     isApplying: boolean;
+    noOpCompleted?: boolean;
     issuedApiKeyPlaintext?: string;
     onChange: (patch: Partial<WizardDraft>) => void;
     onBack: () => void;
@@ -14,5 +15,5 @@ export interface Step5ReviewAndAssignProps {
     onReset: () => void;
     basePath?: string;
 }
-export declare function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUserId, onActorUserIdChange, isApplying, issuedApiKeyPlaintext, onChange, onBack, onJumpToStep, onApply, onReset, basePath, }: Step5ReviewAndAssignProps): import('react').JSX.Element;
+export declare function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUserId, onActorUserIdChange, isApplying, noOpCompleted, issuedApiKeyPlaintext, onChange, onBack, onJumpToStep, onApply, onReset, basePath, }: Step5ReviewAndAssignProps): import('react').JSX.Element;
 //# sourceMappingURL=Step5ReviewAndAssign.d.ts.map

@@ -1,13 +1,22 @@
 import { PricingModelENUM } from '../types';
+import { STRINGS } from '../strings';
 import { formatMoney } from './formatMoney';
 import { parseMoneyInput } from './parseMoneyInput';
 
 export const MICROS_PER_CENT = 1_000_000n;
 export const MICROS_PER_UNIT = 1_000_000n;
 
+export type ParseUsdError = 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
+
 export type ParseUsdResult =
   | { cents: bigint }
-  | { error: 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE' };
+  | { error: ParseUsdError };
+
+export function usdParseErrorMessage(error: ParseUsdError): string {
+  if (error === 'TOO_MANY_DECIMALS') return STRINGS.money.tooManyDecimals;
+  if (error === 'NEGATIVE') return STRINGS.money.nonNegative;
+  return STRINGS.money.notANumber;
+}
 
 export function roundDivBigInt(numer: bigint, denom: bigint): bigint {
   if (denom <= 0n) throw new Error('denom must be positive');

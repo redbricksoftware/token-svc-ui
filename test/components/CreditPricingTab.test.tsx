@@ -165,7 +165,16 @@ describe('CreditPricingTab', () => {
       ),
       http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
         HttpResponse.json({
-          items: [{ id: 'm1', llmId: 'l1', slug: 'claude-opus-5-6', displayName: 'Claude Opus', isActive: true, retiredAt: null }],
+          items: [{
+            id: 'm1',
+            llmId: 'l1',
+            slug: 'claude-opus-5-6',
+            displayName: 'Claude Opus',
+            isActive: true,
+            retiredAt: null,
+            llm: { id: 'l1', slug: 'anthropic', displayName: 'Anthropic' },
+            currentPrice: null,
+          }],
           nextCursor: null,
         }),
       ),

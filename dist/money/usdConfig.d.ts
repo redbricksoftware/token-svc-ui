@@ -1,11 +1,13 @@
 import { PricingModelENUM } from '../types';
 export declare const MICROS_PER_CENT = 1000000n;
 export declare const MICROS_PER_UNIT = 1000000n;
+export type ParseUsdError = 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
 export type ParseUsdResult = {
     cents: bigint;
 } | {
-    error: 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
+    error: ParseUsdError;
 };
+export declare function usdParseErrorMessage(error: ParseUsdError): string;
 export declare function roundDivBigInt(numer: bigint, denom: bigint): bigint;
 export declare function parseUsdToCents(raw: string, opts?: {
     allowNegative?: boolean;

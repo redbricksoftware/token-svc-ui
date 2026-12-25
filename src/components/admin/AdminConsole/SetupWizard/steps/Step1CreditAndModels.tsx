@@ -17,6 +17,7 @@ import {
   roundDivBigInt,
   slugify,
   tokensPerCreditToUsdPer1M,
+  usdParseErrorMessage,
   usdPer1MToTokensPerCredit,
   usdToMicroCentsString,
 } from '../../../../../money/usdConfig';
@@ -66,6 +67,24 @@ function makeDefaultClientRate(cost?: WizardProviderCostDraft): WizardClientRate
   };
 }
 
+function validateProviderCostDraft(cost: WizardProviderCostDraft | undefined, label: string): string | null {
+  if (!cost) return `${label}: Provider cost is required.`;
+  const entries: Array<[string, string]> = [
+    ['Input', cost.inUsd],
+    ['Output', cost.outUsd],
+    ['Cache read', cost.cacheReadUsd],
+    ['Cache write', cost.cacheWriteUsd],
+  ];
+  for (const [name, raw] of entries) {
+    if (!raw.trim()) return `${label}: ${name} provider cost is required.`;
+    const parsed = parseUsdToCents(raw);
+    if ('error' in parsed) {
+      return `${label} (${name} cost): ${usdParseErrorMessage(parsed.error)}`;
+    }
+  }
+  return null;
+}
+
 function validateRateDraft(
   cost: WizardProviderCostDraft | undefined,
   rate: WizardClientRateDraft | undefined,
@@ -74,8 +93,14 @@ function validateRateDraft(
 ): string | null {
   if (!rate) return null;
   if (!pegMicroCents) return `${label}: Set a credit value ($ / credit) first.`;
-  const floorNum = Number(rate.floorMarkupPct || '20');
-  if (!Number.isFinite(floorNum)) return `${label}: Enter a valid minimum markup %.`;
+  const targetNum = rate.targetMarkupPct.trim() === '' ? NaN : Number(rate.targetMarkupPct);
+  const floorNum = rate.floorMarkupPct.trim() === '' ? NaN : Number(rate.floorMarkupPct);
+  if (!Number.isFinite(targetNum) || !Number.isFinite(floorNum)) {
+    return `${label}: Enter valid markup percentages.`;
+  }
+  if (targetNum < floorNum) {
+    return `${label}: Target markup % must be greater than or equal to minimum markup %.`;
+  }
   const floorBps = markupPctToBps(floorNum);
 
   const fields: Array<[string, string, string | undefined]> = [
@@ -87,23 +112,37 @@ function validateRateDraft(
 
   for (const [name, clientRaw, costRaw] of fields) {
     if (!clientRaw.trim()) return `${label}: ${name} client rate is required.`;
+    const parsedClient = parseUsdToCents(clientRaw);
+    if ('error' in parsedClient) {
+      return `${label} (${name}): ${usdParseErrorMessage(parsedClient.error)}`;
+    }
     const conv = usdPer1MToTokensPerCredit(clientRaw, pegMicroCents);
     if ('error' in conv) {
       if (conv.error === 'EXCEEDS_PEG') return `${label} (${name}): ${STRINGS.money.exceedsPeg}`;
       if (conv.error === 'ZERO_RATE') return `${label} (${name}): Rate must be greater than $0.00.`;
-      return `${label} (${name}): ${STRINGS.money.tooManyDecimals}`;
+      return `${label} (${name}): ${STRINGS.money.notANumber}`;
     }
     if (costRaw?.trim()) {
       const parsedCost = parseUsdToCents(costRaw);
-      const parsedClient = parseUsdToCents(clientRaw);
-      if (!('error' in parsedCost) && !('error' in parsedClient) && parsedCost.cents > 0n) {
-        if (parsedClient.cents * 10_000n < parsedCost.cents * BigInt(floorBps)) {
-          return `${label} (${name}): Client rate is below the ${floorNum}% minimum markup floor.`;
+      if (!('error' in parsedCost) && parsedCost.cents > 0n) {
+        if (conv.effectiveCentsPer1M * 10_000n < parsedCost.cents * BigInt(floorBps)) {
+          return `${label} (${name}): Effective client rate (${centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M) is below the ${floorNum}% minimum markup floor.`;
         }
       }
     }
   }
   return null;
+}
+
+function TokenRateHint({ rawUsd, pegMicroCents }: { rawUsd: string; pegMicroCents: string | null }) {
+  if (!rawUsd.trim() || !pegMicroCents) return null;
+  const conv = usdPer1MToTokensPerCredit(rawUsd, pegMicroCents);
+  if ('error' in conv) return null;
+  return (
+    <span className="mt-0.5 block text-[11px] text-zinc-500">
+      = {conv.tokensPerCredit.toLocaleString('en-US')} tok/cr ({centsToUsdDisplay(conv.effectiveCentsPer1M)} / 1M)
+    </span>
+  );
 }
 
 function LazyPriceProbe({
@@ -227,24 +266,23 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   }, [adminModels.data?.items, llmItems, priceByModelId, cardByModelKey]);
 
   const validationError = useMemo(() => {
-    if (draft.pegMode === 'set' && draft.pendingPegUsd.trim()) {
-      const micro = usdToMicroCentsString(draft.pendingPegUsd);
-      if (!micro || BigInt(micro) < 1_000_000n) {
+    if (draft.pegMode === 'set') {
+      if (!draft.pendingPegUsd.trim()) {
+        return 'Enter a new credit value ($ / credit) or keep the current value.';
+      }
+      const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
+      if ('error' in parsedPeg) {
+        return `Credit value: ${usdParseErrorMessage(parsedPeg.error)}`;
+      }
+      if (parsedPeg.cents < 1n) {
         return STRINGS.money.minAmount('0.01');
       }
     }
     for (const sel of draft.selectedModels) {
       if (sel.mode === 'reuse') continue;
       if (sel.providerCostDraft) {
-        for (const [label, v] of [
-          ['Input', sel.providerCostDraft.inUsd],
-          ['Output', sel.providerCostDraft.outUsd],
-          ['Cache read', sel.providerCostDraft.cacheReadUsd],
-          ['Cache write', sel.providerCostDraft.cacheWriteUsd],
-        ] as const) {
-          if (!v.trim()) return `${sel.displayName}: ${label} provider cost is required.`;
-          if ('error' in parseUsdToCents(v)) return `${sel.displayName} (${label}): ${STRINGS.money.tooManyDecimals}`;
-        }
+        const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
+        if (costErr) return costErr;
       }
       const price = priceByModelId.get(sel.modelId);
       const costDraft = sel.providerCostDraft ?? (price ? priceToCostDraft(price) : undefined);
@@ -255,6 +293,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
       if (!nm.llmSlug.trim() || !nm.modelSlug.trim()) {
         return 'New model requires a provider and model slug.';
       }
+      const costErr = validateProviderCostDraft(nm.providerCost, nm.modelDisplayName || nm.modelSlug);
+      if (costErr) return costErr;
       const err = validateRateDraft(nm.providerCost, nm.clientRate, effectivePegMicroCents, nm.modelDisplayName || nm.modelSlug);
       if (err) return err;
     }
@@ -303,6 +343,11 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
     const resolvedModelSlug = newModelSlug.trim() || slugify(newModelName);
     if (!resolvedLlmSlug || !resolvedModelSlug) {
       setNewModelError('Enter a provider and model name.');
+      return;
+    }
+    const costErr = validateProviderCostDraft(newCost, newModelName || resolvedModelSlug);
+    if (costErr) {
+      setNewModelError(costErr);
       return;
     }
     const err = validateRateDraft(newCost, newRate, effectivePegMicroCents, newModelName || resolvedModelSlug);
@@ -457,7 +502,11 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                     {sel && m.card && effectivePegMicroCents && (
                       <p className="mt-1 text-xs text-zinc-600">
                         Current rate ({m.card.slug}@{m.card.version}): in {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.inPerCredit, effectivePegMicroCents))} / 1M · out {centsToUsdDisplay(tokensPerCreditToUsdPer1M(m.card.outPerCredit, effectivePegMicroCents))} / 1M
-                        {m.card.computedBlendedMarginBps !== null ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}` : ''}
+                        {effectivePegMicroCents !== activePegMicroCents
+                          ? ' · markup shifts after peg update'
+                          : m.card.computedBlendedMarginBps !== null
+                            ? ` · ${formatMarginReadout(m.card.computedBlendedMarginBps)}`
+                            : ''}
                       </p>
                     )}
 
@@ -556,8 +605,35 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                                       })
                                     }
                                   />
+                                  <TokenRateHint rawUsd={sel.clientRateDraft![k]} pegMicroCents={effectivePegMicroCents} />
                                 </div>
                               ))}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 sm:w-80">
+                              <label className="block text-xs">
+                                {STRINGS.credits.marginTargetBps}
+                                <input
+                                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                                  value={sel.clientRateDraft.targetMarkupPct}
+                                  onChange={(e) =>
+                                    updateSelected(m.id, {
+                                      clientRateDraft: { ...sel.clientRateDraft!, targetMarkupPct: e.target.value },
+                                    })
+                                  }
+                                />
+                              </label>
+                              <label className="block text-xs">
+                                {STRINGS.credits.marginFloorBps}
+                                <input
+                                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                                  value={sel.clientRateDraft.floorMarkupPct}
+                                  onChange={(e) =>
+                                    updateSelected(m.id, {
+                                      clientRateDraft: { ...sel.clientRateDraft!, floorMarkupPct: e.target.value },
+                                    })
+                                  }
+                                />
+                              </label>
                             </div>
                           </div>
                         )}
@@ -734,8 +810,27 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                     value={newRate[k]}
                     onChange={(v) => setNewRate((prev) => ({ ...prev, [k]: v }))}
                   />
+                  <TokenRateHint rawUsd={newRate[k]} pegMicroCents={effectivePegMicroCents} />
                 </div>
               ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:w-80">
+              <label className="block text-xs">
+                {STRINGS.credits.marginTargetBps}
+                <input
+                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                  value={newRate.targetMarkupPct}
+                  onChange={(e) => setNewRate((prev) => ({ ...prev, targetMarkupPct: e.target.value }))}
+                />
+              </label>
+              <label className="block text-xs">
+                {STRINGS.credits.marginFloorBps}
+                <input
+                  className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                  value={newRate.floorMarkupPct}
+                  onChange={(e) => setNewRate((prev) => ({ ...prev, floorMarkupPct: e.target.value }))}
+                />
+              </label>
             </div>
             {newModelError && (
               <p role="alert" className="text-xs text-red-700">{newModelError}</p>
