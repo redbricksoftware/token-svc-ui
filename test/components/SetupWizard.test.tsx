@@ -126,7 +126,7 @@ describe('SetupWizard integration', () => {
       'llm:anthropic',
       'model:anthropic/claude-opus-5-6',
       'price:m-new',
-      'crc:claude-opus-5-6-card@1.0',
+      'crc:anthropic-claude-opus-5-6-card@1.0',
       'crc-pub:rc-1',
       'meter:api-calls',
       'mrc:1.0',

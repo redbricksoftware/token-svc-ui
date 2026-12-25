@@ -180,6 +180,7 @@ export function Step3PlanAndFees({
               checked={p.mode === 'clone'}
               onChange={() => {
                 if (selectedSourcePlan) {
+                  setSlugEdited(true);
                   onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
                 } else {
                   patchPlan({ mode: 'clone' });
@@ -203,6 +204,7 @@ export function Step3PlanAndFees({
                   if (p.mode === 'reuse') {
                     patchPlan({ sourcePlanId: chosen.id, slug: chosen.slug, name: chosen.name });
                   } else {
+                    setSlugEdited(true);
                     onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
                   }
                 }}
@@ -234,7 +236,10 @@ export function Step3PlanAndFees({
                     type="button"
                     size="sm"
                     variant="secondary"
-                    onClick={() => onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) })}
+                    onClick={() => {
+                      setSlugEdited(true);
+                      onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+                    }}
                   >
                     {STRINGS.wizard.cloneToCustomize}
                   </Button>

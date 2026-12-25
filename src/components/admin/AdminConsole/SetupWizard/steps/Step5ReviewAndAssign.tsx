@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useTokenSvcOrgs } from '../../../../../hooks/admin/useTokenSvcOrgs';
-import { parseUsdToCents } from '../../../../../money/usdConfig';
+import { parseUsdToCents, usdToCreditsString, usdToMicroCentsString } from '../../../../../money/usdConfig';
 import { UsdInput } from '../../../../shared/UsdInput';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
@@ -75,7 +75,11 @@ export function Step5ReviewAndAssign({
 
   const allowedMode = effectivePlanAllowedModelsMode(draft);
   const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
-  const effectivePegExists = Boolean(activePegMicroCents || (draft.pegMode === 'set' && draft.pendingPegUsd.trim()));
+  const effectivePegMicroCents =
+    draft.pegMode === 'set'
+      ? usdToMicroCentsString(draft.pendingPegUsd)
+      : activePegMicroCents;
+  const effectivePegExists = Boolean(effectivePegMicroCents);
   const grantInvalid =
     ca.enabled &&
     ca.grantAmountUsd.trim() !== '' &&
@@ -353,6 +357,11 @@ export function Step5ReviewAndAssign({
                   value={ca.grantAmountUsd}
                   onChange={(v) => patchClient({ grantAmountUsd: v })}
                 />
+                {effectivePegMicroCents && ca.grantAmountUsd.trim() && usdToCreditsString(ca.grantAmountUsd, effectivePegMicroCents) !== null && (
+                  <span className="mt-0.5 block text-zinc-500">
+                    = {BigInt(usdToCreditsString(ca.grantAmountUsd, effectivePegMicroCents)!).toLocaleString('en-US')} credits
+                  </span>
+                )}
                 {!effectivePegExists && (
                   <span className="mt-0.5 block text-amber-700">Set a credit value in Step 1 first.</span>
                 )}

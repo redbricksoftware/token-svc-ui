@@ -165,6 +165,10 @@ describe('SetupWizard Step3PlanAndFees', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.cloneToCustomize }));
     expect(await screen.findByDisplayValue('starter-copy')).toBeInTheDocument();
     expect(screen.getByDisplayValue('50.00')).toBeInTheDocument();
+    const nameInput = screen.getByLabelText(STRINGS.plans.name);
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, 'Custom Starter');
+    expect(screen.getByDisplayValue('starter-copy')).toBeInTheDocument();
   });
 
   it('prompts jumping to Step 1 when enabling USD credit budget with no peg', async () => {

@@ -305,8 +305,8 @@ describe('applyWizardPlan', () => {
     expect(calls[1]).toBe('createLlm:anthropic');
     expect(calls[2]).toBe('createModel:anthropic/claude-opus-5-6');
     expect(calls[3]).toBe('setModelPrice:model-claude-opus-5-6:500');
-    expect(calls[4]).toBe('createCreditRateCard:claude-opus-5-6-card@1.0');
-    expect(calls[5]).toBe('publishCreditRateCard:crc-claude-opus-5-6-card-1.0:rev1');
+    expect(calls[4]).toBe('createCreditRateCard:anthropic-claude-opus-5-6-card@1.0');
+    expect(calls[5]).toBe('publishCreditRateCard:crc-anthropic-claude-opus-5-6-card-1.0:rev1');
     expect(calls[6]).toBe('createMeter:api-calls');
     expect(calls[7]).toBe('createMeterRateCard:meter-api-calls@1.0');
     expect(calls[8]).toBe('publishMeterRateCard:mrc-meter-api-calls-1.0');
@@ -643,5 +643,37 @@ describe('applyWizardPlan', () => {
     });
     expect(res.failedItem?.key).toBe('plan');
     expect(api.createPlan).not.toHaveBeenCalled();
+  });
+
+  it('rejects out-of-range billingExportDayOfMonth instead of silently ignoring it', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'reuse',
+        sourcePlanId: 'plan-1',
+        slug: 'starter',
+        name: 'Starter',
+      },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'new',
+        newOrgName: 'BadDay Co',
+        billingExportDayOfMonth: '31',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem?.key).toBe('orgBillingDay');
+    expect(res.failedItem?.error).toMatch(/between 1 and 28/i);
+    expect(api.updateOrg).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { PricingTierDTO } from '../../../../types';
 import {
   MICROS_PER_CENT,
@@ -53,6 +54,8 @@ export interface TierBracketsEditorProps {
 }
 
 export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) {
+  const uid = useId();
+
   function updateRow(idx: number, patch: Partial<TierDraftRow>) {
     onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   }
@@ -85,11 +88,11 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
             />
           </label>
           <div className="block text-xs">
-            <label htmlFor={`tier-unit-${idx}`} className="block">
+            <label htmlFor={`${uid}-unit-${idx}`} className="block">
               {STRINGS.meters.unitPriceMicroCents}
             </label>
             <UsdInput
-              id={`tier-unit-${idx}`}
+              id={`${uid}-unit-${idx}`}
               required
               className="mt-1"
               value={row.unitPriceUsd}
@@ -97,11 +100,11 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
             />
           </div>
           <div className="block text-xs">
-            <label htmlFor={`tier-flat-${idx}`} className="block">
+            <label htmlFor={`${uid}-flat-${idx}`} className="block">
               Flat fee ($)
             </label>
             <UsdInput
-              id={`tier-flat-${idx}`}
+              id={`${uid}-flat-${idx}`}
               className="mt-1"
               placeholder="optional"
               value={row.flatFeeUsd}

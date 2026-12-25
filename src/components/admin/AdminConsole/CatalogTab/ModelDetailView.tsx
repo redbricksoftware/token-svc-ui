@@ -5,6 +5,7 @@ import { useSetModelPrice } from '../../../../hooks/admin/useSetModelPrice';
 import { useModelPriceHistory } from '../../../../hooks/admin/useModelPriceHistory';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
+  hasSubCentMicroRemainder,
   microCentsPerTokenToUsdPer1MDisplay,
   microCentsToUsdDisplay,
   parseUsdToCents,
@@ -38,6 +39,12 @@ function validateUsdField(value: string | undefined, required: boolean): string 
     return STRINGS.money.notANumber;
   }
   return true;
+}
+
+function formatAudioRate(raw: string | null | undefined): string {
+  const val = raw ?? '0';
+  const prefix = hasSubCentMicroRemainder(val) ? '≈ ' : '';
+  return `${prefix}${microCentsToUsdDisplay(val)} / sec`;
 }
 
 export function ModelDetailView() {
@@ -163,7 +170,7 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
                     <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.outputMicroCentsPerToken)}</td>
                     <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.cacheWriteMicroCentsPerToken)}</td>
                     <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.cacheReadMicroCentsPerToken)}</td>
-                    <td className="text-right">{microCentsToUsdDisplay(p.audioSecondMicroCents ?? '0')} / sec</td>
+                    <td className="text-right">{formatAudioRate(p.audioSecondMicroCents)}</td>
                     <td className="text-right">{microCentsPerTokenToUsdPer1MDisplay(p.charMicroCents ?? '0')}</td>
                   </tr>
                 ))}
@@ -212,7 +219,7 @@ function ModelDetailViewInner({ modelId }: { modelId: string }) {
                     history.isSuccess
                       ? STRINGS.catalog.keepsCurrentRate(
                           field === 'audioSecondMicroCents'
-                            ? `${microCentsToUsdDisplay(currentSpeechRates[field])} / sec`
+                            ? formatAudioRate(currentSpeechRates[field])
                             : microCentsPerTokenToUsdPer1MDisplay(currentSpeechRates[field]),
                         )
                       : undefined

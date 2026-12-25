@@ -236,7 +236,17 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const cardByModelKey = useMemo(() => {
     const map = new Map<string, CreditRateCardDTO>();
     for (const c of cards) {
-      map.set(`${c.llmSlug}/${c.modelSlug}`, c);
+      const key = `${c.llmSlug}/${c.modelSlug}`;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, c);
+        continue;
+      }
+      const nextTs = c.publishedAt ?? c.createdAt;
+      const existingTs = existing.publishedAt ?? existing.createdAt;
+      if (nextTs >= existingTs) {
+        map.set(key, c);
+      }
     }
     return map;
   }, [cards]);

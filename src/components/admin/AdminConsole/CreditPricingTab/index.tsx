@@ -147,10 +147,15 @@ export function CreditPricingTab() {
       ),
     [catalogModels.data?.items, llmSlug, modelSlug],
   );
-  const matchedPrices = useModelPriceHistory(matchedModel?.id ?? '');
+  const matchedPrices = useModelPriceHistory(
+    matchedModel && !matchedModel.currentPrice ? matchedModel.id : '',
+  );
   const currentCost = useMemo(
-    () => (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ?? null,
-    [matchedPrices.data?.items],
+    () =>
+      matchedModel?.currentPrice ??
+      (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ??
+      null,
+    [matchedModel?.currentPrice, matchedPrices.data?.items],
   );
 
   const defaultBounds = useMemo(() => periodBoundsUtc('month', new Date()), []);

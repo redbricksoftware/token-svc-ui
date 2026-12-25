@@ -23,7 +23,6 @@ import {
   parseUsdToCents,
   roundDivBigInt,
   usdParseErrorMessage,
-  usdToCentsString,
   usdToCreditsString,
 } from '../../../../../money/usdConfig';
 import {
@@ -74,16 +73,19 @@ function CreditPolicyForm({
   const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? '');
   const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? '');
   const [policyUsd, setPolicyUsd] = useState({
-    allotment: toUsd(initialPolicy?.allotmentCredits ?? '0'),
-    overage: toUsd(initialPolicy?.overageCapCredits),
-    dailyCutoff: toUsd(initialPolicy?.dailyCutoffCredits),
-    weeklyCutoff: toUsd(initialPolicy?.weeklyCutoffCredits),
-    dailyWarning: toUsd(initialPolicy?.dailyWarningCredits),
-    weeklyWarning: toUsd(initialPolicy?.weeklyWarningCredits),
+    allotment: '',
+    overage: '',
+    dailyCutoff: '',
+    weeklyCutoff: '',
+    dailyWarning: '',
+    weeklyWarning: '',
   });
   const [dirtyUsd, setDirtyUsd] = useState<Record<string, boolean>>({});
   const [policyMsg, setPolicyMsg] = useState<string | null>(null);
   const [policyErr, setPolicyErr] = useState<string | null>(null);
+
+  const displayedUsd = (key: keyof typeof policyUsd, rawValue: string) =>
+    dirtyUsd[key] ? policyUsd[key] : toUsd(rawValue);
 
   function resolveField(
     key: keyof typeof policyUsd,
@@ -195,15 +197,15 @@ function CreditPolicyForm({
               id={`policy-${f.key}`}
               className="mt-1"
               placeholder={f.placeholder}
-              value={policyUsd[f.key]}
+              value={displayedUsd(f.key, f.rawValue)}
               onChange={(v) => {
                 setPolicyUsd((prev) => ({ ...prev, [f.key]: v }));
                 setDirtyUsd((prev) => ({ ...prev, [f.key]: true }));
               }}
             />
-            {policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && (
+            {displayedUsd(f.key, f.rawValue).trim() && usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg) !== null && (
               <span className="mt-0.5 block text-xs text-zinc-500">
-                = {BigInt(usdToCreditsString(policyUsd[f.key], activePeg)!).toLocaleString('en-US')} credits
+                = {BigInt(usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg)!).toLocaleString('en-US')} credits
               </span>
             )}
           </div>
@@ -242,15 +244,15 @@ function CreditPolicyForm({
               id={`policy-${f.key}`}
               className="mt-1"
               placeholder={f.placeholder}
-              value={policyUsd[f.key]}
+              value={displayedUsd(f.key, f.rawValue)}
               onChange={(v) => {
                 setPolicyUsd((prev) => ({ ...prev, [f.key]: v }));
                 setDirtyUsd((prev) => ({ ...prev, [f.key]: true }));
               }}
             />
-            {policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && (
+            {displayedUsd(f.key, f.rawValue).trim() && usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg) !== null && (
               <span className="mt-0.5 block text-xs text-zinc-500">
-                = {BigInt(usdToCreditsString(policyUsd[f.key], activePeg)!).toLocaleString('en-US')} credits
+                = {BigInt(usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg)!).toLocaleString('en-US')} credits
               </span>
             )}
           </div>
@@ -299,6 +301,7 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   const [feeSku, setFeeSku] = useState('');
   const [feeName, setFeeName] = useState('');
   const [feeAmountUsd, setFeeAmountUsd] = useState('');
+  const [feeErr, setFeeErr] = useState<string | null>(null);
 
   const [capMeterSlug, setCapMeterSlug] = useState('');
   const [capWindow, setCapWindow] = useState<MeterCapWindowENUM>(MeterCapWindowENUM.MONTH);
@@ -380,7 +383,7 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
         )}
         {!policy.isPending && (
           <CreditPolicyForm
-            key={`${orgId}:${policy.dataUpdatedAt}:${activePeg ?? 'nopeg'}`}
+            key={`${orgId}:${policy.dataUpdatedAt}`}
             orgId={orgId}
             initialPolicy={policy.data}
             activePeg={activePeg}
@@ -530,8 +533,13 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
           className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5"
           onSubmit={(e) => {
             e.preventDefault();
-            const cents = usdToCentsString(feeAmountUsd);
-            if (!cents) return;
+            setFeeErr(null);
+            const parsed = parseUsdToCents(feeAmountUsd);
+            if ('error' in parsed) {
+              setFeeErr(usdParseErrorMessage(parsed.error));
+              return;
+            }
+            const cents = parsed.cents.toString();
             void createFee
               .mutateAsync({
                 kind: feeKind,
@@ -570,6 +578,11 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
             <Button type="submit" size="sm" disabled={createFee.isPending}>{STRINGS.meters.addFee}</Button>
           </div>
         </form>
+        {feeErr && (
+          <p role="alert" className="mb-2 text-xs text-red-700">
+            {feeErr}
+          </p>
+        )}
         {(feeSchedules.data?.items ?? []).length === 0 ? (
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         ) : (

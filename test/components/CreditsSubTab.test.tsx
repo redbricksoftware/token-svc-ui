@@ -198,4 +198,38 @@ describe('CreditsSubTab', () => {
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
     expect(patched).toBe(false);
   });
+
+  it('shows inline alert when fee amount USD is invalid instead of returning silently', async () => {
+    let feePosted = false;
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: true,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '500',
+          grantedCredits: '500',
+          spentCredits: '100',
+          remainingCredits: '400',
+          overageCapCredits: null,
+          effectiveLimitCredits: '500',
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/fee-schedules', () => {
+        feePosted = true;
+        return HttpResponse.json({ id: 'f1' });
+      }),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    await screen.findByText(/Within your credit balance/i);
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.sku), 'base');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.fields.name), 'Base');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.amountCents), '29.005');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.addFee }));
+    expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
+    expect(feePosted).toBe(false);
+  });
 });

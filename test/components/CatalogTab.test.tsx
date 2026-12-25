@@ -282,7 +282,7 @@ describe('CatalogTab / ModelDetailView', () => {
         }),
       );
       renderAdminConsole('/admin/token-svc/catalog/models/model-1');
-      expect((await screen.findAllByText(/\$0\.00 \/ sec/)).length).toBeGreaterThanOrEqual(1);
+      expect((await screen.findAllByText(/≈ \$0\.00 \/ sec/)).length).toBeGreaterThanOrEqual(1);
       for (const label of [STRINGS.fields.priceIn, STRINGS.fields.priceOut, STRINGS.fields.priceCacheWrite, STRINGS.fields.priceCacheRead]) {
         await userEvent.type(screen.getByLabelText(label), '0.10');
       }

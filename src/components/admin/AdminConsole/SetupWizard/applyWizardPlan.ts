@@ -339,7 +339,7 @@ export async function applyWizardPlan(args: {
       if (!res.ok) return { execution: exec, failedItem: res.failed };
     }
 
-    const rcSlug = `${modelSlug}-card`;
+    const rcSlug = `${llmSlug}-${modelSlug}-card`;
     const rcKey = `crc:${modelKey}`;
     let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
     let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -408,7 +408,7 @@ export async function applyWizardPlan(args: {
         sel.mode === 'reprice' && sel.existingRateCardVersion
           ? bumpVersionString(sel.existingRateCardVersion)
           : '1.0';
-      const rcSlug = sel.existingRateCardSlug || `${sel.modelSlug}-card`;
+      const rcSlug = sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
       const rcKey = `crc:${modelKey}`;
       let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
       let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -648,22 +648,35 @@ export async function applyWizardPlan(args: {
         orgId = res.value.id;
       }
 
-      const exportDay = Number(draft.clientAssignment.billingExportDayOfMonth);
-      if (
-        orgId &&
-        api.updateOrg &&
-        Number.isInteger(exportDay) &&
-        exportDay >= 2 &&
-        exportDay <= 28 &&
-        exec.items.orgBillingDay?.status !== 'done'
-      ) {
-        const res = await runItem(
-          'orgBillingDay',
-          `Set billing export day to ${exportDay}`,
-          () => api.updateOrg!(orgId!, { billingExportDayOfMonth: exportDay }),
-          () => {},
-        );
-        if (!res.ok) return { execution: exec, failedItem: res.failed };
+      const exportDayRaw = draft.clientAssignment.billingExportDayOfMonth.trim();
+      if (exportDayRaw !== '') {
+        const exportDay = Number(exportDayRaw);
+        if (!Number.isInteger(exportDay) || exportDay < 1 || exportDay > 28) {
+          const failed: WizardExecItemRecord = {
+            key: 'orgBillingDay',
+            label: 'Set billing export day',
+            status: 'failed',
+            error: 'Billing export day must be an integer between 1 and 28.',
+          };
+          const next = cloneExec(exec);
+          next.items.orgBillingDay = failed;
+          emit(next);
+          return { execution: exec, failedItem: failed };
+        }
+        if (
+          orgId &&
+          api.updateOrg &&
+          exportDay >= 2 &&
+          exec.items.orgBillingDay?.status !== 'done'
+        ) {
+          const res = await runItem(
+            'orgBillingDay',
+            `Set billing export day to ${exportDay}`,
+            () => api.updateOrg!(orgId!, { billingExportDayOfMonth: exportDay }),
+            () => {},
+          );
+          if (!res.ok) return { execution: exec, failedItem: res.failed };
+        }
       }
     }
 

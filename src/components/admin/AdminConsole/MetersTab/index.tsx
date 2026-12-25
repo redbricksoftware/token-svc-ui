@@ -14,6 +14,7 @@ import {
   centsToUsdDisplay,
   decimalToMicroString,
   microCentsToUsdDisplay,
+  microToDecimalString,
   parseUsdToCents,
   usdParseErrorMessage,
 } from '../../../../money/usdConfig';
@@ -221,9 +222,11 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
                 <td>{c.pricingModel}</td>
                 <td className="text-xs text-zinc-600">
                   {[
-                    c.pricingModel === PricingModelENUM.PER_UNIT || c.pricingModel === PricingModelENUM.PACKAGE
-                      ? microCentsToUsdDisplay(c.unitPriceMicroCents)
-                      : null,
+                    c.pricingModel === PricingModelENUM.PACKAGE
+                      ? `${microCentsToUsdDisplay(c.unitPriceMicroCents)}${c.packageSizeMicro ? ` / ${microToDecimalString(c.packageSizeMicro)}` : ''}`
+                      : c.pricingModel === PricingModelENUM.PER_UNIT
+                        ? microCentsToUsdDisplay(c.unitPriceMicroCents)
+                        : null,
                     c.includedQuantityDecimal && c.includedQuantityDecimal !== '0' ? `incl ${c.includedQuantityDecimal}` : null,
                     c.minimumChargeCents ? `min ${centsToUsdDisplay(c.minimumChargeCents)}` : null,
                     c.maximumChargeCents ? `max ${centsToUsdDisplay(c.maximumChargeCents)}` : null,

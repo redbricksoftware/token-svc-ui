@@ -6225,6 +6225,16 @@ function decimalToMicroString(raw) {
 	const frac = BigInt((match[2] ?? "").padEnd(6, "0"));
 	return (whole * MICROS_PER_UNIT + frac).toString();
 }
+function microToDecimalString(micro) {
+	const big = typeof micro === "string" ? BigInt(micro) : micro;
+	const negative = big < 0n;
+	const abs = negative ? -big : big;
+	const whole = abs / MICROS_PER_UNIT;
+	const frac = abs % MICROS_PER_UNIT;
+	if (frac === 0n) return `${negative ? "-" : ""}${whole.toString()}`;
+	const fracStr = frac.toString().padStart(6, "0").replace(/0+$/, "");
+	return `${negative ? "-" : ""}${whole.toString()}.${fracStr}`;
+}
 function ceilDivBigInt(numer, denom) {
 	if (numer <= 0n) return 0n;
 	return (numer + denom - 1n) / denom;
@@ -6394,16 +6404,17 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 	const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? "");
 	const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? "");
 	const [policyUsd, setPolicyUsd] = useState({
-		allotment: toUsd(initialPolicy?.allotmentCredits ?? "0"),
-		overage: toUsd(initialPolicy?.overageCapCredits),
-		dailyCutoff: toUsd(initialPolicy?.dailyCutoffCredits),
-		weeklyCutoff: toUsd(initialPolicy?.weeklyCutoffCredits),
-		dailyWarning: toUsd(initialPolicy?.dailyWarningCredits),
-		weeklyWarning: toUsd(initialPolicy?.weeklyWarningCredits)
+		allotment: "",
+		overage: "",
+		dailyCutoff: "",
+		weeklyCutoff: "",
+		dailyWarning: "",
+		weeklyWarning: ""
 	});
 	const [dirtyUsd, setDirtyUsd] = useState({});
 	const [policyMsg, setPolicyMsg] = useState(null);
 	const [policyErr, setPolicyErr] = useState(null);
+	const displayedUsd = (key, rawValue) => dirtyUsd[key] ? policyUsd[key] : toUsd(rawValue);
 	function resolveField(key, label, rawFallback, allowNull) {
 		if (!activePeg || !dirtyUsd[key]) {
 			const trimmed = rawFallback.trim();
@@ -6583,7 +6594,7 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 						id: `policy-${f.key}`,
 						className: "mt-1",
 						placeholder: f.placeholder,
-						value: policyUsd[f.key],
+						value: displayedUsd(f.key, f.rawValue),
 						onChange: (v) => {
 							setPolicyUsd((prev) => ({
 								...prev,
@@ -6595,11 +6606,11 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 							}));
 						}
 					}),
-					policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && /* @__PURE__ */ jsxs("span", {
+					displayedUsd(f.key, f.rawValue).trim() && usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg) !== null && /* @__PURE__ */ jsxs("span", {
 						className: "mt-0.5 block text-xs text-zinc-500",
 						children: [
 							"= ",
-							BigInt(usdToCreditsString(policyUsd[f.key], activePeg)).toLocaleString("en-US"),
+							BigInt(usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg)).toLocaleString("en-US"),
 							" credits"
 						]
 					})
@@ -6640,7 +6651,7 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 						id: `policy-${f.key}`,
 						className: "mt-1",
 						placeholder: f.placeholder,
-						value: policyUsd[f.key],
+						value: displayedUsd(f.key, f.rawValue),
 						onChange: (v) => {
 							setPolicyUsd((prev) => ({
 								...prev,
@@ -6652,11 +6663,11 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 							}));
 						}
 					}),
-					policyUsd[f.key].trim() && usdToCreditsString(policyUsd[f.key], activePeg) !== null && /* @__PURE__ */ jsxs("span", {
+					displayedUsd(f.key, f.rawValue).trim() && usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg) !== null && /* @__PURE__ */ jsxs("span", {
 						className: "mt-0.5 block text-xs text-zinc-500",
 						children: [
 							"= ",
-							BigInt(usdToCreditsString(policyUsd[f.key], activePeg)).toLocaleString("en-US"),
+							BigInt(usdToCreditsString(displayedUsd(f.key, f.rawValue), activePeg)).toLocaleString("en-US"),
 							" credits"
 						]
 					})
@@ -6708,6 +6719,7 @@ function CreditsSubTab({ orgId }) {
 	const [feeSku, setFeeSku] = useState("");
 	const [feeName, setFeeName] = useState("");
 	const [feeAmountUsd, setFeeAmountUsd] = useState("");
+	const [feeErr, setFeeErr] = useState(null);
 	const [capMeterSlug, setCapMeterSlug] = useState("");
 	const [capWindow, setCapWindow] = useState(MeterCapWindowENUM.MONTH);
 	const [capSoft, setCapSoft] = useState("");
@@ -6788,7 +6800,7 @@ function CreditsSubTab({ orgId }) {
 					orgId,
 					initialPolicy: policy.data,
 					activePeg
-				}, `${orgId}:${policy.dataUpdatedAt}:${activePeg ?? "nopeg"}`)
+				}, `${orgId}:${policy.dataUpdatedAt}`)
 			] }),
 			/* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }),
@@ -6969,8 +6981,13 @@ function CreditsSubTab({ orgId }) {
 					className: "mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5",
 					onSubmit: (e) => {
 						e.preventDefault();
-						const cents = usdToCentsString(feeAmountUsd);
-						if (!cents) return;
+						setFeeErr(null);
+						const parsed = parseUsdToCents(feeAmountUsd);
+						if ("error" in parsed) {
+							setFeeErr(usdParseErrorMessage(parsed.error));
+							return;
+						}
+						const cents = parsed.cents.toString();
 						createFee.mutateAsync({
 							kind: feeKind,
 							cadence: feeCadence,
@@ -7038,6 +7055,11 @@ function CreditsSubTab({ orgId }) {
 							})]
 						})
 					]
+				}),
+				feeErr && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "mb-2 text-xs text-red-700",
+					children: feeErr
 				}),
 				(feeSchedules.data?.items ?? []).length === 0 ? /* @__PURE__ */ jsx("p", {
 					className: "text-sm text-zinc-500",
@@ -8179,6 +8201,7 @@ function tierRowsToDtos(rows) {
 	});
 }
 function TierBracketsEditor({ rows, onChange }) {
+	const uid = useId();
 	function updateRow(idx, patch) {
 		onChange(rows.map((r, i) => i === idx ? {
 			...r,
@@ -8224,11 +8247,11 @@ function TierBracketsEditor({ rows, onChange }) {
 				/* @__PURE__ */ jsxs("div", {
 					className: "block text-xs",
 					children: [/* @__PURE__ */ jsx("label", {
-						htmlFor: `tier-unit-${idx}`,
+						htmlFor: `${uid}-unit-${idx}`,
 						className: "block",
 						children: STRINGS.meters.unitPriceMicroCents
 					}), /* @__PURE__ */ jsx(UsdInput, {
-						id: `tier-unit-${idx}`,
+						id: `${uid}-unit-${idx}`,
 						required: true,
 						className: "mt-1",
 						value: row.unitPriceUsd,
@@ -8238,11 +8261,11 @@ function TierBracketsEditor({ rows, onChange }) {
 				/* @__PURE__ */ jsxs("div", {
 					className: "block text-xs",
 					children: [/* @__PURE__ */ jsx("label", {
-						htmlFor: `tier-flat-${idx}`,
+						htmlFor: `${uid}-flat-${idx}`,
 						className: "block",
 						children: "Flat fee ($)"
 					}), /* @__PURE__ */ jsx(UsdInput, {
-						id: `tier-flat-${idx}`,
+						id: `${uid}-flat-${idx}`,
 						className: "mt-1",
 						placeholder: "optional",
 						value: row.flatFeeUsd,
@@ -8489,7 +8512,7 @@ async function applyWizardPlan(args) {
 				failedItem: res.failed
 			};
 		}
-		const rcSlug = `${modelSlug}-card`;
+		const rcSlug = `${llmSlug}-${modelSlug}-card`;
 		const rcKey = `crc:${modelKey}`;
 		let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
 		let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -8545,7 +8568,7 @@ async function applyWizardPlan(args) {
 		}
 		if (sel.clientRateDraft) {
 			const version = sel.mode === "reprice" && sel.existingRateCardVersion ? bumpVersionString(sel.existingRateCardVersion) : "1.0";
-			const rcSlug = sel.existingRateCardSlug || `${sel.modelSlug}-card`;
+			const rcSlug = sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
 			const rcKey = `crc:${modelKey}`;
 			let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
 			let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -8730,13 +8753,31 @@ async function applyWizardPlan(args) {
 				};
 				orgId = res.value.id;
 			}
-			const exportDay = Number(draft.clientAssignment.billingExportDayOfMonth);
-			if (orgId && api.updateOrg && Number.isInteger(exportDay) && exportDay >= 2 && exportDay <= 28 && exec.items.orgBillingDay?.status !== "done") {
-				const res = await runItem("orgBillingDay", `Set billing export day to ${exportDay}`, () => api.updateOrg(orgId, { billingExportDayOfMonth: exportDay }), () => {});
-				if (!res.ok) return {
-					execution: exec,
-					failedItem: res.failed
-				};
+			const exportDayRaw = draft.clientAssignment.billingExportDayOfMonth.trim();
+			if (exportDayRaw !== "") {
+				const exportDay = Number(exportDayRaw);
+				if (!Number.isInteger(exportDay) || exportDay < 1 || exportDay > 28) {
+					const failed = {
+						key: "orgBillingDay",
+						label: "Set billing export day",
+						status: "failed",
+						error: "Billing export day must be an integer between 1 and 28."
+					};
+					const next = cloneExec(exec);
+					next.items.orgBillingDay = failed;
+					emit(next);
+					return {
+						execution: exec,
+						failedItem: failed
+					};
+				}
+				if (orgId && api.updateOrg && exportDay >= 2 && exec.items.orgBillingDay?.status !== "done") {
+					const res = await runItem("orgBillingDay", `Set billing export day to ${exportDay}`, () => api.updateOrg(orgId, { billingExportDayOfMonth: exportDay }), () => {});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+				}
 			}
 		}
 		if (orgId && planId && exec.items.assignPlan?.status !== "done") {
@@ -9013,7 +9054,15 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	}, [publicModels.data?.items, adminModels.data?.items]);
 	const cardByModelKey = useMemo(() => {
 		const map = /* @__PURE__ */ new Map();
-		for (const c of cards) map.set(`${c.llmSlug}/${c.modelSlug}`, c);
+		for (const c of cards) {
+			const key = `${c.llmSlug}/${c.modelSlug}`;
+			const existing = map.get(key);
+			if (!existing) {
+				map.set(key, c);
+				continue;
+			}
+			if ((c.publishedAt ?? c.createdAt) >= (existing.publishedAt ?? existing.createdAt)) map.set(key, c);
+		}
 		return map;
 	}, [cards]);
 	const modelsByProvider = useMemo(() => {
@@ -10348,8 +10397,10 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 								name: `${uid}-plan-mode`,
 								checked: p.mode === "clone",
 								onChange: () => {
-									if (selectedSourcePlan) onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
-									else patchPlan({ mode: "clone" });
+									if (selectedSourcePlan) {
+										setSlugEdited(true);
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+									} else patchPlan({ mode: "clone" });
 								}
 							}), "Clone & customize existing plan"]
 						})
@@ -10370,7 +10421,10 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									slug: chosen.slug,
 									name: chosen.name
 								});
-								else onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
+								else {
+									setSlugEdited(true);
+									onChange({ plan: planToCloneDraft(chosen, activePegMicroCents) });
+								}
 							},
 							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
 								value: "",
@@ -10424,7 +10478,10 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									type: "button",
 									size: "sm",
 									variant: "secondary",
-									onClick: () => onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) }),
+									onClick: () => {
+										setSlugEdited(true);
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, activePegMicroCents) });
+									},
 									children: STRINGS.wizard.cloneToCustomize
 								}), /* @__PURE__ */ jsxs("label", {
 									className: "inline-flex items-center gap-1.5",
@@ -11090,7 +11147,8 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 	const isComplete = execItems.some((i) => i.status === "done") && !failedItem && !isApplying && execItems.every((i) => i.status === "done");
 	const allowedMode = effectivePlanAllowedModelsMode(draft);
 	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
-	const effectivePegExists = Boolean(activePegMicroCents || draft.pegMode === "set" && draft.pendingPegUsd.trim());
+	const effectivePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : activePegMicroCents;
+	const effectivePegExists = Boolean(effectivePegMicroCents);
 	const grantInvalid = ca.enabled && ca.grantAmountUsd.trim() !== "" && "error" in parseUsdToCents(ca.grantAmountUsd);
 	const clientMissing = ca.enabled && (ca.mode === "existing" && !ca.existingOrgId.trim() || ca.mode === "new" && !ca.newOrgName.trim());
 	const applyDisabled = isApplying || clientMissing || grantInvalid;
@@ -11380,6 +11438,14 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 										value: ca.grantAmountUsd,
 										onChange: (v) => patchClient({ grantAmountUsd: v })
 									}),
+									effectivePegMicroCents && ca.grantAmountUsd.trim() && usdToCreditsString(ca.grantAmountUsd, effectivePegMicroCents) !== null && /* @__PURE__ */ jsxs("span", {
+										className: "mt-0.5 block text-zinc-500",
+										children: [
+											"= ",
+											BigInt(usdToCreditsString(ca.grantAmountUsd, effectivePegMicroCents)).toLocaleString("en-US"),
+											" credits"
+										]
+									}),
 									!effectivePegExists && /* @__PURE__ */ jsx("span", {
 										className: "mt-0.5 block text-amber-700",
 										children: "Set a credit value in Step 1 first."
@@ -11584,14 +11650,12 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		});
 	}
 	function updateDraft(patch) {
-		setDraft((prev) => {
-			const next = {
-				...prev,
-				...patch
-			};
-			persist(step, next, execution);
-			return next;
-		});
+		const next = {
+			...draft,
+			...patch
+		};
+		setDraft(next);
+		persist(step, next, execution);
 	}
 	function goToStep(nextStep) {
 		setStep(nextStep);
@@ -11987,6 +12051,10 @@ function validateUsdField(value, required) {
 	}
 	return true;
 }
+function formatAudioRate(raw) {
+	const val = raw ?? "0";
+	return `${hasSubCentMicroRemainder(val) ? "≈ " : ""}${microCentsToUsdDisplay(val)} / sec`;
+}
 function ModelDetailView() {
 	const { modelId } = useParams();
 	if (!modelId) return /* @__PURE__ */ jsx("p", {
@@ -12189,9 +12257,9 @@ function ModelDetailViewInner({ modelId }) {
 							className: "text-right",
 							children: microCentsPerTokenToUsdPer1MDisplay(p.cacheReadMicroCentsPerToken)
 						}),
-						/* @__PURE__ */ jsxs("td", {
+						/* @__PURE__ */ jsx("td", {
 							className: "text-right",
-							children: [microCentsToUsdDisplay(p.audioSecondMicroCents ?? "0"), " / sec"]
+							children: formatAudioRate(p.audioSecondMicroCents)
 						}),
 						/* @__PURE__ */ jsx("td", {
 							className: "text-right",
@@ -12247,7 +12315,7 @@ function ModelDetailViewInner({ modelId }) {
 									className: "box-border block h-9 w-full rounded-md border border-zinc-300 pl-6 pr-3",
 									inputMode: "decimal",
 									"aria-label": label,
-									placeholder: history.isSuccess ? STRINGS.catalog.keepsCurrentRate(field === "audioSecondMicroCents" ? `${microCentsToUsdDisplay(currentSpeechRates[field])} / sec` : microCentsPerTokenToUsdPer1MDisplay(currentSpeechRates[field])) : void 0,
+									placeholder: history.isSuccess ? STRINGS.catalog.keepsCurrentRate(field === "audioSecondMicroCents" ? formatAudioRate(currentSpeechRates[field]) : microCentsPerTokenToUsdPer1MDisplay(currentSpeechRates[field])) : void 0,
 									...form.register(field, { validate: (v) => validateUsdField(v, false) })
 								})]
 							}),
@@ -12577,7 +12645,7 @@ function MeterRateCardsPanel({ meterId }) {
 					/* @__PURE__ */ jsx("td", {
 						className: "text-xs text-zinc-600",
 						children: [
-							c.pricingModel === PricingModelENUM.PER_UNIT || c.pricingModel === PricingModelENUM.PACKAGE ? microCentsToUsdDisplay(c.unitPriceMicroCents) : null,
+							c.pricingModel === PricingModelENUM.PACKAGE ? `${microCentsToUsdDisplay(c.unitPriceMicroCents)}${c.packageSizeMicro ? ` / ${microToDecimalString(c.packageSizeMicro)}` : ""}` : c.pricingModel === PricingModelENUM.PER_UNIT ? microCentsToUsdDisplay(c.unitPriceMicroCents) : null,
 							c.includedQuantityDecimal && c.includedQuantityDecimal !== "0" ? `incl ${c.includedQuantityDecimal}` : null,
 							c.minimumChargeCents ? `min ${centsToUsdDisplay(c.minimumChargeCents)}` : null,
 							c.maximumChargeCents ? `max ${centsToUsdDisplay(c.maximumChargeCents)}` : null
@@ -13732,8 +13800,8 @@ function CreditPricingTab() {
 		llmSlug,
 		modelSlug
 	]);
-	const matchedPrices = useModelPriceHistory(matchedModel?.id ?? "");
-	const currentCost = useMemo(() => (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ?? null, [matchedPrices.data?.items]);
+	const matchedPrices = useModelPriceHistory(matchedModel && !matchedModel.currentPrice ? matchedModel.id : "");
+	const currentCost = useMemo(() => matchedModel?.currentPrice ?? (matchedPrices.data?.items ?? []).find((p) => p.effectiveTo === null) ?? null, [matchedModel?.currentPrice, matchedPrices.data?.items]);
 	const defaultBounds = useMemo(() => periodBoundsUtc("month", /* @__PURE__ */ new Date()), []);
 	const [reconFrom, setReconFrom] = useState(defaultBounds.start.toISOString());
 	const [reconTo, setReconTo] = useState(defaultBounds.end.toISOString());

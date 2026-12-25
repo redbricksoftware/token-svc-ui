@@ -197,4 +197,53 @@ describe('MetersTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.retire }));
     expect(await screen.findByRole('cell', { name: 'RETIRED' })).toBeInTheDocument();
   });
+
+  it('displays package size alongside price for PACKAGE rate cards', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-pkg',
+              slug: 'api-calls',
+              displayName: 'API Calls',
+              unit: 'call',
+              aggregation: 'SUM',
+              description: null,
+              isActive: true,
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters/m-pkg/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc-pkg',
+              meterId: 'm-pkg',
+              orgId: null,
+              version: '1.0',
+              status: 'PUBLISHED',
+              pricingModel: 'PACKAGE',
+              currency: 'USD',
+              unitPriceMicroCents: '500000000',
+              packageSizeMicro: '1000000000',
+              tiers: null,
+              effectiveFrom: '2026-06-01T00:00:00Z',
+              publishedAt: '2026-06-01T00:00:00Z',
+              createdAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<MetersTab />);
+    await userEvent.click(await screen.findByRole('button', { name: STRINGS.cta.select }));
+    expect(await screen.findByText('$5.00 / 1000')).toBeInTheDocument();
+  });
 });

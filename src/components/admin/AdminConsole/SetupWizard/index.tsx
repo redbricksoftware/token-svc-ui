@@ -76,11 +76,9 @@ export function SetupWizard({
   }
 
   function updateDraft(patch: Partial<WizardDraft>) {
-    setDraft((prev) => {
-      const next = { ...prev, ...patch };
-      persist(step, next, execution);
-      return next;
-    });
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    persist(step, next, execution);
   }
 
   function goToStep(nextStep: WizardStep) {
