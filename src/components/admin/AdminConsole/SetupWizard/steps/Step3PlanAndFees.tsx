@@ -216,21 +216,6 @@ export function Step3PlanAndFees({
                   >
                     {STRINGS.wizard.cloneToCustomize}
                   </Button>
-                  <label className="inline-flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      checked={draft.clientAssignment.applyAllowedModelsAsClientOverride}
-                      onChange={(e) =>
-                        onChange({
-                          clientAssignment: {
-                            ...draft.clientAssignment,
-                            applyAllowedModelsAsClientOverride: e.target.checked,
-                          },
-                        })
-                      }
-                    />
-                    {STRINGS.wizard.applyAllowedModelsAsOverride}
-                  </label>
                 </div>
               </div>
             )}

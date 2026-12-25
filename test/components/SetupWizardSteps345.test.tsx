@@ -108,30 +108,26 @@ function Step4Harness({
 function Step5Harness({
   initial = createEmptyDraft(),
   execution = createEmptyExecutionState(),
-  issuedApiKeyPlaintext,
+  basePath = '/admin/token-svc',
   onApply = vi.fn(),
   onReset = vi.fn(),
 }: {
   initial?: WizardDraft;
   execution?: WizardExecutionState;
-  issuedApiKeyPlaintext?: string;
+  basePath?: string;
   onApply?: () => void;
   onReset?: () => void;
 }) {
-  const [draft, setDraft] = useState(initial);
   return (
     <Step5ReviewAndAssign
-      draft={draft}
+      draft={initial}
       execution={execution}
-      activePegMicroCents="1000000"
-      actorUserId="00000000-0000-4000-8000-000000000001"
       isApplying={false}
-      issuedApiKeyPlaintext={issuedApiKeyPlaintext}
-      onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
       onBack={vi.fn()}
       onJumpToStep={vi.fn()}
       onApply={onApply}
       onReset={onReset}
+      basePath={basePath}
     />
   );
 }
@@ -278,7 +274,7 @@ describe('SetupWizard Step4Caps', () => {
 });
 
 describe('SetupWizard Step5ReviewAndAssign', () => {
-  it('renders action badges, Retry remaining on failure, and one-time plaintext API key on completion', async () => {
+  it('renders action badges, Retry remaining on failure, and Open Plans / Open Organizations on completion', async () => {
     const draft: WizardDraft = {
       ...createEmptyDraft(),
       selectedModels: [
@@ -299,20 +295,12 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
         slug: 'starter',
         name: 'Starter Plan',
       },
-      clientAssignment: {
-        ...createEmptyDraft().clientAssignment,
-        enabled: true,
-        mode: 'new',
-        newOrgName: 'Acme',
-        issueApiKey: true,
-        apiKeyLabel: 'production-app',
-      },
     };
 
     const failedExec: WizardExecutionState = {
       items: {
-        plan: { key: 'plan', label: 'Create plan Starter Plan', status: 'done', createdId: 'p1' },
-        org: { key: 'org', label: 'Create organization Acme', status: 'failed', error: 'Conflict 409' },
+        crc: { key: 'crc', label: 'Publish rate card opus-card@1.1', status: 'done', createdId: 'rc1' },
+        plan: { key: 'plan', label: 'Create plan Starter Plan', status: 'failed', error: 'Conflict 409' },
       },
       createdIds: {
         llmIdsBySlug: {},
@@ -321,7 +309,6 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
         rateCardRevisionsByKey: {},
         meterIdsBySlug: {},
         meterRateCardIdsBySlug: {},
-        planId: 'p1',
       },
     };
 
@@ -333,22 +320,25 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.retryRemaining }));
     expect(onApply).toHaveBeenCalledTimes(1);
 
-    // Render completion state with plaintext key
+    // Render completion state with Open Plans and Open Organizations links
     const doneExec: WizardExecutionState = {
       ...failedExec,
       items: {
+        crc: { key: 'crc', label: 'Publish rate card opus-card@1.1', status: 'done', createdId: 'rc1' },
         plan: { key: 'plan', label: 'Create plan Starter Plan', status: 'done', createdId: 'p1' },
-        org: { key: 'org', label: 'Create organization Acme', status: 'done', createdId: 'o1' },
+      },
+      createdIds: {
+        ...failedExec.createdIds,
+        planId: 'p1',
       },
     };
-    renderWithProviders(
-      <Step5Harness initial={draft} execution={doneExec} issuedApiKeyPlaintext="tok_live_once_999" />,
-    );
+    renderWithProviders(<Step5Harness initial={draft} execution={doneExec} />);
     expect(screen.getByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
-    expect(screen.getByText('tok_live_once_999')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open Plans' })).toHaveAttribute('href', '/admin/token-svc/plans');
+    expect(screen.getByRole('link', { name: 'Open Organizations' })).toHaveAttribute('href', '/admin/token-svc/orgs');
   });
 
-  it('disables Apply when client assignment is enabled without selecting an org and shows entitlement overrides editor', async () => {
+  it('omits client assignment controls and keeps Apply enabled', () => {
     const draft: WizardDraft = {
       ...createEmptyDraft(),
       clientAssignment: {
@@ -359,11 +349,13 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
       },
     };
     renderWithProviders(<Step5Harness initial={draft} />);
-    expect(screen.getByRole('button', { name: STRINGS.wizard.apply })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Add entitlement override/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Assign this plan to a client now/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Add entitlement override/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/managed in Organizations/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.wizard.apply })).toBeEnabled();
   });
 
-  it('shows Skipped badge and hides applyDefaults/entitlement overrides in catalog-only mode', async () => {
+  it('shows Skipped badge and None in catalog-only mode', () => {
     const draft: WizardDraft = {
       ...createEmptyDraft(),
       plan: { ...createEmptyDraft().plan, mode: 'skip' },
@@ -371,11 +363,7 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     renderWithProviders(<Step5Harness initial={draft} />);
     expect(screen.getByText(STRINGS.wizard.badgeSkipped)).toBeInTheDocument();
     expect(screen.getByText(/None/i)).toBeInTheDocument();
-
-    await userEvent.click(screen.getByLabelText(/Also onboard or update a client now/i));
-    expect(screen.getByText(/No plan will be assigned/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(STRINGS.plans.applyDefaults)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /\+ Add entitlement override/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Also onboard or update a client now/i)).not.toBeInTheDocument();
   });
 
   it('shows Will update cost badge for a reused model with staged vendor cost edit', () => {

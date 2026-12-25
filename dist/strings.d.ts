@@ -370,13 +370,13 @@ declare const DEFAULT_STRINGS: {
     };
     readonly wizard: {
         readonly title: "Setup Wizard";
-        readonly subtitle: "Configure credits, models, meters, plans, caps, and optional client assignment in one guided flow.";
+        readonly subtitle: "Configure credit-to-currency ratio, AI models, meters, plans, and caps in one guided flow.";
         readonly stepsNavLabel: "Setup wizard steps";
         readonly stepCreditModels: "Credits & Models";
         readonly stepMeters: "Meters";
         readonly stepPlanFees: "Plan & Fees";
         readonly stepCaps: "Caps";
-        readonly stepReviewAssign: "Review & Assign";
+        readonly stepReviewAssign: "Review & Apply";
         readonly back: "Back";
         readonly next: "Next";
         readonly reset: "Start over";
@@ -397,7 +397,7 @@ declare const DEFAULT_STRINGS: {
         readonly modeReusePlan: "Reuse existing plan as-is";
         readonly modeClonePlan: "Clone & customize existing plan";
         readonly modeSkipPlan: "Catalog & pricing only (no plan)";
-        readonly skipPlanNotice: "Only credit-to-currency ratio, AI models, rate cards, and meters will be applied. No plan will be created or assigned.";
+        readonly skipPlanNotice: "Only credit-to-currency ratio, AI models, rate cards, and meters will be applied. No plan will be created.";
         readonly providersTitle: "AI Providers";
         readonly providersSubtitle: "Select which hosting providers (e.g. Anthropic, AWS Bedrock, Google Vertex) you use, or add a new one. The same model can have different vendor costs and client rates per provider.";
         readonly pricingModeFlat: "Flat % markup";
@@ -407,7 +407,7 @@ declare const DEFAULT_STRINGS: {
         readonly pricingProfileHint: "Your app passes rateCardSlug on usage requests to bill each feature/agent at its own rate while keeping other profiles live.";
         readonly pegBlastRadiusWarning: "Changing the credit-to-currency ratio shifts the effective $/1M rate and markup of existing published rate cards and the dollar value of existing plan and org credit balances.";
         readonly saveAllowedModels: "Save selected models to this plan's allowedModels entitlement";
-        readonly allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or apply allowedModels as a per-client override in Step 5.";
+        readonly allowedModelsReuseNotice: "You selected \"Reuse as-is\" for this plan, so the shared plan will not be modified. Clone the plan to save allowedModels on it, or configure per-client overrides under Organizations.";
         readonly cloneToCustomize: "Clone & customize";
         readonly applyAllowedModelsAsOverride: "Apply allowedModels as per-client override in Step 5";
         readonly noPegCreditBudgetPrompt: "Set a credit-to-currency ratio ($ / credit) in Step 1 to configure a USD credit budget.";

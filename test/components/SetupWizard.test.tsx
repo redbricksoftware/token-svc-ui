@@ -13,7 +13,7 @@ describe('SetupWizard integration', () => {
     window.sessionStorage.clear();
   });
 
-  it('walks all 5 steps to create a new model, meter, plan, cap, client, grant, and API key without persisting plaintext key', async () => {
+  it('walks all 5 steps to create a new model, meter, plan, and cap without client assignment', async () => {
     const calls: string[] = [];
     server.use(
       http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
@@ -61,24 +61,6 @@ describe('SetupWizard integration', () => {
         calls.push(`plan:${b.slug}`);
         return HttpResponse.json({ id: 'plan-1', ...b, isActive: true }, { status: 201 });
       }),
-      http.post('http://test.local/api/admin/token-svc/orgs', async ({ request }) => {
-        const b = (await request.json()) as { name: string };
-        calls.push(`org:${b.name}`);
-        return HttpResponse.json({ id: 'org-1', name: b.name, emailRecipients: [], currency: 'USD', isActive: true, billingExportDayOfMonth: 1, createdAt: '', updatedAt: '' }, { status: 201 });
-      }),
-      http.put('http://test.local/api/admin/token-svc/orgs/org-1/plan', () => {
-        calls.push('assign:org-1');
-        return HttpResponse.json({ ok: true });
-      }),
-      http.post('http://test.local/api/admin/token-svc/orgs/org-1/credit/grants', () => {
-        calls.push('grant:org-1');
-        return HttpResponse.json({ id: 'g-1' }, { status: 201 });
-      }),
-      http.post('http://test.local/api/admin/token-svc/orgs/org-1/api-keys', async ({ request }) => {
-        const b = (await request.json()) as { name: string };
-        calls.push(`key:${b.name}`);
-        return HttpResponse.json({ id: 'k-1', keyPrefix: 'tok_live_abc', name: b.name, scope: 'ORG', plaintext: 'tok_live_SUPER_SECRET', createdAt: '' }, { status: 201 });
-      }),
     );
 
     renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
@@ -110,17 +92,12 @@ describe('SetupWizard integration', () => {
     // Step 4: caps (auto-populated)
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 
-    // Step 5: assign new client + grant + key
-    await userEvent.click(screen.getByLabelText(/Assign this plan to a client now/i));
-    await userEvent.click(screen.getByRole('radio', { name: /New client/i }));
-    await userEvent.type(screen.getByLabelText(/Client name/i), 'Acme Startup');
-    await userEvent.type(screen.getByLabelText(/One-time promo credit/i), '25.00');
-    await userEvent.type(screen.getByLabelText(/Grant reason/i), 'Onboarding');
-    await userEvent.click(screen.getByLabelText(/Issue client API key/i));
-
+    // Step 5: no client assignment form
+    expect(screen.queryByLabelText(/Assign this plan to a client now/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
     expect(await screen.findByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
-    expect(screen.getByText('tok_live_SUPER_SECRET')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open Plans' })).toHaveAttribute('href', '/admin/token-svc/plans');
+    expect(screen.getByRole('link', { name: 'Open Organizations' })).toHaveAttribute('href', '/admin/token-svc/orgs');
 
     expect(calls).toEqual([
       'llm:anthropic',
@@ -132,60 +109,90 @@ describe('SetupWizard integration', () => {
       'mrc:1.0',
       'mrc-pub:mrc-1',
       'plan:starter-plan',
-      'org:Acme Startup',
-      'assign:org-1',
-      'grant:org-1',
-      'key:production-app',
     ]);
-
-    const stored = window.sessionStorage.getItem(wizardStorageKey('http://test.local/api')) ?? '';
-    expect(stored).not.toContain('tok_live_SUPER_SECRET');
   });
 
-  it('restores state on remount after partial failure, retries remaining without duplicating, and clears on reset', async () => {
-    let planCreates = 0;
-    let orgFail = true;
+  it('uses POST (not PUT) when updating credit-to-currency ratio from Step 1', async () => {
+    let postedBody: Record<string, unknown> | null = null;
+    let putCalled = false;
     server.use(
       http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
         HttpResponse.json({ creditValueMicroCents: '1000000' }),
       ),
+      http.put('http://test.local/api/admin/token-svc/credit/peg', () => {
+        putCalled = true;
+        return HttpResponse.json({ message: 'Cannot PUT' }, { status: 404 });
+      }),
+      http.post('http://test.local/api/admin/token-svc/credit/peg', async ({ request }) => {
+        postedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ creditValueMicroCents: postedBody.creditValueMicroCents }, { status: 201 });
+      }),
+    );
+
+    renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
+    expect(await screen.findByText(/Current: \$0\.01 \/ credit/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.10');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(await screen.findByRole('radio', { name: STRINGS.wizard.modeSkipPlan }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
+
+    expect(await screen.findByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
+    expect(putCalled).toBe(false);
+    expect(postedBody).toMatchObject({ creditValueMicroCents: '10000000' });
+  });
+
+  it('restores state on remount after partial failure, retries remaining without duplicating, and clears on reset', async () => {
+    let meterCreates = 0;
+    let planFail = true;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters', async ({ request }) => {
+        meterCreates += 1;
+        const b = (await request.json()) as { slug: string; displayName: string; unit: string; aggregation: string };
+        return HttpResponse.json({ id: 'mtr-r1', ...b, description: null, isActive: true, createdAt: '', updatedAt: '' }, { status: 201 });
+      }),
+      http.post('http://test.local/api/admin/token-svc/meters/mtr-r1/rate-cards', async ({ request }) => {
+        const b = (await request.json()) as { version: string };
+        return HttpResponse.json({ id: 'mrc-r1', meterId: 'mtr-r1', status: 'DRAFT', ...b }, { status: 201 });
+      }),
+      http.post('http://test.local/api/admin/token-svc/meters/rate-cards/mrc-r1/publish', () =>
+        HttpResponse.json({ id: 'mrc-r1', status: 'PUBLISHED' }),
+      ),
       http.post('http://test.local/api/admin/token-svc/plans', async ({ request }) => {
-        planCreates += 1;
+        if (planFail) return HttpResponse.json({ message: 'Transient 500' }, { status: 500 });
         const b = (await request.json()) as { slug: string; name: string };
         return HttpResponse.json({ id: 'plan-r1', ...b, isActive: true }, { status: 201 });
       }),
-      http.post('http://test.local/api/admin/token-svc/orgs', async ({ request }) => {
-        if (orgFail) return HttpResponse.json({ message: 'Transient 500' }, { status: 500 });
-        const b = (await request.json()) as { name: string };
-        return HttpResponse.json({ id: 'org-r1', name: b.name, emailRecipients: [], currency: 'USD', isActive: true, billingExportDayOfMonth: 1, createdAt: '', updatedAt: '' }, { status: 201 });
-      }),
-      http.put('http://test.local/api/admin/token-svc/orgs/org-r1/plan', () =>
-        HttpResponse.json({ ok: true }),
-      ),
     );
 
     const first = renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
     await screen.findByText(/Current: \$0\.01 \/ credit/);
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'Retry Meter');
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Retry Plan');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
-    await userEvent.click(screen.getByLabelText(/Assign this plan to a client now/i));
-    await userEvent.click(screen.getByRole('radio', { name: /New client/i }));
-    await userEvent.type(screen.getByLabelText(/Client name/i), 'Retry Co');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/Transient 500/);
-    expect(planCreates).toBe(1);
+    expect(meterCreates).toBe(1);
     first.unmount();
 
     // Remount simulates page reload
-    orgFail = false;
+    planFail = false;
     renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
     await userEvent.click(await screen.findByRole('button', { name: STRINGS.wizard.retryRemaining }));
     expect(await screen.findByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
-    expect(planCreates).toBe(1);
+    expect(meterCreates).toBe(1);
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.startAnother }));
     await waitFor(() => {

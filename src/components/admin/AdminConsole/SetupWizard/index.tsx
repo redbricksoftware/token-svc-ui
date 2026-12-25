@@ -69,10 +69,8 @@ export function SetupWizard({
   const [execution, setExecution] = useState<WizardExecutionState>(
     () => initialPersisted?.execution ?? createEmptyExecutionState(),
   );
-  const [actorUserId, setActorUserId] = useState(actorUserIdProp);
   const [isApplying, setIsApplying] = useState(false);
   const [noOpCompleted, setNoOpCompleted] = useState(false);
-  const [issuedApiKeyPlaintext, setIssuedApiKeyPlaintext] = useState<string | undefined>(undefined);
   const [savedSetups, setSavedSetups] = useState<SavedWizardSetup[]>(
     () => loadSavedSetups(config.baseUrl),
   );
@@ -104,7 +102,6 @@ export function SetupWizard({
     setDraft(createEmptyDraft());
     setExecution(createEmptyExecutionState());
     setNoOpCompleted(false);
-    setIssuedApiKeyPlaintext(undefined);
     setSavedNotice(null);
     setStep(1);
   }
@@ -127,7 +124,6 @@ export function SetupWizard({
     setDraft(setup.draft);
     setExecution(nextExec);
     setNoOpCompleted(false);
-    setIssuedApiKeyPlaintext(undefined);
     setSavedNotice(null);
     setShowSavedSetups(false);
     setStep(1);
@@ -140,9 +136,13 @@ export function SetupWizard({
 
   async function handleApply() {
     setIsApplying(true);
+    const normalizedDraft: WizardDraft = {
+      ...draft,
+      clientAssignment: { ...draft.clientAssignment, enabled: false },
+    };
     const api: WizardApiClients = {
       setPeg: async (body) =>
-        (await http.put<{ creditValueMicroCents: string }>(routes.adminCreditPeg(), body)).data,
+        (await http.post<{ creditValueMicroCents: string }>(routes.adminCreditPeg(), body)).data,
       createLlm: async (body) =>
         (await http.post<LlmRowDTO>(routes.adminCatalogLlms(), body)).data,
       createModel: async (body) =>
@@ -175,31 +175,28 @@ export function SetupWizard({
 
     try {
       const result = await applyWizardPlan({
-        draft,
+        draft: normalizedDraft,
         execution,
         activePegMicroCents: peg.data?.creditValueMicroCents ?? null,
-        actorUserId,
+        actorUserId: actorUserIdProp,
         api,
         onProgress: (nextExec) => {
           setExecution(nextExec);
-          persist(step, draft, nextExec);
+          persist(step, normalizedDraft, nextExec);
         },
       });
       setExecution(result.execution);
-      persist(step, draft, result.execution);
+      persist(step, normalizedDraft, result.execution);
       const itemList = Object.values(result.execution.items);
       setNoOpCompleted(!result.failedItem && itemList.length === 0);
       if (!result.failedItem && itemList.length > 0) {
         const nextSaved = saveSetupSnapshot(config.baseUrl, {
-          title: deriveSetupTitle(draft),
+          title: deriveSetupTitle(normalizedDraft),
           status: 'applied',
-          draft,
+          draft: normalizedDraft,
           appliedLabels: itemList.map((i) => i.label),
         });
         setSavedSetups(nextSaved);
-      }
-      if (result.issuedApiKeyPlaintext) {
-        setIssuedApiKeyPlaintext(result.issuedApiKeyPlaintext);
       }
       void queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditPeg });
       void queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditRateCardsPrefix });
@@ -328,13 +325,8 @@ export function SetupWizard({
         <Step5ReviewAndAssign
           draft={draft}
           execution={execution}
-          activePegMicroCents={activePegMicroCents}
-          actorUserId={actorUserId}
-          onActorUserIdChange={setActorUserId}
           isApplying={isApplying}
           noOpCompleted={noOpCompleted}
-          issuedApiKeyPlaintext={issuedApiKeyPlaintext}
-          onChange={updateDraft}
           onBack={() => goToStep(4)}
           onJumpToStep={goToStep}
           onApply={() => void handleApply()}
