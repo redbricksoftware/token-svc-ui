@@ -1,0 +1,248 @@
+import { describe, it, expect, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { server } from '../setup';
+import { renderWithProviders } from '../test-utils';
+import { Step1CreditAndModels } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels';
+import { Step2Meters } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters';
+import { createEmptyDraft, type WizardDraft } from '../../src/components/admin/AdminConsole/SetupWizard/types';
+import { STRINGS } from '../../src/strings';
+
+function Step1Harness({
+  initial = createEmptyDraft(),
+  onNext = vi.fn(),
+}: {
+  initial?: WizardDraft;
+  onNext?: () => void;
+}) {
+  const [draft, setDraft] = useState<WizardDraft>(initial);
+  return (
+    <Step1CreditAndModels
+      draft={draft}
+      onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+      onNext={onNext}
+    />
+  );
+}
+
+function Step2Harness({
+  initial = createEmptyDraft(),
+  onBack = vi.fn(),
+  onNext = vi.fn(),
+}: {
+  initial?: WizardDraft;
+  onBack?: () => void;
+  onNext?: () => void;
+}) {
+  const [draft, setDraft] = useState<WizardDraft>(initial);
+  return (
+    <Step2Meters
+      draft={draft}
+      onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+      onBack={onBack}
+      onNext={onNext}
+    />
+  );
+}
+
+function seedCatalogAndCards() {
+  server.use(
+    http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+      HttpResponse.json({ creditValueMicroCents: '1000000' }),
+    ),
+    http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
+      HttpResponse.json({
+        items: [{ id: 'l1', slug: 'anthropic', displayName: 'Anthropic' }],
+        nextCursor: null,
+      }),
+    ),
+    http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+      HttpResponse.json({
+        items: [
+          { id: 'm-ready', llmId: 'l1', slug: 'claude-opus-5-6', displayName: 'Claude Opus 5.6', isActive: true, retiredAt: null },
+          { id: 'm-noprice', llmId: 'l1', slug: 'claude-haiku', displayName: 'Claude Haiku', isActive: true, retiredAt: null },
+          { id: 'm-nocard', llmId: 'l1', slug: 'claude-sonnet', displayName: 'Claude Sonnet', isActive: true, retiredAt: null },
+        ],
+        nextCursor: null,
+      }),
+    ),
+    http.get('http://test.local/api/token-svc/catalog/models', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: 'm-ready',
+            llmSlug: 'anthropic',
+            slug: 'claude-opus-5-6',
+            displayName: 'Claude Opus 5.6',
+            isActive: true,
+            currentPrice: {
+              inputMicroCentsPerToken: '500',
+              outputMicroCentsPerToken: '1000',
+              cacheWriteMicroCentsPerToken: '625',
+              cacheReadMicroCentsPerToken: '100',
+              currency: 'USD',
+              effectiveFrom: '2026-01-01T00:00:00Z',
+            },
+          },
+          {
+            id: 'm-nocard',
+            llmSlug: 'anthropic',
+            slug: 'claude-sonnet',
+            displayName: 'Claude Sonnet',
+            isActive: true,
+            currentPrice: {
+              inputMicroCentsPerToken: '300',
+              outputMicroCentsPerToken: '1500',
+              cacheWriteMicroCentsPerToken: '375',
+              cacheReadMicroCentsPerToken: '30',
+              currency: 'USD',
+              effectiveFrom: '2026-01-01T00:00:00Z',
+            },
+          },
+        ],
+      }),
+    ),
+    http.get('http://test.local/api/admin/token-svc/credit/rate-cards', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: 'rc-1',
+            slug: 'opus-card',
+            version: '1.0',
+            status: 'PUBLISHED',
+            llmSlug: 'anthropic',
+            modelSlug: 'claude-opus-5-6',
+            inPerCredit: 1000,
+            outPerCredit: 500,
+            cacheReadPerCredit: 3333,
+            cacheWritePerCredit: 800,
+            marginTargetBps: 15000,
+            marginFloorBps: 12000,
+            computedBlendedMarginBps: 20000,
+            modelPriceIdAtPublish: 'p1',
+            rateChangeNote: null,
+            publishedAt: '2026-06-01T00:00:00Z',
+            publishedBy: null,
+            createdAt: '2026-06-01T00:00:00Z',
+            revision: 2,
+          },
+        ],
+        nextCursor: null,
+      }),
+    ),
+  );
+}
+
+describe('SetupWizard Step1CreditAndModels', () => {
+  it('shows peg blast-radius warning, groups models with status badges, and supports Reprice + 2x multiplier', async () => {
+    seedCatalogAndCards();
+    const onNext = vi.fn();
+    renderWithProviders(<Step1Harness onNext={onNext} />);
+
+    expect(await screen.findByText('Claude Opus 5.6')).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.wizard.badgeReady)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.wizard.badgeNeedsPricing)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.wizard.badgeNeedsCost)).toBeInTheDocument();
+
+    // Switch peg to Set new -> warning appears
+    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
+    expect(await screen.findByText(STRINGS.wizard.pegBlastRadiusWarning)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
+
+    // Select Ready model and toggle Reprice
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Reprice/i }));
+    expect(await screen.findByText(/Will reprice as v1\.1/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '2x' }));
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('hard-blocks Next when client pricing is below the minimum markup floor', async () => {
+    seedCatalogAndCards();
+    const onNext = vi.fn();
+    renderWithProviders(<Step1Harness onNext={onNext} />);
+
+    await screen.findByText('Claude Sonnet');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Sonnet/i }));
+
+    // Provider cost for Claude Sonnet input is $3.00 / 1M; set client rate to $2.00 / 1M (below 20% floor)
+    const inInput = await screen.findByLabelText(/Claude Sonnet.*Input/i);
+    await userEvent.clear(inInput);
+    await userEvent.type(inInput, '2.00');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/minimum markup/i);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+    expect(onNext).not.toHaveBeenCalled();
+  });
+
+  it('allows adding a new provider and model inline with USD pricing', async () => {
+    seedCatalogAndCards();
+    const onNext = vi.fn();
+    renderWithProviders(<Step1Harness onNext={onNext} />);
+
+    await screen.findByText('Claude Opus 5.6');
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add new model/i }));
+    await userEvent.click(screen.getByRole('radio', { name: /New provider/i }));
+    await userEvent.type(screen.getByLabelText(/Provider name/i), 'Google');
+    await userEvent.type(screen.getByLabelText(/Model name/i), 'Gemini 2.5 Pro');
+    await userEvent.type(screen.getByLabelText(/New model cost input/i), '1.25');
+    await userEvent.type(screen.getByLabelText(/New model cost output/i), '5.00');
+    await userEvent.type(screen.getByLabelText(/New model cost cache read/i), '0.30');
+    await userEvent.type(screen.getByLabelText(/New model cost cache write/i), '1.50');
+    await userEvent.click(screen.getByRole('button', { name: /Apply 2x/i }));
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SetupWizard Step2Meters', () => {
+  it('lists existing meters, allows creating a new meter with live dry-run USD preview', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm1',
+              slug: 'seats',
+              displayName: 'Active Seats',
+              unit: 'seat',
+              aggregation: 'UNIQUE_COUNT',
+              description: null,
+              isActive: true,
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    const onNext = vi.fn();
+    renderWithProviders(<Step2Harness onNext={onNext} />);
+    expect(await screen.findByText('Active Seats')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /Active Seats/i }));
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls');
+    await userEvent.selectOptions(screen.getByLabelText(/Pricing model/i), 'PACKAGE');
+    await userEvent.clear(screen.getByLabelText(STRINGS.meters.packagePriceUsd));
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.packagePriceUsd), '5.00');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.packageSizeMicro), '1000');
+    const qtyInput = screen.getByLabelText(/Preview quantity/i);
+    await userEvent.clear(qtyInput);
+    await userEvent.type(qtyInput, '2500');
+
+    await waitFor(() => {
+      expect(screen.getByText(/Estimated: \$15\.00/i)).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+});
