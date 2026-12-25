@@ -41,6 +41,13 @@ import { Button } from '../../../../shared/ui/Button';
 import { LoadMore } from '../../../../shared/LoadMore';
 import { STRINGS } from '../../../../../strings';
 
+type CreditPolicyWithMetering = CreditPolicyDTO & {
+  metering?: string;
+  meteringReason?: string | null;
+  meteringChangedAt?: string | null;
+  meteringChangedBy?: string | null;
+};
+
 const DEFAULT_ACTOR_ID = '00000000-0000-4000-8000-000000000001';
 
 function makeIdempotencyKey(): string {
@@ -323,8 +330,17 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
   const [capThresholds, setCapThresholds] = useState('');
   const [capEnforceHard, setCapEnforceHard] = useState(false);
 
+  const policyMeta = policy.data as CreditPolicyWithMetering | undefined;
+  const serverMetered =
+    policyMeta?.metering === 'UNMETERED'
+      ? false
+      : policyMeta?.metering === 'METERED'
+        ? true
+        : balance.data
+          ? balance.data.configured
+          : null;
   const [meteredDraft, setMeteredDraft] = useState<boolean | null>(null);
-  const effectiveMetered = meteredDraft ?? (balance.data ? balance.data.configured : true);
+  const effectiveMetered = meteredDraft ?? serverMetered ?? true;
   const [meteringReason, setMeteringReason] = useState('');
   const [meteringMsg, setMeteringMsg] = useState<string | null>(null);
   const [meteringErr, setMeteringErr] = useState<string | null>(null);
@@ -407,21 +423,31 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>{STRINGS.credits.meteringTitle}</CardTitle>
-          {balance.data && (
+          {serverMetered !== null && (
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                balance.data.configured
+                serverMetered
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-blue-100 text-blue-800'
               }`}
             >
-              {balance.data.configured ? STRINGS.credits.metered : 'Unmetered (exempt)'}
+              {serverMetered ? STRINGS.credits.metered : 'Unmetered (exempt)'}
             </span>
           )}
         </div>
-        {balance.data && !balance.data.configured && (
-          <p className="mt-1 mb-3 text-xs text-zinc-600">
+        {serverMetered === false && (
+          <p className="mt-1 mb-2 text-xs text-zinc-600">
             Credit metering and blocking are bypassed for this organization; usage is still tracked.
+          </p>
+        )}
+        {policyMeta?.meteringReason && (
+          <p className="mb-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-700">
+            <span className="font-medium text-zinc-800">Reason:</span> {policyMeta.meteringReason}
+            {policyMeta.meteringChangedAt && (
+              <span className="text-zinc-500">
+                {' '}· Updated {new Date(policyMeta.meteringChangedAt).toLocaleString()}
+              </span>
+            )}
           </p>
         )}
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => void handleMeteringSubmit(e)}>

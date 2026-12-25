@@ -342,8 +342,28 @@ describe('CreditsSubTab', () => {
     expect(feePosted).toBe(false);
   });
 
-  it('hydrates Unmetered (exempt) status and select from live balance response on refresh', async () => {
+  it('hydrates Unmetered (exempt) status, select, and saved reason from live policy and balance on refresh', async () => {
     server.use(
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/credit/policy', () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          billingMode: 'PREPAID',
+          billingPeriod: 'MONTHLY',
+          allotmentCredits: '0',
+          overageCapCredits: null,
+          rolloverPercent: 0,
+          thresholdPercents: [80, 95],
+          negotiatedOverageRateMicroCents: null,
+          dailyCutoffCredits: null,
+          weeklyCutoffCredits: null,
+          dailyWarningCredits: null,
+          weeklyWarningCredits: null,
+          metering: 'UNMETERED',
+          meteringReason: 'QA and testing',
+          meteringChangedAt: '2026-12-25T23:11:08.000Z',
+          meteringChangedBy: 'key-123',
+        }),
+      ),
       http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
         HttpResponse.json({
           configured: false,
@@ -366,6 +386,8 @@ describe('CreditsSubTab', () => {
     expect(
       screen.getByText(/Credit metering and blocking are bypassed for this organization/i),
     ).toBeInTheDocument();
+    expect(await screen.findByText(/QA and testing/)).toBeInTheDocument();
+    expect(screen.getByText(/Updated /)).toBeInTheDocument();
     expect(screen.getByLabelText(STRINGS.fields.status)).toHaveValue('unmetered');
   });
 });

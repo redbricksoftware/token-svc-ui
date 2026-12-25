@@ -3147,8 +3147,10 @@ function CreditsSubTab({ orgId }) {
 	const [capDimVal, setCapDimVal] = useState("");
 	const [capThresholds, setCapThresholds] = useState("");
 	const [capEnforceHard, setCapEnforceHard] = useState(false);
+	const policyMeta = policy.data;
+	const serverMetered = policyMeta?.metering === "UNMETERED" ? false : policyMeta?.metering === "METERED" ? true : balance.data ? balance.data.configured : null;
 	const [meteredDraft, setMeteredDraft] = useState(null);
-	const effectiveMetered = meteredDraft ?? (balance.data ? balance.data.configured : true);
+	const effectiveMetered = meteredDraft ?? serverMetered ?? true;
 	const [meteringReason, setMeteringReason] = useState("");
 	const [meteringMsg, setMeteringMsg] = useState(null);
 	const [meteringErr, setMeteringErr] = useState(null);
@@ -3226,14 +3228,33 @@ function CreditsSubTab({ orgId }) {
 			/* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsxs("div", {
 					className: "flex flex-wrap items-center justify-between gap-2",
-					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }), balance.data && /* @__PURE__ */ jsx("span", {
-						className: `rounded-full px-2 py-0.5 text-xs font-medium ${balance.data.configured ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}`,
-						children: balance.data.configured ? STRINGS.credits.metered : "Unmetered (exempt)"
+					children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.meteringTitle }), serverMetered !== null && /* @__PURE__ */ jsx("span", {
+						className: `rounded-full px-2 py-0.5 text-xs font-medium ${serverMetered ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}`,
+						children: serverMetered ? STRINGS.credits.metered : "Unmetered (exempt)"
 					})]
 				}),
-				balance.data && !balance.data.configured && /* @__PURE__ */ jsx("p", {
-					className: "mt-1 mb-3 text-xs text-zinc-600",
+				serverMetered === false && /* @__PURE__ */ jsx("p", {
+					className: "mt-1 mb-2 text-xs text-zinc-600",
 					children: "Credit metering and blocking are bypassed for this organization; usage is still tracked."
+				}),
+				policyMeta?.meteringReason && /* @__PURE__ */ jsxs("p", {
+					className: "mb-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-700",
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "font-medium text-zinc-800",
+							children: "Reason:"
+						}),
+						" ",
+						policyMeta.meteringReason,
+						policyMeta.meteringChangedAt && /* @__PURE__ */ jsxs("span", {
+							className: "text-zinc-500",
+							children: [
+								" ",
+								"· Updated ",
+								new Date(policyMeta.meteringChangedAt).toLocaleString()
+							]
+						})
+					]
 				}),
 				/* @__PURE__ */ jsxs("form", {
 					className: "flex flex-wrap items-end gap-3",
