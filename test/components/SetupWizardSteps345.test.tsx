@@ -377,4 +377,23 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     expect(screen.queryByLabelText(STRINGS.plans.applyDefaults)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /\+ Add entitlement override/i })).not.toBeInTheDocument();
   });
+
+  it('shows Will update cost badge for a reused model with staged vendor cost edit', () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedModels: [
+        {
+          modelId: 'm1',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reuse',
+          providerCostDraft: { inUsd: '5.00', outUsd: '12.00', cacheReadUsd: '1.00', cacheWriteUsd: '6.25' },
+        },
+      ],
+    };
+    renderWithProviders(<Step5Harness initial={draft} />);
+    expect(screen.getByText('Will update cost')).toBeInTheDocument();
+    expect(screen.getByText(/updating vendor cost/i)).toBeInTheDocument();
+  });
 });

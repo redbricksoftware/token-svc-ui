@@ -314,6 +314,27 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(screen.getByText(STRINGS.wizard.skipPlanNotice)).toBeInTheDocument();
     expect(screen.queryByText(STRINGS.wizard.saveAllowedModels)).not.toBeInTheDocument();
   });
+
+  it('saves edited vendor cost with explicit Save button, shows Will update badge, and supports Revert', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    await screen.findByText('Claude Opus 5.6');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
+
+    await userEvent.click(screen.getByRole('button', { name: /Edit vendor cost/i }));
+    const outCostInput = await screen.findByLabelText(/Claude Opus 5\.6 Cost Output/i);
+    await userEvent.clear(outCostInput);
+    await userEvent.type(outCostInput, '12.00');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Will update (on Step 5)')).toBeInTheDocument();
+    expect(screen.getByText('$12.00')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Revert' }));
+    expect(screen.queryByText('Will update (on Step 5)')).not.toBeInTheDocument();
+    expect(screen.getByText('$10.00')).toBeInTheDocument();
+  });
 });
 
 describe('SetupWizard Step2Meters', () => {

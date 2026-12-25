@@ -236,6 +236,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
   const plans = usePlans();
 
   const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
+  const [editingCostModelIds, setEditingCostModelIds] = useState<Record<string, boolean>>({});
+  const [costEditErrors, setCostEditErrors] = useState<Record<string, string | null>>({});
   const [showAddProvider, setShowAddProvider] = useState(false);
   const [providerNameInput, setProviderNameInput] = useState('');
   const [providerSlugInput, setProviderSlugInput] = useState('');
@@ -938,110 +940,194 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                       </p>
                     )}
 
-                    {sel && (
+                    {sel && (() => {
+                      const isCostExpanded = m.price
+                        ? Boolean(editingCostModelIds[m.id])
+                        : editingCostModelIds[m.id] !== false;
+                      const displayCost = sel.providerCostDraft ?? (m.price ? priceToCostDraft(m.price) : undefined);
+                      const hasStagedCost = Boolean(sel.providerCostDraft);
+                      const costErrMsg = costEditErrors[m.id];
+
+                      const formatCostPart = (raw: string | undefined) => {
+                        if (!raw?.trim()) return '—';
+                        const parsed = parseUsdToCents(raw);
+                        return 'error' in parsed ? raw : centsToUsdDisplay(parsed.cents);
+                      };
+
+                      return (
                       <div className="mt-3 space-y-3 border-t border-zinc-200 pt-3">
                         <div className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-zinc-800">
-                              1. Vendor cost (what {group.name} charges you — $ / 1M tokens)
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-semibold text-zinc-800">
+                                1. Vendor cost (what {group.name} charges you — $ / 1M tokens)
+                              </span>
+                              {!isCostExpanded && hasStagedCost && (
+                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800">
+                                  Will update (on Step 5)
+                                </span>
+                              )}
+                            </div>
                             <div className="flex items-center gap-2">
-                              {m.price && !sel.providerCostDraft && (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() =>
-                                    updateSelected(m.id, {
-                                      providerCostDraft: priceToCostDraft(m.price!),
-                                    })
-                                  }
-                                >
-                                  Edit vendor cost
-                                </Button>
+                              {!isCostExpanded && (
+                                <>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => {
+                                      setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                      setEditingCostModelIds((prev) => ({ ...prev, [m.id]: true }));
+                                      if (!sel.providerCostDraft) {
+                                        updateSelected(m.id, {
+                                          providerCostDraft: m.price
+                                            ? priceToCostDraft(m.price)
+                                            : { inUsd: '', outUsd: '', cacheReadUsd: '', cacheWriteUsd: '' },
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    Edit vendor cost
+                                  </Button>
+                                  {m.price && hasStagedCost && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => {
+                                        const origCost = priceToCostDraft(m.price!);
+                                        const nextRate =
+                                          sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
+                                            ? {
+                                                ...sel.clientRateDraft,
+                                                ...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                              }
+                                            : sel.clientRateDraft;
+                                        setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                        updateSelected(m.id, {
+                                          providerCostDraft: undefined,
+                                          clientRateDraft: nextRate,
+                                        });
+                                      }}
+                                    >
+                                      Revert
+                                    </Button>
+                                  )}
+                                </>
                               )}
-                              {m.price && sel.providerCostDraft && (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => {
-                                    const origCost = priceToCostDraft(m.price!);
-                                    const nextRate =
-                                      sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
-                                        ? {
-                                            ...sel.clientRateDraft,
-                                            ...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
-                                          }
-                                        : sel.clientRateDraft;
-                                    updateSelected(m.id, {
-                                      providerCostDraft: undefined,
-                                      clientRateDraft: nextRate,
-                                    });
-                                  }}
-                                >
-                                  Cancel cost edit
-                                </Button>
-                              )}
-                              {!m.price && sel.providerCostDraft && (
-                                <LazyPriceProbe
-                                  modelId={m.id}
-                                  onLoaded={(cost) => {
-                                    const nextRate = sel.clientRateDraft
-                                      ? sel.clientRateDraft.pricingMode !== 'custom'
-                                        ? {
-                                            ...sel.clientRateDraft,
-                                            ...computeRatesFromMarkup(cost, sel.clientRateDraft.flatMarkupPct ?? '100'),
-                                          }
-                                        : sel.clientRateDraft
-                                      : makeDefaultClientRate(cost);
-                                    updateSelected(m.id, {
-                                      providerCostDraft: cost,
-                                      clientRateDraft: nextRate,
-                                    });
-                                  }}
-                                />
+                              {isCostExpanded && (
+                                <>
+                                  {!m.price && (
+                                    <LazyPriceProbe
+                                      modelId={m.id}
+                                      onLoaded={(cost) => {
+                                        const nextRate = sel.clientRateDraft
+                                          ? sel.clientRateDraft.pricingMode !== 'custom'
+                                            ? {
+                                                ...sel.clientRateDraft,
+                                                ...computeRatesFromMarkup(cost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                              }
+                                            : sel.clientRateDraft
+                                          : makeDefaultClientRate(cost);
+                                        setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                        updateSelected(m.id, {
+                                          providerCostDraft: cost,
+                                          clientRateDraft: nextRate,
+                                        });
+                                      }}
+                                    />
+                                  )}
+                                  {m.price && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => {
+                                        const origCost = priceToCostDraft(m.price!);
+                                        const nextRate =
+                                          sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
+                                            ? {
+                                                ...sel.clientRateDraft,
+                                                ...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                              }
+                                            : sel.clientRateDraft;
+                                        setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                        setEditingCostModelIds((prev) => ({ ...prev, [m.id]: false }));
+                                        updateSelected(m.id, {
+                                          providerCostDraft: undefined,
+                                          clientRateDraft: nextRate,
+                                        });
+                                      }}
+                                    >
+                                      Cancel
+                                    </Button>
+                                  )}
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={() => {
+                                      const err = validateProviderCostDraft(sel.providerCostDraft, m.displayName);
+                                      if (err) {
+                                        setCostEditErrors((prev) => ({ ...prev, [m.id]: err }));
+                                        return;
+                                      }
+                                      setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                      setEditingCostModelIds((prev) => ({ ...prev, [m.id]: false }));
+                                    }}
+                                  >
+                                    Save
+                                  </Button>
+                                </>
                               )}
                             </div>
                           </div>
 
-                          {m.price && !sel.providerCostDraft ? (
+                          {!isCostExpanded && displayCost ? (
                             <p className="text-xs text-zinc-700">
-                              Input <strong>{centsToUsdDisplay(m.price.inputMicroCentsPerToken)}</strong> ·{' '}
-                              Output <strong>{centsToUsdDisplay(m.price.outputMicroCentsPerToken)}</strong> ·{' '}
-                              Cache read <strong>{centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken)}</strong> ·{' '}
-                              Cache write <strong>{centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken)}</strong>{' '}
+                              Input <strong>{formatCostPart(displayCost.inUsd)}</strong> ·{' '}
+                              Output <strong>{formatCostPart(displayCost.outUsd)}</strong> ·{' '}
+                              Cache read <strong>{formatCostPart(displayCost.cacheReadUsd)}</strong> ·{' '}
+                              Cache write <strong>{formatCostPart(displayCost.cacheWriteUsd)}</strong>{' '}
                               <span className="text-zinc-500">/ 1M tokens</span>
                             </p>
-                          ) : sel.providerCostDraft ? (
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                              {TOKEN_FIELDS.map(([k, lbl]) => (
-                                <div key={k} className="text-xs">
-                                  <label htmlFor={`${uid}-${m.id}-cost-${k}`} className="block">
-                                    {m.displayName} Cost {lbl}
-                                  </label>
-                                  <UsdInput
-                                    id={`${uid}-${m.id}-cost-${k}`}
-                                    className="mt-1"
-                                    value={sel.providerCostDraft![k]}
-                                    onChange={(v) => {
-                                      const nextCost = { ...sel.providerCostDraft!, [k]: v };
-                                      const nextRate =
-                                        sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
-                                          ? {
-                                              ...sel.clientRateDraft,
-                                              ...computeRatesFromMarkup(nextCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
-                                            }
-                                          : sel.clientRateDraft;
-                                      updateSelected(m.id, {
-                                        providerCostDraft: nextCost,
-                                        clientRateDraft: nextRate,
-                                      });
-                                    }}
-                                  />
-                                </div>
-                              ))}
-                            </div>
+                          ) : isCostExpanded && sel.providerCostDraft ? (
+                            <>
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                {TOKEN_FIELDS.map(([k, lbl]) => (
+                                  <div key={k} className="text-xs">
+                                    <label htmlFor={`${uid}-${m.id}-cost-${k}`} className="block">
+                                      {m.displayName} Cost {lbl}
+                                    </label>
+                                    <UsdInput
+                                      id={`${uid}-${m.id}-cost-${k}`}
+                                      className="mt-1"
+                                      value={sel.providerCostDraft![k]}
+                                      onChange={(v) => {
+                                        const nextCost = { ...sel.providerCostDraft!, [k]: v };
+                                        const nextRate =
+                                          sel.clientRateDraft && sel.clientRateDraft.pricingMode !== 'custom'
+                                            ? {
+                                                ...sel.clientRateDraft,
+                                                ...computeRatesFromMarkup(nextCost, sel.clientRateDraft.flatMarkupPct ?? '100'),
+                                              }
+                                            : sel.clientRateDraft;
+                                        setCostEditErrors((prev) => ({ ...prev, [m.id]: null }));
+                                        updateSelected(m.id, {
+                                          providerCostDraft: nextCost,
+                                          clientRateDraft: nextRate,
+                                        });
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                              {costErrMsg && (
+                                <p role="alert" className="text-xs text-red-700">{costErrMsg}</p>
+                              )}
+                              <p className="text-[11px] text-zinc-500">
+                                Click Save to confirm your vendor cost edit (changes are applied to the server on Step 5).
+                              </p>
+                            </>
                           ) : (
                             <p className="text-xs text-zinc-500">No vendor cost recorded yet.</p>
                           )}
@@ -1257,7 +1343,8 @@ export function Step1CreditAndModels({ draft, onChange, onNext }: Step1CreditAnd
                           );
                         })()}
                       </div>
-                    )}
+                      );
+                    })()}
                   </div>
                 );
               })}

@@ -177,16 +177,31 @@ export function Step5ReviewAndAssign({
 
           {draft.selectedModels.map((m) => (
             <div key={m.modelId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
-              <span>Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>
+              <span>
+                Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})
+                {m.providerCostDraft && (
+                  <span className="ml-1 text-xs text-zinc-500">· updating vendor cost</span>
+                )}
+              </span>
               <Badge
                 label={
                   m.mode === 'reuse'
-                    ? STRINGS.wizard.badgeReusing
+                    ? m.providerCostDraft
+                      ? 'Will update cost'
+                      : STRINGS.wizard.badgeReusing
                     : m.mode === 'reprice'
                       ? STRINGS.wizard.badgeWillReprice
                       : STRINGS.wizard.badgeWillPublish
                 }
-                tone={m.mode === 'reuse' ? 'gray' : m.mode === 'reprice' ? 'amber' : 'blue'}
+                tone={
+                  m.mode === 'reuse'
+                    ? m.providerCostDraft
+                      ? 'blue'
+                      : 'gray'
+                    : m.mode === 'reprice'
+                      ? 'amber'
+                      : 'blue'
+                }
               />
             </div>
           ))}

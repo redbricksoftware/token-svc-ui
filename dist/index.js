@@ -9118,6 +9118,8 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
 	const plans = usePlans();
 	const [planSlugEdited, setPlanSlugEdited] = useState(Boolean(draft.plan.slug));
+	const [editingCostModelIds, setEditingCostModelIds] = useState({});
+	const [costEditErrors, setCostEditErrors] = useState({});
 	const [showAddProvider, setShowAddProvider] = useState(false);
 	const [providerNameInput, setProviderNameInput] = useState("");
 	const [providerSlugInput, setProviderSlugInput] = useState("");
@@ -9829,30 +9831,59 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											className: "mt-1 text-xs font-medium text-blue-700",
 											children: ["Will reprice as v", bumpVersionString(m.card.version)]
 										}),
-										sel && /* @__PURE__ */ jsxs("div", {
-											className: "mt-3 space-y-3 border-t border-zinc-200 pt-3",
-											children: [/* @__PURE__ */ jsxs("div", {
-												className: "space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-3",
+										sel && (() => {
+											const isCostExpanded = m.price ? Boolean(editingCostModelIds[m.id]) : editingCostModelIds[m.id] !== false;
+											const displayCost = sel.providerCostDraft ?? (m.price ? priceToCostDraft(m.price) : void 0);
+											const hasStagedCost = Boolean(sel.providerCostDraft);
+											const costErrMsg = costEditErrors[m.id];
+											const formatCostPart = (raw) => {
+												if (!raw?.trim()) return "—";
+												const parsed = parseUsdToCents(raw);
+												return "error" in parsed ? raw : centsToUsdDisplay(parsed.cents);
+											};
+											return /* @__PURE__ */ jsxs("div", {
+												className: "mt-3 space-y-3 border-t border-zinc-200 pt-3",
 												children: [/* @__PURE__ */ jsxs("div", {
-													className: "flex flex-wrap items-center justify-between gap-2",
-													children: [/* @__PURE__ */ jsxs("span", {
-														className: "text-xs font-semibold text-zinc-800",
-														children: [
-															"1. Vendor cost (what ",
-															group.name,
-															" charges you — $ / 1M tokens)"
-														]
-													}), /* @__PURE__ */ jsxs("div", {
-														className: "flex items-center gap-2",
-														children: [
-															m.price && !sel.providerCostDraft && /* @__PURE__ */ jsx(Button, {
+													className: "space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-3",
+													children: [/* @__PURE__ */ jsxs("div", {
+														className: "flex flex-wrap items-center justify-between gap-2",
+														children: [/* @__PURE__ */ jsxs("div", {
+															className: "flex flex-wrap items-center gap-2",
+															children: [/* @__PURE__ */ jsxs("span", {
+																className: "text-xs font-semibold text-zinc-800",
+																children: [
+																	"1. Vendor cost (what ",
+																	group.name,
+																	" charges you — $ / 1M tokens)"
+																]
+															}), !isCostExpanded && hasStagedCost && /* @__PURE__ */ jsx("span", {
+																className: "rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
+																children: "Will update (on Step 5)"
+															})]
+														}), /* @__PURE__ */ jsxs("div", {
+															className: "flex items-center gap-2",
+															children: [!isCostExpanded && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
 																type: "button",
 																size: "sm",
 																variant: "secondary",
-																onClick: () => updateSelected(m.id, { providerCostDraft: priceToCostDraft(m.price) }),
+																onClick: () => {
+																	setCostEditErrors((prev) => ({
+																		...prev,
+																		[m.id]: null
+																	}));
+																	setEditingCostModelIds((prev) => ({
+																		...prev,
+																		[m.id]: true
+																	}));
+																	if (!sel.providerCostDraft) updateSelected(m.id, { providerCostDraft: m.price ? priceToCostDraft(m.price) : {
+																		inUsd: "",
+																		outUsd: "",
+																		cacheReadUsd: "",
+																		cacheWriteUsd: ""
+																	} });
+																},
 																children: "Edit vendor cost"
-															}),
-															m.price && sel.providerCostDraft && /* @__PURE__ */ jsx(Button, {
+															}), m.price && hasStagedCost && /* @__PURE__ */ jsx(Button, {
 																type: "button",
 																size: "sm",
 																variant: "ghost",
@@ -9862,302 +9893,374 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																		...sel.clientRateDraft,
 																		...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? "100")
 																	} : sel.clientRateDraft;
+																	setCostEditErrors((prev) => ({
+																		...prev,
+																		[m.id]: null
+																	}));
 																	updateSelected(m.id, {
 																		providerCostDraft: void 0,
 																		clientRateDraft: nextRate
 																	});
 																},
-																children: "Cancel cost edit"
-															}),
-															!m.price && sel.providerCostDraft && /* @__PURE__ */ jsx(LazyPriceProbe, {
-																modelId: m.id,
-																onLoaded: (cost) => {
-																	const nextRate = sel.clientRateDraft ? sel.clientRateDraft.pricingMode !== "custom" ? {
-																		...sel.clientRateDraft,
-																		...computeRatesFromMarkup(cost, sel.clientRateDraft.flatMarkupPct ?? "100")
-																	} : sel.clientRateDraft : makeDefaultClientRate(cost);
-																	updateSelected(m.id, {
-																		providerCostDraft: cost,
-																		clientRateDraft: nextRate
-																	});
-																}
-															})
-														]
-													})]
-												}), m.price && !sel.providerCostDraft ? /* @__PURE__ */ jsxs("p", {
-													className: "text-xs text-zinc-700",
-													children: [
-														"Input ",
-														/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(m.price.inputMicroCentsPerToken) }),
-														" ·",
-														" ",
-														"Output ",
-														/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(m.price.outputMicroCentsPerToken) }),
-														" ·",
-														" ",
-														"Cache read ",
-														/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(m.price.cacheReadMicroCentsPerToken) }),
-														" ·",
-														" ",
-														"Cache write ",
-														/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(m.price.cacheWriteMicroCentsPerToken) }),
-														" ",
-														/* @__PURE__ */ jsx("span", {
-															className: "text-zinc-500",
-															children: "/ 1M tokens"
-														})
-													]
-												}) : sel.providerCostDraft ? /* @__PURE__ */ jsx("div", {
-													className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-													children: TOKEN_FIELDS.map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
-														className: "text-xs",
-														children: [/* @__PURE__ */ jsxs("label", {
-															htmlFor: `${uid}-${m.id}-cost-${k}`,
-															className: "block",
-															children: [
-																m.displayName,
-																" Cost ",
-																lbl
-															]
-														}), /* @__PURE__ */ jsx(UsdInput, {
-															id: `${uid}-${m.id}-cost-${k}`,
-															className: "mt-1",
-															value: sel.providerCostDraft[k],
-															onChange: (v) => {
-																const nextCost = {
-																	...sel.providerCostDraft,
-																	[k]: v
-																};
-																const nextRate = sel.clientRateDraft && sel.clientRateDraft.pricingMode !== "custom" ? {
-																	...sel.clientRateDraft,
-																	...computeRatesFromMarkup(nextCost, sel.clientRateDraft.flatMarkupPct ?? "100")
-																} : sel.clientRateDraft;
-																updateSelected(m.id, {
-																	providerCostDraft: nextCost,
-																	clientRateDraft: nextRate
-																});
-															}
-														})]
-													}, k))
-												}) : /* @__PURE__ */ jsx("p", {
-													className: "text-xs text-zinc-500",
-													children: "No vendor cost recorded yet."
-												})]
-											}), sel.clientRateDraft && (() => {
-												const rate = sel.clientRateDraft;
-												const mode = rate.pricingMode ?? "custom";
-												const flatPct = rate.flatMarkupPct ?? "100";
-												const multText = formatMultiplier(flatPct);
-												return /* @__PURE__ */ jsxs("div", {
-													className: "space-y-3 rounded-md border border-blue-200 bg-blue-50/30 p-3",
-													children: [
-														/* @__PURE__ */ jsxs("div", {
-															className: "flex flex-wrap items-center justify-between gap-2",
-															children: [/* @__PURE__ */ jsx("span", {
-																className: "text-xs font-semibold text-zinc-800",
-																children: "2. Client pricing (what you charge customers)"
-															}), /* @__PURE__ */ jsxs("div", {
-																className: "flex flex-wrap gap-3 text-xs",
-																children: [/* @__PURE__ */ jsxs("label", {
-																	className: "inline-flex items-center gap-1.5",
-																	children: [/* @__PURE__ */ jsx("input", {
-																		type: "radio",
-																		name: `${uid}-${m.id}-pricing-mode`,
-																		checked: mode === "flat_markup",
-																		onChange: () => updateSelected(m.id, { clientRateDraft: {
-																			...rate,
-																			pricingMode: "flat_markup",
-																			flatMarkupPct: flatPct,
-																			...computeRatesFromMarkup(costForSel, flatPct)
-																		} })
-																	}), STRINGS.wizard.pricingModeFlat]
-																}), /* @__PURE__ */ jsxs("label", {
-																	className: "inline-flex items-center gap-1.5",
-																	children: [/* @__PURE__ */ jsx("input", {
-																		type: "radio",
-																		name: `${uid}-${m.id}-pricing-mode`,
-																		checked: mode === "custom",
-																		onChange: () => updateSelected(m.id, { clientRateDraft: {
-																			...rate,
-																			pricingMode: "custom"
-																		} })
-																	}), STRINGS.wizard.pricingModeCustom]
-																})]
-															})]
-														}),
-														mode === "flat_markup" ? /* @__PURE__ */ jsxs("div", {
-															className: "space-y-2",
-															children: [/* @__PURE__ */ jsxs("div", {
-																className: "flex flex-wrap items-end gap-3",
-																children: [
-																	/* @__PURE__ */ jsxs("label", {
-																		className: "block text-xs",
-																		children: ["Markup over vendor cost (%)", /* @__PURE__ */ jsx("input", {
-																			"aria-label": `${m.displayName} flat markup %`,
-																			className: "mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm",
-																			value: flatPct,
-																			onChange: (e) => {
-																				const nextPct = e.target.value;
-																				updateSelected(m.id, { clientRateDraft: {
-																					...rate,
-																					pricingMode: "flat_markup",
-																					flatMarkupPct: nextPct,
-																					...computeRatesFromMarkup(costForSel, nextPct)
-																				} });
-																			}
-																		})]
-																	}),
-																	multText && /* @__PURE__ */ jsxs("span", {
-																		className: "pb-2 text-xs font-medium text-blue-700",
-																		children: ["= ", multText]
-																	}),
-																	/* @__PURE__ */ jsx("div", {
-																		className: "flex flex-wrap gap-1 pb-1",
-																		children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
-																			type: "button",
-																			size: "sm",
-																			variant: flatPct === pct ? "primary" : "secondary",
-																			onClick: () => updateSelected(m.id, { clientRateDraft: {
-																				...rate,
-																				pricingMode: "flat_markup",
-																				flatMarkupPct: pct,
-																				...computeRatesFromMarkup(costForSel, pct)
-																			} }),
-																			children: lbl
-																		}, lbl))
-																	})
-																]
-															}), /* @__PURE__ */ jsx("div", {
-																className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-																children: TOKEN_FIELDS.map(([k, lbl]) => {
-																	const costVal = costForSel?.[k];
-																	const clientVal = rate[k];
-																	const parsedCost = costVal ? parseUsdToCents(costVal) : null;
-																	const parsedClient = clientVal ? parseUsdToCents(clientVal) : null;
-																	return /* @__PURE__ */ jsxs("div", {
-																		className: "rounded border border-zinc-200 bg-white p-2 text-xs",
-																		children: [
-																			/* @__PURE__ */ jsx("div", {
-																				className: "font-medium text-zinc-700",
-																				children: lbl
-																			}),
-																			/* @__PURE__ */ jsxs("div", {
-																				className: "mt-0.5 text-zinc-900",
-																				children: [
-																					parsedCost && !("error" in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : "—",
-																					" → ",
-																					/* @__PURE__ */ jsx("strong", { children: parsedClient && !("error" in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : "—" }),
-																					/* @__PURE__ */ jsx("span", {
-																						className: "text-zinc-500",
-																						children: " / 1M"
-																					})
-																				]
-																			}),
-																			/* @__PURE__ */ jsx(TokenRateHint, {
-																				rawUsd: clientVal,
-																				pegMicroCents: effectivePegMicroCents
-																			})
-																		]
-																	}, k);
-																})
-															})]
-														}) : /* @__PURE__ */ jsxs("div", {
-															className: "space-y-2",
-															children: [costForSel && /* @__PURE__ */ jsx("div", {
-																className: "flex flex-wrap justify-end gap-1",
-																children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+																children: "Revert"
+															})] }), isCostExpanded && /* @__PURE__ */ jsxs(Fragment, { children: [
+																!m.price && /* @__PURE__ */ jsx(LazyPriceProbe, {
+																	modelId: m.id,
+																	onLoaded: (cost) => {
+																		const nextRate = sel.clientRateDraft ? sel.clientRateDraft.pricingMode !== "custom" ? {
+																			...sel.clientRateDraft,
+																			...computeRatesFromMarkup(cost, sel.clientRateDraft.flatMarkupPct ?? "100")
+																		} : sel.clientRateDraft : makeDefaultClientRate(cost);
+																		setCostEditErrors((prev) => ({
+																			...prev,
+																			[m.id]: null
+																		}));
+																		updateSelected(m.id, {
+																			providerCostDraft: cost,
+																			clientRateDraft: nextRate
+																		});
+																	}
+																}),
+																m.price && /* @__PURE__ */ jsx(Button, {
 																	type: "button",
 																	size: "sm",
-																	variant: "secondary",
-																	onClick: () => updateSelected(m.id, { clientRateDraft: {
-																		...rate,
-																		pricingMode: "custom",
-																		flatMarkupPct: pct,
-																		...computeRatesFromMarkup(costForSel, pct)
-																	} }),
-																	children: lbl
-																}, lbl))
-															}), /* @__PURE__ */ jsx("div", {
-																className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-																children: TOKEN_FIELDS.map(([k, lbl]) => {
-																	const parsedCost = costForSel?.[k] ? parseUsdToCents(costForSel[k]) : null;
-																	return /* @__PURE__ */ jsxs("div", {
-																		className: "text-xs",
-																		children: [
-																			/* @__PURE__ */ jsxs("label", {
-																				htmlFor: `${uid}-${m.id}-rate-${k}`,
-																				className: "block",
-																				children: [
-																					m.displayName,
-																					" ",
-																					lbl,
-																					" ($ / 1M)"
-																				]
-																			}),
-																			/* @__PURE__ */ jsx(UsdInput, {
-																				id: `${uid}-${m.id}-rate-${k}`,
-																				className: "mt-1",
-																				value: rate[k],
-																				onChange: (v) => updateSelected(m.id, { clientRateDraft: {
-																					...rate,
-																					pricingMode: "custom",
-																					[k]: v
-																				} })
-																			}),
-																			parsedCost && !("error" in parsedCost) && /* @__PURE__ */ jsxs("span", {
-																				className: "mt-0.5 block text-[11px] text-zinc-500",
-																				children: ["Vendor: ", centsToUsdDisplay(parsedCost.cents)]
-																			}),
-																			/* @__PURE__ */ jsx(TokenRateHint, {
-																				rawUsd: rate[k],
-																				pegMicroCents: effectivePegMicroCents
-																			})
-																		]
-																	}, k);
+																	variant: "ghost",
+																	onClick: () => {
+																		const origCost = priceToCostDraft(m.price);
+																		const nextRate = sel.clientRateDraft && sel.clientRateDraft.pricingMode !== "custom" ? {
+																			...sel.clientRateDraft,
+																			...computeRatesFromMarkup(origCost, sel.clientRateDraft.flatMarkupPct ?? "100")
+																		} : sel.clientRateDraft;
+																		setCostEditErrors((prev) => ({
+																			...prev,
+																			[m.id]: null
+																		}));
+																		setEditingCostModelIds((prev) => ({
+																			...prev,
+																			[m.id]: false
+																		}));
+																		updateSelected(m.id, {
+																			providerCostDraft: void 0,
+																			clientRateDraft: nextRate
+																		});
+																	},
+																	children: "Cancel"
+																}),
+																/* @__PURE__ */ jsx(Button, {
+																	type: "button",
+																	size: "sm",
+																	onClick: () => {
+																		const err = validateProviderCostDraft(sel.providerCostDraft, m.displayName);
+																		if (err) {
+																			setCostEditErrors((prev) => ({
+																				...prev,
+																				[m.id]: err
+																			}));
+																			return;
+																		}
+																		setCostEditErrors((prev) => ({
+																			...prev,
+																			[m.id]: null
+																		}));
+																		setEditingCostModelIds((prev) => ({
+																			...prev,
+																			[m.id]: false
+																		}));
+																	},
+																	children: "Save"
 																})
-															})]
+															] })]
+														})]
+													}), !isCostExpanded && displayCost ? /* @__PURE__ */ jsxs("p", {
+														className: "text-xs text-zinc-700",
+														children: [
+															"Input ",
+															/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.inUsd) }),
+															" ·",
+															" ",
+															"Output ",
+															/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.outUsd) }),
+															" ·",
+															" ",
+															"Cache read ",
+															/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.cacheReadUsd) }),
+															" ·",
+															" ",
+															"Cache write ",
+															/* @__PURE__ */ jsx("strong", { children: formatCostPart(displayCost.cacheWriteUsd) }),
+															" ",
+															/* @__PURE__ */ jsx("span", {
+																className: "text-zinc-500",
+																children: "/ 1M tokens"
+															})
+														]
+													}) : isCostExpanded && sel.providerCostDraft ? /* @__PURE__ */ jsxs(Fragment, { children: [
+														/* @__PURE__ */ jsx("div", {
+															className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+															children: TOKEN_FIELDS.map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
+																className: "text-xs",
+																children: [/* @__PURE__ */ jsxs("label", {
+																	htmlFor: `${uid}-${m.id}-cost-${k}`,
+																	className: "block",
+																	children: [
+																		m.displayName,
+																		" Cost ",
+																		lbl
+																	]
+																}), /* @__PURE__ */ jsx(UsdInput, {
+																	id: `${uid}-${m.id}-cost-${k}`,
+																	className: "mt-1",
+																	value: sel.providerCostDraft[k],
+																	onChange: (v) => {
+																		const nextCost = {
+																			...sel.providerCostDraft,
+																			[k]: v
+																		};
+																		const nextRate = sel.clientRateDraft && sel.clientRateDraft.pricingMode !== "custom" ? {
+																			...sel.clientRateDraft,
+																			...computeRatesFromMarkup(nextCost, sel.clientRateDraft.flatMarkupPct ?? "100")
+																		} : sel.clientRateDraft;
+																		setCostEditErrors((prev) => ({
+																			...prev,
+																			[m.id]: null
+																		}));
+																		updateSelected(m.id, {
+																			providerCostDraft: nextCost,
+																			clientRateDraft: nextRate
+																		});
+																	}
+																})]
+															}, k))
 														}),
-														/* @__PURE__ */ jsxs("div", {
-															className: "space-y-2 border-t border-zinc-200 pt-2",
-															children: [
-																/* @__PURE__ */ jsx("span", {
-																	className: "block text-xs font-medium text-zinc-700",
-																	children: "Margin guardrails (publish safety checks)"
-																}),
-																/* @__PURE__ */ jsxs("div", {
-																	className: "grid grid-cols-2 gap-2 sm:w-96",
-																	children: [/* @__PURE__ */ jsxs("label", {
-																		className: "block text-xs",
-																		children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
-																			className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
-																			value: rate.targetMarkupPct,
-																			onChange: (e) => updateSelected(m.id, { clientRateDraft: {
-																				...rate,
-																				targetMarkupPct: e.target.value
-																			} })
-																		})]
-																	}), /* @__PURE__ */ jsxs("label", {
-																		className: "block text-xs",
-																		children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
-																			className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
-																			value: rate.floorMarkupPct,
-																			onChange: (e) => updateSelected(m.id, { clientRateDraft: {
-																				...rate,
-																				floorMarkupPct: e.target.value
-																			} })
-																		})]
-																	})]
-																}),
-																/* @__PURE__ */ jsx("p", {
-																	className: "text-[11px] text-zinc-500",
-																	children: STRINGS.wizard.guardrailsNote
-																})
-															]
+														costErrMsg && /* @__PURE__ */ jsx("p", {
+															role: "alert",
+															className: "text-xs text-red-700",
+															children: costErrMsg
+														}),
+														/* @__PURE__ */ jsx("p", {
+															className: "text-[11px] text-zinc-500",
+															children: "Click Save to confirm your vendor cost edit (changes are applied to the server on Step 5)."
 														})
-													]
-												});
-											})()]
-										})
+													] }) : /* @__PURE__ */ jsx("p", {
+														className: "text-xs text-zinc-500",
+														children: "No vendor cost recorded yet."
+													})]
+												}), sel.clientRateDraft && (() => {
+													const rate = sel.clientRateDraft;
+													const mode = rate.pricingMode ?? "custom";
+													const flatPct = rate.flatMarkupPct ?? "100";
+													const multText = formatMultiplier(flatPct);
+													return /* @__PURE__ */ jsxs("div", {
+														className: "space-y-3 rounded-md border border-blue-200 bg-blue-50/30 p-3",
+														children: [
+															/* @__PURE__ */ jsxs("div", {
+																className: "flex flex-wrap items-center justify-between gap-2",
+																children: [/* @__PURE__ */ jsx("span", {
+																	className: "text-xs font-semibold text-zinc-800",
+																	children: "2. Client pricing (what you charge customers)"
+																}), /* @__PURE__ */ jsxs("div", {
+																	className: "flex flex-wrap gap-3 text-xs",
+																	children: [/* @__PURE__ */ jsxs("label", {
+																		className: "inline-flex items-center gap-1.5",
+																		children: [/* @__PURE__ */ jsx("input", {
+																			type: "radio",
+																			name: `${uid}-${m.id}-pricing-mode`,
+																			checked: mode === "flat_markup",
+																			onChange: () => updateSelected(m.id, { clientRateDraft: {
+																				...rate,
+																				pricingMode: "flat_markup",
+																				flatMarkupPct: flatPct,
+																				...computeRatesFromMarkup(costForSel, flatPct)
+																			} })
+																		}), STRINGS.wizard.pricingModeFlat]
+																	}), /* @__PURE__ */ jsxs("label", {
+																		className: "inline-flex items-center gap-1.5",
+																		children: [/* @__PURE__ */ jsx("input", {
+																			type: "radio",
+																			name: `${uid}-${m.id}-pricing-mode`,
+																			checked: mode === "custom",
+																			onChange: () => updateSelected(m.id, { clientRateDraft: {
+																				...rate,
+																				pricingMode: "custom"
+																			} })
+																		}), STRINGS.wizard.pricingModeCustom]
+																	})]
+																})]
+															}),
+															mode === "flat_markup" ? /* @__PURE__ */ jsxs("div", {
+																className: "space-y-2",
+																children: [/* @__PURE__ */ jsxs("div", {
+																	className: "flex flex-wrap items-end gap-3",
+																	children: [
+																		/* @__PURE__ */ jsxs("label", {
+																			className: "block text-xs",
+																			children: ["Markup over vendor cost (%)", /* @__PURE__ */ jsx("input", {
+																				"aria-label": `${m.displayName} flat markup %`,
+																				className: "mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm",
+																				value: flatPct,
+																				onChange: (e) => {
+																					const nextPct = e.target.value;
+																					updateSelected(m.id, { clientRateDraft: {
+																						...rate,
+																						pricingMode: "flat_markup",
+																						flatMarkupPct: nextPct,
+																						...computeRatesFromMarkup(costForSel, nextPct)
+																					} });
+																				}
+																			})]
+																		}),
+																		multText && /* @__PURE__ */ jsxs("span", {
+																			className: "pb-2 text-xs font-medium text-blue-700",
+																			children: ["= ", multText]
+																		}),
+																		/* @__PURE__ */ jsx("div", {
+																			className: "flex flex-wrap gap-1 pb-1",
+																			children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+																				type: "button",
+																				size: "sm",
+																				variant: flatPct === pct ? "primary" : "secondary",
+																				onClick: () => updateSelected(m.id, { clientRateDraft: {
+																					...rate,
+																					pricingMode: "flat_markup",
+																					flatMarkupPct: pct,
+																					...computeRatesFromMarkup(costForSel, pct)
+																				} }),
+																				children: lbl
+																			}, lbl))
+																		})
+																	]
+																}), /* @__PURE__ */ jsx("div", {
+																	className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+																	children: TOKEN_FIELDS.map(([k, lbl]) => {
+																		const costVal = costForSel?.[k];
+																		const clientVal = rate[k];
+																		const parsedCost = costVal ? parseUsdToCents(costVal) : null;
+																		const parsedClient = clientVal ? parseUsdToCents(clientVal) : null;
+																		return /* @__PURE__ */ jsxs("div", {
+																			className: "rounded border border-zinc-200 bg-white p-2 text-xs",
+																			children: [
+																				/* @__PURE__ */ jsx("div", {
+																					className: "font-medium text-zinc-700",
+																					children: lbl
+																				}),
+																				/* @__PURE__ */ jsxs("div", {
+																					className: "mt-0.5 text-zinc-900",
+																					children: [
+																						parsedCost && !("error" in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : "—",
+																						" → ",
+																						/* @__PURE__ */ jsx("strong", { children: parsedClient && !("error" in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : "—" }),
+																						/* @__PURE__ */ jsx("span", {
+																							className: "text-zinc-500",
+																							children: " / 1M"
+																						})
+																					]
+																				}),
+																				/* @__PURE__ */ jsx(TokenRateHint, {
+																					rawUsd: clientVal,
+																					pegMicroCents: effectivePegMicroCents
+																				})
+																			]
+																		}, k);
+																	})
+																})]
+															}) : /* @__PURE__ */ jsxs("div", {
+																className: "space-y-2",
+																children: [costForSel && /* @__PURE__ */ jsx("div", {
+																	className: "flex flex-wrap justify-end gap-1",
+																	children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+																		type: "button",
+																		size: "sm",
+																		variant: "secondary",
+																		onClick: () => updateSelected(m.id, { clientRateDraft: {
+																			...rate,
+																			pricingMode: "custom",
+																			flatMarkupPct: pct,
+																			...computeRatesFromMarkup(costForSel, pct)
+																		} }),
+																		children: lbl
+																	}, lbl))
+																}), /* @__PURE__ */ jsx("div", {
+																	className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+																	children: TOKEN_FIELDS.map(([k, lbl]) => {
+																		const parsedCost = costForSel?.[k] ? parseUsdToCents(costForSel[k]) : null;
+																		return /* @__PURE__ */ jsxs("div", {
+																			className: "text-xs",
+																			children: [
+																				/* @__PURE__ */ jsxs("label", {
+																					htmlFor: `${uid}-${m.id}-rate-${k}`,
+																					className: "block",
+																					children: [
+																						m.displayName,
+																						" ",
+																						lbl,
+																						" ($ / 1M)"
+																					]
+																				}),
+																				/* @__PURE__ */ jsx(UsdInput, {
+																					id: `${uid}-${m.id}-rate-${k}`,
+																					className: "mt-1",
+																					value: rate[k],
+																					onChange: (v) => updateSelected(m.id, { clientRateDraft: {
+																						...rate,
+																						pricingMode: "custom",
+																						[k]: v
+																					} })
+																				}),
+																				parsedCost && !("error" in parsedCost) && /* @__PURE__ */ jsxs("span", {
+																					className: "mt-0.5 block text-[11px] text-zinc-500",
+																					children: ["Vendor: ", centsToUsdDisplay(parsedCost.cents)]
+																				}),
+																				/* @__PURE__ */ jsx(TokenRateHint, {
+																					rawUsd: rate[k],
+																					pegMicroCents: effectivePegMicroCents
+																				})
+																			]
+																		}, k);
+																	})
+																})]
+															}),
+															/* @__PURE__ */ jsxs("div", {
+																className: "space-y-2 border-t border-zinc-200 pt-2",
+																children: [
+																	/* @__PURE__ */ jsx("span", {
+																		className: "block text-xs font-medium text-zinc-700",
+																		children: "Margin guardrails (publish safety checks)"
+																	}),
+																	/* @__PURE__ */ jsxs("div", {
+																		className: "grid grid-cols-2 gap-2 sm:w-96",
+																		children: [/* @__PURE__ */ jsxs("label", {
+																			className: "block text-xs",
+																			children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+																				className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+																				value: rate.targetMarkupPct,
+																				onChange: (e) => updateSelected(m.id, { clientRateDraft: {
+																					...rate,
+																					targetMarkupPct: e.target.value
+																				} })
+																			})]
+																		}), /* @__PURE__ */ jsxs("label", {
+																			className: "block text-xs",
+																			children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+																				className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+																				value: rate.floorMarkupPct,
+																				onChange: (e) => updateSelected(m.id, { clientRateDraft: {
+																					...rate,
+																					floorMarkupPct: e.target.value
+																				} })
+																			})]
+																		})]
+																	}),
+																	/* @__PURE__ */ jsx("p", {
+																		className: "text-[11px] text-zinc-500",
+																		children: STRINGS.wizard.guardrailsNote
+																	})
+																]
+															})
+														]
+													});
+												})()]
+											});
+										})()
 									]
 								}, m.id);
 							})
@@ -12064,10 +12167,14 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 							m.llmSlug,
 							"/",
 							m.modelSlug,
-							")"
+							")",
+							m.providerCostDraft && /* @__PURE__ */ jsx("span", {
+								className: "ml-1 text-xs text-zinc-500",
+								children: "· updating vendor cost"
+							})
 						] }), /* @__PURE__ */ jsx(Badge, {
-							label: m.mode === "reuse" ? STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
-							tone: m.mode === "reuse" ? "gray" : m.mode === "reprice" ? "amber" : "blue"
+							label: m.mode === "reuse" ? m.providerCostDraft ? "Will update cost" : STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
+							tone: m.mode === "reuse" ? m.providerCostDraft ? "blue" : "gray" : m.mode === "reprice" ? "amber" : "blue"
 						})]
 					}, m.modelId)),
 					draft.newModels.map((m) => /* @__PURE__ */ jsxs("div", {
@@ -12567,7 +12674,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		}
 	];
 	return /* @__PURE__ */ jsxs("div", {
-		className: className ? `space-y-4 ${className}` : "space-y-4",
+		className: className ? `space-y-4 pb-16 ${className}` : "space-y-4 pb-16",
 		children: [
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-start justify-between gap-3",

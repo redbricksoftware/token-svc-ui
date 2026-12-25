@@ -170,7 +170,7 @@ export function SetupWizard({
   ];
 
   return (
-    <div className={className ? `space-y-4 ${className}` : 'space-y-4'}>
+    <div className={className ? `space-y-4 pb-16 ${className}` : 'space-y-4 pb-16'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-zinc-900">{STRINGS.wizard.title}</h2>
