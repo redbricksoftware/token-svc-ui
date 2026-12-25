@@ -202,4 +202,102 @@ describe('PlansTab', () => {
       },
     });
   });
+
+  it('expands a plan full-stack View setup summary with models, vendor cost, client pricing, and caps', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p-full',
+              slug: 'pro-full',
+              name: 'Pro Full',
+              description: 'Full stack summary',
+              isActive: true,
+              creditPolicyDefaults: {
+                billingMode: 'PREPAID',
+                billingPeriod: 'MONTHLY',
+                allotmentCredits: '5000',
+                overageCapCredits: null,
+                rolloverPercent: 10,
+                thresholdPercents: [80, 95],
+              },
+              feeDefaults: [
+                { kind: 'BASE_FEE', cadence: 'MONTHLY', sku: 'base', name: 'Base fee', amountCents: '2900' },
+              ],
+              meterCapDefaults: [
+                { meterSlug: 'api-calls', window: 'MONTH', softCap: '800', hardCap: '1000', thresholdPercents: [80], enforceHardCap: true },
+              ],
+              entitlements: { allowedModels: 'anthropic/claude-opus-5-6', maxSeats: 10 },
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/token-svc/catalog/models', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm1',
+              slug: 'claude-opus-5-6',
+              displayName: 'Claude Opus 5.6',
+              isActive: true,
+              llm: { id: 'l1', slug: 'anthropic', displayName: 'Anthropic' },
+              currentPrice: {
+                inputMicroCentsPerToken: '500',
+                outputMicroCentsPerToken: '1000',
+                cacheReadMicroCentsPerToken: '100',
+                cacheWriteMicroCentsPerToken: '625',
+                currency: 'USD',
+                effectiveFrom: '2026-01-01T00:00:00Z',
+              },
+            },
+          ],
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/credit/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc1',
+              slug: 'opus-card',
+              version: '1.0',
+              status: 'PUBLISHED',
+              llmSlug: 'anthropic',
+              modelSlug: 'claude-opus-5-6',
+              inPerCredit: 1000,
+              outPerCredit: 500,
+              cacheReadPerCredit: 3333,
+              cacheWritePerCredit: 800,
+              marginTargetBps: 15000,
+              marginFloorBps: 12000,
+              computedBlendedMarginBps: 20499,
+              modelPriceIdAtPublish: 'p1',
+              rateChangeNote: null,
+              publishedAt: '2026-12-01T00:00:00Z',
+              publishedBy: null,
+              createdAt: '2026-12-01T00:00:00Z',
+              revision: 2,
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<PlansTab />);
+    expect(await screen.findByText('Pro Full')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'View setup' }));
+
+    expect(await screen.findByText(/Restricted to 1 allowed model/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/anthropic\/claude-opus-5-6/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Vendor: in \$5\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Base fee/)).toBeInTheDocument();
+    expect(screen.getByText(/api-calls/)).toBeInTheDocument();
+  });
 });

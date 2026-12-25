@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import {
   useCreatePlan,
   useDeletePlan,
@@ -33,6 +33,7 @@ import { UsdInput } from '../../../shared/UsdInput';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
+import { PlanFullSetupView } from './PlanFullSetupView';
 
 interface EntitlementDraftRow {
   key: string;
@@ -98,6 +99,7 @@ export function PlansTab() {
   const [feeDefaults, setFeeDefaults] = useState<FeeDraftRow[]>([]);
   const [capDefaults, setCapDefaults] = useState<PlanMeterCapDefaultDTO[]>([]);
   const [entitlementRows, setEntitlementRows] = useState<EntitlementDraftRow[]>([]);
+  const [expandedPlanId, setExpandedPlanId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const meterOptions = meters.data?.items ?? [];
@@ -769,54 +771,74 @@ export function PlansTab() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((p) => (
-                <tr key={p.id} className="border-t border-zinc-200">
-                  <td className="py-1 font-mono text-xs">{p.slug}</td>
-                  <td>{p.name}</td>
-                  <td>
-                    {p.creditPolicyDefaults?.allotmentCredits
-                      ? activePeg
-                        ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg))
-                        : `${p.creditPolicyDefaults.allotmentCredits} credits`
-                      : '—'}
-                  </td>
-                  <td>{p.feeDefaults.length}</td>
-                  <td>{p.meterCapDefaults.length}</td>
-                  <td>{Object.keys(p.entitlements).length}</td>
-                  <td>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-200 text-zinc-700'
-                      }`}
-                    >
-                      {p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive}
-                    </span>
-                  </td>
-                  <td className="py-1 text-right">
-                    <div className="inline-flex gap-1">
-                      <Button size="sm" variant="ghost" type="button" onClick={() => startEdit(p)}>
-                        {STRINGS.targets.editTarget}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        type="button"
-                        onClick={() => void updatePlan.mutateAsync({ id: p.id, body: { isActive: !p.isActive } })}
-                      >
-                        {p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        type="button"
-                        onClick={() => void handleDelete(p.id)}
-                      >
-                        {STRINGS.cta.delete}
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((p) => {
+                const isExpanded = expandedPlanId === p.id;
+                return (
+                  <Fragment key={p.id}>
+                    <tr className="border-t border-zinc-200">
+                      <td className="py-1 font-mono text-xs">{p.slug}</td>
+                      <td>{p.name}</td>
+                      <td>
+                        {p.creditPolicyDefaults?.allotmentCredits
+                          ? activePeg
+                            ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg))
+                            : `${p.creditPolicyDefaults.allotmentCredits} credits`
+                          : '—'}
+                      </td>
+                      <td>{p.feeDefaults.length}</td>
+                      <td>{p.meterCapDefaults.length}</td>
+                      <td>{Object.keys(p.entitlements).length}</td>
+                      <td>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                            p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-200 text-zinc-700'
+                          }`}
+                        >
+                          {p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive}
+                        </span>
+                      </td>
+                      <td className="py-1 text-right">
+                        <div className="inline-flex gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            type="button"
+                            onClick={() => setExpandedPlanId(isExpanded ? null : p.id)}
+                          >
+                            {isExpanded ? 'Hide setup' : 'View setup'}
+                          </Button>
+                          <Button size="sm" variant="ghost" type="button" onClick={() => startEdit(p)}>
+                            {STRINGS.targets.editTarget}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            type="button"
+                            onClick={() => void updatePlan.mutateAsync({ id: p.id, body: { isActive: !p.isActive } })}
+                          >
+                            {p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            type="button"
+                            onClick={() => void handleDelete(p.id)}
+                          >
+                            {STRINGS.cta.delete}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr>
+                        <td colSpan={8} className="py-2">
+                          <PlanFullSetupView plan={p} activePeg={activePeg} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         )}

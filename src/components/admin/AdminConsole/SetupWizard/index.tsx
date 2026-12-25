@@ -18,6 +18,14 @@ import type {
   PlanDTO,
 } from '../../../../types';
 import { applyWizardPlan, type WizardApiClients } from './applyWizardPlan';
+import {
+  deleteSavedSetup,
+  deriveSetupTitle,
+  loadSavedSetups,
+  saveSetupSnapshot,
+  type SavedWizardSetup,
+} from './savedSetups';
+import { SavedSetupsPanel } from './SavedSetupsPanel';
 import { clearWizardState, loadWizardState, saveWizardState } from './storage';
 import { Step1CreditAndModels } from './steps/Step1CreditAndModels';
 import { Step2Meters } from './steps/Step2Meters';
@@ -65,6 +73,11 @@ export function SetupWizard({
   const [isApplying, setIsApplying] = useState(false);
   const [noOpCompleted, setNoOpCompleted] = useState(false);
   const [issuedApiKeyPlaintext, setIssuedApiKeyPlaintext] = useState<string | undefined>(undefined);
+  const [savedSetups, setSavedSetups] = useState<SavedWizardSetup[]>(
+    () => loadSavedSetups(config.baseUrl),
+  );
+  const [showSavedSetups, setShowSavedSetups] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   const activePegMicroCents =
     draft.pegMode === 'set'
@@ -92,7 +105,37 @@ export function SetupWizard({
     setExecution(createEmptyExecutionState());
     setNoOpCompleted(false);
     setIssuedApiKeyPlaintext(undefined);
+    setSavedNotice(null);
     setStep(1);
+  }
+
+  function handleSaveDraft() {
+    const title = deriveSetupTitle(draft);
+    const next = saveSetupSnapshot(config.baseUrl, {
+      title,
+      status: 'draft',
+      draft,
+      appliedLabels: [],
+    });
+    setSavedSetups(next);
+    setShowSavedSetups(true);
+    setSavedNotice(`Saved draft "${title}".`);
+  }
+
+  function handleLoadSavedSetup(setup: SavedWizardSetup) {
+    const nextExec = createEmptyExecutionState();
+    setDraft(setup.draft);
+    setExecution(nextExec);
+    setNoOpCompleted(false);
+    setIssuedApiKeyPlaintext(undefined);
+    setSavedNotice(null);
+    setShowSavedSetups(false);
+    setStep(1);
+    persist(1, setup.draft, nextExec);
+  }
+
+  function handleDeleteSavedSetup(id: string) {
+    setSavedSetups(deleteSavedSetup(config.baseUrl, id));
   }
 
   async function handleApply() {
@@ -144,7 +187,17 @@ export function SetupWizard({
       });
       setExecution(result.execution);
       persist(step, draft, result.execution);
-      setNoOpCompleted(!result.failedItem && Object.keys(result.execution.items).length === 0);
+      const itemList = Object.values(result.execution.items);
+      setNoOpCompleted(!result.failedItem && itemList.length === 0);
+      if (!result.failedItem && itemList.length > 0) {
+        const nextSaved = saveSetupSnapshot(config.baseUrl, {
+          title: deriveSetupTitle(draft),
+          status: 'applied',
+          draft,
+          appliedLabels: itemList.map((i) => i.label),
+        });
+        setSavedSetups(nextSaved);
+      }
       if (result.issuedApiKeyPlaintext) {
         setIssuedApiKeyPlaintext(result.issuedApiKeyPlaintext);
       }
@@ -176,10 +229,41 @@ export function SetupWizard({
           <h2 className="text-lg font-semibold text-zinc-900">{STRINGS.wizard.title}</h2>
           <p className="text-sm text-zinc-600">{STRINGS.wizard.subtitle}</p>
         </div>
-        <Button type="button" size="sm" variant="ghost" disabled={isApplying} onClick={handleReset}>
-          {STRINGS.wizard.reset}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" variant="secondary" disabled={isApplying} onClick={handleSaveDraft}>
+            Save draft
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={showSavedSetups ? 'primary' : 'secondary'}
+            onClick={() => {
+              setShowSavedSetups((v) => !v);
+              setSavedNotice(null);
+            }}
+          >
+            Saved setups ({savedSetups.length})
+          </Button>
+          <Button type="button" size="sm" variant="ghost" disabled={isApplying} onClick={handleReset}>
+            {STRINGS.wizard.reset}
+          </Button>
+        </div>
       </div>
+
+      {savedNotice && (
+        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+          {savedNotice}
+        </p>
+      )}
+
+      {showSavedSetups && (
+        <SavedSetupsPanel
+          setups={savedSetups}
+          onLoad={handleLoadSavedSetup}
+          onDelete={handleDeleteSavedSetup}
+          onClose={() => setShowSavedSetups(false)}
+        />
+      )}
 
       <nav aria-label={STRINGS.wizard.stepsNavLabel} className="flex flex-wrap gap-2">
         {steps.map((s) => {

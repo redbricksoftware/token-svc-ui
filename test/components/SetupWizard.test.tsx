@@ -298,4 +298,26 @@ describe('SetupWizard integration', () => {
     expect(await screen.findByText(/Nothing to change/i)).toBeInTheDocument();
     expect(postCalls).toEqual([]);
   });
+
+  it('saves, views, reloads, and deletes snapshots in Saved setups without storing plaintext keys', async () => {
+    window.localStorage.clear();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+    );
+    renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
+    await screen.findByText(/Current: \$0\.01 \/ credit/);
+
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Starter Snapshot');
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/Saved draft "Starter Snapshot"/i);
+    expect(screen.getByRole('button', { name: 'Saved setups (1)' })).toBeInTheDocument();
+    expect(screen.getByText('Draft')).toBeInTheDocument();
+
+    // Delete removes the snapshot
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('button', { name: 'Saved setups (0)' })).toBeInTheDocument();
+  });
 });

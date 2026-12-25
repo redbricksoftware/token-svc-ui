@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { $ as useDeleteOrgFeeSchedule, A as useMeters, At as useOrgMeterUsageSummary, B as useTriggerBillingExport, Bt as TokenSvcContext, C as useSetCreditPeg, Ct as useUnassignOrgPlan, D as useCreateMeter, Dt as useCreateOrg, E as useCreateLlm, Et as useTokenSvcOrg, F as useModelPriceHistory, Ft as usePublicCatalogLlms, G as useOrgRatingSummary, H as useCrossOrgRatingSummary, Ht as BFF_ROUTES, I as useCreditRateCards, It as useOrgCreditBalance, J as useAdminUsageBreakdown, K as useSubmitMeterEvent, L as useCatalogModels, Lt as useOrgCreditEstimate, M as useRetireMeterRateCard, Mt as useDownloadUsageCsv, N as useSimulateMeterRateCard, Nt as useOrgUsage, O as useCreateMeterRateCard, Ot as useTokenSvcOrgs, P as useUpdateMeter, Pt as usePublicCatalogModels, Q as useCreateOrgMeterCap, R as useCatalogLlms, Rt as cacheKeys, S as useCreateCreditRateCard, St as usePlans, T as useCreateModel, Tt as useUpdateOrg, U as useOrgMeterBreakdown, Ut as DIRECT_ROUTES, V as useBillingExportRuns, Vt as useTokenSvc, W as useOrgMeterEvents, Wt as resolveTokenSvcRoutes, X as useAdminUsage, Y as useAdminUsageRollups, Z as useCreateOrgFeeSchedule, _ as useCreditReconciliation, _t as useAdminOrgEntitlements, a as useConfirmAiProposal, at as useOrgCreditGrants, b as usePublishCreditRateCard, bt as useDeletePlan, c as useBillingSubmissionsInfinite, ct as useOrgCreditPolicy, d as useDeleteBillingTarget, dt as useTestOrgWebhook, et as useDeleteOrgMeterCap, f as useDownloadSubmissionCsv, ft as useUpdateOrgWebhooks, g as useUpdateBillingTarget, gt as useOrgApiKeys, h as useSubmitBillingTarget, ht as useCreateOrgApiKey, i as useCancelAiProposal, it as useCreateOrgCreditGrant, j as usePublishMeterRateCard, jt as useOrgEntitlements, k as useMeterRateCards, kt as useOrgMeterUsageBreakdown, l as useBillingTargets, lt as useOrgWebhookDeliveriesInfinite, m as useReplayBillingSubmission, mt as useRevokeOrgApiKey, n as useAdminAiSettings, nt as useOrgMeterCaps, o as useUpdateAdminAiSettings, ot as useSetOrgCreditMetering, p as usePreviewBillingTarget, pt as useOrgWebhooks, q as useVoidMeterEvent, r as useAiStatus, rt as useCreditPeg, s as useBillingSubmissions, st as useUpdateOrgCreditPolicy, t as useUpdateCreditRateCard, tt as useOrgFeeSchedules, u as useCreateBillingTarget, ut as useReplayOrgWebhookDelivery, v as useCreditRateCardMarginReadout, vt as useAssignOrgPlan, w as useSetModelPrice, wt as useUpdatePlan, x as useDeleteCreditRateCard, xt as useOrgPlan, y as useRetireCreditRateCard, yt as useCreatePlan, z as useDownloadExportCsv, zt as parseTokenSvcError } from "./useUpdateCreditRateCard-C-QHE9y_.js";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7984,7 +7984,7 @@ function BillingExportRunRow({ row, orgId }) {
 			setDownloadError(parseTokenSvcError(err).message || STRINGS.state.networkError);
 		}
 	}
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("tr", {
 		className: "border-t border-zinc-200",
 		children: [
 			/* @__PURE__ */ jsx("td", {
@@ -8880,6 +8880,336 @@ async function applyWizardPlan(args) {
 		issuedApiKeyPlaintext
 	};
 }
+// src/components/admin/AdminConsole/SetupWizard/savedSetups.ts
+var MAX_SAVED_SETUPS = 25;
+function savedSetupsStorageKey(baseUrl) {
+	return `token-svc-ui:saved-setups:${baseUrl}`;
+}
+function deriveSetupTitle(draft) {
+	if (draft.plan.mode !== "skip") {
+		const planTitle = draft.plan.name.trim() || draft.plan.slug.trim();
+		if (planTitle) return planTitle;
+	}
+	const modelNames = [...draft.selectedModels.map((m) => m.displayName || m.modelSlug), ...draft.newModels.map((m) => m.modelDisplayName || m.modelSlug)].filter(Boolean);
+	if (modelNames.length > 0) {
+		const preview = modelNames.slice(0, 2).join(", ");
+		return modelNames.length > 2 ? `Catalog setup — ${preview} +${modelNames.length - 2}` : `Catalog setup — ${preview}`;
+	}
+	const providers = (draft.newProviders ?? []).map((p) => p.displayName || p.slug).filter(Boolean);
+	if (providers.length > 0) return `Provider setup — ${providers.slice(0, 2).join(", ")}`;
+	const meters = [...draft.selectedMeterSlugs, ...draft.newMeters.map((m) => m.displayName || m.slug)].filter(Boolean);
+	if (meters.length > 0) return `Meter setup — ${meters.slice(0, 2).join(", ")}`;
+	return `Setup ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
+}
+function loadSavedSetups(baseUrl) {
+	try {
+		if (typeof window === "undefined" || !window.localStorage) return [];
+		const raw = window.localStorage.getItem(savedSetupsStorageKey(baseUrl));
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((item) => Boolean(item) && typeof item === "object" && typeof item.id === "string" && typeof item.title === "string" && typeof item.draft === "object");
+	} catch {
+		return [];
+	}
+}
+function saveSetupSnapshot(baseUrl, entry) {
+	const existing = loadSavedSetups(baseUrl);
+	const next = [{
+		id: `setup-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+		savedAt: (/* @__PURE__ */ new Date()).toISOString(),
+		title: entry.title,
+		status: entry.status,
+		draft: entry.draft,
+		appliedLabels: entry.appliedLabels
+	}, ...existing].slice(0, MAX_SAVED_SETUPS);
+	try {
+		if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem(savedSetupsStorageKey(baseUrl), JSON.stringify(next));
+	} catch {}
+	return next;
+}
+function deleteSavedSetup(baseUrl, id) {
+	const next = loadSavedSetups(baseUrl).filter((item) => item.id !== id);
+	try {
+		if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem(savedSetupsStorageKey(baseUrl), JSON.stringify(next));
+	} catch {}
+	return next;
+}
+// src/components/admin/AdminConsole/SetupWizard/SavedSetupsPanel.tsx
+function formatQuadUsd(q) {
+	const fmt = (v) => v.trim() ? `$${v.trim()}` : "—";
+	return `in ${fmt(q.inUsd)} · out ${fmt(q.outUsd)} · cr ${fmt(q.cacheReadUsd)} · cw ${fmt(q.cacheWriteUsd)} / 1M`;
+}
+function SavedSetupsPanel({ setups, onLoad, onDelete, onClose }) {
+	const [expandedId, setExpandedId] = useState(setups[0]?.id ?? null);
+	return /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsxs("div", {
+		className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(CardTitle, { children: "Saved setups" }), /* @__PURE__ */ jsx("p", {
+			className: "mt-0.5 text-xs text-zinc-600",
+			children: "Every completed wizard run is saved here automatically (and you can save drafts anytime) so you can inspect all settings together as one snapshot."
+		})] }), /* @__PURE__ */ jsx(Button, {
+			type: "button",
+			size: "sm",
+			variant: "ghost",
+			onClick: onClose,
+			children: "Close"
+		})]
+	}), setups.length === 0 ? /* @__PURE__ */ jsx("p", {
+		className: "text-sm text-zinc-500",
+		children: "No saved setups yet. Apply a setup or click “Save draft” to keep a snapshot."
+	}) : /* @__PURE__ */ jsx("ul", {
+		className: "divide-y divide-zinc-200",
+		children: setups.map((setup) => {
+			const isExpanded = expandedId === setup.id;
+			const d = setup.draft;
+			const newProviders = d.newProviders ?? [];
+			const hasModels = d.selectedModels.length > 0 || d.newModels.length > 0;
+			const hasMeters = d.selectedMeterSlugs.length > 0 || d.newMeters.length > 0;
+			return /* @__PURE__ */ jsxs("li", {
+				className: "py-3",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "text-sm font-semibold text-zinc-900",
+								children: setup.title
+							}), /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-xs font-medium ${setup.status === "applied" ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+								children: setup.status === "applied" ? "Applied" : "Draft"
+							})]
+						}), /* @__PURE__ */ jsxs("p", {
+							className: "text-xs text-zinc-500",
+							children: [
+								new Date(setup.savedAt).toLocaleString("en-US"),
+								d.plan.mode !== "skip" && d.plan.slug ? ` · plan: ${d.plan.slug}` : " · catalog & pricing only",
+								hasModels ? ` · ${d.selectedModels.length + d.newModels.length} model(s)` : "",
+								hasMeters ? ` · ${d.selectedMeterSlugs.length + d.newMeters.length} meter(s)` : ""
+							]
+						})]
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap gap-1.5",
+						children: [
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "secondary",
+								onClick: () => setExpandedId(isExpanded ? null : setup.id),
+								children: isExpanded ? "Hide" : "View details"
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "secondary",
+								onClick: () => onLoad(setup),
+								children: "Load into wizard"
+							}),
+							/* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => onDelete(setup.id),
+								children: "Delete"
+							})
+						]
+					})]
+				}), isExpanded && /* @__PURE__ */ jsxs("div", {
+					className: "mt-3 space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-3 text-xs",
+					children: [
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "Goal & Plan"
+						}), d.plan.mode === "skip" ? /* @__PURE__ */ jsx("p", {
+							className: "mt-0.5 text-zinc-600",
+							children: "Catalog & pricing only (no plan)."
+						}) : /* @__PURE__ */ jsxs("div", {
+							className: "mt-0.5 space-y-0.5 text-zinc-700",
+							children: [
+								/* @__PURE__ */ jsxs("p", { children: [
+									"Mode: ",
+									/* @__PURE__ */ jsx("strong", { children: d.plan.mode }),
+									" · ",
+									/* @__PURE__ */ jsx("strong", { children: d.plan.name || "—" }),
+									" ",
+									d.plan.slug && /* @__PURE__ */ jsxs("span", {
+										className: "font-mono text-zinc-500",
+										children: [
+											"(",
+											d.plan.slug,
+											")"
+										]
+									}),
+									d.plan.description && ` — ${d.plan.description}`
+								] }),
+								d.plan.mode !== "reuse" && d.plan.includeCreditDefaults && /* @__PURE__ */ jsxs("p", { children: [
+									"Credit budget: ",
+									/* @__PURE__ */ jsxs("strong", { children: ["$", d.plan.allotmentUsd] }),
+									" ",
+									d.plan.billingMode.toLowerCase(),
+									" / ",
+									d.plan.billingPeriod.toLowerCase(),
+									d.plan.overageCapUsd.trim() ? ` · overage cap $${d.plan.overageCapUsd}` : "",
+									d.plan.rolloverPercent !== "0" ? ` · rollover ${d.plan.rolloverPercent}%` : "",
+									d.plan.dailyWarningUsd.trim() ? ` · daily warn $${d.plan.dailyWarningUsd}` : "",
+									d.plan.dailyCutoffUsd.trim() ? ` · daily stop $${d.plan.dailyCutoffUsd}` : ""
+								] }),
+								d.plan.mode !== "reuse" && d.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", { children: ["Fees: ", d.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || "0.00"} ${f.cadence.toLowerCase()})`).join(", ")] }),
+								d.plan.mode !== "reuse" && d.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", { children: ["Entitlements: ", d.plan.entitlements.map((e) => `${e.key}=${e.value}`).join(", ")] })
+							]
+						})] }),
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "Credit-to-Currency Ratio"
+						}), /* @__PURE__ */ jsx("p", {
+							className: "mt-0.5 text-zinc-700",
+							children: d.pegMode === "set" && d.pendingPegUsd.trim() ? `Set to $${d.pendingPegUsd} / credit` : "Kept current ratio"
+						})] }),
+						newProviders.length > 0 && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "Providers added"
+						}), /* @__PURE__ */ jsx("p", {
+							className: "mt-0.5 text-zinc-700",
+							children: newProviders.map((p) => `${p.displayName} (${p.slug})`).join(", ")
+						})] }),
+						hasModels && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "AI Models & Pricing"
+						}), /* @__PURE__ */ jsxs("ul", {
+							className: "mt-1 space-y-1.5 text-zinc-700",
+							children: [d.selectedModels.map((m) => /* @__PURE__ */ jsxs("li", {
+								className: "rounded border border-zinc-200 bg-white p-2",
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "font-medium",
+										children: [
+											m.displayName,
+											" ",
+											/* @__PURE__ */ jsxs("span", {
+												className: "font-mono text-[11px] text-zinc-500",
+												children: [
+													"(",
+													m.llmSlug,
+													"/",
+													m.modelSlug,
+													")"
+												]
+											}),
+											" ",
+											/* @__PURE__ */ jsxs("span", {
+												className: "text-[11px] text-zinc-500",
+												children: ["· ", m.mode]
+											})
+										]
+									}),
+									m.providerCostDraft && /* @__PURE__ */ jsxs("div", { children: ["Vendor cost: ", formatQuadUsd(m.providerCostDraft)] }),
+									m.clientRateDraft && /* @__PURE__ */ jsxs("div", { children: [
+										"Client rate: ",
+										formatQuadUsd(m.clientRateDraft),
+										" ",
+										/* @__PURE__ */ jsxs("span", {
+											className: "text-zinc-500",
+											children: [
+												"(alert ",
+												m.clientRateDraft.targetMarkupPct,
+												"% / floor ",
+												m.clientRateDraft.floorMarkupPct,
+												"%)"
+											]
+										})
+									] })
+								]
+							}, m.modelId)), d.newModels.map((m) => /* @__PURE__ */ jsxs("li", {
+								className: "rounded border border-zinc-200 bg-white p-2",
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "font-medium",
+										children: [
+											m.modelDisplayName,
+											" ",
+											/* @__PURE__ */ jsxs("span", {
+												className: "font-mono text-[11px] text-zinc-500",
+												children: [
+													"(",
+													m.llmSlug,
+													"/",
+													m.modelSlug,
+													")"
+												]
+											}),
+											" ",
+											/* @__PURE__ */ jsx("span", {
+												className: "text-[11px] text-blue-700",
+												children: "· new"
+											})
+										]
+									}),
+									/* @__PURE__ */ jsxs("div", { children: ["Vendor cost: ", formatQuadUsd(m.providerCost)] }),
+									/* @__PURE__ */ jsxs("div", { children: [
+										"Client rate: ",
+										formatQuadUsd(m.clientRate),
+										" ",
+										/* @__PURE__ */ jsxs("span", {
+											className: "text-zinc-500",
+											children: [
+												"(alert ",
+												m.clientRate.targetMarkupPct,
+												"% / floor ",
+												m.clientRate.floorMarkupPct,
+												"%)"
+											]
+										})
+									] })
+								]
+							}, m.tempId))]
+						})] }),
+						(hasMeters || d.caps.length > 0) && /* @__PURE__ */ jsxs("div", { children: [
+							/* @__PURE__ */ jsx("h4", {
+								className: "font-semibold text-zinc-800",
+								children: "Meters & Caps"
+							}),
+							hasMeters && /* @__PURE__ */ jsxs("p", {
+								className: "mt-0.5 text-zinc-700",
+								children: [
+									"Meters:",
+									" ",
+									[...d.selectedMeterSlugs, ...d.newMeters.map((m) => `${m.displayName || m.slug} (${m.pricingModel})`)].join(", ")
+								]
+							}),
+							d.caps.length > 0 && /* @__PURE__ */ jsxs("p", {
+								className: "mt-0.5 text-zinc-700",
+								children: [
+									"Caps:",
+									" ",
+									d.caps.map((c) => `${c.meterSlug} (${c.window}: soft ${c.softCap || "—"} / hard ${c.hardCap || "—"})`).join(", ")
+								]
+							})
+						] }),
+						d.clientAssignment.enabled && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "Client Assignment"
+						}), /* @__PURE__ */ jsxs("p", {
+							className: "mt-0.5 text-zinc-700",
+							children: [
+								d.clientAssignment.mode === "new" ? `New client: ${d.clientAssignment.newOrgName || "—"}` : `Existing client ID: ${d.clientAssignment.existingOrgId || "—"}`,
+								d.clientAssignment.grantAmountUsd.trim() ? ` · $${d.clientAssignment.grantAmountUsd} promo grant` : "",
+								d.clientAssignment.issueApiKey ? ` · API key "${d.clientAssignment.apiKeyLabel}" (secret not stored)` : ""
+							]
+						})] }),
+						setup.appliedLabels.length > 0 && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h4", {
+							className: "font-semibold text-zinc-800",
+							children: "Applied actions"
+						}), /* @__PURE__ */ jsx("ul", {
+							className: "mt-0.5 list-disc space-y-0.5 pl-4 text-zinc-600",
+							children: setup.appliedLabels.map((lbl, idx) => /* @__PURE__ */ jsx("li", { children: lbl }, idx))
+						})] })
+					]
+				})]
+			}, setup.id);
+		})
+	})] });
+}
 // src/components/admin/AdminConsole/SetupWizard/storage.ts
 function wizardStorageKey(baseUrl) {
 	return `token-svc-ui:setup-wizard:${baseUrl}`;
@@ -9664,7 +9994,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 									className: "font-medium",
 									children: prov.displayName
 								})]
-							}), prov.isNew && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+							}), prov.isNew && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("span", {
 								className: "rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-800",
 								children: STRINGS.wizard.badgeWillCreate
 							}), /* @__PURE__ */ jsx("button", {
@@ -9862,7 +10192,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 															})]
 														}), /* @__PURE__ */ jsxs("div", {
 															className: "flex items-center gap-2",
-															children: [!isCostExpanded && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
+															children: [!isCostExpanded && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Button, {
 																type: "button",
 																size: "sm",
 																variant: "secondary",
@@ -9903,7 +10233,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																	});
 																},
 																children: "Revert"
-															})] }), isCostExpanded && /* @__PURE__ */ jsxs(Fragment, { children: [
+															})] }), isCostExpanded && /* @__PURE__ */ jsxs(Fragment$1, { children: [
 																!m.price && /* @__PURE__ */ jsx(LazyPriceProbe, {
 																	modelId: m.id,
 																	onLoaded: (cost) => {
@@ -9994,7 +10324,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																children: "/ 1M tokens"
 															})
 														]
-													}) : isCostExpanded && sel.providerCostDraft ? /* @__PURE__ */ jsxs(Fragment, { children: [
+													}) : isCostExpanded && sel.providerCostDraft ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
 														/* @__PURE__ */ jsx("div", {
 															className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
 															children: TOKEN_FIELDS.map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
@@ -10334,7 +10664,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 											children: [l.displayName, l.isNew ? " (new)" : ""]
 										}, l.slug))]
 									})]
-								}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("label", {
+								}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("label", {
 									className: "block text-xs",
 									children: ["Provider name", /* @__PURE__ */ jsx("input", {
 										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
@@ -12112,7 +12442,7 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "mt-4 flex flex-wrap gap-2",
-				children: [basePath && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(NavLink, {
+				children: [basePath && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(NavLink, {
 					to: `${basePath}/plans`,
 					className: "inline-flex h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium text-zinc-800 no-underline hover:bg-zinc-50",
 					children: "Open Plans"
@@ -12219,11 +12549,11 @@ function Step5ReviewAndAssign({ draft, execution, activePegMicroCents, actorUser
 					}, m.tempId)),
 					/* @__PURE__ */ jsxs("div", {
 						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsx("span", { children: draft.plan.mode === "skip" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+						children: [/* @__PURE__ */ jsx("span", { children: draft.plan.mode === "skip" ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
 							"Plan: ",
 							/* @__PURE__ */ jsx("strong", { children: "None" }),
 							" (catalog & pricing only)"
-						] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+						] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
 							"Plan: ",
 							/* @__PURE__ */ jsx("strong", { children: draft.plan.name || draft.plan.slug }),
 							draft.plan.mode !== "reuse" && draft.plan.includeCreditDefaults ? ` · $${draft.plan.allotmentUsd} ${draft.plan.billingMode.toLowerCase()}` : ""
@@ -12576,6 +12906,9 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 	const [isApplying, setIsApplying] = useState(false);
 	const [noOpCompleted, setNoOpCompleted] = useState(false);
 	const [issuedApiKeyPlaintext, setIssuedApiKeyPlaintext] = useState(void 0);
+	const [savedSetups, setSavedSetups] = useState(() => loadSavedSetups(config.baseUrl));
+	const [showSavedSetups, setShowSavedSetups] = useState(false);
+	const [savedNotice, setSavedNotice] = useState(null);
 	const activePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : peg.data?.creditValueMicroCents ?? null;
 	function persist(nextStep, nextDraft, nextExec) {
 		saveWizardState(config.baseUrl, {
@@ -12602,7 +12935,34 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		setExecution(createEmptyExecutionState());
 		setNoOpCompleted(false);
 		setIssuedApiKeyPlaintext(void 0);
+		setSavedNotice(null);
 		setStep(1);
+	}
+	function handleSaveDraft() {
+		const title = deriveSetupTitle(draft);
+		const next = saveSetupSnapshot(config.baseUrl, {
+			title,
+			status: "draft",
+			draft,
+			appliedLabels: []
+		});
+		setSavedSetups(next);
+		setShowSavedSetups(true);
+		setSavedNotice(`Saved draft "${title}".`);
+	}
+	function handleLoadSavedSetup(setup) {
+		const nextExec = createEmptyExecutionState();
+		setDraft(setup.draft);
+		setExecution(nextExec);
+		setNoOpCompleted(false);
+		setIssuedApiKeyPlaintext(void 0);
+		setSavedNotice(null);
+		setShowSavedSetups(false);
+		setStep(1);
+		persist(1, setup.draft, nextExec);
+	}
+	function handleDeleteSavedSetup(id) {
+		setSavedSetups(deleteSavedSetup(config.baseUrl, id));
 	}
 	async function handleApply() {
 		setIsApplying(true);
@@ -12637,7 +12997,17 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 			});
 			setExecution(result.execution);
 			persist(step, draft, result.execution);
-			setNoOpCompleted(!result.failedItem && Object.keys(result.execution.items).length === 0);
+			const itemList = Object.values(result.execution.items);
+			setNoOpCompleted(!result.failedItem && itemList.length === 0);
+			if (!result.failedItem && itemList.length > 0) {
+				const nextSaved = saveSetupSnapshot(config.baseUrl, {
+					title: deriveSetupTitle(draft),
+					status: "applied",
+					draft,
+					appliedLabels: itemList.map((i) => i.label)
+				});
+				setSavedSetups(nextSaved);
+			}
 			if (result.issuedApiKeyPlaintext) setIssuedApiKeyPlaintext(result.issuedApiKeyPlaintext);
 			queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditPeg });
 			queryClient.invalidateQueries({ queryKey: cacheKeys.admin.creditRateCardsPrefix });
@@ -12684,14 +13054,52 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 				}), /* @__PURE__ */ jsx("p", {
 					className: "text-sm text-zinc-600",
 					children: STRINGS.wizard.subtitle
-				})] }), /* @__PURE__ */ jsx(Button, {
-					type: "button",
-					size: "sm",
-					variant: "ghost",
-					disabled: isApplying,
-					onClick: handleReset,
-					children: STRINGS.wizard.reset
+				})] }), /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							disabled: isApplying,
+							onClick: handleSaveDraft,
+							children: "Save draft"
+						}),
+						/* @__PURE__ */ jsxs(Button, {
+							type: "button",
+							size: "sm",
+							variant: showSavedSetups ? "primary" : "secondary",
+							onClick: () => {
+								setShowSavedSetups((v) => !v);
+								setSavedNotice(null);
+							},
+							children: [
+								"Saved setups (",
+								savedSetups.length,
+								")"
+							]
+						}),
+						/* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "ghost",
+							disabled: isApplying,
+							onClick: handleReset,
+							children: STRINGS.wizard.reset
+						})
+					]
 				})]
+			}),
+			savedNotice && /* @__PURE__ */ jsx("p", {
+				role: "status",
+				className: "rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800",
+				children: savedNotice
+			}),
+			showSavedSetups && /* @__PURE__ */ jsx(SavedSetupsPanel, {
+				setups: savedSetups,
+				onLoad: handleLoadSavedSetup,
+				onDelete: handleDeleteSavedSetup,
+				onClose: () => setShowSavedSetups(false)
 			}),
 			/* @__PURE__ */ jsx("nav", {
 				"aria-label": STRINGS.wizard.stepsNavLabel,
@@ -12862,7 +13270,7 @@ function ModelsView({ basePath }) {
 				slug,
 				displayName
 			});
-			setLlmSlug("");
+			setLlmSlug(filter ?? "");
 			setSlug("");
 			setDisplayName("");
 		} catch (err) {
@@ -12877,12 +13285,18 @@ function ModelsView({ basePath }) {
 			children: [/* @__PURE__ */ jsx(Button, {
 				size: "sm",
 				variant: !filter ? "primary" : "ghost",
-				onClick: () => setFilter(void 0),
+				onClick: () => {
+					setFilter(void 0);
+					setLlmSlug("");
+				},
 				children: STRINGS.cta.all
 			}), llms.data?.items.map((l) => /* @__PURE__ */ jsx(Button, {
 				size: "sm",
 				variant: filter === l.slug ? "primary" : "ghost",
-				onClick: () => setFilter(l.slug),
+				onClick: () => {
+					setFilter(l.slug);
+					setLlmSlug(l.slug);
+				},
 				children: l.displayName
 			}, l.id))]
 		}),
@@ -13091,7 +13505,7 @@ function ModelDetailViewInner({ modelId }) {
 				className: "text-sm text-zinc-500",
 				children: STRINGS.state.empty
 			}),
-			!history.isPending && !history.isError && priceRows.length > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("p", {
+			!history.isPending && !history.isError && priceRows.length > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("p", {
 				className: "mb-1 text-xs text-zinc-500",
 				children: [
 					STRINGS.fields.in,
@@ -13774,6 +14188,237 @@ function MetersTab() {
 		] }), selectedMeterId && /* @__PURE__ */ jsx(MeterRateCardsPanel, { meterId: selectedMeterId })]
 	});
 }
+// src/components/admin/AdminConsole/PlansTab/PlanFullSetupView.tsx
+function PlanFullSetupView({ plan, activePeg }) {
+	const publicModels = usePublicCatalogModels();
+	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
+	const allowedKeys = useMemo(() => {
+		const raw = plan.entitlements?.allowedModels;
+		if (typeof raw !== "string" || !raw.trim()) return null;
+		return new Set(raw.split(",").map((s) => s.trim()).filter(Boolean));
+	}, [plan.entitlements]);
+	const priceByKey = useMemo(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const m of publicModels.data?.items ?? []) if (m.currentPrice && m.llm?.slug) map.set(`${m.llm.slug}/${m.slug}`, m.currentPrice);
+		return map;
+	}, [publicModels.data?.items]);
+	const resolvedCards = useMemo(() => {
+		const all = publishedCards.data?.items ?? [];
+		if (!allowedKeys) return all;
+		return all.filter((c) => allowedKeys.has(`${c.llmSlug}/${c.modelSlug}`));
+	}, [publishedCards.data?.items, allowedKeys]);
+	const cpd = plan.creditPolicyDefaults;
+	const entEntries = Object.entries(plan.entitlements ?? {});
+	const fmtCredits = (raw) => {
+		if (!raw) return "—";
+		return activePeg ? centsToUsdDisplay(creditsToUsdCents(raw, activePeg)) : `${raw} credits`;
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-700",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-start justify-between gap-2",
+				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h4", {
+					className: "text-sm font-semibold text-zinc-900",
+					children: [
+						plan.name,
+						" ",
+						/* @__PURE__ */ jsxs("span", {
+							className: "font-mono text-xs font-normal text-zinc-500",
+							children: [
+								"(",
+								plan.slug,
+								")"
+							]
+						})
+					]
+				}), plan.description && /* @__PURE__ */ jsx("p", {
+					className: "mt-0.5 text-zinc-600",
+					children: plan.description
+				})] }), /* @__PURE__ */ jsxs("div", {
+					className: "rounded bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 ring-1 ring-zinc-200",
+					children: [
+						STRINGS.credits.pegTitle,
+						":",
+						" ",
+						/* @__PURE__ */ jsx("strong", { children: activePeg ? `${microCentsToUsdDisplay(activePeg)} / credit` : "Not set" })
+					]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-1 gap-3 md:grid-cols-3",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "rounded border border-zinc-200 bg-white p-2.5",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "font-semibold text-zinc-800",
+							children: "Credit Budget Defaults"
+						}), !cpd ? /* @__PURE__ */ jsx("p", {
+							className: "mt-1 text-zinc-500",
+							children: "No credit budget defaults configured."
+						}) : /* @__PURE__ */ jsxs("ul", {
+							className: "mt-1 space-y-0.5",
+							children: [
+								/* @__PURE__ */ jsxs("li", { children: [
+									"Mode: ",
+									/* @__PURE__ */ jsx("strong", { children: cpd.billingMode }),
+									" / ",
+									cpd.billingPeriod
+								] }),
+								/* @__PURE__ */ jsxs("li", { children: ["Allotment: ", /* @__PURE__ */ jsx("strong", { children: fmtCredits(cpd.allotmentCredits) })] }),
+								/* @__PURE__ */ jsxs("li", { children: ["Overage cap: ", /* @__PURE__ */ jsx("strong", { children: cpd.overageCapCredits ? fmtCredits(cpd.overageCapCredits) : "Unlimited" })] }),
+								/* @__PURE__ */ jsxs("li", { children: [
+									"Rollover: ",
+									cpd.rolloverPercent,
+									"%"
+								] }),
+								cpd.thresholdPercents && cpd.thresholdPercents.length > 0 && /* @__PURE__ */ jsxs("li", { children: [
+									"Thresholds: ",
+									cpd.thresholdPercents.join("%, "),
+									"%"
+								] }),
+								(cpd.dailyWarningCredits || cpd.dailyCutoffCredits) && /* @__PURE__ */ jsxs("li", { children: [
+									"Daily: warn ",
+									fmtCredits(cpd.dailyWarningCredits),
+									" / stop ",
+									fmtCredits(cpd.dailyCutoffCredits)
+								] }),
+								(cpd.weeklyWarningCredits || cpd.weeklyCutoffCredits) && /* @__PURE__ */ jsxs("li", { children: [
+									"Weekly: warn ",
+									fmtCredits(cpd.weeklyWarningCredits),
+									" / stop ",
+									fmtCredits(cpd.weeklyCutoffCredits)
+								] })
+							]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "rounded border border-zinc-200 bg-white p-2.5",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "font-semibold text-zinc-800",
+							children: "Fees & Meter Caps"
+						}), plan.feeDefaults.length === 0 && plan.meterCapDefaults.length === 0 ? /* @__PURE__ */ jsx("p", {
+							className: "mt-1 text-zinc-500",
+							children: "No fee or meter cap defaults."
+						}) : /* @__PURE__ */ jsxs("ul", {
+							className: "mt-1 space-y-0.5",
+							children: [plan.feeDefaults.map((f, idx) => /* @__PURE__ */ jsxs("li", { children: [
+								"Fee: ",
+								/* @__PURE__ */ jsx("strong", { children: f.name }),
+								" (",
+								centsToUsdDisplay(BigInt(f.amountCents)),
+								" · ",
+								f.cadence,
+								")"
+							] }, `fee-${idx}`)), plan.meterCapDefaults.map((c, idx) => /* @__PURE__ */ jsxs("li", { children: [
+								"Cap: ",
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono",
+									children: c.meterSlug
+								}),
+								" (",
+								c.window,
+								" · soft ",
+								c.softCap ?? "—",
+								" / hard ",
+								c.hardCap ?? "—",
+								c.enforceHardCap ? " · 429" : "",
+								")"
+							] }, `cap-${idx}`))]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "rounded border border-zinc-200 bg-white p-2.5",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "font-semibold text-zinc-800",
+							children: "Entitlements"
+						}), entEntries.length === 0 ? /* @__PURE__ */ jsx("p", {
+							className: "mt-1 text-zinc-500",
+							children: "No feature entitlements configured."
+						}) : /* @__PURE__ */ jsx("ul", {
+							className: "mt-1 space-y-0.5",
+							children: entEntries.map(([k, v]) => /* @__PURE__ */ jsxs("li", { children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono",
+									children: k
+								}),
+								": ",
+								/* @__PURE__ */ jsx("strong", { children: String(v) })
+							] }, k))
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "rounded border border-zinc-200 bg-white p-2.5",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "mb-1.5 flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "font-semibold text-zinc-800",
+							children: "Models & Pricing"
+						}), /* @__PURE__ */ jsx("span", {
+							className: "text-[11px] text-zinc-500",
+							children: allowedKeys ? `Restricted to ${allowedKeys.size} allowed model(s)` : "All published models (unrestricted)"
+						})]
+					}),
+					(publicModels.isPending || publishedCards.isPending) && /* @__PURE__ */ jsx("p", {
+						className: "text-zinc-500",
+						children: STRINGS.state.loading
+					}),
+					!publishedCards.isPending && resolvedCards.length === 0 && /* @__PURE__ */ jsx("p", {
+						className: "text-zinc-500",
+						children: "No matching published model rate cards."
+					}),
+					resolvedCards.length > 0 && /* @__PURE__ */ jsx("ul", {
+						className: "divide-y divide-zinc-100",
+						children: resolvedCards.map((c) => {
+							const key = `${c.llmSlug}/${c.modelSlug}`;
+							const cost = priceByKey.get(key);
+							return /* @__PURE__ */ jsxs("li", {
+								className: "flex flex-wrap items-center justify-between gap-2 py-1.5",
+								children: [/* @__PURE__ */ jsxs("div", { children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "font-mono font-medium text-zinc-900",
+										children: key
+									}),
+									" ",
+									/* @__PURE__ */ jsxs("span", {
+										className: "text-[11px] text-zinc-500",
+										children: ["v", c.version]
+									})
+								] }), /* @__PURE__ */ jsxs("div", {
+									className: "flex flex-wrap gap-3 text-[11px]",
+									children: [
+										cost && /* @__PURE__ */ jsxs("span", { children: [
+											"Vendor: in ",
+											centsToUsdDisplay(cost.inputMicroCentsPerToken),
+											" · out ",
+											centsToUsdDisplay(cost.outputMicroCentsPerToken),
+											" / 1M"
+										] }),
+										activePeg && /* @__PURE__ */ jsxs("span", { children: [
+											"Client: in ",
+											/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.inPerCredit, activePeg)) }),
+											" · out",
+											" ",
+											/* @__PURE__ */ jsx("strong", { children: centsToUsdDisplay(tokensPerCreditToUsdPer1M(c.outPerCredit, activePeg)) }),
+											" / 1M"
+										] }),
+										c.computedBlendedMarginBps !== null && /* @__PURE__ */ jsx("span", {
+											className: "font-medium text-emerald-700",
+											children: formatMarginReadout(c.computedBlendedMarginBps)
+										})
+									]
+								})]
+							}, c.id);
+						})
+					})
+				]
+			})
+		]
+	});
+}
 // src/components/admin/AdminConsole/PlansTab/index.tsx
 function parseEntitlementRows(rows) {
 	const out = {};
@@ -13819,6 +14464,7 @@ function PlansTab() {
 	const [feeDefaults, setFeeDefaults] = useState([]);
 	const [capDefaults, setCapDefaults] = useState([]);
 	const [entitlementRows, setEntitlementRows] = useState([]);
+	const [expandedPlanId, setExpandedPlanId] = useState(null);
 	const [error, setError] = useState(null);
 	const meterOptions = meters.data?.items ?? [];
 	const displayedAllotmentUsd = editingId && activePeg && !dirtyUsd.allotment ? centsToUsdInput(creditsToUsdCents(allotmentCredits || "0", activePeg)) : allotmentUsd;
@@ -14055,7 +14701,7 @@ function PlansTab() {
 									]
 								})]
 							}),
-							activePeg ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
+							activePeg ? /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("div", {
 								className: "block text-xs",
 								children: [
 									/* @__PURE__ */ jsx("label", {
@@ -14114,7 +14760,7 @@ function PlansTab() {
 										]
 									})
 								]
-							})] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+							})] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
 								/* @__PURE__ */ jsx("p", {
 									className: "col-span-2 text-xs text-amber-700 sm:col-span-3",
 									children: STRINGS.credits.noPegConfigured
@@ -14548,56 +15194,73 @@ function PlansTab() {
 							children: "Actions"
 						})
 					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((p) => /* @__PURE__ */ jsxs("tr", {
-					className: "border-t border-zinc-200",
-					children: [
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 font-mono text-xs",
-							children: p.slug
-						}),
-						/* @__PURE__ */ jsx("td", { children: p.name }),
-						/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` : "—" }),
-						/* @__PURE__ */ jsx("td", { children: p.feeDefaults.length }),
-						/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
-						/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
-						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
-							className: `rounded-full px-2 py-0.5 text-xs font-medium ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
-							children: p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
-						}) }),
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 text-right",
-							children: /* @__PURE__ */ jsxs("div", {
-								className: "inline-flex gap-1",
-								children: [
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => startEdit(p),
-										children: STRINGS.targets.editTarget
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => void updatePlan.mutateAsync({
-											id: p.id,
-											body: { isActive: !p.isActive }
+				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((p) => {
+					const isExpanded = expandedPlanId === p.id;
+					return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-mono text-xs",
+								children: p.slug
+							}),
+							/* @__PURE__ */ jsx("td", { children: p.name }),
+							/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` : "—" }),
+							/* @__PURE__ */ jsx("td", { children: p.feeDefaults.length }),
+							/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
+							/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
+							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-xs font-medium ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+								children: p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+							}) }),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 text-right",
+								children: /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex gap-1",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => setExpandedPlanId(isExpanded ? null : p.id),
+											children: isExpanded ? "Hide setup" : "View setup"
 										}),
-										children: p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => void handleDelete(p.id),
-										children: STRINGS.cta.delete
-									})
-								]
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => startEdit(p),
+											children: STRINGS.targets.editTarget
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => void updatePlan.mutateAsync({
+												id: p.id,
+												body: { isActive: !p.isActive }
+											}),
+											children: p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => void handleDelete(p.id),
+											children: STRINGS.cta.delete
+										})
+									]
+								})
 							})
+						]
+					}), isExpanded && /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", {
+						colSpan: 8,
+						className: "py-2",
+						children: /* @__PURE__ */ jsx(PlanFullSetupView, {
+							plan: p,
+							activePeg
 						})
-					]
-				}, p.id)) })]
+					}) })] }, p.id);
+				}) })]
 			})
 		] })]
 	});
@@ -15229,7 +15892,7 @@ function CreditPricingTab() {
 											onClick: () => setInspectId(inspectId === c.id ? null : c.id),
 											children: inspectId === c.id ? STRINGS.credits.hideMargin : STRINGS.credits.marginReadout
 										}),
-										c.status === CreditRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
+										c.status === CreditRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Button, {
 											size: "sm",
 											type: "button",
 											onClick: () => void handlePublish(c.id, c.revision),
@@ -16519,7 +17182,7 @@ function BillingExportRow({ row }) {
 		[TokenBillingExportStatusENUM.DELIVERED]: STRINGS.billing.statusDelivered,
 		[TokenBillingExportStatusENUM.FAILED]: STRINGS.billing.statusFailed
 	};
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("tr", {
 		className: "border-t border-zinc-200",
 		children: [
 			/* @__PURE__ */ jsx("td", {

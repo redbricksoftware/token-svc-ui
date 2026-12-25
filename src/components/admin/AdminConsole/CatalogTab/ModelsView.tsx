@@ -27,7 +27,7 @@ export function ModelsView({ basePath }: { basePath: string }) {
     setSubmitError(null);
     try {
       await create.mutateAsync({ llmSlug, slug, displayName });
-      setLlmSlug('');
+      setLlmSlug(filter ?? '');
       setSlug('');
       setDisplayName('');
     } catch (err) {
@@ -41,11 +41,26 @@ export function ModelsView({ basePath }: { basePath: string }) {
     <Card>
       <CardTitle>{STRINGS.catalog.modelsTitle}</CardTitle>
       <div className="mb-3 flex flex-wrap gap-2">
-        <Button size="sm" variant={!filter ? 'primary' : 'ghost'} onClick={() => setFilter(undefined)}>
+        <Button
+          size="sm"
+          variant={!filter ? 'primary' : 'ghost'}
+          onClick={() => {
+            setFilter(undefined);
+            setLlmSlug('');
+          }}
+        >
           {STRINGS.cta.all}
         </Button>
         {llms.data?.items.map((l) => (
-          <Button key={l.id} size="sm" variant={filter === l.slug ? 'primary' : 'ghost'} onClick={() => setFilter(l.slug)}>
+          <Button
+            key={l.id}
+            size="sm"
+            variant={filter === l.slug ? 'primary' : 'ghost'}
+            onClick={() => {
+              setFilter(l.slug);
+              setLlmSlug(l.slug);
+            }}
+          >
             {l.displayName}
           </Button>
         ))}

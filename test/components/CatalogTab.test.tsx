@@ -221,6 +221,45 @@ describe('CatalogTab / ModelsView', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('pre-selects the provider dropdown when clicking a provider filter button', async () => {
+    let created: Record<string, unknown> | null = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
+        HttpResponse.json({
+          items: [
+            ...LLM_ITEMS,
+            { id: 'l-bedrock', slug: 'bedrock', displayName: 'Amazon Bedrock' },
+          ],
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/catalog/models', () =>
+        HttpResponse.json({ items: [] }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/catalog/models', async ({ request }) => {
+        created = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(MODEL_ITEMS[0], { status: 201 });
+      }),
+    );
+
+    renderAdminConsole('/admin/token-svc/catalog/models');
+    await screen.findByRole('button', { name: 'Amazon Bedrock' });
+    await userEvent.click(screen.getByRole('button', { name: 'Amazon Bedrock' }));
+    expect(screen.getByLabelText(STRINGS.fields.model)).toHaveValue('bedrock');
+
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.slug), 'claude-opus-5-6');
+    await userEvent.type(screen.getByLabelText(STRINGS.fields.displayName), 'Bedrock Opus 5.6');
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(STRINGS.cta.addModel, 'i') }));
+
+    await waitFor(() =>
+      expect(created).toEqual({
+        llmSlug: 'bedrock',
+        slug: 'claude-opus-5-6',
+        displayName: 'Bedrock Opus 5.6',
+      }),
+    );
+    expect(screen.getByLabelText(STRINGS.fields.model)).toHaveValue('bedrock');
+  });
+
   it('surfaces submit error alert on 409 create-model failure', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/catalog/llms', () =>
