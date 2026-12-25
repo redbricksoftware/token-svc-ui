@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
-  useBillingSubmissions,
+  useBillingSubmissionsInfinite,
   useBillingTargets,
   useCreateBillingTarget,
   useDeleteBillingTarget,
@@ -8,6 +8,7 @@ import {
   usePreviewBillingTarget,
   useReplayBillingSubmission,
   useSubmitBillingTarget,
+  useUpdateBillingTarget,
 } from '../../../../hooks/admin/useBillingTargets';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
@@ -15,16 +16,33 @@ import {
   BillingTargetCadenceENUM,
   BillingTargetTypeENUM,
   type BillingTargetConfigDTO,
+  type BillingTargetDTO,
 } from '../../../../types';
+import { LoadMore } from '../../../shared/LoadMore';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
 import { TargetConfigBuilder, defaultConfigForType } from './TargetConfigBuilder';
 
+function stripBlankSecrets(config: BillingTargetConfigDTO): BillingTargetConfigDTO {
+  if (config.type === 'HTTP_MAPPED') {
+    const next = { ...config };
+    if (!next.authSecret?.trim()) delete next.authSecret;
+    return next;
+  }
+  if (config.type === 'STRIPE') {
+    const next = { ...config };
+    if (!next.apiKey?.trim()) delete next.apiKey;
+    return next;
+  }
+  return config;
+}
+
 export function BillingTargetsTab() {
   const targets = useBillingTargets();
-  const submissions = useBillingSubmissions();
+  const submissions = useBillingSubmissionsInfinite();
   const createTarget = useCreateBillingTarget();
+  const updateTarget = useUpdateBillingTarget();
   const deleteTarget = useDeleteBillingTarget();
   const downloadCsv = useDownloadSubmissionCsv();
   const preview = usePreviewBillingTarget();
@@ -32,6 +50,7 @@ export function BillingTargetsTab() {
   const replay = useReplayBillingSubmission();
 
   const defaultBounds = useMemo(() => periodBoundsUtc('month', new Date()), []);
+  const [editingTargetId, setEditingTargetId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [type, setType] = useState<BillingTargetTypeENUM>(BillingTargetTypeENUM.CSV_TEMPLATE);
   const [cadence, setCadence] = useState<BillingTargetCadenceENUM>(BillingTargetCadenceENUM.MONTHLY);
@@ -48,6 +67,31 @@ export function BillingTargetsTab() {
   const [runFrom, setRunFrom] = useState(defaultBounds.start.toISOString());
   const [runTo, setRunTo] = useState(defaultBounds.end.toISOString());
   const [error, setError] = useState<string | null>(null);
+
+  function resetForm() {
+    setEditingTargetId(null);
+    setName('');
+    setType(BillingTargetTypeENUM.CSV_TEMPLATE);
+    setCadence(BillingTargetCadenceENUM.MONTHLY);
+    setOrgId('');
+    const initial = defaultConfigForType(BillingTargetTypeENUM.CSV_TEMPLATE);
+    setConfig(initial);
+    setConfigJson(JSON.stringify(initial, null, 2));
+    setRawMode(false);
+    setError(null);
+  }
+
+  function startEdit(target: BillingTargetDTO) {
+    setEditingTargetId(target.id);
+    setName(target.name);
+    setType(target.type);
+    setCadence(target.cadence);
+    setOrgId(target.orgId ?? '');
+    setConfig(target.config);
+    setConfigJson(JSON.stringify(target.config, null, 2));
+    setRawMode(false);
+    setError(null);
+  }
 
   function handleConfigChange(next: BillingTargetConfigDTO) {
     setConfig(next);
@@ -70,7 +114,7 @@ export function BillingTargetsTab() {
     }
   }
 
-  async function handleCreate(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     let parsed: BillingTargetConfigDTO = config;
@@ -83,39 +127,57 @@ export function BillingTargetsTab() {
       }
     }
     try {
-      await createTarget.mutateAsync({
-        name: name.trim(),
-        type,
-        cadence,
-        orgId: orgId.trim() || null,
-        config: parsed,
-      });
-      setName('');
+      if (editingTargetId) {
+        await updateTarget.mutateAsync({
+          id: editingTargetId,
+          body: {
+            name: name.trim(),
+            cadence,
+            config: stripBlankSecrets(parsed),
+          },
+        });
+        resetForm();
+      } else {
+        await createTarget.mutateAsync({
+          name: name.trim(),
+          type,
+          cadence,
+          orgId: orgId.trim() || null,
+          config: parsed,
+        });
+        setName('');
+      }
     } catch (err) {
       setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
   }
 
   const targetRows = targets.data?.items ?? [];
-  const submissionRows = submissions.data?.items ?? [];
+  const submissionRows = submissions.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
     <div className="space-y-4">
       <Card>
         <CardTitle>{STRINGS.targets.title}</CardTitle>
-        <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={(e) => void handleCreate(e)}>
+        <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={(e) => void handleSubmit(e)}>
           <label className="block text-xs">
             {STRINGS.fields.name}
             <input required className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block text-xs">
             {STRINGS.targets.orgId}
-            <input className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={orgId} onChange={(e) => setOrgId(e.target.value)} />
+            <input
+              disabled={editingTargetId !== null}
+              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
+              value={orgId}
+              onChange={(e) => setOrgId(e.target.value)}
+            />
           </label>
           <label className="block text-xs">
             {STRINGS.targets.type}
             <select
-              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+              disabled={editingTargetId !== null}
+              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
               value={type}
               onChange={(e) => {
                 const next = e.target.value as BillingTargetTypeENUM;
@@ -154,8 +216,15 @@ export function BillingTargetsTab() {
               <TargetConfigBuilder config={config} onChange={handleConfigChange} />
             )}
           </div>
-          <div className="sm:col-span-2">
-            <Button type="submit" disabled={createTarget.isPending}>{STRINGS.targets.createTarget}</Button>
+          <div className="flex items-center gap-2 sm:col-span-2">
+            <Button type="submit" disabled={createTarget.isPending || updateTarget.isPending}>
+              {editingTargetId ? STRINGS.targets.saveChanges : STRINGS.targets.createTarget}
+            </Button>
+            {editingTargetId && (
+              <Button type="button" variant="secondary" onClick={resetForm}>
+                {STRINGS.targets.cancelEdit}
+              </Button>
+            )}
           </div>
         </form>
         {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
@@ -175,6 +244,7 @@ export function BillingTargetsTab() {
                 <th scope="col">{STRINGS.fields.name}</th>
                 <th scope="col">{STRINGS.targets.type}</th>
                 <th scope="col">{STRINGS.targets.cadence}</th>
+                <th scope="col">{STRINGS.fields.status}</th>
                 <th scope="col" className="text-right">Actions</th>
               </tr>
             </thead>
@@ -184,8 +254,30 @@ export function BillingTargetsTab() {
                   <td className="py-1 font-medium">{t.name}</td>
                   <td>{t.type}</td>
                   <td>{t.cadence}</td>
+                  <td>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        t.isActive ? 'bg-green-100 text-green-800' : 'bg-zinc-200 text-zinc-700'
+                      }`}
+                    >
+                      {t.isActive ? STRINGS.fields.active : STRINGS.fields.inactive}
+                    </span>
+                  </td>
                   <td className="py-1 text-right">
-                    <div className="inline-flex gap-1">
+                    <div className="inline-flex flex-wrap justify-end gap-1">
+                      <Button size="sm" variant="ghost" type="button" onClick={() => startEdit(t)}>
+                        {STRINGS.targets.editTarget}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        type="button"
+                        onClick={() =>
+                          void updateTarget.mutateAsync({ id: t.id, body: { isActive: !t.isActive } })
+                        }
+                      >
+                        {t.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate}
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"
@@ -301,6 +393,7 @@ export function BillingTargetsTab() {
             </tbody>
           </table>
         )}
+        <LoadMore query={submissions} />
       </Card>
     </div>
   );

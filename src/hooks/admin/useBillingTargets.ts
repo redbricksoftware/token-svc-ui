@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CSV_TIMEOUT_MS } from '../../download/csvTimeout';
 import { downloadBlob } from '../../download/downloadBlob';
 import { useTokenSvc } from '../../provider/tokenSvcContext';
@@ -10,6 +10,7 @@ import type {
   PreviewBillingTargetDTO,
   PreviewBillingTargetResponseDTO,
   TriggerBillingSubmissionDTO,
+  UpdateBillingTargetDTO,
 } from '../../types';
 
 export function useBillingTargets(orgId?: string) {
@@ -30,6 +31,18 @@ export function useCreateBillingTarget() {
   const qc = useQueryClient();
   return useMutation<BillingTargetDTO, unknown, CreateBillingTargetDTO>({
     mutationFn: async (input) => (await http.post<BillingTargetDTO>(routes.adminBillingTargets(), input)).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: cacheKeys.admin.billingTargets });
+    },
+  });
+}
+
+export function useUpdateBillingTarget() {
+  const { http, routes } = useTokenSvc();
+  const qc = useQueryClient();
+  return useMutation<BillingTargetDTO, unknown, { id: string; body: UpdateBillingTargetDTO }>({
+    mutationFn: async ({ id, body }) =>
+      (await http.patch<BillingTargetDTO>(routes.adminBillingTarget(id), body)).data,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: cacheKeys.admin.billingTargets });
     },
@@ -79,6 +92,27 @@ export function useBillingSubmissions(orgId?: string) {
           params: orgId ? { orgId } : undefined,
         })
       ).data,
+  });
+}
+
+export function useBillingSubmissionsInfinite(orgId?: string, limit = 20) {
+  const { http, routes } = useTokenSvc();
+  return useInfiniteQuery<{ items: BillingSubmissionDTO[]; nextCursor: string | null }, unknown, { pages: Array<{ items: BillingSubmissionDTO[]; nextCursor: string | null }>; pageParams: Array<string | undefined> }, readonly unknown[], string | undefined>({
+    queryKey: orgId
+      ? [...cacheKeys.admin.billingSubmissions, 'infinite', orgId, limit]
+      : [...cacheKeys.admin.billingSubmissions, 'infinite', limit],
+    initialPageParam: undefined,
+    queryFn: async ({ pageParam }) =>
+      (
+        await http.get<{ items: BillingSubmissionDTO[]; nextCursor: string | null }>(routes.adminBillingSubmissions(), {
+          params: {
+            ...(orgId ? { orgId } : {}),
+            limit,
+            ...(pageParam ? { cursor: pageParam } : {}),
+          },
+        })
+      ).data,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 }
 

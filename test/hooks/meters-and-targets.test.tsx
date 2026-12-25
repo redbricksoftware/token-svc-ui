@@ -81,7 +81,7 @@ describe('meters, fees, caps, billing targets, and credit hooks', () => {
         HttpResponse.json({ items: [{ id: 't1', name: 'Stripe' }], nextCursor: null }),
       ),
       http.get(`${BASE}/admin/token-svc/billing-submissions`, () =>
-        HttpResponse.json({ items: [{ id: 's1', status: 'SUCCEEDED' }], nextCursor: null }),
+        HttpResponse.json({ items: [{ id: 's1', status: 'SUBMITTED' }], nextCursor: null }),
       ),
       http.post(`${BASE}/admin/token-svc/orgs/o1/meter-events/ev1/void`, () => {
         voidCalled = true;
@@ -99,7 +99,7 @@ describe('meters, fees, caps, billing targets, and credit hooks', () => {
       expect(subs.current.isSuccess).toBe(true);
     });
     expect(targets.current.data?.items[0]?.name).toBe('Stripe');
-    expect(subs.current.data?.items[0]?.status).toBe('SUCCEEDED');
+    expect(subs.current.data?.items[0]?.status).toBe('SUBMITTED');
 
     await act(async () => {
       const res = await voidMut.current.mutateAsync({ eventId: 'ev1', body: { reason: 'Duplicate' } });

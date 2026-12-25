@@ -274,6 +274,12 @@ declare const DEFAULT_STRINGS: {
         readonly cadence: "Cadence";
         readonly configJson: "Config JSON";
         readonly createTarget: "Create target";
+        readonly editTarget: "Edit";
+        readonly saveChanges: "Save changes";
+        readonly cancelEdit: "Cancel";
+        readonly secretConfiguredHint: "Secret configured — leave blank to keep existing";
+        readonly activate: "Activate";
+        readonly deactivate: "Deactivate";
         readonly preview: "Preview";
         readonly submit: "Submit";
         readonly replay: "Replay";

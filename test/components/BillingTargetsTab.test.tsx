@@ -98,7 +98,7 @@ describe('BillingTargetsTab', () => {
           orgId: 'org-1',
           periodStart: '2026-06-01T00:00:00Z',
           periodEnd: '2026-07-01T00:00:00Z',
-          status: 'SUCCEEDED',
+          status: 'SUBMITTED',
           attempts: 1,
           externalRef: 'ext-1',
           totalCents: '15000',
@@ -146,7 +146,7 @@ describe('BillingTargetsTab', () => {
           orgId: 'org-1',
           periodStart: '2026-06-01T00:00:00Z',
           periodEnd: '2026-07-01T00:00:00Z',
-          status: 'SUCCEEDED',
+          status: 'SUBMITTED',
           attempts: 2,
           externalRef: 'ext-1',
           totalCents: '15000',
@@ -204,5 +204,135 @@ describe('BillingTargetsTab', () => {
 
     await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.replay }));
     expect(replayed).toBe(true);
+  });
+
+  it('supports editing targets with secret hint, toggling active/inactive, and paginating submissions', async () => {
+    let patchedBody: unknown = null;
+    let toggledBody: unknown = null;
+
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/billing-targets', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 't-http',
+              orgId: 'org-1',
+              name: 'HTTP Push',
+              type: 'HTTP_MAPPED',
+              cadence: 'MONTHLY',
+              isActive: true,
+              config: {
+                type: 'HTTP_MAPPED',
+                url: 'https://billing.example.com/ingest',
+                method: 'POST',
+                authType: 'BEARER',
+                authSecretConfigured: true,
+                lineItemsKey: 'lines',
+                headerMappings: [{ source: 'orgId', target: 'customerId' }],
+                lineItemMappings: [{ source: 'sku', target: 'sku' }],
+              },
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/billing-targets/t-http', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        if ('isActive' in body) {
+          toggledBody = body;
+        } else {
+          patchedBody = body;
+        }
+        return HttpResponse.json({
+          id: 't-http',
+          orgId: 'org-1',
+          name: (body.name as string) ?? 'HTTP Push',
+          type: 'HTTP_MAPPED',
+          cadence: (body.cadence as string) ?? 'MONTHLY',
+          isActive: (body.isActive as boolean) ?? true,
+          config: { type: 'HTTP_MAPPED', url: 'https://billing.example.com/ingest', headerMappings: [], lineItemMappings: [] },
+          createdAt: '2026-06-01T00:00:00Z',
+          updatedAt: '2026-06-02T00:00:00Z',
+        });
+      }),
+      http.get('http://test.local/api/admin/token-svc/billing-submissions', ({ request }) => {
+        const url = new URL(request.url);
+        const cursor = url.searchParams.get('cursor');
+        if (cursor === 'cursor-p2') {
+          return HttpResponse.json({
+            items: [
+              {
+                id: 'sub-2',
+                targetId: 't-http',
+                orgId: 'org-1',
+                periodStart: '2026-05-01T00:00:00Z',
+                periodEnd: '2026-06-01T00:00:00Z',
+                status: 'SUBMITTED',
+                attempts: 1,
+                externalRef: 'ext-page-2',
+                totalCents: '4000',
+                lineCount: 2,
+                outputPreview: null,
+                lastError: null,
+                submittedAt: '2026-05-02T00:00:00Z',
+                createdAt: '2026-05-02T00:00:00Z',
+              },
+            ],
+            nextCursor: null,
+          });
+        }
+        return HttpResponse.json({
+          items: [
+            {
+              id: 'sub-1',
+              targetId: 't-http',
+              orgId: 'org-1',
+              periodStart: '2026-06-01T00:00:00Z',
+              periodEnd: '2026-07-01T00:00:00Z',
+              status: 'SUBMITTED',
+              attempts: 1,
+              externalRef: 'ext-page-1',
+              totalCents: '9000',
+              lineCount: 3,
+              outputPreview: null,
+              lastError: null,
+              submittedAt: '2026-06-02T00:00:00Z',
+              createdAt: '2026-06-02T00:00:00Z',
+            },
+          ],
+          nextCursor: 'cursor-p2',
+        });
+      }),
+    );
+
+    renderWithProviders(<BillingTargetsTab />);
+    expect(await screen.findByText('HTTP Push')).toBeInTheDocument();
+    expect(await screen.findByText('ext-page-1')).toBeInTheDocument();
+
+    // Load page 2 via LoadMore
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.cta.loadMore }));
+    expect(await screen.findByText('ext-page-2')).toBeInTheDocument();
+    expect(screen.getByText('ext-page-1')).toBeInTheDocument();
+
+    // Edit target: secret hint shown, type selector disabled, blank secret omitted on PATCH
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.editTarget }));
+    expect(screen.getByText(STRINGS.targets.secretConfiguredHint)).toBeInTheDocument();
+    expect(screen.getByLabelText(STRINGS.targets.type)).toBeDisabled();
+    const nameInput = screen.getByLabelText(STRINGS.fields.name);
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, 'HTTP Push v2');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.saveChanges }));
+
+    expect(patchedBody).toMatchObject({
+      name: 'HTTP Push v2',
+      cadence: 'MONTHLY',
+    });
+    expect((patchedBody as { config: Record<string, unknown> }).config.authSecret).toBeUndefined();
+
+    // Toggle active -> inactive
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.deactivate }));
+    expect(toggledBody).toEqual({ isActive: false });
   });
 });

@@ -200,10 +200,16 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             Auth secret (write-only)
             <input
               type="password"
+              placeholder={config.authSecretConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
               className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
               value={config.authSecret ?? ''}
               onChange={(e) => onChange({ ...config, authSecret: e.target.value })}
             />
+            {config.authSecretConfigured && (
+              <span className="mt-0.5 block text-[11px] text-zinc-500">
+                {STRINGS.targets.secretConfiguredHint}
+              </span>
+            )}
           </label>
           <label className="text-xs">
             Line items JSON key
@@ -322,10 +328,16 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
           Stripe API key (write-only, optional)
           <input
             type="password"
+            placeholder={config.apiKeyConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
             className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
             value={config.apiKey ?? ''}
             onChange={(e) => onChange({ ...config, apiKey: e.target.value })}
           />
+          {config.apiKeyConfigured && (
+            <span className="mt-0.5 block text-[11px] text-zinc-500">
+              {STRINGS.targets.secretConfiguredHint}
+            </span>
+          )}
         </label>
         <label className="text-xs">
           Value scale multiplier (optional)
