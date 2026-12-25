@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-25
 - **Package:** `@redbricksoftware/token-svc-ui` (`token-svc-ui-standalone`)
-- **Status:** Draft — awaiting user approval
+- **Status:** Approved
 
 ---
 
@@ -159,14 +159,14 @@ src/components/admin/AdminConsole/SetupWizard/
 ### 6.3 Step-by-Step UX & Behavior
 
 #### Step 1 — Credit Value & AI Models
-- **Credit value (peg):** Show current `$x.xx / credit` peg (or prompt to create one). Offer inline toggle: **Keep current** | **Set new `$x.xx / credit`**. Setting a new peg triggers an explicit warning callout noting that changing the peg shifts the effective dollar rate/margin of existing published rate cards and the dollar value of existing plan/org credit balances and caps *(Open for confirmation: keep warning-only vs. also offering in-wizard repricing of existing `Ready` models)*. Must have a peg (existing or pending in draft) before advancing if any model client pricing is configured.
+- **Credit value (peg):** Show current `$x.xx / credit` peg (or prompt to create one). Offer inline toggle: **Keep current** | **Set new `$x.xx / credit`**. Setting a new peg triggers an explicit warning callout noting that changing the peg shifts the effective dollar rate/margin of existing published rate cards and the dollar value of existing plan/org credit balances and caps. Must have a peg (existing or pending in draft) before advancing if any model client pricing is configured.
 - **Existing models (Select existing):** Load `useCatalogLlms()`, `useCatalogModels({ enabled: true })`, and `useCreditRateCards()`. Group active models by provider (e.g. Anthropic, OpenAI, Google). Each model row has a checkbox and a status badge:
-  - **Ready** (has provider cost & published rate card) — selectable with zero extra input.
+  - **Ready** (has provider cost & published rate card) — selectable with zero extra input, and offers an inline **Reprice** toggle that displays the current effective `$x.xx / 1M` rate and projected markup at the active/pending peg and lets the user create & publish a new bumped rate card version (e.g. `1.0` → `1.1`) in the same wizard run.
   - **Needs client pricing** (has provider cost, no published rate card) — expands inline `$x.xx / 1M` client pricing form + quick **`1.5x`**, **`2x`**, **`3x`** markup buttons derived from provider cost + markup floor (default `20%`).
   - **Needs provider cost** (no current price) — expands inline `$x.xx / 1M` provider cost + client pricing fields.
   - Note: To check provider cost without N+1 surprise calls when listing many models, use `model.currentPrice` if already present on the catalog model DTO, and fetch `useModelPriceHistory` only when a user checks/expands a model lacking `currentPrice`! (Verify during implementation whether `ModelRowDTO` carries `currentPrice`; if nullable/missing, expand fetches cleanly via query hook.)
 - **Add new model / provider (Create new):** Inline collapsible **+ Add new model** card with provider dropdown **or** "+ New provider" (slug + display name), model slug + display name, provider cost (`$x.xx / 1M` in/out/cache read/cache write), client pricing (`$x.xx / 1M` + quick multiplier buttons), and target/minimum markup %. **Hard-blocks advancing** when client pricing falls below the minimum markup floor (clear inline error).
-- **Model access entitlement:** Optional checkbox (default unchecked): *"Save selected models to this plan's `allowedModels` entitlement."* Can continue with 0 models selected (e.g. for a pure non-token meter plan). *(Open for confirmation: behavior when paired with Step 3 "Reuse as-is" — recommended default is disabling the plan-level write and prompting the user to clone the plan or apply via per-client override in Step 5.)*
+- **Model access entitlement:** Optional checkbox (default unchecked): *"Save selected models to this plan's `allowedModels` entitlement."* Can continue with 0 models selected (e.g. for a pure non-token meter plan). When paired with Step 3 **Reuse as-is**, the wizard **never** `PATCH`es the shared existing plan; instead it shows an inline notice in Steps 3 and 5 offering either a one-click switch to **Clone & customize** (saving `allowedModels` on the new plan) or applying `allowedModels` as a per-client `entitlementOverrides` entry when assigning a client in Step 5.
 
 #### Step 2 — Non-Token Billable Meters
 - **Existing meters (Select existing):** Checklist of existing meters from `useMeters()` showing display name, slug, unit, and aggregation. Users can pick any existing meters to include in the plan/caps flow.
