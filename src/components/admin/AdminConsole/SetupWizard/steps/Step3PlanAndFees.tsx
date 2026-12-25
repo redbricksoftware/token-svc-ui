@@ -59,7 +59,9 @@ export function Step3PlanAndFees({
     if (p.includeCreditDefaults && activePegMicroCents) {
       const checks: Array<[string, string, boolean]> = [
         [STRINGS.credits.allotment, p.allotmentUsd, true],
-        [STRINGS.credits.overageCap, p.overageCapUsd, false],
+        ...(p.billingMode === BillingModeENUM.POSTPAID
+          ? ([[STRINGS.credits.overageCap, p.overageCapUsd, false]] as Array<[string, string, boolean]>)
+          : []),
         [STRINGS.credits.dailyWarning, p.dailyWarningUsd, false],
         [STRINGS.credits.dailyCutoff, p.dailyCutoffUsd, false],
         [STRINGS.credits.weeklyWarning, p.weeklyWarningUsd, false],
@@ -312,10 +314,12 @@ export function Step3PlanAndFees({
                       </span>
                     )}
                   </div>
-                  <div className="block text-xs">
-                    <label htmlFor={`${uid}-overage`} className="block">{STRINGS.credits.overageCap}</label>
-                    <UsdInput id={`${uid}-overage`} className="mt-1" placeholder="Unlimited" value={p.overageCapUsd} onChange={(v) => patchPlan({ overageCapUsd: v })} />
-                  </div>
+                  {p.billingMode === BillingModeENUM.POSTPAID && (
+                    <div className="block text-xs">
+                      <label htmlFor={`${uid}-overage`} className="block">{STRINGS.credits.overageCap}</label>
+                      <UsdInput id={`${uid}-overage`} className="mt-1" placeholder="Unlimited" value={p.overageCapUsd} onChange={(v) => patchPlan({ overageCapUsd: v })} />
+                    </div>
+                  )}
                   <label className="block text-xs">
                     {STRINGS.credits.rolloverPercent}
                     <input type="number" min={0} max={100} className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={p.rolloverPercent} onChange={(e) => patchPlan({ rolloverPercent: e.target.value })} />

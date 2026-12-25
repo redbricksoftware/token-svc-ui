@@ -628,6 +628,7 @@ describe('applyWizardPlan', () => {
         slug: 'bad-usd',
         name: 'Bad USD',
         includeCreditDefaults: true,
+        billingMode: BillingModeENUM.POSTPAID,
         allotmentUsd: '50.00',
         overageCapUsd: '100.005',
       },

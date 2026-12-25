@@ -95,10 +95,12 @@ describe('CreditsSubTab', () => {
     await userEvent.click(saveButtons[1]!);
     await waitFor(() => expect(meteringPut).toBe(true));
 
+    expect(screen.queryByLabelText(STRINGS.credits.actorUserId)).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(STRINGS.credits.amountCredits), '2.50');
     await userEvent.type(screen.getAllByLabelText(STRINGS.credits.reason)[1]!, 'bonus');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.issueGrant }));
     await waitFor(() => expect(grantBody).toMatchObject({ amountCredits: '250', reason: 'bonus' }));
+    expect(grantBody).not.toHaveProperty('actorUserId');
 
     await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.sku), 'base');
     await userEvent.type(screen.getByPlaceholderText(STRINGS.fields.name), 'Base');
@@ -193,10 +195,117 @@ describe('CreditsSubTab', () => {
 
     renderWithProviders(<CreditsSubTab orgId="o1" />);
     await screen.findByText(/Within your credit balance/i);
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.credits.billingMode), 'POSTPAID');
     await userEvent.type(screen.getByLabelText(STRINGS.credits.overageCap), '50.005');
     await userEvent.click(screen.getAllByRole('button', { name: STRINGS.cta.save })[0]!);
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThanOrEqual(1);
     expect(patched).toBe(false);
+  });
+
+  it('hides Overage cap in PREPAID mode and reveals it in POSTPAID mode', async () => {
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: true,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '500',
+          grantedCredits: '500',
+          spentCredits: '100',
+          remainingCredits: '400',
+          overageCapCredits: null,
+          effectiveLimitCredits: '500',
+        }),
+      ),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    await screen.findByText(/Within your credit balance/i);
+    expect(screen.queryByLabelText(STRINGS.credits.overageCap)).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.credits.billingMode), 'POSTPAID');
+    expect(await screen.findByLabelText(STRINGS.credits.overageCap)).toBeInTheDocument();
+  });
+
+  it('shows and sends actorUserId in direct API mode', async () => {
+    let grantBody: Record<string, unknown> | null = null;
+    server.use(
+      http.get('http://test.local/api/v1/organizations/o1/credit/balance', () =>
+        HttpResponse.json({
+          configured: true,
+          canProceed: true,
+          blockedBy: null,
+          boundWindow: null,
+          billingMode: 'PREPAID',
+          allotmentCredits: '500',
+          grantedCredits: '500',
+          spentCredits: '100',
+          remainingCredits: '400',
+          overageCapCredits: null,
+          effectiveLimitCredits: '500',
+        }),
+      ),
+      http.get('http://test.local/api/v1/admin/credit/peg', () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+      http.get('http://test.local/api/v1/admin/organizations/o1/credit/policy', () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          billingMode: 'PREPAID',
+          billingPeriod: 'MONTHLY',
+          allotmentCredits: '500',
+          overageCapCredits: null,
+          rolloverPercent: 0,
+          thresholdPercents: [80, 95],
+          negotiatedOverageRateMicroCents: null,
+          dailyCutoffCredits: null,
+          weeklyCutoffCredits: null,
+          dailyWarningCredits: null,
+          weeklyWarningCredits: null,
+        }),
+      ),
+      http.get('http://test.local/api/v1/admin/organizations/o1/credit/grants', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+      http.get('http://test.local/api/v1/admin/organizations/o1/fee-schedules', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+      http.get('http://test.local/api/v1/admin/organizations/o1/meter-caps', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+      http.post('http://test.local/api/v1/admin/organizations/o1/credit/grants', async ({ request }) => {
+        grantBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 'g1',
+          orgId: 'o1',
+          source: 'ADJUSTMENT',
+          amountCredits: '250',
+          grantedAt: '2026-06-01T00:00:00Z',
+          expiresAt: null,
+          periodKey: null,
+          metadata: { reason: 'direct grant' },
+          idempotencyKey: 'k1',
+          createdAt: '2026-06-01T00:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />, {
+      config: { baseUrl: 'http://test.local/api', auth: { mode: 'cookie' }, apiStyle: 'direct' },
+    });
+    expect(await screen.findByLabelText(STRINGS.credits.actorUserId)).toBeInTheDocument();
+    await userEvent.type(await screen.findByLabelText(STRINGS.credits.amountCredits), '2.50');
+    await userEvent.type(screen.getAllByLabelText(STRINGS.credits.reason)[1]!, 'direct grant');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.issueGrant }));
+    await waitFor(() =>
+      expect(grantBody).toMatchObject({
+        amountCredits: '250',
+        reason: 'direct grant',
+        actorUserId: '00000000-0000-4000-8000-000000000001',
+      }),
+    );
   });
 
   it('shows inline alert when fee amount USD is invalid instead of returning silently', async () => {

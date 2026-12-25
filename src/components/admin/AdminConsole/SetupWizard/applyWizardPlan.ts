@@ -11,6 +11,7 @@ import {
   usdPer1MToTokensPerCredit,
 } from '../../../../money/usdConfig';
 import {
+  BillingModeENUM,
   PricingModelENUM,
   type AssignOrgPlanDTO,
   type CreateCreditGrantDTO,
@@ -625,7 +626,10 @@ export async function applyWizardPlan(args: {
               draft.plan.allotmentUsd.trim() === '' ? '0' : draft.plan.allotmentUsd,
               'Allotment',
             );
-            const overageCredits = optionalUsdCreditsString(draft.plan.overageCapUsd, 'Overage cap', effectivePeg);
+            const overageCredits =
+              draft.plan.billingMode === BillingModeENUM.POSTPAID
+                ? optionalUsdCreditsString(draft.plan.overageCapUsd, 'Overage cap', effectivePeg)
+                : null;
             const dwCredits = optionalUsdCreditsString(draft.plan.dailyWarningUsd, 'Daily warning', effectivePeg);
             const dcCredits = optionalUsdCreditsString(draft.plan.dailyCutoffUsd, 'Daily cutoff', effectivePeg);
             const wwCredits = optionalUsdCreditsString(draft.plan.weeklyWarningUsd, 'Weekly warning', effectivePeg);

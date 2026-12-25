@@ -63,8 +63,8 @@ declare const DEFAULT_STRINGS: {
         readonly reconciliationTitle: "Realized margin reconciliation";
         readonly billingMode: "Billing mode";
         readonly billingPeriod: "Billing period";
-        readonly allotment: "Allotment ($)";
-        readonly allotmentCredits: "Allotment (credits)";
+        readonly allotment: "Period budget / allotment ($)";
+        readonly allotmentCredits: "Period budget / allotment (credits)";
         readonly granted: "Granted";
         readonly spent: "Spent";
         readonly remaining: "Remaining";

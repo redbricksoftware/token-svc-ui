@@ -6,6 +6,7 @@ import { useSetOrgCreditMetering } from '../../../../../hooks/admin/useSetOrgCre
 import { useOrgCreditGrants } from '../../../../../hooks/admin/useOrgCreditGrants';
 import { useCreateOrgCreditGrant } from '../../../../../hooks/admin/useCreateOrgCreditGrant';
 import { useCreditPeg } from '../../../../../hooks/admin/useCreditPeg';
+import { useTokenSvc } from '../../../../../provider/tokenSvcContext';
 import {
   useCreateOrgFeeSchedule,
   useCreateOrgMeterCap,
@@ -118,7 +119,10 @@ function CreditPolicyForm({
       .filter((n) => Number.isFinite(n));
     const rAllot = resolveField('allotment', STRINGS.credits.allotment, allotmentCredits, false);
     if (!rAllot.ok) { setPolicyErr(rAllot.error); return; }
-    const rOverage = resolveField('overage', STRINGS.credits.overageCap, overageCapCredits, true);
+    const rOverage =
+      billingMode === BillingModeENUM.POSTPAID
+        ? resolveField('overage', STRINGS.credits.overageCap, overageCapCredits, true)
+        : ({ ok: true as const, value: null });
     if (!rOverage.ok) { setPolicyErr(rOverage.error); return; }
     const rDc = resolveField('dailyCutoff', STRINGS.credits.dailyCutoff, dailyCutoffCredits, true);
     if (!rDc.ok) { setPolicyErr(rDc.error); return; }
@@ -189,7 +193,10 @@ function CreditPolicyForm({
           <option value={CreditBillingPeriodENUM.ANNUALLY}>ANNUALLY</option>
         </select>
       </label>
-      {usdFields.slice(0, 2).map((f) =>
+      {usdFields
+        .slice(0, 2)
+        .filter((f) => f.key !== 'overage' || billingMode === BillingModeENUM.POSTPAID)
+        .map((f) =>
         activePeg ? (
           <div key={f.key} className="block text-sm">
             <label htmlFor={`policy-${f.key}`} className="block">{f.label}</label>
@@ -283,6 +290,8 @@ function CreditPolicyForm({
 }
 
 export function CreditsSubTab({ orgId }: { orgId: string }) {
+  const { config } = useTokenSvc();
+  const isBff = config.apiStyle === 'bff';
   const policy = useOrgCreditPolicy(orgId);
   const peg = useCreditPeg();
   const activePeg = peg.data?.creditValueMicroCents ?? null;
@@ -357,7 +366,7 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
       await createGrant.mutateAsync({
         amountCredits: resolvedAmount,
         reason: grantReason.trim(),
-        actorUserId: actorUserId.trim(),
+        ...(isBff ? {} : { actorUserId: actorUserId.trim() }),
         idempotencyKey: makeIdempotencyKey(),
       });
       setGrantAmount('');
@@ -428,7 +437,10 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
 
       <Card>
         <CardTitle>{STRINGS.credits.grantsTitle}</CardTitle>
-        <form className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" onSubmit={(e) => void handleGrantSubmit(e)}>
+        <form
+          className={`mb-4 grid grid-cols-1 gap-3 ${isBff ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
+          onSubmit={(e) => void handleGrantSubmit(e)}
+        >
           {activePeg ? (
             <div className="block text-sm">
               <label htmlFor="grant-amount-usd" className="block">
@@ -468,16 +480,18 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
               onChange={(e) => setGrantReason(e.target.value)}
             />
           </label>
-          <label className="block text-sm">
-            {STRINGS.credits.actorUserId}
-            <input
-              required
-              className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
-              value={actorUserId}
-              onChange={(e) => setActorUserId(e.target.value)}
-            />
-          </label>
-          <div className="sm:col-span-3">
+          {!isBff && (
+            <label className="block text-sm">
+              {STRINGS.credits.actorUserId}
+              <input
+                required
+                className="mt-1 block h-9 w-full rounded-md border border-zinc-300 px-3"
+                value={actorUserId}
+                onChange={(e) => setActorUserId(e.target.value)}
+              />
+            </label>
+          )}
+          <div className={isBff ? 'sm:col-span-2' : 'sm:col-span-3'}>
             <Button type="submit" disabled={createGrant.isPending || !grantAmount.trim() || !grantReason.trim()}>
               {STRINGS.credits.issueGrant}
             </Button>

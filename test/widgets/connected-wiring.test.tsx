@@ -202,11 +202,10 @@ describe('Connected token-svc API wiring (no KineticFlux)', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
-    await waitFor(() =>
-      expect(grantSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ amountCredits: '5000', actorUserId: 'mgr_1' }),
-      ),
-    );
+    await waitFor(() => {
+      expect(grantSpy).toHaveBeenCalledWith(expect.objectContaining({ amountCredits: '5000' }));
+      expect(grantSpy).toHaveBeenCalledWith(expect.not.objectContaining({ actorUserId: expect.anything() }));
+    });
   });
 
   it('wires PlanUpgradeSwitcher to PUT assigned plan when onSelectPlan is omitted', async () => {

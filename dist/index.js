@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useVoidMeterEvent, $t as TokenSvcContext, A as useCreateModel, At as useUnassignOrgPlan, B as useModelPriceHistory, Bt as useOrgUsage, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useDeletePlan, E as useDeleteCreditRateCard, Et as useCreatePlan, F as useMeters, Ft as useTokenSvcOrgs, G as useTriggerBillingExport, Gt as cacheKeys, H as useCatalogModels, Ht as usePublicCatalogLlms, I as usePublishMeterRateCard, It as useOrgMeterUsageBreakdown, J as useCrossOrgRatingSummary, Jt as computeLinearProjection, K as useBillingExportRuns, Kt as parseTokenSvcError, L as useRetireMeterRateCard, Lt as useOrgMeterUsageSummary, M as useCreateMeter, Mt as useUpdateOrg, N as useCreateMeterRateCard, Nt as useTokenSvcOrg, O as useSetCreditPeg, Ot as useOrgPlan, P as useMeterRateCards, Pt as useCreateOrg, Q as useSubmitMeterEvent, Qt as clsx, R as useSimulateMeterRateCard, Rt as useOrgEntitlements, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useAssignOrgPlan, U as useCatalogLlms, Ut as useOrgCreditBalance, V as useCreditRateCards, Vt as usePublicCatalogModels, W as useDownloadExportCsv, Wt as useOrgCreditEstimate, X as useOrgMeterEvents, Xt as useWidgetStyling, Y as useOrgMeterBreakdown, Yt as useOptionalTokenSvc, Z as useOrgRatingSummary, Zt as cn, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useTokenSvc, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useUpdatePlan, k as useSetModelPrice, kt as usePlans, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as DIRECT_ROUTES, nt as useAdminUsage, o as useConfirmAiProposal, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as computeBarGeometry, r as useAdminAiSettings, rn as resolveTokenSvcRoutes, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as BFF_ROUTES, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useAdminOrgEntitlements, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useDownloadUsageCsv } from "./useInvalidateTokenSvc-Dy9zM4Kx.js";
+import { $ as useVoidMeterEvent, $t as TokenSvcContext, A as useCreateModel, At as useUnassignOrgPlan, B as useModelPriceHistory, Bt as useOrgUsage, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useDeletePlan, E as useDeleteCreditRateCard, Et as useCreatePlan, F as useMeters, Ft as useTokenSvcOrgs, G as useTriggerBillingExport, Gt as cacheKeys, H as useCatalogModels, Ht as usePublicCatalogLlms, I as usePublishMeterRateCard, It as useOrgMeterUsageBreakdown, J as useCrossOrgRatingSummary, Jt as computeLinearProjection, K as useBillingExportRuns, Kt as parseTokenSvcError, L as useRetireMeterRateCard, Lt as useOrgMeterUsageSummary, M as useCreateMeter, Mt as useUpdateOrg, N as useCreateMeterRateCard, Nt as useTokenSvcOrg, O as useSetCreditPeg, Ot as useOrgPlan, P as useMeterRateCards, Pt as useCreateOrg, Q as useSubmitMeterEvent, Qt as clsx, R as useSimulateMeterRateCard, Rt as useOrgEntitlements, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useAssignOrgPlan, U as useCatalogLlms, Ut as useOrgCreditBalance, V as useCreditRateCards, Vt as usePublicCatalogModels, W as useDownloadExportCsv, Wt as useOrgCreditEstimate, X as useOrgMeterEvents, Xt as useWidgetStyling, Y as useOrgMeterBreakdown, Yt as useOptionalTokenSvc, Z as useOrgRatingSummary, Zt as cn, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useTokenSvc, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useUpdatePlan, k as useSetModelPrice, kt as usePlans, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as DIRECT_ROUTES, nt as useAdminUsage, o as useConfirmAiProposal, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as computeBarGeometry, r as useAdminAiSettings, rn as resolveTokenSvcRoutes, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as BFF_ROUTES, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useAdminOrgEntitlements, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useDownloadUsageCsv } from "./useInvalidateTokenSvc-BbQNX_me.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -194,8 +194,8 @@ var DEFAULT_STRINGS = {
 		reconciliationTitle: "Realized margin reconciliation",
 		billingMode: "Billing mode",
 		billingPeriod: "Billing period",
-		allotment: "Allotment ($)",
-		allotmentCredits: "Allotment (credits)",
+		allotment: "Period budget / allotment ($)",
+		allotmentCredits: "Period budget / allotment (credits)",
 		granted: "Granted",
 		spent: "Spent",
 		remaining: "Remaining",
@@ -2860,7 +2860,10 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 			setPolicyErr(rAllot.error);
 			return;
 		}
-		const rOverage = resolveField("overage", STRINGS.credits.overageCap, overageCapCredits, true);
+		const rOverage = billingMode === BillingModeENUM.POSTPAID ? resolveField("overage", STRINGS.credits.overageCap, overageCapCredits, true) : {
+			ok: true,
+			value: null
+		};
 		if (!rOverage.ok) {
 			setPolicyErr(rOverage.error);
 			return;
@@ -2994,7 +2997,7 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 					]
 				})]
 			}),
-			usdFields.slice(0, 2).map((f) => activePeg ? /* @__PURE__ */ jsxs("div", {
+			usdFields.slice(0, 2).filter((f) => f.key !== "overage" || billingMode === BillingModeENUM.POSTPAID).map((f) => activePeg ? /* @__PURE__ */ jsxs("div", {
 				className: "block text-sm",
 				children: [
 					/* @__PURE__ */ jsx("label", {
@@ -3115,6 +3118,8 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 	});
 }
 function CreditsSubTab({ orgId }) {
+	const { config } = useTokenSvc();
+	const isBff = config.apiStyle === "bff";
 	const policy = useOrgCreditPolicy(orgId);
 	const activePeg = useCreditPeg().data?.creditValueMicroCents ?? null;
 	const setMetering = useSetOrgCreditMetering(orgId);
@@ -3183,7 +3188,7 @@ function CreditsSubTab({ orgId }) {
 			await createGrant.mutateAsync({
 				amountCredits: resolvedAmount,
 				reason: grantReason.trim(),
-				actorUserId: actorUserId.trim(),
+				...isBff ? {} : { actorUserId: actorUserId.trim() },
 				idempotencyKey: makeIdempotencyKey$1()
 			});
 			setGrantAmount("");
@@ -3264,7 +3269,7 @@ function CreditsSubTab({ orgId }) {
 			/* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.grantsTitle }),
 				/* @__PURE__ */ jsxs("form", {
-					className: "mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3",
+					className: `mb-4 grid grid-cols-1 gap-3 ${isBff ? "sm:grid-cols-2" : "sm:grid-cols-3"}`,
 					onSubmit: (e) => void handleGrantSubmit(e),
 					children: [
 						activePeg ? /* @__PURE__ */ jsxs("div", {
@@ -3310,7 +3315,7 @@ function CreditsSubTab({ orgId }) {
 								onChange: (e) => setGrantReason(e.target.value)
 							})]
 						}),
-						/* @__PURE__ */ jsxs("label", {
+						!isBff && /* @__PURE__ */ jsxs("label", {
 							className: "block text-sm",
 							children: [STRINGS.credits.actorUserId, /* @__PURE__ */ jsx("input", {
 								required: true,
@@ -3320,7 +3325,7 @@ function CreditsSubTab({ orgId }) {
 							})]
 						}),
 						/* @__PURE__ */ jsxs("div", {
-							className: "sm:col-span-3",
+							className: isBff ? "sm:col-span-2" : "sm:col-span-3",
 							children: [/* @__PURE__ */ jsx(Button, {
 								type: "submit",
 								disabled: createGrant.isPending || !grantAmount.trim() || !grantReason.trim(),
@@ -5156,7 +5161,7 @@ async function applyWizardPlan(args) {
 				if (draft.plan.includeCreditDefaults) {
 					if (!effectivePeg) throw new Error("Credit-to-currency ratio ($ / credit) is required for USD credit defaults.");
 					const allotCents = requireUsdCents(draft.plan.allotmentUsd.trim() === "" ? "0" : draft.plan.allotmentUsd, "Allotment");
-					const overageCredits = optionalUsdCreditsString(draft.plan.overageCapUsd, "Overage cap", effectivePeg);
+					const overageCredits = draft.plan.billingMode === BillingModeENUM.POSTPAID ? optionalUsdCreditsString(draft.plan.overageCapUsd, "Overage cap", effectivePeg) : null;
 					const dwCredits = optionalUsdCreditsString(draft.plan.dailyWarningUsd, "Daily warning", effectivePeg);
 					const dcCredits = optionalUsdCreditsString(draft.plan.dailyCutoffUsd, "Daily cutoff", effectivePeg);
 					const wwCredits = optionalUsdCreditsString(draft.plan.weeklyWarningUsd, "Weekly warning", effectivePeg);
@@ -8583,11 +8588,11 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 					p.allotmentUsd,
 					true
 				],
-				[
+				...p.billingMode === BillingModeENUM.POSTPAID ? [[
 					STRINGS.credits.overageCap,
 					p.overageCapUsd,
 					false
-				],
+				]] : [],
 				[
 					STRINGS.credits.dailyWarning,
 					p.dailyWarningUsd,
@@ -8917,7 +8922,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 												})
 											]
 										}),
-										/* @__PURE__ */ jsxs("div", {
+										p.billingMode === BillingModeENUM.POSTPAID && /* @__PURE__ */ jsxs("div", {
 											className: "block text-xs",
 											children: [/* @__PURE__ */ jsx("label", {
 												htmlFor: `${uid}-overage`,
