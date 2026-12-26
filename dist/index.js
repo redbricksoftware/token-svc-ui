@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useCreateOrgMeterCap, $t as useOrgCreditEstimate, A as useMeters, At as useUpdatePlan, B as useTriggerBillingExport, Bt as useAdminAiSettings, C as useSetCreditPeg, Ct as useAdminOrgEntitlements, D as useCreateMeter, Dt as useOrgPlan, E as useCreateLlm, Et as useDeletePlan, F as useModelPriceHistory, Ft as useReparentOrg, G as useOrgMeterEvents, Gt as useOrgMeterUsageBreakdown, H as useCrossOrgCostSummary, Ht as useCancelAiProposal, I as useCreditRateCards, It as useUpdateOrg, J as useVoidMeterEvent, Jt as useDownloadUsageCsv, K as useOrgRatingSummary, Kt as useOrgMeterUsageSummary, L as useCatalogModels, Lt as useTokenSvcOrg, M as useRetireMeterRateCard, Mt as useRotateOrgEncryptionKey, N as useSimulateMeterRateCard, Nt as useOrgDescendants, O as useCreateMeterRateCard, Ot as usePlans, P as useUpdateMeter, Pt as useOrgTree, Q as useCreateOrgFeeSchedule, Qt as useOrgCreditBalance, R as useCatalogLlms, Rt as useCreateOrg, S as useCreateCreditRateCard, St as useUpdateFeature, T as useCreateModel, Tt as useCreatePlan, U as useCrossOrgRatingSummary, Ut as useConfirmAiProposal, V as useBillingExportRuns, Vt as useAiStatus, W as useOrgMeterBreakdown, Wt as useUpdateAdminAiSettings, X as useAdminUsageRollups, Xt as usePublicCatalogModels, Y as useAdminUsageBreakdown, Yt as useOrgUsage, Z as useAdminUsage, Zt as usePublicCatalogLlms, _ as useCreditReconciliation, _t as useCreateOrgApiKey, a as useReleaseCreditReservation, an as useWidgetStyling, at as useCreditPeg, b as usePublishCreditRateCard, bt as useDeleteFeature, c as useBillingSubmissionsInfinite, cn as TokenSvcContext, ct as useSetOrgCreditMetering, d as useDeleteBillingTarget, dn as DIRECT_ROUTES, dt as useOrgWebhookDeliveriesInfinite, en as cacheKeys, et as useDeleteOrgFeeSchedule, f as useDownloadSubmissionCsv, fn as resolveTokenSvcRoutes, ft as useReplayOrgWebhookDelivery, g as useUpdateBillingTarget, gt as useRevokeOrgApiKey, h as useSubmitBillingTarget, ht as useOrgWebhooks, i as useExtendCreditReservation, in as useOptionalTokenSvc, it as useUpdateOrgMeterCap, j as usePublishMeterRateCard, jt as useOrgEncryptionKey, k as useMeterRateCards, kt as useUnassignOrgPlan, l as useBillingTargets, ln as useTokenSvc, lt as useUpdateOrgCreditPolicy, m as useReplayBillingSubmission, mt as useUpdateOrgWebhooks, n as useUpdateCreditRateCard, nn as computeBarGeometry, nt as useOrgFeeSchedules, o as useReserveCredit, on as cn, ot as useCreateOrgCreditGrant, p as usePreviewBillingTarget, pt as useTestOrgWebhook, q as useSubmitMeterEvent, qt as useOrgEntitlements, r as useConsumeCreditReservation, rn as computeLinearProjection, rt as useOrgMeterCaps, s as useBillingSubmissions, sn as clsx, st as useOrgCreditGrants, t as useInvalidateTokenSvc, tn as parseTokenSvcError, tt as useDeleteOrgMeterCap, u as useCreateBillingTarget, un as BFF_ROUTES, ut as useOrgCreditPolicy, v as useCreditRateCardMarginReadout, vt as useOrgApiKeys, w as useSetModelPrice, wt as useAssignOrgPlan, x as useDeleteCreditRateCard, xt as useFeatures, y as useRetireCreditRateCard, yt as useCreateFeature, z as useDownloadExportCsv, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-DbKHWsJx.js";
+import { $ as useCreateOrgMeterCap, $t as useOrgCreditEstimate, A as useMeters, At as useUpdatePlan, B as useTriggerBillingExport, Bt as useAdminAiSettings, C as useSetCreditPeg, Ct as useAdminOrgEntitlements, D as useCreateMeter, Dt as useOrgPlan, E as useCreateLlm, Et as useDeletePlan, F as useModelPriceHistory, Ft as useReparentOrg, G as useOrgMeterEvents, Gt as useOrgMeterUsageBreakdown, H as useCrossOrgCostSummary, Ht as useCancelAiProposal, I as useCatalogModels, It as useUpdateOrg, J as useVoidMeterEvent, Jt as useDownloadUsageCsv, K as useOrgRatingSummary, Kt as useOrgMeterUsageSummary, L as useCatalogLlms, Lt as useTokenSvcOrg, M as useRetireMeterRateCard, Mt as useRotateOrgEncryptionKey, N as useSimulateMeterRateCard, Nt as useOrgDescendants, O as useCreateMeterRateCard, Ot as usePlans, P as useUpdateMeter, Pt as useOrgTree, Q as useCreateOrgFeeSchedule, Qt as useOrgCreditBalance, R as useCreditRateCards, Rt as useCreateOrg, S as useCreateCreditRateCard, St as useUpdateFeature, T as useCreateModel, Tt as useCreatePlan, U as useCrossOrgRatingSummary, Ut as useConfirmAiProposal, V as useBillingExportRuns, Vt as useAiStatus, W as useOrgMeterBreakdown, Wt as useUpdateAdminAiSettings, X as useAdminUsageRollups, Xt as usePublicCatalogModels, Y as useAdminUsageBreakdown, Yt as useOrgUsage, Z as useAdminUsage, Zt as usePublicCatalogLlms, _ as useCreditReconciliation, _t as useCreateOrgApiKey, a as useReleaseCreditReservation, an as useWidgetStyling, at as useCreditPeg, b as usePublishCreditRateCard, bt as useDeleteFeature, c as useBillingSubmissionsInfinite, cn as TokenSvcContext, ct as useSetOrgCreditMetering, d as useDeleteBillingTarget, dn as DIRECT_ROUTES, dt as useOrgWebhookDeliveriesInfinite, en as cacheKeys, et as useDeleteOrgFeeSchedule, f as useDownloadSubmissionCsv, fn as resolveTokenSvcRoutes, ft as useReplayOrgWebhookDelivery, g as useUpdateBillingTarget, gt as useRevokeOrgApiKey, h as useSubmitBillingTarget, ht as useOrgWebhooks, i as useExtendCreditReservation, in as useOptionalTokenSvc, it as useUpdateOrgMeterCap, j as usePublishMeterRateCard, jt as useOrgEncryptionKey, k as useMeterRateCards, kt as useUnassignOrgPlan, l as useBillingTargets, ln as useTokenSvc, lt as useUpdateOrgCreditPolicy, m as useReplayBillingSubmission, mt as useUpdateOrgWebhooks, n as useUpdateCreditRateCard, nn as computeBarGeometry, nt as useOrgFeeSchedules, o as useReserveCredit, on as cn, ot as useCreateOrgCreditGrant, p as usePreviewBillingTarget, pt as useTestOrgWebhook, q as useSubmitMeterEvent, qt as useOrgEntitlements, r as useConsumeCreditReservation, rn as computeLinearProjection, rt as useOrgMeterCaps, s as useBillingSubmissions, sn as clsx, st as useOrgCreditGrants, t as useInvalidateTokenSvc, tn as parseTokenSvcError, tt as useDeleteOrgMeterCap, u as useCreateBillingTarget, un as BFF_ROUTES, ut as useOrgCreditPolicy, v as useCreditRateCardMarginReadout, vt as useOrgApiKeys, w as useSetModelPrice, wt as useAssignOrgPlan, x as useDeleteCreditRateCard, xt as useFeatures, y as useRetireCreditRateCard, yt as useCreateFeature, z as useDownloadExportCsv, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-TlbKDdrh.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -559,9 +559,10 @@ var DEFAULT_STRINGS = {
 	},
 	wizard: {
 		title: "Setup Wizard",
-		subtitle: "Configure credit-to-currency ratio, AI models, meters, plans, and caps in one guided flow.",
+		subtitle: "Configure your setup goal, credit-to-currency ratio, optional AI models, meters, plans, and caps in one guided flow.",
 		stepsNavLabel: "Setup wizard steps",
-		stepCreditModels: "Credits & Models",
+		stepSetupGoal: "Setup & Goal",
+		stepAi: "AI",
 		stepMeters: "Meters",
 		stepPlanFees: "Plan & Fees",
 		stepCaps: "Caps",
@@ -11424,13 +11425,112 @@ function TierBracketsEditor({ rows, onChange, pricePerUnits = 1, unitLabel = "un
 		]
 	});
 }
+// src/components/admin/AdminConsole/SetupWizard/types.ts
+function isAiEnabled(draft) {
+	if (typeof draft.aiEnabled === "boolean") return draft.aiEnabled;
+	return draft.selectedModels.length > 0 || draft.newModels.length > 0 || (draft.newProviders?.length ?? 0) > 0;
+}
+function createEmptyDraft() {
+	return {
+		pegMode: "keep",
+		pendingPegUsd: "",
+		selectedProviderSlugs: [],
+		newProviders: [],
+		selectedModels: [],
+		newModels: [],
+		saveAllowedModels: false,
+		selectedMeterSlugs: [],
+		newMeters: [],
+		plan: {
+			mode: "create",
+			slug: "",
+			name: "",
+			description: "",
+			includeCreditDefaults: true,
+			billingMode: BillingModeENUM.PREPAID,
+			billingPeriod: CreditBillingPeriodENUM.MONTHLY,
+			allotmentUsd: "50.00",
+			overageCapUsd: "",
+			rolloverPercent: "0",
+			thresholdPercentsRaw: "80,95",
+			dailyWarningUsd: "",
+			dailyCutoffUsd: "",
+			weeklyWarningUsd: "",
+			weeklyCutoffUsd: "",
+			fees: [],
+			entitlements: []
+		},
+		caps: [],
+		clientAssignment: {
+			enabled: false,
+			mode: "existing",
+			existingOrgId: "",
+			newOrgName: "",
+			billingExportDayOfMonth: "1",
+			applyDefaults: true,
+			applyAllowedModelsAsClientOverride: false,
+			entitlementOverrides: [],
+			grantAmountUsd: "",
+			grantReason: "",
+			issueApiKey: false,
+			apiKeyLabel: "production-app"
+		}
+	};
+}
+function createEmptyExecutionState() {
+	return {
+		items: {},
+		createdIds: {
+			llmIdsBySlug: {},
+			modelIdsByKey: {},
+			rateCardIdsByKey: {},
+			rateCardRevisionsByKey: {},
+			meterIdsBySlug: {},
+			meterRateCardIdsBySlug: {}
+		}
+	};
+}
+function makeDefaultNewMeter(tempId) {
+	return {
+		tempId,
+		slug: "",
+		displayName: "",
+		unit: "call",
+		aggregation: MeterAggregationENUM.SUM,
+		pricingModel: PricingModelENUM.PER_UNIT,
+		pricePerUnits: 1,
+		unitPriceUsd: "1.00",
+		packageSize: "",
+		includedQuantity: "",
+		minChargeUsd: "",
+		maxChargeUsd: "",
+		tiers: [{
+			upToUnits: "",
+			unitPriceUsd: "1.00",
+			flatFeeUsd: ""
+		}]
+	};
+}
+function makeDefaultCap(meterSlug) {
+	return {
+		meterSlug,
+		window: MeterCapWindowENUM.MONTH,
+		softCap: "",
+		hardCap: "",
+		dimensionKey: "",
+		dimensionValue: "",
+		thresholdPercentsRaw: "75,90",
+		enforceHardCap: false
+	};
+}
 // src/components/admin/AdminConsole/SetupWizard/applyWizardPlan.ts
 function buildAllowedModelsValue(draft) {
+	if (!isAiEnabled(draft)) return "";
 	const keys = [...draft.selectedModels.map((m) => `${m.llmSlug}/${m.modelSlug}`), ...draft.newModels.map((m) => `${m.llmSlug.trim()}/${m.modelSlug.trim()}`)].filter((k) => k !== "/" && !k.startsWith("/") && !k.endsWith("/"));
 	return Array.from(new Set(keys)).join(",");
 }
 function effectivePlanAllowedModelsMode(draft) {
-	if (!draft.saveAllowedModels || draft.plan.mode === "skip") return "none";
+	if (!isAiEnabled(draft) || !draft.saveAllowedModels || draft.plan.mode === "skip") return "none";
 	if (draft.plan.mode !== "reuse") return "plan_entitlement";
 	if (draft.clientAssignment.enabled && draft.clientAssignment.applyAllowedModelsAsClientOverride) return "client_override";
 	return "needs_choice";
@@ -11606,36 +11706,17 @@ async function applyWizardPlan(args) {
 			};
 		}
 	}
-	for (const np of draft.newProviders ?? []) {
-		const slug = np.slug.trim();
-		if (!slug) continue;
-		const llmKey = `llm:${slug}`;
-		if (exec.items[llmKey]?.status !== "done") {
-			const res = await runItem(llmKey, `Create provider ${np.displayName.trim() || slug}`, () => api.createLlm({
-				slug,
-				displayName: np.displayName.trim() || slug
-			}), (val, next) => {
-				next.createdIds.llmIdsBySlug[slug] = val.id;
-				next.items[llmKey].createdId = val.id;
-			});
-			if (!res.ok) return {
-				execution: exec,
-				failedItem: res.failed
-			};
-		}
-	}
-	for (const nm of draft.newModels) {
-		const llmSlug = nm.llmSlug.trim();
-		const modelSlug = nm.modelSlug.trim();
-		const modelKey = `${llmSlug}/${modelSlug}`;
-		if (nm.llmMode === "new") {
-			const llmKey = `llm:${llmSlug}`;
+	if (isAiEnabled(draft)) {
+		for (const np of draft.newProviders ?? []) {
+			const slug = np.slug.trim();
+			if (!slug) continue;
+			const llmKey = `llm:${slug}`;
 			if (exec.items[llmKey]?.status !== "done") {
-				const res = await runItem(llmKey, `Create provider ${nm.llmDisplayName || llmSlug}`, () => api.createLlm({
-					slug: llmSlug,
-					displayName: nm.llmDisplayName.trim() || llmSlug
+				const res = await runItem(llmKey, `Create provider ${np.displayName.trim() || slug}`, () => api.createLlm({
+					slug,
+					displayName: np.displayName.trim() || slug
 				}), (val, next) => {
-					next.createdIds.llmIdsBySlug[llmSlug] = val.id;
+					next.createdIds.llmIdsBySlug[slug] = val.id;
 					next.items[llmKey].createdId = val.id;
 				});
 				if (!res.ok) return {
@@ -11644,87 +11725,52 @@ async function applyWizardPlan(args) {
 				};
 			}
 		}
-		const mKey = `model:${modelKey}`;
-		let modelId = exec.createdIds.modelIdsByKey[modelKey];
-		if (exec.items[mKey]?.status !== "done" || !modelId) {
-			const res = await runItem(mKey, `Create model ${nm.modelDisplayName || modelSlug}`, () => api.createModel({
-				llmSlug,
-				slug: modelSlug,
-				displayName: nm.modelDisplayName.trim() || modelSlug
-			}), (val, next) => {
-				next.createdIds.modelIdsByKey[modelKey] = val.id;
-				next.items[mKey].createdId = val.id;
-			});
-			if (!res.ok) return {
-				execution: exec,
-				failedItem: res.failed
-			};
-			modelId = res.value.id;
-		}
-		const pKey = `price:${modelKey}`;
-		if (exec.items[pKey]?.status !== "done") {
-			const res = await runItem(pKey, `Set provider cost for ${nm.modelDisplayName || modelSlug}`, () => api.setModelPrice(modelId, buildProviderPricePayload(nm.providerCost)), () => {});
-			if (!res.ok) return {
-				execution: exec,
-				failedItem: res.failed
-			};
-		}
-		const rcSlug = nm.clientRate.rateCardSlug?.trim() || `${llmSlug}-${modelSlug}-card`;
-		const rcKey = `crc:${modelKey}`;
-		let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
-		let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
-		if (exec.items[rcKey]?.status !== "done" || !rcId) {
-			if (!effectivePeg) {
-				const failed = {
-					key: rcKey,
-					label: `Create rate card for ${modelSlug}`,
-					status: "failed",
-					error: "Credit value ($ / credit) is required before creating token rate cards."
-				};
-				const next = cloneExec(exec);
-				next.items[rcKey] = failed;
-				emit(next);
-				return {
-					execution: exec,
-					failedItem: failed
-				};
+		for (const nm of draft.newModels) {
+			const llmSlug = nm.llmSlug.trim();
+			const modelSlug = nm.modelSlug.trim();
+			const modelKey = `${llmSlug}/${modelSlug}`;
+			if (nm.llmMode === "new") {
+				const llmKey = `llm:${llmSlug}`;
+				if (exec.items[llmKey]?.status !== "done") {
+					const res = await runItem(llmKey, `Create provider ${nm.llmDisplayName || llmSlug}`, () => api.createLlm({
+						slug: llmSlug,
+						displayName: nm.llmDisplayName.trim() || llmSlug
+					}), (val, next) => {
+						next.createdIds.llmIdsBySlug[llmSlug] = val.id;
+						next.items[llmKey].createdId = val.id;
+					});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+				}
 			}
-			const res = await runItem(rcKey, `Create client rate card ${rcSlug}@1.0`, () => api.createCreditRateCard(buildCreditRateCardPayload(rcSlug, "1.0", llmSlug, modelSlug, nm.clientRate, effectivePeg)), (val, next) => {
-				next.createdIds.rateCardIdsByKey[modelKey] = val.id;
-				next.createdIds.rateCardRevisionsByKey[modelKey] = val.revision;
-				next.items[rcKey].createdId = val.id;
-			});
-			if (!res.ok) return {
-				execution: exec,
-				failedItem: res.failed
-			};
-			rcId = res.value.id;
-			rcRev = res.value.revision;
-		}
-		const pubKey = `crc-pub:${modelKey}`;
-		if (exec.items[pubKey]?.status !== "done") {
-			const res = await runItem(pubKey, `Publish client rate card ${rcSlug}@1.0`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
-			if (!res.ok) return {
-				execution: exec,
-				failedItem: res.failed
-			};
-		}
-	}
-	for (const sel of draft.selectedModels) {
-		const modelKey = `${sel.llmSlug}/${sel.modelSlug}`;
-		if (sel.providerCostDraft) {
+			const mKey = `model:${modelKey}`;
+			let modelId = exec.createdIds.modelIdsByKey[modelKey];
+			if (exec.items[mKey]?.status !== "done" || !modelId) {
+				const res = await runItem(mKey, `Create model ${nm.modelDisplayName || modelSlug}`, () => api.createModel({
+					llmSlug,
+					slug: modelSlug,
+					displayName: nm.modelDisplayName.trim() || modelSlug
+				}), (val, next) => {
+					next.createdIds.modelIdsByKey[modelKey] = val.id;
+					next.items[mKey].createdId = val.id;
+				});
+				if (!res.ok) return {
+					execution: exec,
+					failedItem: res.failed
+				};
+				modelId = res.value.id;
+			}
 			const pKey = `price:${modelKey}`;
 			if (exec.items[pKey]?.status !== "done") {
-				const res = await runItem(pKey, `Set vendor cost for ${sel.displayName}`, () => api.setModelPrice(sel.modelId, buildProviderPricePayload(sel.providerCostDraft)), () => {});
+				const res = await runItem(pKey, `Set provider cost for ${nm.modelDisplayName || modelSlug}`, () => api.setModelPrice(modelId, buildProviderPricePayload(nm.providerCost)), () => {});
 				if (!res.ok) return {
 					execution: exec,
 					failedItem: res.failed
 				};
 			}
-		}
-		if (sel.mode !== "reuse" && sel.clientRateDraft) {
-			const rcSlug = sel.clientRateDraft.rateCardSlug?.trim() || sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
-			const version = sel.mode === "reprice" && sel.existingRateCardVersion && rcSlug === sel.existingRateCardSlug ? bumpVersionString(sel.existingRateCardVersion) : "1.0";
+			const rcSlug = nm.clientRate.rateCardSlug?.trim() || `${llmSlug}-${modelSlug}-card`;
 			const rcKey = `crc:${modelKey}`;
 			let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
 			let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
@@ -11732,9 +11778,9 @@ async function applyWizardPlan(args) {
 				if (!effectivePeg) {
 					const failed = {
 						key: rcKey,
-						label: `Create rate card for ${sel.modelSlug}`,
+						label: `Create rate card for ${modelSlug}`,
 						status: "failed",
-						error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
+						error: "Credit value ($ / credit) is required before creating token rate cards."
 					};
 					const next = cloneExec(exec);
 					next.items[rcKey] = failed;
@@ -11744,7 +11790,7 @@ async function applyWizardPlan(args) {
 						failedItem: failed
 					};
 				}
-				const res = await runItem(rcKey, `${sel.mode === "reprice" ? "Reprice" : "Create"} rate card ${rcSlug}@${version}`, () => api.createCreditRateCard(buildCreditRateCardPayload(rcSlug, version, sel.llmSlug, sel.modelSlug, sel.clientRateDraft, effectivePeg)), (val, next) => {
+				const res = await runItem(rcKey, `Create client rate card ${rcSlug}@1.0`, () => api.createCreditRateCard(buildCreditRateCardPayload(rcSlug, "1.0", llmSlug, modelSlug, nm.clientRate, effectivePeg)), (val, next) => {
 					next.createdIds.rateCardIdsByKey[modelKey] = val.id;
 					next.createdIds.rateCardRevisionsByKey[modelKey] = val.revision;
 					next.items[rcKey].createdId = val.id;
@@ -11758,56 +11804,112 @@ async function applyWizardPlan(args) {
 			}
 			const pubKey = `crc-pub:${modelKey}`;
 			if (exec.items[pubKey]?.status !== "done") {
-				const res = await runItem(pubKey, `Publish rate card ${rcSlug}@${version}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
+				const res = await runItem(pubKey, `Publish client rate card ${rcSlug}@1.0`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
 				if (!res.ok) return {
 					execution: exec,
 					failedItem: res.failed
 				};
 			}
 		}
-		for (const extra of sel.extraRateCards ?? []) {
-			const extraSlug = extra.slug.trim();
-			if (!extraSlug) continue;
-			const extraVersion = extra.existingVersion ? bumpVersionString(extra.existingVersion) : "1.0";
-			const extraKey = `${modelKey}:${extraSlug}`;
-			const rcKey = `crc:${extraKey}`;
-			let rcId = exec.createdIds.rateCardIdsByKey[extraKey];
-			let rcRev = exec.createdIds.rateCardRevisionsByKey[extraKey] ?? 1;
-			if (exec.items[rcKey]?.status !== "done" || !rcId) {
-				if (!effectivePeg) {
-					const failed = {
-						key: rcKey,
-						label: `Create pricing profile ${extraSlug}`,
-						status: "failed",
-						error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
-					};
-					const next = cloneExec(exec);
-					next.items[rcKey] = failed;
-					emit(next);
-					return {
+		for (const sel of draft.selectedModels) {
+			const modelKey = `${sel.llmSlug}/${sel.modelSlug}`;
+			if (sel.providerCostDraft) {
+				const pKey = `price:${modelKey}`;
+				if (exec.items[pKey]?.status !== "done") {
+					const res = await runItem(pKey, `Set vendor cost for ${sel.displayName}`, () => api.setModelPrice(sel.modelId, buildProviderPricePayload(sel.providerCostDraft)), () => {});
+					if (!res.ok) return {
 						execution: exec,
-						failedItem: failed
+						failedItem: res.failed
 					};
 				}
-				const res = await runItem(rcKey, `Create pricing profile ${extraSlug}@${extraVersion}`, () => api.createCreditRateCard(buildCreditRateCardPayload(extraSlug, extraVersion, sel.llmSlug, sel.modelSlug, extra.rate, effectivePeg)), (val, next) => {
-					next.createdIds.rateCardIdsByKey[extraKey] = val.id;
-					next.createdIds.rateCardRevisionsByKey[extraKey] = val.revision;
-					next.items[rcKey].createdId = val.id;
-				});
-				if (!res.ok) return {
-					execution: exec,
-					failedItem: res.failed
-				};
-				rcId = res.value.id;
-				rcRev = res.value.revision;
 			}
-			const pubKey = `crc-pub:${extraKey}`;
-			if (exec.items[pubKey]?.status !== "done") {
-				const res = await runItem(pubKey, `Publish pricing profile ${extraSlug}@${extraVersion}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
-				if (!res.ok) return {
-					execution: exec,
-					failedItem: res.failed
-				};
+			if (sel.mode !== "reuse" && sel.clientRateDraft) {
+				const rcSlug = sel.clientRateDraft.rateCardSlug?.trim() || sel.existingRateCardSlug || `${sel.llmSlug}-${sel.modelSlug}-card`;
+				const version = sel.mode === "reprice" && sel.existingRateCardVersion && rcSlug === sel.existingRateCardSlug ? bumpVersionString(sel.existingRateCardVersion) : "1.0";
+				const rcKey = `crc:${modelKey}`;
+				let rcId = exec.createdIds.rateCardIdsByKey[modelKey];
+				let rcRev = exec.createdIds.rateCardRevisionsByKey[modelKey] ?? 1;
+				if (exec.items[rcKey]?.status !== "done" || !rcId) {
+					if (!effectivePeg) {
+						const failed = {
+							key: rcKey,
+							label: `Create rate card for ${sel.modelSlug}`,
+							status: "failed",
+							error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
+						};
+						const next = cloneExec(exec);
+						next.items[rcKey] = failed;
+						emit(next);
+						return {
+							execution: exec,
+							failedItem: failed
+						};
+					}
+					const res = await runItem(rcKey, `${sel.mode === "reprice" ? "Reprice" : "Create"} rate card ${rcSlug}@${version}`, () => api.createCreditRateCard(buildCreditRateCardPayload(rcSlug, version, sel.llmSlug, sel.modelSlug, sel.clientRateDraft, effectivePeg)), (val, next) => {
+						next.createdIds.rateCardIdsByKey[modelKey] = val.id;
+						next.createdIds.rateCardRevisionsByKey[modelKey] = val.revision;
+						next.items[rcKey].createdId = val.id;
+					});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+					rcId = res.value.id;
+					rcRev = res.value.revision;
+				}
+				const pubKey = `crc-pub:${modelKey}`;
+				if (exec.items[pubKey]?.status !== "done") {
+					const res = await runItem(pubKey, `Publish rate card ${rcSlug}@${version}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+				}
+			}
+			for (const extra of sel.extraRateCards ?? []) {
+				const extraSlug = extra.slug.trim();
+				if (!extraSlug) continue;
+				const extraVersion = extra.existingVersion ? bumpVersionString(extra.existingVersion) : "1.0";
+				const extraKey = `${modelKey}:${extraSlug}`;
+				const rcKey = `crc:${extraKey}`;
+				let rcId = exec.createdIds.rateCardIdsByKey[extraKey];
+				let rcRev = exec.createdIds.rateCardRevisionsByKey[extraKey] ?? 1;
+				if (exec.items[rcKey]?.status !== "done" || !rcId) {
+					if (!effectivePeg) {
+						const failed = {
+							key: rcKey,
+							label: `Create pricing profile ${extraSlug}`,
+							status: "failed",
+							error: "Credit-to-currency ratio ($ / credit) is required before creating token rate cards."
+						};
+						const next = cloneExec(exec);
+						next.items[rcKey] = failed;
+						emit(next);
+						return {
+							execution: exec,
+							failedItem: failed
+						};
+					}
+					const res = await runItem(rcKey, `Create pricing profile ${extraSlug}@${extraVersion}`, () => api.createCreditRateCard(buildCreditRateCardPayload(extraSlug, extraVersion, sel.llmSlug, sel.modelSlug, extra.rate, effectivePeg)), (val, next) => {
+						next.createdIds.rateCardIdsByKey[extraKey] = val.id;
+						next.createdIds.rateCardRevisionsByKey[extraKey] = val.revision;
+						next.items[rcKey].createdId = val.id;
+					});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+					rcId = res.value.id;
+					rcRev = res.value.revision;
+				}
+				const pubKey = `crc-pub:${extraKey}`;
+				if (exec.items[pubKey]?.status !== "done") {
+					const res = await runItem(pubKey, `Publish pricing profile ${extraSlug}@${extraVersion}`, () => api.publishCreditRateCard(rcId, { expectedRevision: rcRev }), () => {});
+					if (!res.ok) return {
+						execution: exec,
+						failedItem: res.failed
+					};
+				}
 			}
 		}
 	}
@@ -12076,13 +12178,15 @@ function deriveSetupTitle(draft) {
 		const planTitle = draft.plan.name.trim() || draft.plan.slug.trim();
 		if (planTitle) return planTitle;
 	}
-	const modelNames = [...draft.selectedModels.map((m) => m.displayName || m.modelSlug), ...draft.newModels.map((m) => m.modelDisplayName || m.modelSlug)].filter(Boolean);
-	if (modelNames.length > 0) {
-		const preview = modelNames.slice(0, 2).join(", ");
-		return modelNames.length > 2 ? `Catalog setup — ${preview} +${modelNames.length - 2}` : `Catalog setup — ${preview}`;
+	if (isAiEnabled(draft)) {
+		const modelNames = [...draft.selectedModels.map((m) => m.displayName || m.modelSlug), ...draft.newModels.map((m) => m.modelDisplayName || m.modelSlug)].filter(Boolean);
+		if (modelNames.length > 0) {
+			const preview = modelNames.slice(0, 2).join(", ");
+			return modelNames.length > 2 ? `Catalog setup — ${preview} +${modelNames.length - 2}` : `Catalog setup — ${preview}`;
+		}
+		const providers = (draft.newProviders ?? []).map((p) => p.displayName || p.slug).filter(Boolean);
+		if (providers.length > 0) return `Provider setup — ${providers.slice(0, 2).join(", ")}`;
 	}
-	const providers = (draft.newProviders ?? []).map((p) => p.displayName || p.slug).filter(Boolean);
-	if (providers.length > 0) return `Provider setup — ${providers.slice(0, 2).join(", ")}`;
 	const meters = [...draft.selectedMeterSlugs, ...draft.newMeters.map((m) => m.displayName || m.slug)].filter(Boolean);
 	if (meters.length > 0) return `Meter setup — ${meters.slice(0, 2).join(", ")}`;
 	return `Setup ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
@@ -12148,8 +12252,9 @@ function SavedSetupsPanel({ setups, onLoad, onDelete, onClose }) {
 		children: setups.map((setup) => {
 			const isExpanded = expandedId === setup.id;
 			const d = setup.draft;
-			const newProviders = d.newProviders ?? [];
-			const hasModels = d.selectedModels.length > 0 || d.newModels.length > 0;
+			const aiOn = isAiEnabled(d);
+			const newProviders = aiOn ? d.newProviders ?? [] : [];
+			const hasModels = aiOn && (d.selectedModels.length > 0 || d.newModels.length > 0);
 			const hasMeters = d.selectedMeterSlugs.length > 0 || d.newMeters.length > 0;
 			return /* @__PURE__ */ jsxs("li", {
 				className: "py-3",
@@ -12171,7 +12276,7 @@ function SavedSetupsPanel({ setups, onLoad, onDelete, onClose }) {
 							children: [
 								new Date(setup.savedAt).toLocaleString("en-US"),
 								d.plan.mode !== "skip" && d.plan.slug ? ` · plan: ${d.plan.slug}` : " · catalog & pricing only",
-								hasModels ? ` · ${d.selectedModels.length + d.newModels.length} model(s)` : "",
+								hasModels ? ` · ${d.selectedModels.length + d.newModels.length} model(s)` : !aiOn ? " · AI off" : "",
 								hasMeters ? ` · ${d.selectedMeterSlugs.length + d.newMeters.length} meter(s)` : ""
 							]
 						})]
@@ -12424,7 +12529,7 @@ function loadWizardState(baseUrl) {
 		const parsed = JSON.parse(raw);
 		if (!parsed || typeof parsed !== "object" || !parsed.draft || !parsed.execution) return null;
 		const step = parsed.step;
-		if (step !== 1 && step !== 2 && step !== 3 && step !== 4 && step !== 5) return null;
+		if (step !== 1 && step !== 2 && step !== 3 && step !== 4 && step !== 5 && step !== 6) return null;
 		return parsed;
 	} catch {
 		return null;
@@ -12495,6 +12600,326 @@ function planToCloneDraft(plan, activePegMicroCents, existingSlugs) {
 		})),
 		entitlements: entitlementsToDrafts(plan.entitlements ?? {})
 	};
+}
+// src/components/admin/AdminConsole/SetupWizard/steps/Step1SetupAndGoal.tsx
+function Step1SetupAndGoal({ draft, onChange, onNext }) {
+	const uid = useId();
+	const peg = useCreditPeg();
+	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
+	const plans = usePlans();
+	const [planSlugEdited, setPlanSlugEdited] = useState(false);
+	const activePegMicroCents = peg.data?.creditValueMicroCents ?? null;
+	const effectivePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : activePegMicroCents;
+	const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
+	const planList = useMemo(() => plans.data?.items ?? [], [plans.data?.items]);
+	const existingPlanSlugs = useMemo(() => new Set(planList.map((item) => item.slug)), [planList]);
+	const p = draft.plan;
+	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
+	const resolvedPlanSlug = p.mode === "create" || p.mode === "clone" ? p.slug.trim() || slugify(p.name) : "";
+	const planSlugCollision = Boolean(resolvedPlanSlug && existingPlanSlugs.has(resolvedPlanSlug));
+	function patchPlan(patch) {
+		onChange({ plan: {
+			...p,
+			...patch
+		} });
+	}
+	const validationError = useMemo(() => {
+		if (planSlugCollision) return `Plan slug "${resolvedPlanSlug}" already exists. Choose a different slug or switch to "Reuse existing plan".`;
+		if (draft.pegMode === "set") {
+			if (!draft.pendingPegUsd.trim()) return "Enter a new credit-to-currency ratio ($ / credit) or keep the current value.";
+			const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
+			if ("error" in parsedPeg) return `Credit-to-currency ratio: ${usdParseErrorMessage(parsedPeg.error)}`;
+			if (parsedPeg.cents < 1n || !usdToMicroCentsString(draft.pendingPegUsd)) return STRINGS.money.minAmount("0.01");
+		}
+		return null;
+	}, [
+		draft.pegMode,
+		draft.pendingPegUsd,
+		planSlugCollision,
+		resolvedPlanSlug
+	]);
+	const pegId = `${uid}-peg`;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.planHeaderTitle }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mb-3 flex flex-wrap gap-4 text-sm",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "create",
+								onChange: () => {
+									if (p.mode === "reuse" || existingPlanSlugs.has(p.slug)) {
+										setPlanSlugEdited(false);
+										patchPlan({
+											mode: "create",
+											sourcePlanId: void 0,
+											name: "",
+											slug: "",
+											description: ""
+										});
+									} else patchPlan({
+										mode: "create",
+										sourcePlanId: void 0
+									});
+								}
+							}), STRINGS.wizard.modeCreatePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "reuse",
+								onChange: () => {
+									const first = selectedSourcePlan;
+									patchPlan({
+										mode: "reuse",
+										sourcePlanId: first?.id,
+										slug: first?.slug ?? "",
+										name: first?.name ?? ""
+									});
+								}
+							}), STRINGS.wizard.modeReusePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "clone",
+								onChange: () => {
+									if (selectedSourcePlan) {
+										setPlanSlugEdited(true);
+										onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents, existingPlanSlugs) });
+									} else patchPlan({ mode: "clone" });
+								}
+							}), STRINGS.wizard.modeClonePlan]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "inline-flex items-center gap-2",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "radio",
+								name: `${uid}-step1-plan-mode`,
+								checked: p.mode === "skip",
+								onChange: () => onChange({
+									plan: {
+										...p,
+										mode: "skip",
+										sourcePlanId: void 0
+									},
+									saveAllowedModels: false
+								})
+							}), STRINGS.wizard.modeSkipPlan]
+						})
+					]
+				}),
+				(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
+					className: "mb-3",
+					children: /* @__PURE__ */ jsxs("label", {
+						className: "block max-w-md text-xs",
+						children: ["Existing plan", /* @__PURE__ */ jsxs("select", {
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: p.sourcePlanId ?? selectedSourcePlan?.id ?? "",
+							onChange: (e) => {
+								const chosen = planList.find((x) => x.id === e.target.value);
+								if (!chosen) return;
+								if (p.mode === "reuse") patchPlan({
+									sourcePlanId: chosen.id,
+									slug: chosen.slug,
+									name: chosen.name
+								});
+								else {
+									setPlanSlugEdited(true);
+									onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents, existingPlanSlugs) });
+								}
+							},
+							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
+								value: "",
+								children: "No plans yet"
+							}), planList.map((item) => /* @__PURE__ */ jsxs("option", {
+								value: item.id,
+								children: [
+									item.name,
+									" (",
+									item.slug,
+									")"
+								]
+							}, item.id))]
+						})]
+					})
+				}),
+				p.mode === "reuse" && selectedSourcePlan && /* @__PURE__ */ jsxs("p", {
+					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
+					children: [
+						/* @__PURE__ */ jsx("strong", {
+							className: "text-zinc-800",
+							children: selectedSourcePlan.name
+						}),
+						" (",
+						selectedSourcePlan.slug,
+						") ·",
+						" ",
+						selectedSourcePlan.feeDefaults.length,
+						" fee default(s) · ",
+						selectedSourcePlan.meterCapDefaults.length,
+						" cap default(s) ·",
+						" ",
+						Object.keys(selectedSourcePlan.entitlements).length,
+						" entitlement(s)"
+					]
+				}),
+				(p.mode === "create" || p.mode === "clone") && /* @__PURE__ */ jsxs("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
+									placeholder: "e.g. Starter Plan",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.name,
+									onChange: (e) => {
+										const name = e.target.value;
+										patchPlan({
+											name,
+											...!planSlugEdited || existingPlanSlugs.has(p.slug) ? { slug: slugify(name) } : {}
+										});
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
+									placeholder: "e.g. starter-plan",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.slug,
+									onChange: (e) => {
+										setPlanSlugEdited(true);
+										patchPlan({ slug: e.target.value });
+									}
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
+									placeholder: "Optional short description",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: p.description,
+									onChange: (e) => patchPlan({ description: e.target.value })
+								})]
+							})
+						]
+					}), planSlugCollision && /* @__PURE__ */ jsxs("div", {
+						role: "alert",
+						className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							"Plan slug ",
+							/* @__PURE__ */ jsxs("strong", {
+								className: "font-mono",
+								children: [
+									"“",
+									resolvedPlanSlug,
+									"”"
+								]
+							}),
+							" already exists. Choose a different slug or switch to “Reuse existing plan”."
+						] }), /* @__PURE__ */ jsxs(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							onClick: () => {
+								const unique = makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs);
+								setPlanSlugEdited(true);
+								patchPlan({ slug: unique });
+							},
+							children: [
+								"Use “",
+								makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs),
+								"”"
+							]
+						})]
+					})]
+				}),
+				p.mode === "skip" && /* @__PURE__ */ jsx("p", {
+					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
+					children: STRINGS.wizard.skipPlanNotice
+				})
+			] }),
+			/* @__PURE__ */ jsxs(Card, { children: [
+				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.pegTitle }),
+				/* @__PURE__ */ jsxs("p", {
+					className: "mb-3 text-sm text-zinc-700",
+					children: [activePegMicroCents ? `Current: ${microCentsToUsdDisplay(activePegMicroCents)} / credit` : STRINGS.credits.noPegConfigured, activePegMicroCents && hasSubCentMicroRemainder(activePegMicroCents) && /* @__PURE__ */ jsx("span", {
+						className: "ml-2 text-xs text-amber-700",
+						children: STRINGS.credits.subCentPegNote
+					})]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap gap-4 text-sm",
+					children: [/* @__PURE__ */ jsxs("label", {
+						className: "inline-flex items-center gap-2",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "radio",
+							name: `${uid}-peg-mode`,
+							checked: draft.pegMode === "keep",
+							onChange: () => onChange({ pegMode: "keep" })
+						}), "Keep current"]
+					}), /* @__PURE__ */ jsxs("label", {
+						className: "inline-flex items-center gap-2",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "radio",
+							name: `${uid}-peg-mode`,
+							checked: draft.pegMode === "set",
+							onChange: () => onChange({ pegMode: "set" })
+						}), "Set new ($ / credit)"]
+					})]
+				}),
+				draft.pegMode === "set" && /* @__PURE__ */ jsxs("div", {
+					className: "mt-3 space-y-2",
+					children: [cards.length > 0 && /* @__PURE__ */ jsx("p", {
+						role: "status",
+						className: "rounded-md bg-amber-50 p-2 text-xs text-amber-800",
+						children: STRINGS.wizard.pegBlastRadiusWarning
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "w-56 text-sm",
+						children: [/* @__PURE__ */ jsx("label", {
+							htmlFor: pegId,
+							className: "block",
+							children: STRINGS.credits.pegMicroCents
+						}), /* @__PURE__ */ jsx(UsdInput, {
+							id: pegId,
+							minCents: 1n,
+							className: "mt-1",
+							placeholder: "0.01",
+							value: draft.pendingPegUsd,
+							onChange: (v) => onChange({ pendingPegUsd: v })
+						})]
+					})]
+				})
+			] }),
+			validationError && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700",
+				children: validationError
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "flex justify-end pr-24 pb-2",
+				children: /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					disabled: Boolean(validationError),
+					onClick: onNext,
+					children: STRINGS.wizard.next
+				})
+			})
+		]
+	});
 }
 // src/components/admin/AdminConsole/SetupWizard/steps/PricingProfileEditor.tsx
 var MARKUP_PRESETS$1 = [
@@ -12817,7 +13242,7 @@ function PricingProfileEditor({ modelDisplayName, cost, pegMicroCents, existingS
 		]
 	});
 }
-// src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels.tsx
+// src/components/admin/AdminConsole/SetupWizard/steps/Step2AiModels.tsx
 var MARKUP_PRESETS = [
 	["+50% (1.5x)", "50"],
 	["+100% (2x)", "100"],
@@ -13003,15 +13428,13 @@ function LazyPriceProbe({ modelId, onLoaded }) {
 		children: "Load latest cost"
 	});
 }
-function Step1CreditAndModels({ draft, onChange, onNext }) {
+function Step2AiModels({ draft, onChange, onBack, onJumpToStep, onNext }) {
 	const uid = useId();
 	const peg = useCreditPeg();
 	const llms = useCatalogLlms();
 	const adminModels = useCatalogModels({ enabled: true });
 	const publicModels = usePublicCatalogModels();
 	const publishedCards = useCreditRateCards({ status: CreditRateCardStatusENUM.PUBLISHED });
-	const plans = usePlans();
-	const [planSlugEdited, setPlanSlugEdited] = useState(false);
 	const [editingCostModelIds, setEditingCostModelIds] = useState({});
 	const [costEditErrors, setCostEditErrors] = useState({});
 	const [addingProfileModelIds, setAddingProfileModelIds] = useState({});
@@ -13050,19 +13473,8 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 	const llmItems = useMemo(() => llms.data?.items ?? [], [llms.data?.items]);
 	const stagedProviders = useMemo(() => draft.newProviders ?? [], [draft.newProviders]);
 	const selectedProviderSlugs = useMemo(() => draft.selectedProviderSlugs ?? [], [draft.selectedProviderSlugs]);
+	const aiEnabled = isAiEnabled(draft);
 	const cards = useMemo(() => publishedCards.data?.items ?? [], [publishedCards.data?.items]);
-	const planList = useMemo(() => plans.data?.items ?? [], [plans.data?.items]);
-	const existingPlanSlugs = useMemo(() => new Set(planList.map((item) => item.slug)), [planList]);
-	const p = draft.plan;
-	const selectedSourcePlan = planList.find((item) => item.id === p.sourcePlanId) ?? planList[0];
-	const resolvedPlanSlug = p.mode === "create" || p.mode === "clone" ? p.slug.trim() || slugify(p.name) : "";
-	const planSlugCollision = Boolean(resolvedPlanSlug && existingPlanSlugs.has(resolvedPlanSlug));
-	function patchPlan(patch) {
-		onChange({ plan: {
-			...p,
-			...patch
-		} });
-	}
 	const priceByModelId = useMemo(() => {
 		const map = /* @__PURE__ */ new Map();
 		for (const m of publicModels.data?.items ?? []) if (m.currentPrice) map.set(m.id, m.currentPrice);
@@ -13154,13 +13566,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		return out;
 	}, [llmItems, stagedProviders]);
 	const validationError = useMemo(() => {
-		if (planSlugCollision) return `Plan slug "${resolvedPlanSlug}" already exists. Choose a different slug or switch to "Reuse existing plan".`;
-		if (draft.pegMode === "set") {
-			if (!draft.pendingPegUsd.trim()) return "Enter a new credit-to-currency ratio ($ / credit) or keep the current value.";
-			const parsedPeg = parseUsdToCents(draft.pendingPegUsd);
-			if ("error" in parsedPeg) return `Credit-to-currency ratio: ${usdParseErrorMessage(parsedPeg.error)}`;
-			if (parsedPeg.cents < 1n) return STRINGS.money.minAmount("0.01");
-		}
+		if (!aiEnabled) return null;
 		for (const sel of draft.selectedModels) {
 			if (sel.providerCostDraft) {
 				const costErr = validateProviderCostDraft(sel.providerCostDraft, sel.displayName);
@@ -13186,11 +13592,11 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		}
 		return null;
 	}, [
-		draft,
+		aiEnabled,
+		draft.newModels,
+		draft.selectedModels,
 		effectivePegMicroCents,
-		planSlugCollision,
-		priceByModelId,
-		resolvedPlanSlug
+		priceByModelId
 	]);
 	function toggleExistingModel(m) {
 		if (draft.selectedModels.find((s) => s.modelId === m.id)) {
@@ -13323,273 +13729,34 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 		});
 		setShowNewModel(false);
 	}
-	const pegId = `${uid}-peg`;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "space-y-4",
 		children: [
 			/* @__PURE__ */ jsxs(Card, { children: [
-				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.planHeaderTitle }),
 				/* @__PURE__ */ jsxs("div", {
-					className: "mb-3 flex flex-wrap gap-4 text-sm",
-					children: [
-						/* @__PURE__ */ jsxs("label", {
-							className: "inline-flex items-center gap-2",
-							children: [/* @__PURE__ */ jsx("input", {
-								type: "radio",
-								name: `${uid}-step1-plan-mode`,
-								checked: p.mode === "create",
-								onChange: () => {
-									if (p.mode === "reuse" || existingPlanSlugs.has(p.slug)) {
-										setPlanSlugEdited(false);
-										patchPlan({
-											mode: "create",
-											sourcePlanId: void 0,
-											name: "",
-											slug: "",
-											description: ""
-										});
-									} else patchPlan({
-										mode: "create",
-										sourcePlanId: void 0
-									});
-								}
-							}), STRINGS.wizard.modeCreatePlan]
-						}),
-						/* @__PURE__ */ jsxs("label", {
-							className: "inline-flex items-center gap-2",
-							children: [/* @__PURE__ */ jsx("input", {
-								type: "radio",
-								name: `${uid}-step1-plan-mode`,
-								checked: p.mode === "reuse",
-								onChange: () => {
-									const first = selectedSourcePlan;
-									patchPlan({
-										mode: "reuse",
-										sourcePlanId: first?.id,
-										slug: first?.slug ?? "",
-										name: first?.name ?? ""
-									});
-								}
-							}), STRINGS.wizard.modeReusePlan]
-						}),
-						/* @__PURE__ */ jsxs("label", {
-							className: "inline-flex items-center gap-2",
-							children: [/* @__PURE__ */ jsx("input", {
-								type: "radio",
-								name: `${uid}-step1-plan-mode`,
-								checked: p.mode === "clone",
-								onChange: () => {
-									if (selectedSourcePlan) {
-										setPlanSlugEdited(true);
-										onChange({ plan: planToCloneDraft(selectedSourcePlan, effectivePegMicroCents, existingPlanSlugs) });
-									} else patchPlan({ mode: "clone" });
-								}
-							}), STRINGS.wizard.modeClonePlan]
-						}),
-						/* @__PURE__ */ jsxs("label", {
-							className: "inline-flex items-center gap-2",
-							children: [/* @__PURE__ */ jsx("input", {
-								type: "radio",
-								name: `${uid}-step1-plan-mode`,
-								checked: p.mode === "skip",
-								onChange: () => onChange({
-									plan: {
-										...p,
-										mode: "skip",
-										sourcePlanId: void 0
-									},
-									saveAllowedModels: false
-								})
-							}), STRINGS.wizard.modeSkipPlan]
-						})
-					]
-				}),
-				(p.mode === "reuse" || p.mode === "clone") && /* @__PURE__ */ jsx("div", {
-					className: "mb-3",
-					children: /* @__PURE__ */ jsxs("label", {
-						className: "block max-w-md text-xs",
-						children: ["Existing plan", /* @__PURE__ */ jsxs("select", {
-							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-							value: p.sourcePlanId ?? selectedSourcePlan?.id ?? "",
-							onChange: (e) => {
-								const chosen = planList.find((x) => x.id === e.target.value);
-								if (!chosen) return;
-								if (p.mode === "reuse") patchPlan({
-									sourcePlanId: chosen.id,
-									slug: chosen.slug,
-									name: chosen.name
-								});
-								else {
-									setPlanSlugEdited(true);
-									onChange({ plan: planToCloneDraft(chosen, effectivePegMicroCents, existingPlanSlugs) });
-								}
-							},
-							children: [planList.length === 0 && /* @__PURE__ */ jsx("option", {
-								value: "",
-								children: "No plans yet"
-							}), planList.map((item) => /* @__PURE__ */ jsxs("option", {
-								value: item.id,
-								children: [
-									item.name,
-									" (",
-									item.slug,
-									")"
-								]
-							}, item.id))]
-						})]
-					})
-				}),
-				p.mode === "reuse" && selectedSourcePlan && /* @__PURE__ */ jsxs("p", {
-					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
-					children: [
-						/* @__PURE__ */ jsx("strong", {
-							className: "text-zinc-800",
-							children: selectedSourcePlan.name
-						}),
-						" (",
-						selectedSourcePlan.slug,
-						") ·",
-						" ",
-						selectedSourcePlan.feeDefaults.length,
-						" fee default(s) · ",
-						selectedSourcePlan.meterCapDefaults.length,
-						" cap default(s) ·",
-						" ",
-						Object.keys(selectedSourcePlan.entitlements).length,
-						" entitlement(s)"
-					]
-				}),
-				(p.mode === "create" || p.mode === "clone") && /* @__PURE__ */ jsxs("div", {
-					className: "space-y-2",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-						children: [
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.name, /* @__PURE__ */ jsx("input", {
-									placeholder: "e.g. Starter Plan",
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.name,
-									onChange: (e) => {
-										const name = e.target.value;
-										patchPlan({
-											name,
-											...!planSlugEdited || existingPlanSlugs.has(p.slug) ? { slug: slugify(name) } : {}
-										});
-									}
-								})]
-							}),
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.slug, /* @__PURE__ */ jsx("input", {
-									placeholder: "e.g. starter-plan",
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.slug,
-									onChange: (e) => {
-										setPlanSlugEdited(true);
-										patchPlan({ slug: e.target.value });
-									}
-								})]
-							}),
-							/* @__PURE__ */ jsxs("label", {
-								className: "block text-xs",
-								children: [STRINGS.plans.description, /* @__PURE__ */ jsx("input", {
-									placeholder: "Optional short description",
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
-									value: p.description,
-									onChange: (e) => patchPlan({ description: e.target.value })
-								})]
-							})
-						]
-					}), planSlugCollision && /* @__PURE__ */ jsxs("div", {
-						role: "alert",
-						className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							"Plan slug ",
-							/* @__PURE__ */ jsxs("strong", {
-								className: "font-mono",
-								children: [
-									"“",
-									resolvedPlanSlug,
-									"”"
-								]
-							}),
-							" already exists. Choose a different slug or switch to “Reuse existing plan”."
-						] }), /* @__PURE__ */ jsxs(Button, {
-							type: "button",
-							size: "sm",
-							variant: "secondary",
-							onClick: () => {
-								const unique = makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs);
-								setPlanSlugEdited(true);
-								patchPlan({ slug: unique });
-							},
-							children: [
-								"Use “",
-								makeUniquePlanSlug(resolvedPlanSlug, existingPlanSlugs),
-								"”"
-							]
-						})]
+					className: "flex flex-wrap items-start justify-between gap-2",
+					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(CardTitle, { children: "AI Metering & Model Pricing" }), /* @__PURE__ */ jsx("p", {
+						className: "mt-1 text-xs text-zinc-600",
+						children: "Enable this to configure AI hosting providers, vendor costs, and token-to-credit pricing. Leave it off for non-AI meters, fees, or entitlements."
+					})] }), /* @__PURE__ */ jsx("span", {
+						className: `rounded-full px-2 py-0.5 text-xs font-medium ${aiEnabled ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+						children: aiEnabled ? "Enabled" : "Off"
 					})]
 				}),
-				p.mode === "skip" && /* @__PURE__ */ jsx("p", {
-					className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
-					children: STRINGS.wizard.skipPlanNotice
+				/* @__PURE__ */ jsxs("label", {
+					className: "mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-900",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "checkbox",
+						checked: aiEnabled,
+						onChange: (e) => onChange({ aiEnabled: e.target.checked })
+					}), "Enable AI metering & model pricing"]
+				}),
+				!aiEnabled && /* @__PURE__ */ jsx("p", {
+					className: "mt-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600",
+					children: "AI metering is turned off for this setup. Toggle it on above to configure AI providers and model pricing, or click Next to continue to Meters."
 				})
 			] }),
-			/* @__PURE__ */ jsxs(Card, { children: [
-				/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.credits.pegTitle }),
-				/* @__PURE__ */ jsxs("p", {
-					className: "mb-3 text-sm text-zinc-700",
-					children: [activePegMicroCents ? `Current: ${microCentsToUsdDisplay(activePegMicroCents)} / credit` : STRINGS.credits.noPegConfigured, activePegMicroCents && hasSubCentMicroRemainder(activePegMicroCents) && /* @__PURE__ */ jsx("span", {
-						className: "ml-2 text-xs text-amber-700",
-						children: STRINGS.credits.subCentPegNote
-					})]
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "flex flex-wrap gap-4 text-sm",
-					children: [/* @__PURE__ */ jsxs("label", {
-						className: "inline-flex items-center gap-2",
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: `${uid}-peg-mode`,
-							checked: draft.pegMode === "keep",
-							onChange: () => onChange({ pegMode: "keep" })
-						}), "Keep current"]
-					}), /* @__PURE__ */ jsxs("label", {
-						className: "inline-flex items-center gap-2",
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: `${uid}-peg-mode`,
-							checked: draft.pegMode === "set",
-							onChange: () => onChange({ pegMode: "set" })
-						}), "Set new ($ / credit)"]
-					})]
-				}),
-				draft.pegMode === "set" && /* @__PURE__ */ jsxs("div", {
-					className: "mt-3 space-y-2",
-					children: [cards.length > 0 && /* @__PURE__ */ jsx("p", {
-						role: "status",
-						className: "rounded-md bg-amber-50 p-2 text-xs text-amber-800",
-						children: STRINGS.wizard.pegBlastRadiusWarning
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "w-56 text-sm",
-						children: [/* @__PURE__ */ jsx("label", {
-							htmlFor: pegId,
-							className: "block",
-							children: STRINGS.credits.pegMicroCents
-						}), /* @__PURE__ */ jsx(UsdInput, {
-							id: pegId,
-							minCents: 1n,
-							className: "mt-1",
-							placeholder: "0.01",
-							value: draft.pendingPegUsd,
-							onChange: (v) => onChange({ pendingPegUsd: v })
-						})]
-					})]
-				})
-			] }),
-			/* @__PURE__ */ jsxs(Card, { children: [
+			aiEnabled && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsxs("div", {
 					className: "mb-2 flex flex-wrap items-center justify-between gap-2",
 					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.wizard.providersTitle }), /* @__PURE__ */ jsx("p", {
@@ -13684,8 +13851,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 						})
 					]
 				})
-			] }),
-			/* @__PURE__ */ jsxs(Card, { children: [
+			] }), /* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsxs("div", {
 					className: "mb-3 flex flex-wrap items-center justify-between gap-2",
 					children: [/* @__PURE__ */ jsx(CardTitle, { children: "AI Models" }), /* @__PURE__ */ jsx(Button, {
@@ -13813,7 +13979,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 																	]
 																}), !isCostExpanded && hasStagedCost && /* @__PURE__ */ jsx("span", {
 																	className: "rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800",
-																	children: "Will update (on Step 5)"
+																	children: "Will update (on Step 6)"
 																})]
 															}), /* @__PURE__ */ jsxs("div", {
 																className: "flex items-center gap-2",
@@ -13986,7 +14152,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 															}),
 															/* @__PURE__ */ jsx("p", {
 																className: "text-[11px] text-zinc-500",
-																children: "Click Save to confirm your vendor cost edit (changes are applied to the server on Step 5)."
+																children: "Click Save to confirm your vendor cost edit (changes are applied to the server on Step 6)."
 															})
 														] }) : /* @__PURE__ */ jsx("p", {
 															className: "text-xs text-zinc-500",
@@ -14845,7 +15011,7 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 						})
 					]
 				}),
-				p.mode !== "skip" && /* @__PURE__ */ jsxs("label", {
+				draft.plan.mode !== "skip" && /* @__PURE__ */ jsxs("label", {
 					className: "mt-4 flex items-center gap-2 text-sm",
 					children: [/* @__PURE__ */ jsx("input", {
 						type: "checkbox",
@@ -14853,117 +15019,34 @@ function Step1CreditAndModels({ draft, onChange, onNext }) {
 						onChange: (e) => onChange({ saveAllowedModels: e.target.checked })
 					}), STRINGS.wizard.saveAllowedModels]
 				})
-			] }),
-			validationError && /* @__PURE__ */ jsx("p", {
+			] })] }),
+			aiEnabled && validationError && /* @__PURE__ */ jsxs("div", {
 				role: "alert",
-				className: "rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700",
-				children: validationError
-			}),
-			/* @__PURE__ */ jsx("div", {
-				className: "flex justify-end pr-24 pb-2",
-				children: /* @__PURE__ */ jsx(Button, {
+				className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700",
+				children: [/* @__PURE__ */ jsx("span", { children: validationError }), !effectivePegMicroCents && validationError.includes("credit-to-currency ratio") && /* @__PURE__ */ jsx(Button, {
 					type: "button",
-					disabled: Boolean(validationError),
+					size: "sm",
+					variant: "secondary",
+					onClick: () => onJumpToStep(1),
+					children: STRINGS.wizard.goToStep1
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex justify-between pr-24 pb-2",
+				children: [/* @__PURE__ */ jsx(Button, {
+					type: "button",
+					variant: "secondary",
+					onClick: onBack,
+					children: STRINGS.wizard.back
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					disabled: aiEnabled && Boolean(validationError),
 					onClick: onNext,
 					children: STRINGS.wizard.next
-				})
+				})]
 			})
 		]
 	});
-}
-// src/components/admin/AdminConsole/SetupWizard/types.ts
-function createEmptyDraft() {
-	return {
-		pegMode: "keep",
-		pendingPegUsd: "",
-		selectedProviderSlugs: [],
-		newProviders: [],
-		selectedModels: [],
-		newModels: [],
-		saveAllowedModels: false,
-		selectedMeterSlugs: [],
-		newMeters: [],
-		plan: {
-			mode: "create",
-			slug: "",
-			name: "",
-			description: "",
-			includeCreditDefaults: true,
-			billingMode: BillingModeENUM.PREPAID,
-			billingPeriod: CreditBillingPeriodENUM.MONTHLY,
-			allotmentUsd: "50.00",
-			overageCapUsd: "",
-			rolloverPercent: "0",
-			thresholdPercentsRaw: "80,95",
-			dailyWarningUsd: "",
-			dailyCutoffUsd: "",
-			weeklyWarningUsd: "",
-			weeklyCutoffUsd: "",
-			fees: [],
-			entitlements: []
-		},
-		caps: [],
-		clientAssignment: {
-			enabled: false,
-			mode: "existing",
-			existingOrgId: "",
-			newOrgName: "",
-			billingExportDayOfMonth: "1",
-			applyDefaults: true,
-			applyAllowedModelsAsClientOverride: false,
-			entitlementOverrides: [],
-			grantAmountUsd: "",
-			grantReason: "",
-			issueApiKey: false,
-			apiKeyLabel: "production-app"
-		}
-	};
-}
-function createEmptyExecutionState() {
-	return {
-		items: {},
-		createdIds: {
-			llmIdsBySlug: {},
-			modelIdsByKey: {},
-			rateCardIdsByKey: {},
-			rateCardRevisionsByKey: {},
-			meterIdsBySlug: {},
-			meterRateCardIdsBySlug: {}
-		}
-	};
-}
-function makeDefaultNewMeter(tempId) {
-	return {
-		tempId,
-		slug: "",
-		displayName: "",
-		unit: "call",
-		aggregation: MeterAggregationENUM.SUM,
-		pricingModel: PricingModelENUM.PER_UNIT,
-		pricePerUnits: 1,
-		unitPriceUsd: "1.00",
-		packageSize: "",
-		includedQuantity: "",
-		minChargeUsd: "",
-		maxChargeUsd: "",
-		tiers: [{
-			upToUnits: "",
-			unitPriceUsd: "1.00",
-			flatFeeUsd: ""
-		}]
-	};
-}
-function makeDefaultCap(meterSlug) {
-	return {
-		meterSlug,
-		window: MeterCapWindowENUM.MONTH,
-		softCap: "",
-		hardCap: "",
-		dimensionKey: "",
-		dimensionValue: "",
-		thresholdPercentsRaw: "75,90",
-		enforceHardCap: false
-	};
 }
 // src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters.tsx
 function ExistingMeterSimulator({ meterId }) {
@@ -15113,7 +15196,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 			}),
 			!meters.isPending && meterRows.length === 0 && /* @__PURE__ */ jsx("p", {
 				className: "mb-3 text-sm text-zinc-500",
-				children: "No existing meters yet. Add one below or skip to Step 3."
+				children: "No existing meters yet. Add one below or skip to Step 4."
 			}),
 			/* @__PURE__ */ jsx("div", {
 				className: "space-y-2",
@@ -16119,7 +16202,7 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 			})]
 		}), draft.plan.mode === "skip" ? /* @__PURE__ */ jsx("p", {
 			className: "rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600",
-			children: "Meter caps attach to a plan. Skipping plan creation — continue to Step 5 to review and apply your catalog & pricing changes."
+			children: "Meter caps attach to a plan. Skipping plan creation — continue to Step 6 to review and apply your catalog & pricing changes."
 		}) : draft.plan.mode === "reuse" ? /* @__PURE__ */ jsxs("div", {
 			className: "space-y-2 text-sm",
 			children: [/* @__PURE__ */ jsxs("p", {
@@ -16153,7 +16236,7 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 			})]
 		}) : draft.caps.length === 0 ? /* @__PURE__ */ jsx("p", {
 			className: "text-sm text-zinc-500",
-			children: "No meter caps added. Add a cap above or continue to Step 5."
+			children: "No meter caps added. Add a cap above or continue to Step 6."
 		}) : /* @__PURE__ */ jsx("div", {
 			className: "space-y-3",
 			children: draft.caps.map((cap, idx) => /* @__PURE__ */ jsxs("div", {
@@ -16277,8 +16360,9 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 	const execItems = Object.values(execution.items);
 	const failedItem = execItems.find((i) => i.status === "failed");
 	const isComplete = execItems.some((i) => i.status === "done") && !failedItem && !isApplying && execItems.every((i) => i.status === "done");
+	const aiEnabled = isAiEnabled(draft);
 	const allowedMode = effectivePlanAllowedModelsMode(draft);
-	const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
+	const allowedModelsPreview = aiEnabled && draft.saveAllowedModels ? buildAllowedModelsValue(draft) : "";
 	if (isComplete) return /* @__PURE__ */ jsx("div", {
 		className: "space-y-4",
 		children: /* @__PURE__ */ jsxs(Card, { children: [
@@ -16336,47 +16420,70 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 							tone: "blue"
 						})]
 					}),
-					(draft.newProviders ?? []).map((np) => /* @__PURE__ */ jsxs("div", {
+					!aiEnabled ? /* @__PURE__ */ jsxs("div", {
 						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							"Provider: ",
-							/* @__PURE__ */ jsx("strong", { children: np.displayName }),
-							" (",
-							np.slug,
-							")"
-						] }), /* @__PURE__ */ jsx(Badge, {
-							label: STRINGS.wizard.badgeWillCreate,
-							tone: "blue"
+						children: [/* @__PURE__ */ jsxs("span", { children: ["AI metering: ", /* @__PURE__ */ jsx("strong", { children: "Off" })] }), /* @__PURE__ */ jsx(Badge, {
+							label: STRINGS.wizard.badgeSkipped,
+							tone: "gray"
 						})]
-					}, np.slug)),
-					draft.selectedModels.map((m) => /* @__PURE__ */ jsxs("div", {
-						className: "space-y-1 border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "flex items-center justify-between",
+					}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
+						(draft.newProviders ?? []).map((np) => /* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between border-b border-zinc-100 pb-2",
+							children: [/* @__PURE__ */ jsxs("span", { children: [
+								"Provider: ",
+								/* @__PURE__ */ jsx("strong", { children: np.displayName }),
+								" (",
+								np.slug,
+								")"
+							] }), /* @__PURE__ */ jsx(Badge, {
+								label: STRINGS.wizard.badgeWillCreate,
+								tone: "blue"
+							})]
+						}, np.slug)),
+						draft.selectedModels.map((m) => /* @__PURE__ */ jsxs("div", {
+							className: "space-y-1 border-b border-zinc-100 pb-2",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "flex items-center justify-between",
+								children: [/* @__PURE__ */ jsxs("span", { children: [
+									"Model: ",
+									/* @__PURE__ */ jsx("strong", { children: m.displayName }),
+									" (",
+									m.llmSlug,
+									"/",
+									m.modelSlug,
+									")",
+									m.providerCostDraft && /* @__PURE__ */ jsx("span", {
+										className: "ml-1 text-xs text-zinc-500",
+										children: "· updating vendor cost"
+									})
+								] }), /* @__PURE__ */ jsx(Badge, {
+									label: m.mode === "reuse" ? m.providerCostDraft ? "Will update cost" : (m.extraRateCards?.length ?? 0) > 0 ? "Will add profile" : STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
+									tone: m.mode === "reuse" ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0 ? "blue" : "gray" : m.mode === "reprice" ? "amber" : "blue"
+								})]
+							}), (m.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
+								className: "flex items-center justify-between pl-4 text-xs text-zinc-700",
+								children: [/* @__PURE__ */ jsxs("span", { children: [
+									"Pricing profile: ",
+									/* @__PURE__ */ jsx("span", {
+										className: "font-mono font-medium",
+										children: extra.slug
+									}),
+									" (",
+									m.llmSlug,
+									"/",
+									m.modelSlug,
+									")"
+								] }), /* @__PURE__ */ jsx(Badge, {
+									label: STRINGS.wizard.badgeWillPublish,
+									tone: "blue"
+								})]
+							}, extra.tempId))]
+						}, m.modelId)),
+						draft.newModels.map((m) => /* @__PURE__ */ jsxs("div", {
+							className: "flex items-center justify-between border-b border-zinc-100 pb-2",
 							children: [/* @__PURE__ */ jsxs("span", { children: [
 								"Model: ",
-								/* @__PURE__ */ jsx("strong", { children: m.displayName }),
-								" (",
-								m.llmSlug,
-								"/",
-								m.modelSlug,
-								")",
-								m.providerCostDraft && /* @__PURE__ */ jsx("span", {
-									className: "ml-1 text-xs text-zinc-500",
-									children: "· updating vendor cost"
-								})
-							] }), /* @__PURE__ */ jsx(Badge, {
-								label: m.mode === "reuse" ? m.providerCostDraft ? "Will update cost" : (m.extraRateCards?.length ?? 0) > 0 ? "Will add profile" : STRINGS.wizard.badgeReusing : m.mode === "reprice" ? STRINGS.wizard.badgeWillReprice : STRINGS.wizard.badgeWillPublish,
-								tone: m.mode === "reuse" ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0 ? "blue" : "gray" : m.mode === "reprice" ? "amber" : "blue"
-							})]
-						}), (m.extraRateCards ?? []).map((extra) => /* @__PURE__ */ jsxs("div", {
-							className: "flex items-center justify-between pl-4 text-xs text-zinc-700",
-							children: [/* @__PURE__ */ jsxs("span", { children: [
-								"Pricing profile: ",
-								/* @__PURE__ */ jsx("span", {
-									className: "font-mono font-medium",
-									children: extra.slug
-								}),
+								/* @__PURE__ */ jsx("strong", { children: m.modelDisplayName }),
 								" (",
 								m.llmSlug,
 								"/",
@@ -16386,23 +16493,8 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 								label: STRINGS.wizard.badgeWillPublish,
 								tone: "blue"
 							})]
-						}, extra.tempId))]
-					}, m.modelId)),
-					draft.newModels.map((m) => /* @__PURE__ */ jsxs("div", {
-						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							"Model: ",
-							/* @__PURE__ */ jsx("strong", { children: m.modelDisplayName }),
-							" (",
-							m.llmSlug,
-							"/",
-							m.modelSlug,
-							")"
-						] }), /* @__PURE__ */ jsx(Badge, {
-							label: STRINGS.wizard.badgeWillPublish,
-							tone: "blue"
-						})]
-					}, m.tempId)),
+						}, m.tempId))
+					] }),
 					draft.selectedMeterSlugs.map((slug) => /* @__PURE__ */ jsxs("div", {
 						className: "flex items-center justify-between border-b border-zinc-100 pb-2",
 						children: [/* @__PURE__ */ jsxs("span", { children: ["Meter: ", /* @__PURE__ */ jsx("span", {
@@ -16473,8 +16565,8 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 							type: "button",
 							size: "sm",
 							variant: "secondary",
-							onClick: () => onJumpToStep(3),
-							children: "Go to Step 3"
+							onClick: () => onJumpToStep(4),
+							children: "Go to Step 4"
 						})]
 					}),
 					/* @__PURE__ */ jsx("p", {
@@ -16673,22 +16765,26 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 	const steps = [
 		{
 			num: 1,
-			label: STRINGS.wizard.stepCreditModels
+			label: STRINGS.wizard.stepSetupGoal
 		},
 		{
 			num: 2,
-			label: STRINGS.wizard.stepMeters
+			label: STRINGS.wizard.stepAi
 		},
 		{
 			num: 3,
-			label: STRINGS.wizard.stepPlanFees
+			label: STRINGS.wizard.stepMeters
 		},
 		{
 			num: 4,
-			label: STRINGS.wizard.stepCaps
+			label: STRINGS.wizard.stepPlanFees
 		},
 		{
 			num: 5,
+			label: STRINGS.wizard.stepCaps
+		},
+		{
+			num: 6,
 			label: STRINGS.wizard.stepReviewAssign
 		}
 	];
@@ -16769,37 +16865,44 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 					}, s.num);
 				})
 			}),
-			step === 1 && /* @__PURE__ */ jsx(Step1CreditAndModels, {
+			step === 1 && /* @__PURE__ */ jsx(Step1SetupAndGoal, {
 				draft,
 				onChange: updateDraft,
 				onNext: () => goToStep(2)
 			}),
-			step === 2 && /* @__PURE__ */ jsx(Step2Meters, {
+			step === 2 && /* @__PURE__ */ jsx(Step2AiModels, {
 				draft,
 				onChange: updateDraft,
 				onBack: () => goToStep(1),
+				onJumpToStep: goToStep,
 				onNext: () => goToStep(3)
 			}),
-			step === 3 && /* @__PURE__ */ jsx(Step3PlanAndFees, {
+			step === 3 && /* @__PURE__ */ jsx(Step2Meters, {
+				draft,
+				onChange: updateDraft,
+				onBack: () => goToStep(2),
+				onNext: () => goToStep(4)
+			}),
+			step === 4 && /* @__PURE__ */ jsx(Step3PlanAndFees, {
 				draft,
 				activePegMicroCents,
 				onChange: updateDraft,
-				onBack: () => goToStep(2),
-				onJumpToStep: goToStep,
-				onNext: () => goToStep(4)
-			}),
-			step === 4 && /* @__PURE__ */ jsx(Step4Caps, {
-				draft,
-				onChange: updateDraft,
 				onBack: () => goToStep(3),
+				onJumpToStep: goToStep,
 				onNext: () => goToStep(5)
 			}),
-			step === 5 && /* @__PURE__ */ jsx(Step5ReviewAndAssign, {
+			step === 5 && /* @__PURE__ */ jsx(Step4Caps, {
+				draft,
+				onChange: updateDraft,
+				onBack: () => goToStep(4),
+				onNext: () => goToStep(6)
+			}),
+			step === 6 && /* @__PURE__ */ jsx(Step5ReviewAndAssign, {
 				draft,
 				execution,
 				isApplying,
 				noOpCompleted,
-				onBack: () => goToStep(4),
+				onBack: () => goToStep(5),
 				onJumpToStep: goToStep,
 				onApply: () => void handleApply(),
 				onReset: handleReset,

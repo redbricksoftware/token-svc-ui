@@ -201,7 +201,7 @@ describe('a11y smoke', () => {
 
   it('SetupWizard has no detectable axe violations', async () => {
     const { container } = renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
-    await waitFor(() => expect(screen.getByText(/Credits & Models/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Setup & Goal/i)).toBeInTheDocument());
     const result = await axe.run(container);
     expect(result.violations).toEqual([]);
   });

@@ -55,6 +55,14 @@ describe('savedSetups', () => {
       selectedMeterSlugs: ['api-calls'],
     };
     expect(deriveSetupTitle(withMeter)).toBe('Meter setup — api-calls');
+
+    const withAiDisabled = {
+      ...withModels,
+      aiEnabled: false,
+      newProviders: [{ slug: 'bedrock', displayName: 'AWS Bedrock' }],
+      selectedMeterSlugs: ['storage'],
+    };
+    expect(deriveSetupTitle(withAiDisabled as never)).toBe('Meter setup — storage');
   });
 
   it('persists, caps at 25, deletes, and survives malformed localStorage JSON', () => {

@@ -380,9 +380,10 @@ const DEFAULT_STRINGS = {
   },
   wizard: {
     title: 'Setup Wizard',
-    subtitle: 'Configure credit-to-currency ratio, AI models, meters, plans, and caps in one guided flow.',
+    subtitle: 'Configure your setup goal, credit-to-currency ratio, optional AI models, meters, plans, and caps in one guided flow.',
     stepsNavLabel: 'Setup wizard steps',
-    stepCreditModels: 'Credits & Models',
+    stepSetupGoal: 'Setup & Goal',
+    stepAi: 'AI',
     stepMeters: 'Meters',
     stepPlanFees: 'Plan & Fees',
     stepCaps: 'Caps',

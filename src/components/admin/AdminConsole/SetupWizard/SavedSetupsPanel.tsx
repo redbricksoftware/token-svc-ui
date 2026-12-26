@@ -3,7 +3,7 @@ import { formatEntitlementValue } from '../../../../types';
 import { Button } from '../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../shared/ui/Card';
 import type { SavedWizardSetup } from './savedSetups';
-import type { WizardClientRateDraft, WizardProviderCostDraft } from './types';
+import { isAiEnabled, type WizardClientRateDraft, type WizardProviderCostDraft } from './types';
 
 export interface SavedSetupsPanelProps {
   setups: SavedWizardSetup[];
@@ -46,8 +46,9 @@ export function SavedSetupsPanel({
           {setups.map((setup) => {
             const isExpanded = expandedId === setup.id;
             const d = setup.draft;
-            const newProviders = d.newProviders ?? [];
-            const hasModels = d.selectedModels.length > 0 || d.newModels.length > 0;
+            const aiOn = isAiEnabled(d);
+            const newProviders = aiOn ? (d.newProviders ?? []) : [];
+            const hasModels = aiOn && (d.selectedModels.length > 0 || d.newModels.length > 0);
             const hasMeters = d.selectedMeterSlugs.length > 0 || d.newMeters.length > 0;
 
             return (
@@ -69,7 +70,7 @@ export function SavedSetupsPanel({
                     <p className="text-xs text-zinc-500">
                       {new Date(setup.savedAt).toLocaleString('en-US')}
                       {d.plan.mode !== 'skip' && d.plan.slug ? ` · plan: ${d.plan.slug}` : ' · catalog & pricing only'}
-                      {hasModels ? ` · ${d.selectedModels.length + d.newModels.length} model(s)` : ''}
+                      {hasModels ? ` · ${d.selectedModels.length + d.newModels.length} model(s)` : !aiOn ? ' · AI off' : ''}
                       {hasMeters ? ` · ${d.selectedMeterSlugs.length + d.newMeters.length} meter(s)` : ''}
                     </p>
                   </div>

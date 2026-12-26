@@ -27,7 +27,8 @@ import {
 } from './savedSetups';
 import { SavedSetupsPanel } from './SavedSetupsPanel';
 import { clearWizardState, loadWizardState, saveWizardState } from './storage';
-import { Step1CreditAndModels } from './steps/Step1CreditAndModels';
+import { Step1SetupAndGoal } from './steps/Step1SetupAndGoal';
+import { Step2AiModels } from './steps/Step2AiModels';
 import { Step2Meters } from './steps/Step2Meters';
 import { Step3PlanAndFees } from './steps/Step3PlanAndFees';
 import { Step4Caps } from './steps/Step4Caps';
@@ -219,11 +220,12 @@ export function SetupWizard({
   }
 
   const steps: Array<{ num: WizardStep; label: string }> = [
-    { num: 1, label: STRINGS.wizard.stepCreditModels },
-    { num: 2, label: STRINGS.wizard.stepMeters },
-    { num: 3, label: STRINGS.wizard.stepPlanFees },
-    { num: 4, label: STRINGS.wizard.stepCaps },
-    { num: 5, label: STRINGS.wizard.stepReviewAssign },
+    { num: 1, label: STRINGS.wizard.stepSetupGoal },
+    { num: 2, label: STRINGS.wizard.stepAi },
+    { num: 3, label: STRINGS.wizard.stepMeters },
+    { num: 4, label: STRINGS.wizard.stepPlanFees },
+    { num: 5, label: STRINGS.wizard.stepCaps },
+    { num: 6, label: STRINGS.wizard.stepReviewAssign },
   ];
 
   return (
@@ -296,45 +298,54 @@ export function SetupWizard({
       </nav>
 
       {step === 1 && (
-        <Step1CreditAndModels
+        <Step1SetupAndGoal
           draft={draft}
           onChange={updateDraft}
           onNext={() => goToStep(2)}
         />
       )}
       {step === 2 && (
-        <Step2Meters
+        <Step2AiModels
           draft={draft}
           onChange={updateDraft}
           onBack={() => goToStep(1)}
+          onJumpToStep={goToStep}
           onNext={() => goToStep(3)}
         />
       )}
       {step === 3 && (
-        <Step3PlanAndFees
+        <Step2Meters
           draft={draft}
-          activePegMicroCents={activePegMicroCents}
           onChange={updateDraft}
           onBack={() => goToStep(2)}
-          onJumpToStep={goToStep}
           onNext={() => goToStep(4)}
         />
       )}
       {step === 4 && (
-        <Step4Caps
+        <Step3PlanAndFees
           draft={draft}
+          activePegMicroCents={activePegMicroCents}
           onChange={updateDraft}
           onBack={() => goToStep(3)}
+          onJumpToStep={goToStep}
           onNext={() => goToStep(5)}
         />
       )}
       {step === 5 && (
+        <Step4Caps
+          draft={draft}
+          onChange={updateDraft}
+          onBack={() => goToStep(4)}
+          onNext={() => goToStep(6)}
+        />
+      )}
+      {step === 6 && (
         <Step5ReviewAndAssign
           draft={draft}
           execution={execution}
           isApplying={isApplying}
           noOpCompleted={noOpCompleted}
-          onBack={() => goToStep(4)}
+          onBack={() => goToStep(5)}
           onJumpToStep={goToStep}
           onApply={() => void handleApply()}
           onReset={handleReset}

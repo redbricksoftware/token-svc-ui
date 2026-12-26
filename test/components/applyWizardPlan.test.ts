@@ -14,6 +14,7 @@ import {
 import {
   createEmptyDraft,
   createEmptyExecutionState,
+  isAiEnabled,
   type WizardDraft,
 } from '../../src/components/admin/AdminConsole/SetupWizard/types';
 import {
@@ -511,9 +512,15 @@ describe('applyWizardPlan', () => {
     saveWizardState('http://test.local/api', {
       draft: createEmptyDraft(),
       execution: createEmptyExecutionState(),
-      step: 2,
+      step: 6,
     });
-    expect(loadWizardState('http://test.local/api')?.step).toBe(2);
+    expect(loadWizardState('http://test.local/api')?.step).toBe(6);
+    saveWizardState('http://test.local/api', {
+      draft: createEmptyDraft(),
+      execution: createEmptyExecutionState(),
+      step: 7 as never,
+    });
+    expect(loadWizardState('http://test.local/api')).toBeNull();
     clearWizardState('http://test.local/api');
     expect(loadWizardState('http://test.local/api')).toBeNull();
 
@@ -1135,5 +1142,81 @@ describe('applyWizardPlan', () => {
       expect(res.failedItem?.error).toMatch(/Invalid price-per-units/);
       expect(api.createMeterRateCard).not.toHaveBeenCalled();
     }
+  });
+
+  it('skips all AI API calls and allowedModels when aiEnabled is false even with populated AI draft fields', async () => {
+    const empty = createEmptyDraft();
+    expect(isAiEnabled(empty)).toBe(false);
+    expect(isAiEnabled({ ...empty, aiEnabled: true })).toBe(true);
+    expect(
+      isAiEnabled({
+        ...empty,
+        newProviders: [{ slug: 'p', displayName: 'P' }],
+      }),
+    ).toBe(true);
+
+    const draft: WizardDraft = {
+      ...empty,
+      aiEnabled: false,
+      saveAllowedModels: true,
+      newProviders: [{ slug: 'bedrock', displayName: 'AWS Bedrock' }],
+      selectedModels: [
+        {
+          modelId: 'm-1',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reprice',
+          providerCostDraft: { inUsd: '5.00', outUsd: '10.00', cacheReadUsd: '1.00', cacheWriteUsd: '6.25' },
+          clientRateDraft: { inUsd: '10.00', outUsd: '20.00', cacheReadUsd: '2.00', cacheWriteUsd: '12.50', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+      newModels: [
+        {
+          tempId: 'nm-1',
+          llmMode: 'new',
+          llmSlug: 'acme',
+          llmDisplayName: 'Acme',
+          modelSlug: 'acme-1',
+          modelDisplayName: 'Acme One',
+          providerCost: { inUsd: '1.00', outUsd: '2.00', cacheReadUsd: '0', cacheWriteUsd: '0' },
+          clientRate: { inUsd: '2.00', outUsd: '4.00', cacheReadUsd: '0', cacheWriteUsd: '0', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+      plan: {
+        ...empty.plan,
+        mode: 'create',
+        slug: 'non-ai-plan',
+        name: 'Non-AI Plan',
+        includeCreditDefaults: false,
+      },
+    };
+
+    expect(isAiEnabled(draft)).toBe(false);
+    expect(buildAllowedModelsValue(draft)).toBe('');
+    expect(effectivePlanAllowedModelsMode(draft)).toBe('none');
+
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+
+    expect(res.failedItem).toBeUndefined();
+    expect(api.createLlm).not.toHaveBeenCalled();
+    expect(api.createModel).not.toHaveBeenCalled();
+    expect(api.setModelPrice).not.toHaveBeenCalled();
+    expect(api.createCreditRateCard).not.toHaveBeenCalled();
+    expect(api.publishCreditRateCard).not.toHaveBeenCalled();
+    expect(api.createPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: 'non-ai-plan',
+        entitlements: {},
+      }),
+    );
   });
 });

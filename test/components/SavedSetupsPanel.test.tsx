@@ -198,4 +198,42 @@ describe('SavedSetupsPanel', () => {
     await user.click(screen.getAllByRole('button', { name: 'Delete' })[1]!);
     expect(onDelete).toHaveBeenCalledWith('s2');
   });
+
+  it('hides AI counts and details when aiEnabled is false', async () => {
+    const user = userEvent.setup();
+    const aiOffDraft = createEmptyDraft();
+    aiOffDraft.aiEnabled = false;
+    aiOffDraft.plan.mode = 'skip';
+    aiOffDraft.newProviders = [{ slug: 'hidden-prov', displayName: 'Hidden Provider' }];
+    aiOffDraft.selectedModels = [
+      {
+        modelId: 'm-hid',
+        llmSlug: 'openai',
+        modelSlug: 'gpt-hidden',
+        displayName: 'GPT Hidden',
+        mode: 'reuse',
+      },
+    ];
+    aiOffDraft.selectedMeterSlugs = ['api-calls'];
+
+    const setup: SavedWizardSetup = {
+      id: 's-off',
+      title: 'Meters Only',
+      savedAt: '2026-12-26T10:00:00Z',
+      status: 'draft',
+      draft: aiOffDraft,
+      appliedLabels: [],
+    };
+
+    render(
+      <SavedSetupsPanel setups={[setup]} onLoad={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} />,
+    );
+
+    expect(screen.getByText(/AI off/)).toBeInTheDocument();
+    expect(screen.queryByText(/model\(s\)/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Hidden Provider')).not.toBeInTheDocument();
+    expect(screen.queryByText('GPT Hidden')).not.toBeInTheDocument();
+    expect(screen.getByText(/api-calls/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hide' }));
+  });
 });

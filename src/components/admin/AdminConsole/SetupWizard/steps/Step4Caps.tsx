@@ -27,7 +27,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
     return Array.from(slugs);
   }, [draft.selectedMeterSlugs, draft.newMeters, meters.data?.items]);
 
-  // Pre-populate cap rows from Step 2 meters once per draft (never re-add after user deletes them).
+  // Pre-populate cap rows from Step 3 meters once per draft (never re-add after user deletes them).
   useEffect(() => {
     if (draft.plan.mode === 'reuse' || draft.plan.mode === 'skip') return;
     if (draft.capsInitialized) return;
@@ -42,7 +42,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
     } else {
       onChange({ capsInitialized: true });
     }
-    // Only pre-populate once when entering Step 4 for the first time.
+    // Only pre-populate once when entering Step 5 for the first time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -74,7 +74,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
 
         {draft.plan.mode === 'skip' ? (
           <p className="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
-            Meter caps attach to a plan. Skipping plan creation — continue to Step 5 to review and apply your catalog &amp; pricing changes.
+            Meter caps attach to a plan. Skipping plan creation — continue to Step 6 to review and apply your catalog &amp; pricing changes.
           </p>
         ) : draft.plan.mode === 'reuse' ? (
           <div className="space-y-2 text-sm">
@@ -95,7 +95,7 @@ export function Step4Caps({ draft, onChange, onBack, onNext }: Step4CapsProps) {
             )}
           </div>
         ) : draft.caps.length === 0 ? (
-          <p className="text-sm text-zinc-500">No meter caps added. Add a cap above or continue to Step 5.</p>
+          <p className="text-sm text-zinc-500">No meter caps added. Add a cap above or continue to Step 6.</p>
         ) : (
           <div className="space-y-3">
             {draft.caps.map((cap, idx) => (

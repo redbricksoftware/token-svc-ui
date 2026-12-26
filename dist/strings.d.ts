@@ -379,9 +379,10 @@ declare const DEFAULT_STRINGS: {
     };
     readonly wizard: {
         readonly title: "Setup Wizard";
-        readonly subtitle: "Configure credit-to-currency ratio, AI models, meters, plans, and caps in one guided flow.";
+        readonly subtitle: "Configure your setup goal, credit-to-currency ratio, optional AI models, meters, plans, and caps in one guided flow.";
         readonly stepsNavLabel: "Setup wizard steps";
-        readonly stepCreditModels: "Credits & Models";
+        readonly stepSetupGoal: "Setup & Goal";
+        readonly stepAi: "AI";
         readonly stepMeters: "Meters";
         readonly stepPlanFees: "Plan & Fees";
         readonly stepCaps: "Caps";

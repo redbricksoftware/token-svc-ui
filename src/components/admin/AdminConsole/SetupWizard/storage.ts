@@ -18,7 +18,7 @@ export function loadWizardState(baseUrl: string): PersistedWizardState | null {
     const parsed = JSON.parse(raw) as PersistedWizardState;
     if (!parsed || typeof parsed !== 'object' || !parsed.draft || !parsed.execution) return null;
     const step = parsed.step;
-    if (step !== 1 && step !== 2 && step !== 3 && step !== 4 && step !== 5) return null;
+    if (step !== 1 && step !== 2 && step !== 3 && step !== 4 && step !== 5 && step !== 6) return null;
     return parsed;
   } catch {
     return null;

@@ -7,7 +7,8 @@ import { server } from '../setup';
 import { baseUrl } from '../msw-handlers';
 import { renderWithProviders } from '../test-utils';
 import { Step2Meters } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters';
-import { Step1CreditAndModels } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels';
+import { Step1SetupAndGoal } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step1SetupAndGoal';
+import { Step2AiModels } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step2AiModels';
 import { createEmptyDraft, type WizardDraft } from '../../src/components/admin/AdminConsole/SetupWizard/types';
 import { OrganizationsTab } from '../../src/components/admin/AdminConsole/OrganizationsTab';
 import { STRINGS } from '../../src/strings';
@@ -141,10 +142,10 @@ describe('OrganizationsTab list & create', () => {
   });
 });
 
-function Step1Harness({ initial }: { initial: WizardDraft }) {
+function Step1SetupHarness({ initial = createEmptyDraft() }: { initial?: WizardDraft }) {
   const [draft, setDraft] = useState(initial);
   return (
-    <Step1CreditAndModels
+    <Step1SetupAndGoal
       draft={draft}
       onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
       onNext={vi.fn()}
@@ -152,7 +153,20 @@ function Step1Harness({ initial }: { initial: WizardDraft }) {
   );
 }
 
-describe('Step1CreditAndModels staged removal & configure custom mode', () => {
+function Step2AiHarness({ initial }: { initial: WizardDraft }) {
+  const [draft, setDraft] = useState({ ...initial, aiEnabled: initial.aiEnabled ?? true });
+  return (
+    <Step2AiModels
+      draft={draft}
+      onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+      onBack={vi.fn()}
+      onJumpToStep={vi.fn()}
+      onNext={vi.fn()}
+    />
+  );
+}
+
+describe('Step2AiModels staged removal & configure custom mode', () => {
   it('removes staged providers/models and configures a model with custom per-token pricing & extra profile', async () => {
     const user = userEvent.setup();
     server.use(
@@ -243,7 +257,7 @@ describe('Step1CreditAndModels staged removal & configure custom mode', () => {
       },
     ];
 
-    renderWithProviders(<Step1Harness initial={draft} />);
+    renderWithProviders(<Step2AiHarness initial={draft} />);
     expect(await screen.findByText('GPT-4o')).toBeInTheDocument();
     expect(screen.getByText('batch-gpt4o')).toBeInTheDocument();
 
@@ -326,12 +340,20 @@ describe('Step1CreditAndModels staged removal & configure custom mode', () => {
       },
     ];
 
-    renderWithProviders(<Step1Harness initial={draft} />);
+    renderWithProviders(<Step2AiHarness initial={draft} />);
     const loadBtn = await screen.findByRole('button', { name: 'Load latest cost' });
     await user.click(loadBtn);
     await user.click(screen.getByRole('button', { name: 'Save' }));
+  });
 
-    // Test invalid peg input triggers validation alert on Next
+  it('validates invalid peg input in Step1SetupAndGoal', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${baseUrl}/admin/token-svc/credit/peg`, () =>
+        HttpResponse.json({ creditValueMicroCents: '1000000' }),
+      ),
+    );
+    renderWithProviders(<Step1SetupHarness />);
     await user.click(screen.getByRole('radio', { name: /Set new/i }));
     await user.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.00');
     expect((await screen.findAllByText(/at least \$0\.01/i)).length).toBeGreaterThanOrEqual(1);
@@ -370,7 +392,7 @@ describe('Step1CreditAndModels staged removal & configure custom mode', () => {
       },
     ];
 
-    renderWithProviders(<Step1Harness initial={draft} />);
+    renderWithProviders(<Step2AiHarness initial={draft} />);
     expect(await screen.findByText('Acme One')).toBeInTheDocument();
 
     // Remove staged provider via aria-label button

@@ -5,9 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { server } from '../setup';
 import { renderWithProviders } from '../test-utils';
-import { Step1CreditAndModels } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step1CreditAndModels';
+import { Step1SetupAndGoal } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step1SetupAndGoal';
+import { Step2AiModels } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step2AiModels';
 import { Step2Meters } from '../../src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters';
-import { createEmptyDraft, type WizardDraft } from '../../src/components/admin/AdminConsole/SetupWizard/types';
+import { createEmptyDraft, type WizardDraft, type WizardStep } from '../../src/components/admin/AdminConsole/SetupWizard/types';
 import { STRINGS } from '../../src/strings';
 
 function Step1Harness({
@@ -19,9 +20,32 @@ function Step1Harness({
 }) {
   const [draft, setDraft] = useState<WizardDraft>(initial);
   return (
-    <Step1CreditAndModels
+    <Step1SetupAndGoal
       draft={draft}
       onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+      onNext={onNext}
+    />
+  );
+}
+
+function Step2AiHarness({
+  initial = { ...createEmptyDraft(), aiEnabled: true },
+  onBack = vi.fn(),
+  onJumpToStep = vi.fn(),
+  onNext = vi.fn(),
+}: {
+  initial?: WizardDraft;
+  onBack?: () => void;
+  onJumpToStep?: (step: WizardStep) => void;
+  onNext?: () => void;
+}) {
+  const [draft, setDraft] = useState<WizardDraft>(initial);
+  return (
+    <Step2AiModels
+      draft={draft}
+      onChange={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+      onBack={onBack}
+      onJumpToStep={onJumpToStep}
       onNext={onNext}
     />
   );
@@ -155,11 +179,120 @@ function seedCatalogAndCards() {
   );
 }
 
-describe('SetupWizard Step1CreditAndModels', () => {
-  it('shows peg blast-radius warning, groups models with status badges, and supports Reprice + 2x multiplier', async () => {
+describe('SetupWizard Step1SetupAndGoal', () => {
+  it('shows Setup goal & plan and Credit-to-Currency Ratio only (no AI Providers or Models)', async () => {
     seedCatalogAndCards();
     const onNext = vi.fn();
     renderWithProviders(<Step1Harness onNext={onNext} />);
+
+    expect(await screen.findByText(STRINGS.wizard.planHeaderTitle)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.credits.pegTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STRINGS.wizard.providersTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText('AI Models')).not.toBeInTheDocument();
+
+    // Switch peg to Set new -> blast-radius warning appears and invalid peg blocks Next
+    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
+    expect(await screen.findByText(STRINGS.wizard.pegBlastRadiusWarning)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.00');
+    expect((await screen.findAllByRole('alert')).some((el) => /at least \$0\.01/i.test(el.textContent ?? ''))).toBe(true);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+
+    await userEvent.clear(screen.getByLabelText(STRINGS.credits.pegMicroCents));
+    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports Plan header modes: Create (auto-slug), Reuse, Clone, Skip, and slug collision resolution', async () => {
+    seedCatalogAndCards();
+    renderWithProviders(<Step1Harness />);
+
+    expect(await screen.findByText(STRINGS.wizard.planHeaderTitle)).toBeInTheDocument();
+
+    // Create mode: collision alert + one-click fix
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Starter');
+    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('starter');
+    expect((await screen.findAllByRole('alert')).some((el) => /already exists/i.test(el.textContent ?? ''))).toBe(true);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: /Use “starter-2”/i }));
+    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('starter-2');
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+
+    await userEvent.type(screen.getByLabelText(STRINGS.plans.description), 'Best for teams');
+    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Best for teams');
+
+    // Reuse mode shows existing plan summary
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeReusePlan }));
+    expect(await screen.findByText(/1 entitlement\(s\)/)).toBeInTheDocument();
+
+    // Clone mode populates name/slug/description
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeClonePlan }));
+    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('starter-copy');
+    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Starter description');
+
+    // Skip mode shows notice
+    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeSkipPlan }));
+    expect(screen.getByText(STRINGS.wizard.skipPlanNotice)).toBeInTheDocument();
+  });
+});
+
+describe('SetupWizard Step2AiModels', () => {
+  it('defaults to AI toggled OFF and reveals/hides AI controls cleanly', async () => {
+    seedCatalogAndCards();
+    const onNext = vi.fn();
+    renderWithProviders(<Step2AiHarness initial={createEmptyDraft()} onNext={onNext} />);
+
+    const toggle = screen.getByRole('checkbox', { name: /Enable AI metering & model pricing/i });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText('Off')).toBeInTheDocument();
+    expect(screen.queryByText(STRINGS.wizard.providersTitle)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+
+    // Toggle ON reveals Providers and Models
+    await userEvent.click(toggle);
+    expect(screen.getByText('Enabled')).toBeInTheDocument();
+    expect(await screen.findByText('Claude Sonnet')).toBeInTheDocument();
+
+    // Select a model and introduce a validation error (markup below floor)
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Sonnet/i }));
+    const flatInput = await screen.findByLabelText(/Claude Sonnet flat markup %/i);
+    await userEvent.clear(flatInput);
+    await userEvent.type(flatInput, '10');
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+
+    // Toggle OFF hides models, skips validation, and re-enables Next
+    await userEvent.click(toggle);
+    expect(screen.queryByText('Claude Sonnet')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    const nextBtn = screen.getByRole('button', { name: STRINGS.wizard.next });
+    expect(nextBtn).toBeEnabled();
+    await userEvent.click(nextBtn);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Go to Step 1 button when validation fails because no credit-to-currency ratio is set', async () => {
+    seedCatalogAndCards();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
+        HttpResponse.json({ message: 'Not found' }, { status: 404 }),
+      ),
+    );
+    const onJumpToStep = vi.fn();
+    renderWithProviders(<Step2AiHarness onJumpToStep={onJumpToStep} />);
+
+    await screen.findByText('Claude Sonnet');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Claude Sonnet/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/credit-to-currency ratio/i);
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.goToStep1 }));
+    expect(onJumpToStep).toHaveBeenCalledWith(1);
+  });
+
+  it('groups models with status badges and supports Reprice + 2x multiplier', async () => {
+    seedCatalogAndCards();
+    const onNext = vi.fn();
+    renderWithProviders(<Step2AiHarness onNext={onNext} />);
 
     expect(await screen.findByText('Claude Opus 5.6')).toBeInTheDocument();
     expect(screen.getByText(/Vendor: in \$5\.00 · out \$10\.00/)).toBeInTheDocument();
@@ -167,11 +300,6 @@ describe('SetupWizard Step1CreditAndModels', () => {
     expect(screen.getByText(STRINGS.wizard.badgeReady)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.wizard.badgeNeedsPricing)).toBeInTheDocument();
     expect(screen.getByText(STRINGS.wizard.badgeNeedsCost)).toBeInTheDocument();
-
-    // Switch peg to Set new -> warning appears
-    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
-    expect(await screen.findByText(STRINGS.wizard.pegBlastRadiusWarning)).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
 
     // Select Ready model and verify both Vendor cost & Client pricing cards are visible, then edit client pricing
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
@@ -194,7 +322,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
   it('hard-blocks Next when client pricing is below the minimum margin floor', async () => {
     seedCatalogAndCards();
     const onNext = vi.fn();
-    renderWithProviders(<Step1Harness onNext={onNext} />);
+    renderWithProviders(<Step2AiHarness onNext={onNext} />);
 
     await screen.findByText('Claude Sonnet');
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Sonnet/i }));
@@ -220,7 +348,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
   it('allows adding a new provider and model inline with USD pricing', async () => {
     seedCatalogAndCards();
     const onNext = vi.fn();
-    renderWithProviders(<Step1Harness onNext={onNext} />);
+    renderWithProviders(<Step2AiHarness onNext={onNext} />);
 
     await screen.findByText('Claude Opus 5.6');
     await userEvent.click(screen.getByRole('button', { name: /\+ Add new model/i }));
@@ -239,7 +367,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
 
   it('supports adding a provider in AI Providers card, filtering, and staging a model under it', async () => {
     seedCatalogAndCards();
-    renderWithProviders(<Step1Harness />);
+    renderWithProviders(<Step2AiHarness />);
 
     expect(await screen.findByText(STRINGS.wizard.providersTitle)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /\+ Add provider/i }));
@@ -264,7 +392,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
 
   it('rejects blank provider cost when adding a new model', async () => {
     seedCatalogAndCards();
-    renderWithProviders(<Step1Harness />);
+    renderWithProviders(<Step2AiHarness />);
 
     await screen.findByText('Claude Opus 5.6');
     await userEvent.click(screen.getByRole('button', { name: /\+ Add new model/i }));
@@ -283,49 +411,32 @@ describe('SetupWizard Step1CreditAndModels', () => {
 
   it('hides stale backend markup when credit peg is changed on a Ready model', async () => {
     seedCatalogAndCards();
-    renderWithProviders(<Step1Harness />);
+    renderWithProviders(<Step2AiHarness initial={{ ...createEmptyDraft(), aiEnabled: true, pegMode: 'set', pendingPegUsd: '0.02' }} />);
 
     await screen.findByText('Claude Opus 5.6');
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
-    expect(screen.getByText(/\+100\.0% markup/)).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
-    await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.02');
     expect(screen.queryByText(/\+100\.0% markup/)).not.toBeInTheDocument();
     expect(screen.getByText(/markup shifts after ratio update/i)).toBeInTheDocument();
   });
 
-  it('supports Plan header modes: Create (auto-slug), Reuse, Clone, and Skip (hides allowedModels)', async () => {
+  it('hides allowedModels checkbox when plan mode is skip', async () => {
     seedCatalogAndCards();
-    renderWithProviders(<Step1Harness />);
-
-    expect(await screen.findByText(STRINGS.wizard.planHeaderTitle)).toBeInTheDocument();
-
-    // Create mode: Name auto-populates slug + accepts description
-    await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Pro Tier');
-    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('pro-tier');
-    await userEvent.type(screen.getByLabelText(STRINGS.plans.description), 'Best for teams');
-    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Best for teams');
-
-    // Reuse mode shows existing plan summary
-    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeReusePlan }));
-    expect(await screen.findByText(/1 entitlement\(s\)/)).toBeInTheDocument();
-
-    // Clone mode populates name/slug/description
-    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeClonePlan }));
-    expect(screen.getByLabelText(STRINGS.plans.slug)).toHaveValue('starter-copy');
-    expect(screen.getByLabelText(STRINGS.plans.description)).toHaveValue('Starter description');
-
-    // Skip mode hides allowedModels checkbox and shows notice
-    await userEvent.click(screen.getByText(STRINGS.wizard.saveAllowedModels));
-    await userEvent.click(screen.getByRole('radio', { name: STRINGS.wizard.modeSkipPlan }));
-    expect(screen.getByText(STRINGS.wizard.skipPlanNotice)).toBeInTheDocument();
+    renderWithProviders(
+      <Step2AiHarness
+        initial={{
+          ...createEmptyDraft(),
+          aiEnabled: true,
+          plan: { ...createEmptyDraft().plan, mode: 'skip' },
+        }}
+      />,
+    );
+    expect(await screen.findByText('Claude Opus 5.6')).toBeInTheDocument();
     expect(screen.queryByText(STRINGS.wizard.saveAllowedModels)).not.toBeInTheDocument();
   });
 
   it('saves edited vendor cost with explicit Save button, shows Will update badge, and supports Revert', async () => {
     seedCatalogAndCards();
-    renderWithProviders(<Step1Harness />);
+    renderWithProviders(<Step2AiHarness />);
 
     await screen.findByText('Claude Opus 5.6');
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
@@ -336,11 +447,11 @@ describe('SetupWizard Step1CreditAndModels', () => {
     await userEvent.type(outCostInput, '12.00');
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByText('Will update (on Step 5)')).toBeInTheDocument();
+    expect(screen.getByText('Will update (on Step 6)')).toBeInTheDocument();
     expect(screen.getByText('$12.00')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Revert' }));
-    expect(screen.queryByText('Will update (on Step 5)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Will update (on Step 6)')).not.toBeInTheDocument();
     expect(screen.getAllByText('$10.00').length).toBeGreaterThanOrEqual(2);
   });
 
@@ -398,7 +509,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
       ),
     );
 
-    renderWithProviders(<Step1Harness />);
+    renderWithProviders(<Step2AiHarness />);
     expect(await screen.findByText(/2 profiles live/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('checkbox', { name: /Claude Opus 5\.6/i }));
@@ -463,7 +574,7 @@ describe('SetupWizard Step1CreditAndModels', () => {
     );
 
     const onNext = vi.fn();
-    renderWithProviders(<Step1Harness onNext={onNext} />);
+    renderWithProviders(<Step2AiHarness onNext={onNext} />);
 
     // Unchecked preview omits cw $0.00
     expect(await screen.findByText(/Vendor: in \$1\.25 · out \$10\.00 · cr \$0\.31 \/ 1M/)).toBeInTheDocument();

@@ -9,7 +9,7 @@ import {
 } from '../../../../types';
 import type { TierDraftRow } from '../MetersTab/TierBracketsEditor';
 
-export type WizardStep = 1 | 2 | 3 | 4 | 5;
+export type WizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface WizardProviderCostDraft {
   inUsd: string;
@@ -148,6 +148,7 @@ export interface WizardClientAssignmentDraft {
 export interface WizardDraft {
   pegMode: 'keep' | 'set';
   pendingPegUsd: string;
+  aiEnabled?: boolean;
   selectedProviderSlugs?: string[];
   newProviders?: WizardNewProviderDraft[];
   selectedModels: WizardModelSelection[];
@@ -188,6 +189,15 @@ export interface WizardExecutionState {
   items: Record<string, WizardExecItemRecord>;
   grantIdempotencyKey?: string;
   createdIds: WizardCreatedIds;
+}
+
+export function isAiEnabled(draft: WizardDraft): boolean {
+  if (typeof draft.aiEnabled === 'boolean') return draft.aiEnabled;
+  return (
+    draft.selectedModels.length > 0 ||
+    draft.newModels.length > 0 ||
+    (draft.newProviders?.length ?? 0) > 0
+  );
 }
 
 export function createEmptyDraft(): WizardDraft {

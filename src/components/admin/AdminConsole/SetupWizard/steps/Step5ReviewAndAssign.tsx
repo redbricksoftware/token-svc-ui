@@ -5,10 +5,11 @@ import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
 import { buildAllowedModelsValue, effectivePlanAllowedModelsMode } from '../applyWizardPlan';
-import type {
-  WizardDraft,
-  WizardExecutionState,
-  WizardStep,
+import {
+  isAiEnabled,
+  type WizardDraft,
+  type WizardExecutionState,
+  type WizardStep,
 } from '../types';
 
 export interface Step5ReviewAndAssignProps {
@@ -51,8 +52,9 @@ export function Step5ReviewAndAssign({
   const hasDone = execItems.some((i) => i.status === 'done');
   const isComplete = hasDone && !failedItem && !isApplying && execItems.every((i) => i.status === 'done');
 
+  const aiEnabled = isAiEnabled(draft);
   const allowedMode = effectivePlanAllowedModelsMode(draft);
-  const allowedModelsPreview = draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
+  const allowedModelsPreview = aiEnabled && draft.saveAllowedModels ? buildAllowedModelsValue(draft) : '';
 
   if (isComplete) {
     return (
@@ -112,62 +114,71 @@ export function Step5ReviewAndAssign({
             </div>
           )}
 
-          {(draft.newProviders ?? []).map((np) => (
-            <div key={np.slug} className="flex items-center justify-between border-b border-zinc-100 pb-2">
-              <span>Provider: <strong>{np.displayName}</strong> ({np.slug})</span>
-              <Badge label={STRINGS.wizard.badgeWillCreate} tone="blue" />
+          {!aiEnabled ? (
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span>AI metering: <strong>Off</strong></span>
+              <Badge label={STRINGS.wizard.badgeSkipped} tone="gray" />
             </div>
-          ))}
+          ) : (
+            <>
+              {(draft.newProviders ?? []).map((np) => (
+                <div key={np.slug} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                  <span>Provider: <strong>{np.displayName}</strong> ({np.slug})</span>
+                  <Badge label={STRINGS.wizard.badgeWillCreate} tone="blue" />
+                </div>
+              ))}
 
-          {draft.selectedModels.map((m) => (
-            <div key={m.modelId} className="space-y-1 border-b border-zinc-100 pb-2">
-              <div className="flex items-center justify-between">
-                <span>
-                  Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})
-                  {m.providerCostDraft && (
-                    <span className="ml-1 text-xs text-zinc-500">· updating vendor cost</span>
-                  )}
-                </span>
-                <Badge
-                  label={
-                    m.mode === 'reuse'
-                      ? m.providerCostDraft
-                        ? 'Will update cost'
-                        : (m.extraRateCards?.length ?? 0) > 0
-                          ? 'Will add profile'
-                          : STRINGS.wizard.badgeReusing
-                      : m.mode === 'reprice'
-                        ? STRINGS.wizard.badgeWillReprice
-                        : STRINGS.wizard.badgeWillPublish
-                  }
-                  tone={
-                    m.mode === 'reuse'
-                      ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0
-                        ? 'blue'
-                        : 'gray'
-                      : m.mode === 'reprice'
-                        ? 'amber'
-                        : 'blue'
-                  }
-                />
-              </div>
-              {(m.extraRateCards ?? []).map((extra) => (
-                <div key={extra.tempId} className="flex items-center justify-between pl-4 text-xs text-zinc-700">
-                  <span>
-                    Pricing profile: <span className="font-mono font-medium">{extra.slug}</span> ({m.llmSlug}/{m.modelSlug})
-                  </span>
+              {draft.selectedModels.map((m) => (
+                <div key={m.modelId} className="space-y-1 border-b border-zinc-100 pb-2">
+                  <div className="flex items-center justify-between">
+                    <span>
+                      Model: <strong>{m.displayName}</strong> ({m.llmSlug}/{m.modelSlug})
+                      {m.providerCostDraft && (
+                        <span className="ml-1 text-xs text-zinc-500">· updating vendor cost</span>
+                      )}
+                    </span>
+                    <Badge
+                      label={
+                        m.mode === 'reuse'
+                          ? m.providerCostDraft
+                            ? 'Will update cost'
+                            : (m.extraRateCards?.length ?? 0) > 0
+                              ? 'Will add profile'
+                              : STRINGS.wizard.badgeReusing
+                          : m.mode === 'reprice'
+                            ? STRINGS.wizard.badgeWillReprice
+                            : STRINGS.wizard.badgeWillPublish
+                      }
+                      tone={
+                        m.mode === 'reuse'
+                          ? m.providerCostDraft || (m.extraRateCards?.length ?? 0) > 0
+                            ? 'blue'
+                            : 'gray'
+                          : m.mode === 'reprice'
+                            ? 'amber'
+                            : 'blue'
+                      }
+                    />
+                  </div>
+                  {(m.extraRateCards ?? []).map((extra) => (
+                    <div key={extra.tempId} className="flex items-center justify-between pl-4 text-xs text-zinc-700">
+                      <span>
+                        Pricing profile: <span className="font-mono font-medium">{extra.slug}</span> ({m.llmSlug}/{m.modelSlug})
+                      </span>
+                      <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+              {draft.newModels.map((m) => (
+                <div key={m.tempId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                  <span>Model: <strong>{m.modelDisplayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>
                   <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
                 </div>
               ))}
-            </div>
-          ))}
-
-          {draft.newModels.map((m) => (
-            <div key={m.tempId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
-              <span>Model: <strong>{m.modelDisplayName}</strong> ({m.llmSlug}/{m.modelSlug})</span>
-              <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
-            </div>
-          ))}
+            </>
+          )}
 
           {draft.selectedMeterSlugs.map((slug) => (
             <div key={slug} className="flex items-center justify-between border-b border-zinc-100 pb-2">
@@ -238,8 +249,8 @@ export function Step5ReviewAndAssign({
           {allowedMode === 'needs_choice' && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
               <span>{STRINGS.wizard.allowedModelsReuseNotice}</span>
-              <Button type="button" size="sm" variant="secondary" onClick={() => onJumpToStep(3)}>
-                Go to Step 3
+              <Button type="button" size="sm" variant="secondary" onClick={() => onJumpToStep(4)}>
+                Go to Step 4
               </Button>
             </div>
           )}

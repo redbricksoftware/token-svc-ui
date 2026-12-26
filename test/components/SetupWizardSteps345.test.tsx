@@ -13,6 +13,7 @@ import {
   createEmptyExecutionState,
   type WizardDraft,
   type WizardExecutionState,
+  type WizardStep,
 } from '../../src/components/admin/AdminConsole/SetupWizard/types';
 import {
   BillingModeENUM,
@@ -71,7 +72,7 @@ function Step3Harness({
 }: {
   initial?: WizardDraft;
   activePegMicroCents?: string | null;
-  onJumpToStep?: (s: 1 | 2 | 3 | 4 | 5) => void;
+  onJumpToStep?: (s: WizardStep) => void;
   onNext?: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -497,7 +498,7 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
       plan: { ...createEmptyDraft().plan, mode: 'skip' },
     };
     renderWithProviders(<Step5Harness initial={draft} />);
-    expect(screen.getByText(STRINGS.wizard.badgeSkipped)).toBeInTheDocument();
+    expect(screen.getAllByText(STRINGS.wizard.badgeSkipped).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/None/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Also onboard or update a client now/i)).not.toBeInTheDocument();
   });
@@ -553,5 +554,42 @@ describe('SetupWizard Step5ReviewAndAssign', () => {
     renderWithProviders(<Step5Harness initial={draft} />);
     expect(screen.getByText('Will add profile')).toBeInTheDocument();
     expect(screen.getByText('doc-agent-opus')).toBeInTheDocument();
+  });
+
+  it('shows AI metering Off and Skipped badge and hides AI models/providers/allowedModels when AI is disabled', () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      aiEnabled: false,
+      saveAllowedModels: true,
+      newProviders: [{ slug: 'bedrock', displayName: 'AWS Bedrock' }],
+      selectedModels: [
+        {
+          modelId: 'm1',
+          llmSlug: 'anthropic',
+          modelSlug: 'claude-opus-5-6',
+          displayName: 'Claude Opus 5.6',
+          mode: 'reprice',
+        },
+      ],
+      newModels: [
+        {
+          tempId: 'nm-1',
+          llmMode: 'new',
+          llmSlug: 'acme',
+          llmDisplayName: 'Acme',
+          modelSlug: 'acme-1',
+          modelDisplayName: 'Acme One',
+          providerCost: { inUsd: '1.00', outUsd: '2.00', cacheReadUsd: '0', cacheWriteUsd: '0' },
+          clientRate: { inUsd: '2.00', outUsd: '4.00', cacheReadUsd: '0', cacheWriteUsd: '0', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+    };
+    renderWithProviders(<Step5Harness initial={draft} />);
+    expect(screen.getByText(/AI metering:/i)).toBeInTheDocument();
+    expect(screen.getByText(STRINGS.wizard.badgeSkipped)).toBeInTheDocument();
+    expect(screen.queryByText('AWS Bedrock')).not.toBeInTheDocument();
+    expect(screen.queryByText('Claude Opus 5.6')).not.toBeInTheDocument();
+    expect(screen.queryByText('Acme One')).not.toBeInTheDocument();
+    expect(screen.queryByText(/allowedModels:/i)).not.toBeInTheDocument();
   });
 });

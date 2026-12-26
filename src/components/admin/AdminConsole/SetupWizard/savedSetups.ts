@@ -1,4 +1,4 @@
-import type { WizardDraft } from './types';
+import { isAiEnabled, type WizardDraft } from './types';
 
 export interface SavedWizardSetup {
   id: string;
@@ -20,19 +20,21 @@ export function deriveSetupTitle(draft: WizardDraft): string {
     const planTitle = draft.plan.name.trim() || draft.plan.slug.trim();
     if (planTitle) return planTitle;
   }
-  const modelNames = [
-    ...draft.selectedModels.map((m) => m.displayName || m.modelSlug),
-    ...draft.newModels.map((m) => m.modelDisplayName || m.modelSlug),
-  ].filter(Boolean);
-  if (modelNames.length > 0) {
-    const preview = modelNames.slice(0, 2).join(', ');
-    return modelNames.length > 2
-      ? `Catalog setup — ${preview} +${modelNames.length - 2}`
-      : `Catalog setup — ${preview}`;
-  }
-  const providers = (draft.newProviders ?? []).map((p) => p.displayName || p.slug).filter(Boolean);
-  if (providers.length > 0) {
-    return `Provider setup — ${providers.slice(0, 2).join(', ')}`;
+  if (isAiEnabled(draft)) {
+    const modelNames = [
+      ...draft.selectedModels.map((m) => m.displayName || m.modelSlug),
+      ...draft.newModels.map((m) => m.modelDisplayName || m.modelSlug),
+    ].filter(Boolean);
+    if (modelNames.length > 0) {
+      const preview = modelNames.slice(0, 2).join(', ');
+      return modelNames.length > 2
+        ? `Catalog setup — ${preview} +${modelNames.length - 2}`
+        : `Catalog setup — ${preview}`;
+    }
+    const providers = (draft.newProviders ?? []).map((p) => p.displayName || p.slug).filter(Boolean);
+    if (providers.length > 0) {
+      return `Provider setup — ${providers.slice(0, 2).join(', ')}`;
+    }
   }
   const meters = [
     ...draft.selectedMeterSlugs,

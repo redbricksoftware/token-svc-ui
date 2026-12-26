@@ -1,6 +1,6 @@
 import { BillingModeENUM, CreditBillingPeriodENUM, MeterAggregationENUM, MeterCapWindowENUM, PricingModelENUM, ChargeCadenceENUM, ChargeKindENUM } from '../../../../types';
 import { TierDraftRow } from '../MetersTab/TierBracketsEditor';
-export type WizardStep = 1 | 2 | 3 | 4 | 5;
+export type WizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 export interface WizardProviderCostDraft {
     inUsd: string;
     outUsd: string;
@@ -126,6 +126,7 @@ export interface WizardClientAssignmentDraft {
 export interface WizardDraft {
     pegMode: 'keep' | 'set';
     pendingPegUsd: string;
+    aiEnabled?: boolean;
     selectedProviderSlugs?: string[];
     newProviders?: WizardNewProviderDraft[];
     selectedModels: WizardModelSelection[];
@@ -164,6 +165,7 @@ export interface WizardExecutionState {
     grantIdempotencyKey?: string;
     createdIds: WizardCreatedIds;
 }
+export declare function isAiEnabled(draft: WizardDraft): boolean;
 export declare function createEmptyDraft(): WizardDraft;
 export declare function createEmptyExecutionState(): WizardExecutionState;
 export declare function makeDefaultNewMeter(tempId: string): WizardNewMeterDraft;

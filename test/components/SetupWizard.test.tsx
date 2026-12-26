@@ -13,7 +13,7 @@ describe('SetupWizard integration', () => {
     window.sessionStorage.clear();
   });
 
-  it('walks all 5 steps to create a new model, meter, plan, and cap without client assignment', async () => {
+  it('walks all 6 steps to create a new model, meter, plan, and cap without client assignment', async () => {
     const calls: string[] = [];
     server.use(
       http.get('http://test.local/api/admin/token-svc/credit/peg', () =>
@@ -66,7 +66,14 @@ describe('SetupWizard integration', () => {
     renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
     expect(await screen.findByText(/Current: \$0\.01 \/ credit/)).toBeInTheDocument();
 
-    // Step 1: add new model
+    // Step 1: Setup & Goal (no AI sections shown)
+    expect(screen.queryByText(STRINGS.wizard.providersTitle)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /\+ Add new model/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+
+    // Step 2: AI (defaults off; toggle on to add new model)
+    expect(screen.queryByRole('button', { name: /\+ Add new model/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /Enable AI metering & model pricing/i }));
     await userEvent.click(screen.getByRole('button', { name: /\+ Add new model/i }));
     await userEvent.click(screen.getByRole('radio', { name: /New provider/i }));
     await userEvent.type(screen.getByLabelText(/Provider name/i), 'Anthropic');
@@ -79,20 +86,20 @@ describe('SetupWizard integration', () => {
     await userEvent.click(screen.getByRole('button', { name: /Add model to setup/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 
-    // Step 2: add new meter
+    // Step 3: add new meter
     await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
     await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls');
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 
-    // Step 3: create plan
+    // Step 4: create plan
     await userEvent.type(screen.getByLabelText(STRINGS.plans.name), 'Starter Plan');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 
-    // Step 4: caps (auto-populated)
+    // Step 5: caps (auto-populated)
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
 
-    // Step 5: no client assignment form
+    // Step 6: no client assignment form
     expect(screen.queryByLabelText(/Assign this plan to a client now/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
     expect(await screen.findByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
@@ -133,11 +140,12 @@ describe('SetupWizard integration', () => {
     expect(await screen.findByText(/Current: \$0\.01 \/ credit/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: /Set new/i }));
     await userEvent.type(screen.getByLabelText(STRINGS.credits.pegMicroCents), '0.10');
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 2 (AI)
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 3 (Meters)
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 4 (Plan & Fees)
     await userEvent.click(await screen.findByRole('radio', { name: STRINGS.wizard.modeSkipPlan }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 5 (Caps)
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 6 (Review)
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
 
     expect(await screen.findByText(STRINGS.wizard.completeTitle)).toBeInTheDocument();
@@ -173,7 +181,8 @@ describe('SetupWizard integration', () => {
 
     const first = renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
     await screen.findByText(/Current: \$0\.01 \/ credit/);
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 2 (AI off)
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 3 (Meters)
     await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
     await userEvent.type(screen.getByLabelText(/Meter name/i), 'Retry Meter');
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
@@ -293,13 +302,16 @@ describe('SetupWizard integration', () => {
     );
 
     renderWithProviders(<SetupWizard basePath="/admin/token-svc" />);
+    await screen.findByText(/Current: \$0\.01 \/ credit/);
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 2 (AI)
+    await userEvent.click(screen.getByRole('checkbox', { name: /Enable AI metering & model pricing/i }));
     await userEvent.click(await screen.findByRole('checkbox', { name: /Claude Opus/i }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 3 (Meters)
     await userEvent.click(await screen.findByRole('checkbox', { name: /Seats/i }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 4 (Plan & Fees)
     await userEvent.click(await screen.findByRole('radio', { name: /Reuse existing plan/i }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 5 (Caps)
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 6 (Review)
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.apply }));
 
     expect(await screen.findByText(/Nothing to change/i)).toBeInTheDocument();
@@ -335,7 +347,7 @@ describe('SetupWizard integration', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Load into wizard' }));
     expect(screen.queryByRole('button', { name: 'Load into wizard' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(`1.*${STRINGS.wizard.stepCreditModels}`) }));
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`1.*${STRINGS.wizard.stepSetupGoal}`) }));
     expect(await screen.findByText(/Current: \$0\.01 \/ credit/)).toBeInTheDocument();
   });
 });

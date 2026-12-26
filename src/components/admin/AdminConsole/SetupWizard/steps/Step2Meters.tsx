@@ -184,7 +184,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
 
         {meters.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
         {!meters.isPending && meterRows.length === 0 && (
-          <p className="mb-3 text-sm text-zinc-500">No existing meters yet. Add one below or skip to Step 3.</p>
+          <p className="mb-3 text-sm text-zinc-500">No existing meters yet. Add one below or skip to Step 4.</p>
         )}
 
         <div className="space-y-2">
