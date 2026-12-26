@@ -2660,6 +2660,16 @@ function OverviewSubTab({ orgId }) {
 	const [applyDefaults, setApplyDefaults] = useState(true);
 	const [overrideRows, setOverrideRows] = useState([]);
 	const [planError, setPlanError] = useState(null);
+	const lastSyncedKeyRef = useRef(null);
+	const activeAssignment = orgPlan.data ?? null;
+	useEffect(() => {
+		if (!orgPlan.isFetched) return;
+		const syncKey = `${activeAssignment?.id ?? "none"}:${JSON.stringify(activeAssignment?.entitlementOverrides ?? {})}`;
+		if (lastSyncedKeyRef.current === syncKey) return;
+		lastSyncedKeyRef.current = syncKey;
+		setSelectedPlanSlug(activeAssignment?.plan.slug ?? "");
+		setOverrideRows(recordToEntitlementEntries(activeAssignment?.entitlementOverrides));
+	}, [orgPlan.isFetched, activeAssignment]);
 	const { register, handleSubmit, reset, formState } = useForm({ values: org.data ? {
 		name: org.data.name,
 		isActive: org.data.isActive,
@@ -2688,9 +2698,9 @@ function OverviewSubTab({ orgId }) {
 		}
 	});
 	const planOptions = plans.data?.items ?? [];
-	const activeAssignment = orgPlan.data ?? null;
 	const snap = entitlements.data ?? null;
 	const chosenPlan = planOptions.find((p) => p.slug === (selectedPlanSlug || planOptions[0]?.slug)) ?? null;
+	const activeOverrides = activeAssignment?.entitlementOverrides ?? {};
 	async function handleAssignPlan(e) {
 		e.preventDefault();
 		setPlanError(null);
@@ -2706,7 +2716,6 @@ function OverviewSubTab({ orgId }) {
 				applyDefaults,
 				...Object.keys(entitlementOverrides).length > 0 ? { entitlementOverrides } : {}
 			});
-			setOverrideRows([]);
 		} catch (err) {
 			setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
@@ -2769,7 +2778,11 @@ function OverviewSubTab({ orgId }) {
 						size: "sm",
 						variant: "ghost",
 						disabled: unassignPlan.isPending,
-						onClick: () => void unassignPlan.mutateAsync(),
+						onClick: () => {
+							unassignPlan.mutateAsync().then(() => {
+								setOverrideRows([]);
+							});
+						},
 						children: STRINGS.plans.unassignPlan
 					})]
 				})]
@@ -2824,19 +2837,32 @@ function OverviewSubTab({ orgId }) {
 					})
 				]
 			}),
-			snap && Object.keys(snap.entitlements).length > 0 && /* @__PURE__ */ jsx("div", {
-				className: "mb-3 flex flex-wrap gap-2",
-				children: Object.entries(snap.entitlements).map(([k, v]) => /* @__PURE__ */ jsxs("span", {
-					className: "rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs",
-					children: [
-						/* @__PURE__ */ jsx("span", {
-							className: "font-mono",
-							children: k
-						}),
-						": ",
-						formatEntitlementValue(v)
-					]
-				}, k))
+			snap && Object.keys(snap.entitlements).length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "mb-3 space-y-1.5",
+				children: [/* @__PURE__ */ jsx("div", {
+					className: "text-xs font-medium text-zinc-500",
+					children: "Effective entitlements"
+				}), /* @__PURE__ */ jsx("div", {
+					className: "flex flex-wrap gap-2",
+					children: Object.entries(snap.entitlements).map(([k, v]) => {
+						const isOverride = Object.prototype.hasOwnProperty.call(activeOverrides, k);
+						return /* @__PURE__ */ jsxs("span", {
+							className: `rounded border px-2 py-0.5 text-xs ${isOverride ? "border-blue-300 bg-blue-50 text-blue-900" : "border-zinc-200 bg-zinc-50"}`,
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono",
+									children: k
+								}),
+								": ",
+								formatEntitlementValue(v),
+								isOverride && /* @__PURE__ */ jsx("span", {
+									className: "ml-1 text-[10px] opacity-80",
+									children: "· override"
+								})
+							]
+						}, k);
+					})
+				})]
 			}),
 			snap && snap.meterCaps.length > 0 && /* @__PURE__ */ jsx("div", {
 				className: "space-y-2",
@@ -9776,11 +9802,11 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									children: STRINGS.plans.addFeeDefault
 								})]
 							}), p.fees.map((f, idx) => /* @__PURE__ */ jsxs("div", {
-								className: "grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto]",
+								className: "grid grid-cols-2 items-end gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_auto]",
 								children: [
 									/* @__PURE__ */ jsxs("select", {
 										"aria-label": `Wizard fee kind ${idx + 1}`,
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										className: "box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 										value: f.kind,
 										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
@@ -9796,7 +9822,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									}),
 									/* @__PURE__ */ jsx("select", {
 										"aria-label": `Wizard fee cadence ${idx + 1}`,
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										className: "box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 										value: f.cadence,
 										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
@@ -9810,7 +9836,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									/* @__PURE__ */ jsx("input", {
 										"aria-label": `Wizard fee SKU ${idx + 1}`,
 										placeholder: "SKU",
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										className: "box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 										value: f.sku,
 										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
@@ -9820,7 +9846,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									/* @__PURE__ */ jsx("input", {
 										"aria-label": `Wizard fee name ${idx + 1}`,
 										placeholder: "Name",
-										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
+										className: "box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 										value: f.name,
 										onChange: (e) => {
 											const nextName = e.target.value;
@@ -9838,6 +9864,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									}),
 									/* @__PURE__ */ jsx(UsdInput, {
 										ariaLabel: `Wizard fee amount ${idx + 1}`,
+										className: "min-w-0",
 										value: f.amountUsd,
 										onChange: (v) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
 											...row,
@@ -12797,11 +12824,11 @@ function PlansTab() {
 							children: STRINGS.plans.addFeeDefault
 						})]
 					}), feeDefaults.map((f, idx) => /* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-2 gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto] items-end",
+						className: "grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_auto] items-end",
 						children: [
 							/* @__PURE__ */ jsxs("select", {
 								"aria-label": `Fee kind ${idx + 1}`,
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								className: "box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 								value: f.kind,
 								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
 									...row,
@@ -12817,7 +12844,7 @@ function PlansTab() {
 							}),
 							/* @__PURE__ */ jsxs("select", {
 								"aria-label": `Fee cadence ${idx + 1}`,
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								className: "box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 								value: f.cadence,
 								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
 									...row,
@@ -12845,7 +12872,7 @@ function PlansTab() {
 							/* @__PURE__ */ jsx("input", {
 								"aria-label": `Fee SKU ${idx + 1}`,
 								placeholder: "SKU",
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								className: "box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 								value: f.sku,
 								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
 									...row,
@@ -12855,7 +12882,7 @@ function PlansTab() {
 							/* @__PURE__ */ jsx("input", {
 								"aria-label": `Fee name ${idx + 1}`,
 								placeholder: "Name",
-								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
+								className: "box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs",
 								value: f.name,
 								onChange: (e) => {
 									const nextName = e.target.value;
@@ -12873,6 +12900,7 @@ function PlansTab() {
 							}),
 							/* @__PURE__ */ jsx(UsdInput, {
 								ariaLabel: `Fee amount ${idx + 1}`,
+								className: "min-w-0",
 								placeholder: "0.00",
 								value: f.amountUsd,
 								onChange: (raw) => {

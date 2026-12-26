@@ -406,10 +406,10 @@ export function Step3PlanAndFees({
                 </Button>
               </div>
               {p.fees.map((f, idx) => (
-                <div key={idx} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto]">
+                <div key={idx} className="grid grid-cols-2 items-end gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_auto]">
                   <select
                     aria-label={`Wizard fee kind ${idx + 1}`}
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    className="box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                     value={f.kind}
                     onChange={(e) => patchPlan({ fees: p.fees.map((row, i) => (i === idx ? { ...row, kind: e.target.value as ChargeKindENUM } : row)) })}
                   >
@@ -418,7 +418,7 @@ export function Step3PlanAndFees({
                   </select>
                   <select
                     aria-label={`Wizard fee cadence ${idx + 1}`}
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    className="box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                     value={f.cadence}
                     onChange={(e) => patchPlan({ fees: p.fees.map((row, i) => (i === idx ? { ...row, cadence: e.target.value as ChargeCadenceENUM } : row)) })}
                   >
@@ -429,14 +429,14 @@ export function Step3PlanAndFees({
                   <input
                     aria-label={`Wizard fee SKU ${idx + 1}`}
                     placeholder="SKU"
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    className="box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                     value={f.sku}
                     onChange={(e) => patchPlan({ fees: p.fees.map((row, i) => (i === idx ? { ...row, sku: e.target.value } : row)) })}
                   />
                   <input
                     aria-label={`Wizard fee name ${idx + 1}`}
                     placeholder="Name"
-                    className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
+                    className="box-border h-9 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                     value={f.name}
                     onChange={(e) => {
                       const nextName = e.target.value;
@@ -456,6 +456,7 @@ export function Step3PlanAndFees({
                   />
                   <UsdInput
                     ariaLabel={`Wizard fee amount ${idx + 1}`}
+                    className="min-w-0"
                     value={f.amountUsd}
                     onChange={(v) => patchPlan({ fees: p.fees.map((row, i) => (i === idx ? { ...row, amountUsd: v } : row)) })}
                   />

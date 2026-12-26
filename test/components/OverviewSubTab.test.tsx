@@ -144,4 +144,104 @@ describe('OverviewSubTab — structured plan overrides', () => {
       entitlementOverrides: { maxSeats: 40 },
     });
   });
+
+  it('hydrates existing custom feature overrides from the active plan assignment and badges overrides', async () => {
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p-growth',
+              slug: 'growth',
+              name: 'Growth Plan',
+              description: null,
+              isActive: true,
+              creditPolicyDefaults: null,
+              feeDefaults: [],
+              meterCapDefaults: [],
+              entitlements: { sso: true, maxSeats: 25, supportTier: 'priority' },
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'f-seats',
+              key: 'maxSeats',
+              name: 'Max seats',
+              description: null,
+              valueType: 'number',
+              options: [],
+              defaultValue: 25,
+              isActive: true,
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/plan', () =>
+        HttpResponse.json({
+          id: 'a1',
+          orgId: 'o1',
+          planId: 'p-growth',
+          plan: {
+            id: 'p-growth',
+            slug: 'growth',
+            name: 'Growth Plan',
+            description: null,
+            isActive: true,
+            creditPolicyDefaults: null,
+            feeDefaults: [],
+            meterCapDefaults: [],
+            entitlements: { sso: true, maxSeats: 25, supportTier: 'priority' },
+            createdAt: '2026-12-01T00:00:00Z',
+            updatedAt: '2026-12-01T00:00:00Z',
+          },
+          entitlementOverrides: { maxSeats: 40 },
+          isActive: true,
+          effectiveFrom: '2026-12-25T00:00:00Z',
+          effectiveTo: null,
+          createdAt: '2026-12-25T00:00:00Z',
+          updatedAt: '2026-12-25T00:00:00Z',
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/entitlements', () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          plan: { id: 'p-growth', slug: 'growth', name: 'Growth Plan' },
+          assignedAt: '2026-12-25T00:00:00Z',
+          effectiveFrom: '2026-12-25T00:00:00Z',
+          entitlements: { sso: true, maxSeats: 40, supportTier: 'priority' },
+          meterCaps: [],
+          credits: {
+            configured: false,
+            canProceed: true,
+            blockedBy: null,
+            billingMode: 'PREPAID',
+            allotmentCredits: '0',
+            grantedCredits: '0',
+            spentCredits: '0',
+            remainingCredits: '0',
+            overageCapCredits: null,
+            effectiveLimitCredits: '0',
+          },
+        }),
+      ),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    const valInput = await screen.findByLabelText('Max seats value');
+    expect(valInput).toHaveValue(40);
+    expect(screen.queryByText(/No overrides/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Effective entitlements/i)).toBeInTheDocument();
+    expect(screen.getByText(/· override/i)).toBeInTheDocument();
+  });
 });

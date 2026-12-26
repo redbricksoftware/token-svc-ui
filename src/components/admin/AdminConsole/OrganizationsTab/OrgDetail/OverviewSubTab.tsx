@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTokenSvcOrg } from '../../../../../hooks/admin/useTokenSvcOrg';
 import { useUpdateOrg } from '../../../../../hooks/admin/useUpdateOrg';
@@ -17,6 +17,7 @@ import { formatEntitlementValue, type SdkEntitlementValue, type UpdateOrgDTO } f
 import {
   entitlementEntriesToRecord,
   FeatureEntitlementsEditor,
+  recordToEntitlementEntries,
   type FeatureEntitlementEntry,
 } from '../../PlansTab/FeatureEntitlementsEditor';
 
@@ -34,6 +35,18 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const [applyDefaults, setApplyDefaults] = useState(true);
   const [overrideRows, setOverrideRows] = useState<FeatureEntitlementEntry[]>([]);
   const [planError, setPlanError] = useState<string | null>(null);
+  const lastSyncedKeyRef = useRef<string | null>(null);
+
+  const activeAssignment = orgPlan.data ?? null;
+
+  useEffect(() => {
+    if (!orgPlan.isFetched) return;
+    const syncKey = `${activeAssignment?.id ?? 'none'}:${JSON.stringify(activeAssignment?.entitlementOverrides ?? {})}`;
+    if (lastSyncedKeyRef.current === syncKey) return;
+    lastSyncedKeyRef.current = syncKey;
+    setSelectedPlanSlug(activeAssignment?.plan.slug ?? '');
+    setOverrideRows(recordToEntitlementEntries(activeAssignment?.entitlementOverrides));
+  }, [orgPlan.isFetched, activeAssignment]);
   const { register, handleSubmit, reset, formState } = useForm<UpdateOrgDTO>({
     values: org.data
       ? {
@@ -77,9 +90,9 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   });
 
   const planOptions = plans.data?.items ?? [];
-  const activeAssignment = orgPlan.data ?? null;
   const snap = entitlements.data ?? null;
   const chosenPlan = planOptions.find((p) => p.slug === (selectedPlanSlug || planOptions[0]?.slug)) ?? null;
+  const activeOverrides = activeAssignment?.entitlementOverrides ?? {};
 
   async function handleAssignPlan(e: FormEvent) {
     e.preventDefault();
@@ -98,7 +111,6 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
           ? { entitlementOverrides: entitlementOverrides as Record<string, SdkEntitlementValue> }
           : {}),
       });
-      setOverrideRows([]);
     } catch (err) {
       setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
@@ -152,7 +164,11 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
                   size="sm"
                   variant="ghost"
                   disabled={unassignPlan.isPending}
-                  onClick={() => void unassignPlan.mutateAsync()}
+                  onClick={() => {
+                    void unassignPlan.mutateAsync().then(() => {
+                      setOverrideRows([]);
+                    });
+                  }}
                 >
                   {STRINGS.plans.unassignPlan}
                 </Button>
@@ -204,12 +220,26 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
           )}
 
           {snap && Object.keys(snap.entitlements).length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-2">
-              {Object.entries(snap.entitlements).map(([k, v]) => (
-                <span key={k} className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs">
-                  <span className="font-mono">{k}</span>: {formatEntitlementValue(v)}
-                </span>
-              ))}
+            <div className="mb-3 space-y-1.5">
+              <div className="text-xs font-medium text-zinc-500">Effective entitlements</div>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(snap.entitlements).map(([k, v]) => {
+                  const isOverride = Object.prototype.hasOwnProperty.call(activeOverrides, k);
+                  return (
+                    <span
+                      key={k}
+                      className={`rounded border px-2 py-0.5 text-xs ${
+                        isOverride
+                          ? 'border-blue-300 bg-blue-50 text-blue-900'
+                          : 'border-zinc-200 bg-zinc-50'
+                      }`}
+                    >
+                      <span className="font-mono">{k}</span>: {formatEntitlementValue(v)}
+                      {isOverride && <span className="ml-1 text-[10px] opacity-80">· override</span>}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           )}
 

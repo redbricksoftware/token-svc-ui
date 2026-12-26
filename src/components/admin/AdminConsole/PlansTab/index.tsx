@@ -468,10 +468,10 @@ export function PlansTab() {
               </Button>
             </div>
             {feeDefaults.map((f, idx) => (
-              <div key={idx} className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto] items-end">
+              <div key={idx} className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_auto] items-end">
                 <select
                   aria-label={`Fee kind ${idx + 1}`}
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                  className="box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                   value={f.kind}
                   onChange={(e) =>
                     setFeeDefaults((prev) =>
@@ -484,7 +484,7 @@ export function PlansTab() {
                 </select>
                 <select
                   aria-label={`Fee cadence ${idx + 1}`}
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                  className="box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                   value={f.cadence}
                   onChange={(e) =>
                     setFeeDefaults((prev) =>
@@ -500,7 +500,7 @@ export function PlansTab() {
                 <input
                   aria-label={`Fee SKU ${idx + 1}`}
                   placeholder="SKU"
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                  className="box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                   value={f.sku}
                   onChange={(e) =>
                     setFeeDefaults((prev) => prev.map((row, i) => (i === idx ? { ...row, sku: e.target.value } : row)))
@@ -509,7 +509,7 @@ export function PlansTab() {
                 <input
                   aria-label={`Fee name ${idx + 1}`}
                   placeholder="Name"
-                  className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
+                  className="box-border h-8 min-w-0 w-full rounded-md border border-zinc-300 px-2 text-xs"
                   value={f.name}
                   onChange={(e) => {
                     const nextName = e.target.value;
@@ -529,6 +529,7 @@ export function PlansTab() {
                 />
                 <UsdInput
                   ariaLabel={`Fee amount ${idx + 1}`}
+                  className="min-w-0"
                   placeholder="0.00"
                   value={f.amountUsd}
                   onChange={(raw) => {
