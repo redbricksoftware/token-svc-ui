@@ -144,10 +144,65 @@ describe('FeatureEntitlementsEditor', () => {
     expect(latest.regions).toEqual(['us-east', 'eu-west']);
 
     await userEvent.click(screen.getByRole('button', { name: '+ Configure new feature' }));
+    expect(screen.queryByRole('button', { name: '+ Configure new feature' })).not.toBeInTheDocument();
+    const saveBtn = screen.getByRole('button', { name: 'Save feature & add' });
+    const cancelBtn = screen.getByRole('button', { name: 'Cancel' });
+    expect(saveBtn.parentElement).toContainElement(cancelBtn);
     await userEvent.type(screen.getByLabelText('New feature name'), 'Max seats');
     await userEvent.selectOptions(screen.getByLabelText('New feature type'), 'number');
-    await userEvent.click(screen.getByRole('button', { name: 'Save feature & add' }));
+    await userEvent.click(saveBtn);
 
     expect(await screen.findByLabelText('Max seats value')).toBeInTheDocument();
+  });
+
+  it('allows editing an assigned feature type inline and updates the control immediately', async () => {
+    let patchedBody: unknown = null;
+    const features: FeatureDefinitionDTO[] = [
+      {
+        id: 'f-seats',
+        key: 'maxSeats',
+        name: 'Max Seats',
+        description: null,
+        valueType: 'boolean',
+        options: [],
+        defaultValue: false,
+        isActive: true,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      },
+    ];
+
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({ items: features, nextCursor: null }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/features/f-seats', async ({ request }) => {
+        patchedBody = await request.json();
+        const body = patchedBody as Record<string, unknown>;
+        const updated: FeatureDefinitionDTO = {
+          ...features[0]!,
+          name: String(body.name ?? features[0]!.name),
+          valueType: (body.valueType as FeatureDefinitionDTO['valueType']) ?? features[0]!.valueType,
+        };
+        features[0] = updated;
+        return HttpResponse.json(updated);
+      }),
+    );
+
+    renderWithProviders(<EditorHarness />);
+    await screen.findByLabelText(/Select feature/i);
+    await userEvent.click(screen.getByRole('button', { name: 'Add feature' }));
+    expect(screen.getByLabelText('Max Seats value').tagName).toBe('SELECT');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Max Seats' }));
+    await userEvent.selectOptions(screen.getByLabelText('Edit feature type maxSeats'), 'number');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(patchedBody).toMatchObject({ name: 'Max Seats', valueType: 'number' }));
+    await waitFor(() => {
+      const input = screen.getByLabelText('Max Seats value');
+      expect(input.tagName).toBe('INPUT');
+      expect(input).toHaveAttribute('type', 'number');
+    });
   });
 });

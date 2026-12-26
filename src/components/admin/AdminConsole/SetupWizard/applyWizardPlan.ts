@@ -6,6 +6,7 @@ import {
   markupPctToBps,
   parseUsdToCents,
   roundDivBigInt,
+  slugify,
   usdParseErrorMessage,
   usdPer1MToMicroCentsPerToken,
   usdPer1MToTokensPerCredit,
@@ -652,17 +653,21 @@ export async function applyWizardPlan(args: {
           }
 
           const feeDefaults: PlanFeeDefaultDTO[] = draft.plan.fees
-            .filter((f) => f.sku.trim() && f.name.trim())
-            .map((f) => ({
-              kind: f.kind,
-              cadence: f.cadence,
-              sku: f.sku.trim(),
-              name: f.name.trim(),
-              amountCents: requireUsdCents(
-                f.amountUsd.trim() === '' ? '0' : f.amountUsd,
-                `Fee "${f.name}"`,
-              ).toString(),
-            }));
+            .filter((f) => f.sku.trim() || f.name.trim())
+            .map((f) => {
+              const resolvedSku = f.sku.trim() || `fee:${slugify(f.name)}`;
+              const resolvedName = f.name.trim() || resolvedSku;
+              return {
+                kind: f.kind,
+                cadence: f.cadence,
+                sku: resolvedSku,
+                name: resolvedName,
+                amountCents: requireUsdCents(
+                  f.amountUsd.trim() === '' ? '0' : f.amountUsd,
+                  `Fee "${resolvedName}"`,
+                ).toString(),
+              };
+            });
 
           const meterCapDefaults: PlanMeterCapDefaultDTO[] = draft.caps
             .filter((c) => c.meterSlug.trim() && (c.softCap.trim() || c.hardCap.trim()))

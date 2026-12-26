@@ -2176,6 +2176,7 @@ function parseOptionsInput$1(raw) {
 function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.entitlementsTitle, emptyMessage, idPrefix = "entitlement", allowedModelsPreview, allowInlineCreate = true, baseValues }) {
 	const featuresQuery = useFeatures();
 	const createFeature = useCreateFeature();
+	const updateFeature = useUpdateFeature();
 	const [selectedKey, setSelectedKey] = useState("");
 	const [showCreate, setShowCreate] = useState(false);
 	const [newName, setNewName] = useState("");
@@ -2184,6 +2185,11 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 	const [newType, setNewType] = useState("boolean");
 	const [newOptionsRaw, setNewOptionsRaw] = useState("");
 	const [createError, setCreateError] = useState(null);
+	const [editingId, setEditingId] = useState(null);
+	const [editName, setEditName] = useState("");
+	const [editType, setEditType] = useState("boolean");
+	const [editOptionsRaw, setEditOptionsRaw] = useState("");
+	const [editError, setEditError] = useState(null);
 	const catalog = useMemo(() => featuresQuery.data?.items ?? [], [featuresQuery.data?.items]);
 	const defsByKey = useMemo(() => new Map(catalog.map((f) => [f.key, f])), [catalog]);
 	const assignedKeys = useMemo(() => new Set(value.map((e) => e.key)), [value]);
@@ -2193,6 +2199,10 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 		if (!chosenFeature) return;
 		onChange([...value, defaultEntryForFeature(chosenFeature)]);
 		setSelectedKey("");
+	}
+	function closeCreate() {
+		setShowCreate(false);
+		setCreateError(null);
 	}
 	async function handleCreateAndAdd() {
 		setCreateError(null);
@@ -2225,6 +2235,46 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 			setCreateError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
 	}
+	function startEditFeature(def) {
+		setEditingId(def.id);
+		setEditName(def.name);
+		setEditType(def.valueType);
+		setEditOptionsRaw((def.options ?? []).join(", "));
+		setEditError(null);
+	}
+	function closeEditFeature() {
+		setEditingId(null);
+		setEditError(null);
+	}
+	async function handleSaveFeatureEdit(def, idx) {
+		setEditError(null);
+		const trimmedName = editName.trim();
+		if (!trimmedName) {
+			setEditError("Feature name is required.");
+			return;
+		}
+		const opts = parseOptionsInput$1(editOptionsRaw);
+		if (isSelectFeatureType(editType) && opts.length === 0) {
+			setEditError("Enter at least one option (comma-separated) for select features.");
+			return;
+		}
+		try {
+			const updated = await updateFeature.mutateAsync({
+				id: def.id,
+				body: {
+					name: trimmedName,
+					valueType: editType,
+					...isSelectFeatureType(editType) ? { options: opts } : {}
+				}
+			});
+			const prevRow = value[idx];
+			const nextEntry = prevRow && prevRow.kind === updated.valueType && !isSelectFeatureType(updated.valueType) ? prevRow : defaultEntryForFeature(updated);
+			onChange(value.map((row, i) => i === idx ? nextEntry : row));
+			closeEditFeature();
+		} catch (err) {
+			setEditError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+		}
+	}
 	function updateEntry(idx, patch) {
 		onChange(value.map((row, i) => i === idx ? {
 			...row,
@@ -2239,15 +2289,15 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 				children: [/* @__PURE__ */ jsx("span", {
 					className: "text-sm font-medium",
 					children: title
-				}), allowInlineCreate && /* @__PURE__ */ jsx(Button, {
+				}), allowInlineCreate && !showCreate && /* @__PURE__ */ jsx(Button, {
 					type: "button",
 					size: "sm",
 					variant: "secondary",
 					onClick: () => {
-						setShowCreate((v) => !v);
+						setShowCreate(true);
 						setCreateError(null);
 					},
-					children: showCreate ? STRINGS.cta.cancel : "+ Configure new feature"
+					children: "+ Configure new feature"
 				})]
 			}),
 			allowedModelsPreview && /* @__PURE__ */ jsxs("p", {
@@ -2335,12 +2385,22 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 						className: "text-xs text-red-700",
 						children: createError
 					}),
-					/* @__PURE__ */ jsx(Button, {
-						type: "button",
-						size: "sm",
-						disabled: createFeature.isPending,
-						onClick: () => void handleCreateAndAdd(),
-						children: createFeature.isPending ? STRINGS.state.saving : "Save feature & add"
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [/* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							disabled: createFeature.isPending,
+							onClick: () => void handleCreateAndAdd(),
+							children: createFeature.isPending ? STRINGS.state.saving : "Save feature & add"
+						}), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "secondary",
+							disabled: createFeature.isPending,
+							onClick: closeCreate,
+							children: STRINGS.cta.cancel
+						})]
 					})
 				]
 			}),
@@ -2382,111 +2442,204 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 				const def = defsByKey.get(ent.key);
 				const rowType = def?.valueType ?? ent.kind;
 				const baseVal = baseValues?.[ent.key];
+				const isEditingThis = Boolean(def && editingId === def.id);
 				return /* @__PURE__ */ jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2",
+					className: "space-y-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2",
 					children: [/* @__PURE__ */ jsxs("div", {
-						className: "min-w-[160px]",
+						className: "flex flex-wrap items-center justify-between gap-2",
 						children: [/* @__PURE__ */ jsxs("div", {
-							className: "flex flex-wrap items-center gap-1.5",
+							className: "min-w-[160px]",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "flex flex-wrap items-center gap-1.5",
+								children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "text-xs font-medium text-zinc-900",
+										children: def ? def.name : ent.key
+									}),
+									/* @__PURE__ */ jsx("span", {
+										className: "font-mono text-[11px] text-zinc-500",
+										children: ent.key
+									}),
+									def ? /* @__PURE__ */ jsx("span", {
+										className: "rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700",
+										children: featureValueTypeLabel(def.valueType)
+									}) : /* @__PURE__ */ jsx("span", {
+										className: "rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800",
+										children: "Unregistered"
+									})
+								]
+							}), baseVal !== void 0 && /* @__PURE__ */ jsxs("p", {
+								className: "text-[11px] text-zinc-500",
+								children: ["Plan default: ", formatEntitlementValue(baseVal)]
+							})]
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center gap-2",
 							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "text-xs font-medium text-zinc-900",
-									children: def ? def.name : ent.key
+								!def ? /* @__PURE__ */ jsx("span", {
+									className: "rounded bg-white px-2 py-1 font-mono text-xs text-zinc-700 ring-1 ring-zinc-200",
+									children: ent.kind === "multi_select" ? formatEntitlementValue(ent.selectedValues ?? []) : ent.value || "—"
+								}) : rowType === "boolean" ? /* @__PURE__ */ jsxs("select", {
+									"aria-label": `${def.name} value`,
+									className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: ent.value === "true" ? "true" : "false",
+									onChange: (e) => updateEntry(idx, {
+										kind: "boolean",
+										value: e.target.value
+									}),
+									children: [/* @__PURE__ */ jsx("option", {
+										value: "true",
+										children: "true"
+									}), /* @__PURE__ */ jsx("option", {
+										value: "false",
+										children: "false"
+									})]
+								}) : rowType === "number" ? /* @__PURE__ */ jsx("input", {
+									"aria-label": `${def.name} value`,
+									type: "number",
+									className: "box-border h-8 w-28 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: ent.value,
+									onChange: (e) => updateEntry(idx, {
+										kind: "number",
+										value: e.target.value
+									})
+								}) : rowType === "single_select" ? /* @__PURE__ */ jsx("select", {
+									"aria-label": `${def.name} value`,
+									className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: def.options.includes(ent.value) ? ent.value : def.options[0] ?? "",
+									onChange: (e) => updateEntry(idx, {
+										kind: "single_select",
+										value: e.target.value
+									}),
+									children: def.options.map((opt) => /* @__PURE__ */ jsx("option", {
+										value: opt,
+										children: opt
+									}, opt))
+								}) : rowType === "multi_select" ? /* @__PURE__ */ jsx("div", {
+									className: "flex flex-wrap gap-1.5",
+									children: def.options.map((opt) => {
+										const selected = ent.selectedValues ?? [];
+										const checked = selected.includes(opt);
+										return /* @__PURE__ */ jsxs("label", {
+											className: `inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${checked ? "border-blue-500 bg-blue-50 text-blue-900" : "border-zinc-300 bg-white text-zinc-700"}`,
+											children: [/* @__PURE__ */ jsx("input", {
+												type: "checkbox",
+												checked,
+												onChange: () => {
+													const next = checked ? selected.filter((x) => x !== opt) : [...selected, opt];
+													updateEntry(idx, {
+														kind: "multi_select",
+														value: next.join(", "),
+														selectedValues: next
+													});
+												}
+											}), opt]
+										}, opt);
+									})
+								}) : /* @__PURE__ */ jsx("input", {
+									"aria-label": `${def.name} value`,
+									type: "text",
+									className: "box-border h-8 w-48 rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: ent.value,
+									onChange: (e) => updateEntry(idx, {
+										kind: "string",
+										value: e.target.value
+									})
 								}),
-								/* @__PURE__ */ jsx("span", {
-									className: "font-mono text-[11px] text-zinc-500",
-									children: ent.key
+								def && !isEditingThis && /* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "ghost",
+									"aria-label": `Edit ${def.name}`,
+									onClick: () => startEditFeature(def),
+									children: STRINGS.targets.editTarget
 								}),
-								def ? /* @__PURE__ */ jsx("span", {
-									className: "rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700",
-									children: featureValueTypeLabel(def.valueType)
-								}) : /* @__PURE__ */ jsx("span", {
-									className: "rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800",
-									children: "Unregistered"
+								/* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "ghost",
+									onClick: () => onChange(value.filter((_, i) => i !== idx)),
+									children: STRINGS.targets.remove
 								})
 							]
-						}), baseVal !== void 0 && /* @__PURE__ */ jsxs("p", {
-							className: "text-[11px] text-zinc-500",
-							children: ["Plan default: ", formatEntitlementValue(baseVal)]
 						})]
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "flex flex-wrap items-center gap-2",
-						children: [!def ? /* @__PURE__ */ jsx("span", {
-							className: "rounded bg-white px-2 py-1 font-mono text-xs text-zinc-700 ring-1 ring-zinc-200",
-							children: ent.kind === "multi_select" ? formatEntitlementValue(ent.selectedValues ?? []) : ent.value || "—"
-						}) : rowType === "boolean" ? /* @__PURE__ */ jsxs("select", {
-							"aria-label": `${def.name} value`,
-							className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
-							value: ent.value === "true" ? "true" : "false",
-							onChange: (e) => updateEntry(idx, {
-								kind: "boolean",
-								value: e.target.value
+					}), isEditingThis && def && /* @__PURE__ */ jsxs("div", {
+						className: "space-y-2 rounded-md border border-blue-200 bg-blue-50/40 p-2.5",
+						children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+								children: [/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Feature name", /* @__PURE__ */ jsx("input", {
+										"aria-label": `Edit feature name ${def.key}`,
+										className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+										value: editName,
+										onChange: (e) => setEditName(e.target.value)
+									})]
+								}), /* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Feature type", /* @__PURE__ */ jsxs("select", {
+										"aria-label": `Edit feature type ${def.key}`,
+										className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+										value: editType,
+										onChange: (e) => setEditType(e.target.value),
+										children: [
+											/* @__PURE__ */ jsx("option", {
+												value: "boolean",
+												children: "Boolean (on/off)"
+											}),
+											/* @__PURE__ */ jsx("option", {
+												value: "number",
+												children: "Number"
+											}),
+											/* @__PURE__ */ jsx("option", {
+												value: "string",
+												children: "Text (string)"
+											}),
+											/* @__PURE__ */ jsx("option", {
+												value: "single_select",
+												children: "Single-select (enum)"
+											}),
+											/* @__PURE__ */ jsx("option", {
+												value: "multi_select",
+												children: "Multi-select (enum)"
+											})
+										]
+									})]
+								})]
 							}),
-							children: [/* @__PURE__ */ jsx("option", {
-								value: "true",
-								children: "true"
-							}), /* @__PURE__ */ jsx("option", {
-								value: "false",
-								children: "false"
-							})]
-						}) : rowType === "number" ? /* @__PURE__ */ jsx("input", {
-							"aria-label": `${def.name} value`,
-							type: "number",
-							className: "box-border h-8 w-28 rounded-md border border-zinc-300 bg-white px-2 text-xs",
-							value: ent.value,
-							onChange: (e) => updateEntry(idx, {
-								kind: "number",
-								value: e.target.value
-							})
-						}) : rowType === "single_select" ? /* @__PURE__ */ jsx("select", {
-							"aria-label": `${def.name} value`,
-							className: "box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs",
-							value: def.options.includes(ent.value) ? ent.value : def.options[0] ?? "",
-							onChange: (e) => updateEntry(idx, {
-								kind: "single_select",
-								value: e.target.value
+							isSelectFeatureType(editType) && /* @__PURE__ */ jsxs("label", {
+								className: "block text-xs",
+								children: ["Allowed options (comma-separated)", /* @__PURE__ */ jsx("input", {
+									"aria-label": `Edit feature options ${def.key}`,
+									placeholder: "e.g. email, priority, dedicated",
+									className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+									value: editOptionsRaw,
+									onChange: (e) => setEditOptionsRaw(e.target.value)
+								})]
 							}),
-							children: def.options.map((opt) => /* @__PURE__ */ jsx("option", {
-								value: opt,
-								children: opt
-							}, opt))
-						}) : rowType === "multi_select" ? /* @__PURE__ */ jsx("div", {
-							className: "flex flex-wrap gap-1.5",
-							children: def.options.map((opt) => {
-								const selected = ent.selectedValues ?? [];
-								const checked = selected.includes(opt);
-								return /* @__PURE__ */ jsxs("label", {
-									className: `inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${checked ? "border-blue-500 bg-blue-50 text-blue-900" : "border-zinc-300 bg-white text-zinc-700"}`,
-									children: [/* @__PURE__ */ jsx("input", {
-										type: "checkbox",
-										checked,
-										onChange: () => {
-											const next = checked ? selected.filter((x) => x !== opt) : [...selected, opt];
-											updateEntry(idx, {
-												kind: "multi_select",
-												value: next.join(", "),
-												selectedValues: next
-											});
-										}
-									}), opt]
-								}, opt);
+							editError && /* @__PURE__ */ jsx("p", {
+								role: "alert",
+								className: "text-xs text-red-700",
+								children: editError
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [/* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									disabled: updateFeature.isPending,
+									onClick: () => void handleSaveFeatureEdit(def, idx),
+									children: updateFeature.isPending ? STRINGS.state.saving : STRINGS.targets.saveChanges
+								}), /* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "secondary",
+									disabled: updateFeature.isPending,
+									onClick: closeEditFeature,
+									children: STRINGS.cta.cancel
+								})]
 							})
-						}) : /* @__PURE__ */ jsx("input", {
-							"aria-label": `${def.name} value`,
-							type: "text",
-							className: "box-border h-8 w-48 rounded-md border border-zinc-300 bg-white px-2 text-xs",
-							value: ent.value,
-							onChange: (e) => updateEntry(idx, {
-								kind: "string",
-								value: e.target.value
-							})
-						}), /* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "ghost",
-							onClick: () => onChange(value.filter((_, i) => i !== idx)),
-							children: STRINGS.targets.remove
-						})]
+						]
 					})]
 				}, `${ent.key}-${idx}`);
 			})
@@ -5646,13 +5799,17 @@ async function applyWizardPlan(args) {
 						...wcCredits !== null ? { weeklyCutoffCredits: wcCredits } : {}
 					};
 				}
-				const feeDefaults = draft.plan.fees.filter((f) => f.sku.trim() && f.name.trim()).map((f) => ({
-					kind: f.kind,
-					cadence: f.cadence,
-					sku: f.sku.trim(),
-					name: f.name.trim(),
-					amountCents: requireUsdCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd, `Fee "${f.name}"`).toString()
-				}));
+				const feeDefaults = draft.plan.fees.filter((f) => f.sku.trim() || f.name.trim()).map((f) => {
+					const resolvedSku = f.sku.trim() || `fee:${slugify(f.name)}`;
+					const resolvedName = f.name.trim() || resolvedSku;
+					return {
+						kind: f.kind,
+						cadence: f.cadence,
+						sku: resolvedSku,
+						name: resolvedName,
+						amountCents: requireUsdCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd, `Fee "${resolvedName}"`).toString()
+					};
+				});
 				const meterCapDefaults = draft.caps.filter((c) => c.meterSlug.trim() && (c.softCap.trim() || c.hardCap.trim())).map((c) => ({
 					meterSlug: c.meterSlug.trim(),
 					window: c.window,
@@ -9619,7 +9776,7 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 									children: STRINGS.plans.addFeeDefault
 								})]
 							}), p.fees.map((f, idx) => /* @__PURE__ */ jsxs("div", {
-								className: "grid grid-cols-2 items-end gap-2 sm:grid-cols-6",
+								className: "grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto]",
 								children: [
 									/* @__PURE__ */ jsxs("select", {
 										"aria-label": `Wizard fee kind ${idx + 1}`,
@@ -9665,10 +9822,19 @@ function Step3PlanAndFees({ draft, activePegMicroCents, onChange, onBack, onJump
 										placeholder: "Name",
 										className: "box-border h-9 rounded-md border border-zinc-300 px-2 text-xs",
 										value: f.name,
-										onChange: (e) => patchPlan({ fees: p.fees.map((row, i) => i === idx ? {
-											...row,
-											name: e.target.value
-										} : row) })
+										onChange: (e) => {
+											const nextName = e.target.value;
+											patchPlan({ fees: p.fees.map((row, i) => {
+												if (i !== idx) return row;
+												const prevAutoSku = row.name.trim() ? `fee:${slugify(row.name)}` : "";
+												const shouldAutoSku = !row.sku.trim() || row.sku === prevAutoSku;
+												return {
+													...row,
+													name: nextName,
+													...shouldAutoSku ? { sku: nextName.trim() ? `fee:${slugify(nextName)}` : "" } : {}
+												};
+											}) });
+										}
 									}),
 									/* @__PURE__ */ jsx(UsdInput, {
 										ariaLabel: `Wizard fee amount ${idx + 1}`,
@@ -11135,6 +11301,7 @@ function FeaturesView() {
 				body: {
 					name: trimmedName,
 					description: description.trim() || null,
+					valueType,
 					...isSelectFeatureType(valueType) ? { options: parsedOptions } : {},
 					defaultValue
 				}
@@ -11206,8 +11373,7 @@ function FeaturesView() {
 							/* @__PURE__ */ jsxs("label", {
 								className: "block text-xs",
 								children: ["Type", /* @__PURE__ */ jsxs("select", {
-									disabled: Boolean(editingId),
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
 									value: valueType,
 									onChange: (e) => {
 										const next = e.target.value;
@@ -12356,17 +12522,19 @@ function PlansTab() {
 		} : null;
 		const cleanFees = [];
 		for (const f of feeDefaults) {
-			if (!f.sku.trim() || !f.name.trim()) continue;
+			if (!f.sku.trim() && !f.name.trim()) continue;
+			const resolvedSku = f.sku.trim() || `fee:${slugify(f.name)}`;
+			const resolvedName = f.name.trim() || resolvedSku;
 			const parsedFee = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
 			if ("error" in parsedFee) {
-				setError(`Fee "${f.name}": ${usdParseErrorMessage(parsedFee.error)}`);
+				setError(`Fee "${resolvedName}": ${usdParseErrorMessage(parsedFee.error)}`);
 				return;
 			}
 			cleanFees.push({
 				kind: f.kind,
 				cadence: f.cadence,
-				sku: f.sku.trim(),
-				name: f.name.trim(),
+				sku: resolvedSku,
+				name: resolvedName,
 				amountCents: parsedFee.cents.toString(),
 				...f.currency ? { currency: f.currency } : {}
 			});
@@ -12629,7 +12797,7 @@ function PlansTab() {
 							children: STRINGS.plans.addFeeDefault
 						})]
 					}), feeDefaults.map((f, idx) => /* @__PURE__ */ jsxs("div", {
-						className: "grid grid-cols-2 gap-2 sm:grid-cols-6 items-end",
+						className: "grid grid-cols-2 gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto] items-end",
 						children: [
 							/* @__PURE__ */ jsxs("select", {
 								"aria-label": `Fee kind ${idx + 1}`,
@@ -12689,10 +12857,19 @@ function PlansTab() {
 								placeholder: "Name",
 								className: "box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs",
 								value: f.name,
-								onChange: (e) => setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
-									...row,
-									name: e.target.value
-								} : row))
+								onChange: (e) => {
+									const nextName = e.target.value;
+									setFeeDefaults((prev) => prev.map((row, i) => {
+										if (i !== idx) return row;
+										const prevAutoSku = row.name.trim() ? `fee:${slugify(row.name)}` : "";
+										const shouldAutoSku = !row.sku.trim() || row.sku === prevAutoSku;
+										return {
+											...row,
+											name: nextName,
+											...shouldAutoSku ? { sku: nextName.trim() ? `fee:${slugify(nextName)}` : "" } : {}
+										};
+									}));
+								}
 							}),
 							/* @__PURE__ */ jsx(UsdInput, {
 								ariaLabel: `Fee amount ${idx + 1}`,

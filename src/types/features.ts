@@ -33,6 +33,7 @@ export interface CreateFeatureDefinitionDTO {
 export interface UpdateFeatureDefinitionDTO {
   name?: string;
   description?: string | null;
+  valueType?: FeatureValueType;
   options?: string[];
   defaultValue?: EntitlementValue | null;
   isActive?: boolean;

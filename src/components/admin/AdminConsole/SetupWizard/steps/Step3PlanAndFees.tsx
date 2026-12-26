@@ -406,7 +406,7 @@ export function Step3PlanAndFees({
                 </Button>
               </div>
               {p.fees.map((f, idx) => (
-                <div key={idx} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-6">
+                <div key={idx} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto]">
                   <select
                     aria-label={`Wizard fee kind ${idx + 1}`}
                     className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
@@ -438,7 +438,21 @@ export function Step3PlanAndFees({
                     placeholder="Name"
                     className="box-border h-9 rounded-md border border-zinc-300 px-2 text-xs"
                     value={f.name}
-                    onChange={(e) => patchPlan({ fees: p.fees.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row)) })}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      patchPlan({
+                        fees: p.fees.map((row, i) => {
+                          if (i !== idx) return row;
+                          const prevAutoSku = row.name.trim() ? `fee:${slugify(row.name)}` : '';
+                          const shouldAutoSku = !row.sku.trim() || row.sku === prevAutoSku;
+                          return {
+                            ...row,
+                            name: nextName,
+                            ...(shouldAutoSku ? { sku: nextName.trim() ? `fee:${slugify(nextName)}` : '' } : {}),
+                          };
+                        }),
+                      });
+                    }}
                   />
                   <UsdInput
                     ariaLabel={`Wizard fee amount ${idx + 1}`}

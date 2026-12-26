@@ -155,6 +155,7 @@ export function FeaturesView() {
           body: {
             name: trimmedName,
             description: description.trim() || null,
+            valueType,
             ...(isSelectFeatureType(valueType) ? { options: parsedOptions } : {}),
             defaultValue,
           },
@@ -224,8 +225,7 @@ export function FeaturesView() {
             <label className="block text-xs">
               Type
               <select
-                disabled={Boolean(editingId)}
-                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm disabled:bg-zinc-100"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
                 value={valueType}
                 onChange={(e) => {
                   const next = e.target.value as FeatureValueType;

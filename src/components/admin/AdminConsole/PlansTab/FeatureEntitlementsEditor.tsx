@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useCreateFeature, useFeatures } from '../../../../hooks/admin/useFeatures';
+import {
+  useCreateFeature,
+  useFeatures,
+  useUpdateFeature,
+} from '../../../../hooks/admin/useFeatures';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import { slugify } from '../../../../money/usdConfig';
 import {
@@ -143,6 +147,7 @@ export function FeatureEntitlementsEditor({
 }: FeatureEntitlementsEditorProps) {
   const featuresQuery = useFeatures();
   const createFeature = useCreateFeature();
+  const updateFeature = useUpdateFeature();
 
   const [selectedKey, setSelectedKey] = useState('');
   const [showCreate, setShowCreate] = useState(false);
@@ -152,6 +157,12 @@ export function FeatureEntitlementsEditor({
   const [newType, setNewType] = useState<FeatureValueType>('boolean');
   const [newOptionsRaw, setNewOptionsRaw] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editType, setEditType] = useState<FeatureValueType>('boolean');
+  const [editOptionsRaw, setEditOptionsRaw] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
 
   const catalog = useMemo(() => featuresQuery.data?.items ?? [], [featuresQuery.data?.items]);
   const defsByKey = useMemo(() => new Map(catalog.map((f) => [f.key, f])), [catalog]);
@@ -168,6 +179,11 @@ export function FeatureEntitlementsEditor({
     if (!chosenFeature) return;
     onChange([...value, defaultEntryForFeature(chosenFeature)]);
     setSelectedKey('');
+  }
+
+  function closeCreate() {
+    setShowCreate(false);
+    setCreateError(null);
   }
 
   async function handleCreateAndAdd() {
@@ -204,6 +220,52 @@ export function FeatureEntitlementsEditor({
     }
   }
 
+  function startEditFeature(def: FeatureDefinitionDTO) {
+    setEditingId(def.id);
+    setEditName(def.name);
+    setEditType(def.valueType);
+    setEditOptionsRaw((def.options ?? []).join(', '));
+    setEditError(null);
+  }
+
+  function closeEditFeature() {
+    setEditingId(null);
+    setEditError(null);
+  }
+
+  async function handleSaveFeatureEdit(def: FeatureDefinitionDTO, idx: number) {
+    setEditError(null);
+    const trimmedName = editName.trim();
+    if (!trimmedName) {
+      setEditError('Feature name is required.');
+      return;
+    }
+    const opts = parseOptionsInput(editOptionsRaw);
+    if (isSelectFeatureType(editType) && opts.length === 0) {
+      setEditError('Enter at least one option (comma-separated) for select features.');
+      return;
+    }
+    try {
+      const updated = await updateFeature.mutateAsync({
+        id: def.id,
+        body: {
+          name: trimmedName,
+          valueType: editType,
+          ...(isSelectFeatureType(editType) ? { options: opts } : {}),
+        },
+      });
+      const prevRow = value[idx];
+      const nextEntry =
+        prevRow && prevRow.kind === updated.valueType && !isSelectFeatureType(updated.valueType)
+          ? prevRow
+          : defaultEntryForFeature(updated);
+      onChange(value.map((row, i) => (i === idx ? nextEntry : row)));
+      closeEditFeature();
+    } catch (err) {
+      setEditError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
   function updateEntry(idx: number, patch: Partial<FeatureEntitlementEntry>) {
     onChange(value.map((row, i) => (i === idx ? { ...row, ...patch } : row)));
   }
@@ -212,17 +274,17 @@ export function FeatureEntitlementsEditor({
     <div className="space-y-2.5 rounded-md border border-zinc-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">{title}</span>
-        {allowInlineCreate && (
+        {allowInlineCreate && !showCreate && (
           <Button
             type="button"
             size="sm"
             variant="secondary"
             onClick={() => {
-              setShowCreate((v) => !v);
+              setShowCreate(true);
               setCreateError(null);
             }}
           >
-            {showCreate ? STRINGS.cta.cancel : '+ Configure new feature'}
+            + Configure new feature
           </Button>
         )}
       </div>
@@ -294,14 +356,25 @@ export function FeatureEntitlementsEditor({
           {createError && (
             <p role="alert" className="text-xs text-red-700">{createError}</p>
           )}
-          <Button
-            type="button"
-            size="sm"
-            disabled={createFeature.isPending}
-            onClick={() => void handleCreateAndAdd()}
-          >
-            {createFeature.isPending ? STRINGS.state.saving : 'Save feature & add'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={createFeature.isPending}
+              onClick={() => void handleCreateAndAdd()}
+            >
+              {createFeature.isPending ? STRINGS.state.saving : 'Save feature & add'}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={createFeature.isPending}
+              onClick={closeCreate}
+            >
+              {STRINGS.cta.cancel}
+            </Button>
+          </div>
         </div>
       )}
 
@@ -339,121 +412,201 @@ export function FeatureEntitlementsEditor({
         const def = defsByKey.get(ent.key);
         const rowType = def?.valueType ?? ent.kind;
         const baseVal = baseValues?.[ent.key];
+        const isEditingThis = Boolean(def && editingId === def.id);
 
         return (
           <div
             key={`${ent.key}-${idx}`}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2"
+            className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-2"
           >
-            <div className="min-w-[160px]">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-zinc-900">{def ? def.name : ent.key}</span>
-                <span className="font-mono text-[11px] text-zinc-500">{ent.key}</span>
-                {def ? (
-                  <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
-                    {featureValueTypeLabel(def.valueType)}
-                  </span>
-                ) : (
-                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
-                    Unregistered
-                  </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-[160px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-zinc-900">{def ? def.name : ent.key}</span>
+                  <span className="font-mono text-[11px] text-zinc-500">{ent.key}</span>
+                  {def ? (
+                    <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
+                      {featureValueTypeLabel(def.valueType)}
+                    </span>
+                  ) : (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                      Unregistered
+                    </span>
+                  )}
+                </div>
+                {baseVal !== undefined && (
+                  <p className="text-[11px] text-zinc-500">
+                    Plan default: {formatEntitlementValue(baseVal)}
+                  </p>
                 )}
               </div>
-              {baseVal !== undefined && (
-                <p className="text-[11px] text-zinc-500">
-                  Plan default: {formatEntitlementValue(baseVal)}
-                </p>
-              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!def ? (
+                  <span className="rounded bg-white px-2 py-1 font-mono text-xs text-zinc-700 ring-1 ring-zinc-200">
+                    {ent.kind === 'multi_select'
+                      ? formatEntitlementValue(ent.selectedValues ?? [])
+                      : ent.value || '—'}
+                  </span>
+                ) : rowType === 'boolean' ? (
+                  <select
+                    aria-label={`${def.name} value`}
+                    className="box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                    value={ent.value === 'true' ? 'true' : 'false'}
+                    onChange={(e) => updateEntry(idx, { kind: 'boolean', value: e.target.value })}
+                  >
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                ) : rowType === 'number' ? (
+                  <input
+                    aria-label={`${def.name} value`}
+                    type="number"
+                    className="box-border h-8 w-28 rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                    value={ent.value}
+                    onChange={(e) => updateEntry(idx, { kind: 'number', value: e.target.value })}
+                  />
+                ) : rowType === 'single_select' ? (
+                  <select
+                    aria-label={`${def.name} value`}
+                    className="box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                    value={def.options.includes(ent.value) ? ent.value : (def.options[0] ?? '')}
+                    onChange={(e) => updateEntry(idx, { kind: 'single_select', value: e.target.value })}
+                  >
+                    {def.options.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                ) : rowType === 'multi_select' ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {def.options.map((opt) => {
+                      const selected = ent.selectedValues ?? [];
+                      const checked = selected.includes(opt);
+                      return (
+                        <label
+                          key={opt}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${
+                            checked
+                              ? 'border-blue-500 bg-blue-50 text-blue-900'
+                              : 'border-zinc-300 bg-white text-zinc-700'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              const next = checked
+                                ? selected.filter((x) => x !== opt)
+                                : [...selected, opt];
+                              updateEntry(idx, {
+                                kind: 'multi_select',
+                                value: next.join(', '),
+                                selectedValues: next,
+                              });
+                            }}
+                          />
+                          {opt}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <input
+                    aria-label={`${def.name} value`}
+                    type="text"
+                    className="box-border h-8 w-48 rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                    value={ent.value}
+                    onChange={(e) => updateEntry(idx, { kind: 'string', value: e.target.value })}
+                  />
+                )}
+
+                {def && !isEditingThis && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Edit ${def.name}`}
+                    onClick={() => startEditFeature(def)}
+                  >
+                    {STRINGS.targets.editTarget}
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onChange(value.filter((_, i) => i !== idx))}
+                >
+                  {STRINGS.targets.remove}
+                </Button>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {!def ? (
-                <span className="rounded bg-white px-2 py-1 font-mono text-xs text-zinc-700 ring-1 ring-zinc-200">
-                  {ent.kind === 'multi_select'
-                    ? formatEntitlementValue(ent.selectedValues ?? [])
-                    : ent.value || '—'}
-                </span>
-              ) : rowType === 'boolean' ? (
-                <select
-                  aria-label={`${def.name} value`}
-                  className="box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={ent.value === 'true' ? 'true' : 'false'}
-                  onChange={(e) => updateEntry(idx, { kind: 'boolean', value: e.target.value })}
-                >
-                  <option value="true">true</option>
-                  <option value="false">false</option>
-                </select>
-              ) : rowType === 'number' ? (
-                <input
-                  aria-label={`${def.name} value`}
-                  type="number"
-                  className="box-border h-8 w-28 rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={ent.value}
-                  onChange={(e) => updateEntry(idx, { kind: 'number', value: e.target.value })}
-                />
-              ) : rowType === 'single_select' ? (
-                <select
-                  aria-label={`${def.name} value`}
-                  className="box-border h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={def.options.includes(ent.value) ? ent.value : (def.options[0] ?? '')}
-                  onChange={(e) => updateEntry(idx, { kind: 'single_select', value: e.target.value })}
-                >
-                  {def.options.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              ) : rowType === 'multi_select' ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {def.options.map((opt) => {
-                    const selected = ent.selectedValues ?? [];
-                    const checked = selected.includes(opt);
-                    return (
-                      <label
-                        key={opt}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${
-                          checked
-                            ? 'border-blue-500 bg-blue-50 text-blue-900'
-                            : 'border-zinc-300 bg-white text-zinc-700'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => {
-                            const next = checked
-                              ? selected.filter((x) => x !== opt)
-                              : [...selected, opt];
-                            updateEntry(idx, {
-                              kind: 'multi_select',
-                              value: next.join(', '),
-                              selectedValues: next,
-                            });
-                          }}
-                        />
-                        {opt}
-                      </label>
-                    );
-                  })}
+            {isEditingThis && def && (
+              <div className="space-y-2 rounded-md border border-blue-200 bg-blue-50/40 p-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label className="block text-xs">
+                    Feature name
+                    <input
+                      aria-label={`Edit feature name ${def.key}`}
+                      className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                    />
+                  </label>
+                  <label className="block text-xs">
+                    Feature type
+                    <select
+                      aria-label={`Edit feature type ${def.key}`}
+                      className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                      value={editType}
+                      onChange={(e) => setEditType(e.target.value as FeatureValueType)}
+                    >
+                      <option value="boolean">Boolean (on/off)</option>
+                      <option value="number">Number</option>
+                      <option value="string">Text (string)</option>
+                      <option value="single_select">Single-select (enum)</option>
+                      <option value="multi_select">Multi-select (enum)</option>
+                    </select>
+                  </label>
                 </div>
-              ) : (
-                <input
-                  aria-label={`${def.name} value`}
-                  type="text"
-                  className="box-border h-8 w-48 rounded-md border border-zinc-300 bg-white px-2 text-xs"
-                  value={ent.value}
-                  onChange={(e) => updateEntry(idx, { kind: 'string', value: e.target.value })}
-                />
-              )}
-
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => onChange(value.filter((_, i) => i !== idx))}
-              >
-                {STRINGS.targets.remove}
-              </Button>
-            </div>
+                {isSelectFeatureType(editType) && (
+                  <label className="block text-xs">
+                    Allowed options (comma-separated)
+                    <input
+                      aria-label={`Edit feature options ${def.key}`}
+                      placeholder="e.g. email, priority, dedicated"
+                      className="mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+                      value={editOptionsRaw}
+                      onChange={(e) => setEditOptionsRaw(e.target.value)}
+                    />
+                  </label>
+                )}
+                {editError && (
+                  <p role="alert" className="text-xs text-red-700">{editError}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={updateFeature.isPending}
+                    onClick={() => void handleSaveFeatureEdit(def, idx)}
+                  >
+                    {updateFeature.isPending ? STRINGS.state.saving : STRINGS.targets.saveChanges}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={updateFeature.isPending}
+                    onClick={closeEditFeature}
+                  >
+                    {STRINGS.cta.cancel}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         );
       })}

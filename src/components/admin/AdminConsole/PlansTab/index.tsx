@@ -216,17 +216,19 @@ export function PlansTab() {
 
     const cleanFees: PlanFeeDefaultDTO[] = [];
     for (const f of feeDefaults) {
-      if (!f.sku.trim() || !f.name.trim()) continue;
+      if (!f.sku.trim() && !f.name.trim()) continue;
+      const resolvedSku = f.sku.trim() || `fee:${slugify(f.name)}`;
+      const resolvedName = f.name.trim() || resolvedSku;
       const parsedFee = parseUsdToCents(f.amountUsd.trim() === '' ? '0' : f.amountUsd);
       if ('error' in parsedFee) {
-        setError(`Fee "${f.name}": ${usdParseErrorMessage(parsedFee.error)}`);
+        setError(`Fee "${resolvedName}": ${usdParseErrorMessage(parsedFee.error)}`);
         return;
       }
       cleanFees.push({
         kind: f.kind,
         cadence: f.cadence,
-        sku: f.sku.trim(),
-        name: f.name.trim(),
+        sku: resolvedSku,
+        name: resolvedName,
         amountCents: parsedFee.cents.toString(),
         ...(f.currency ? { currency: f.currency } : {}),
       });
@@ -466,7 +468,7 @@ export function PlansTab() {
               </Button>
             </div>
             {feeDefaults.map((f, idx) => (
-              <div key={idx} className="grid grid-cols-2 gap-2 sm:grid-cols-6 items-end">
+              <div key={idx} className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(120px,1.1fr)_minmax(115px,1fr)_minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(100px,1fr)_auto] items-end">
                 <select
                   aria-label={`Fee kind ${idx + 1}`}
                   className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
@@ -509,9 +511,21 @@ export function PlansTab() {
                   placeholder="Name"
                   className="box-border h-8 w-full rounded-md border border-zinc-300 px-2 text-xs"
                   value={f.name}
-                  onChange={(e) =>
-                    setFeeDefaults((prev) => prev.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row)))
-                  }
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setFeeDefaults((prev) =>
+                      prev.map((row, i) => {
+                        if (i !== idx) return row;
+                        const prevAutoSku = row.name.trim() ? `fee:${slugify(row.name)}` : '';
+                        const shouldAutoSku = !row.sku.trim() || row.sku === prevAutoSku;
+                        return {
+                          ...row,
+                          name: nextName,
+                          ...(shouldAutoSku ? { sku: nextName.trim() ? `fee:${slugify(nextName)}` : '' } : {}),
+                        };
+                      }),
+                    );
+                  }}
                 />
                 <UsdInput
                   ariaLabel={`Fee amount ${idx + 1}`}
