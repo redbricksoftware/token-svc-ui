@@ -230,8 +230,8 @@ export function SetupWizard({
     <div className={className ? `space-y-4 pb-20 ${className}` : 'space-y-4 pb-20'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-900">{STRINGS.wizard.title}</h2>
-          <p className="text-sm text-zinc-600">{STRINGS.wizard.subtitle}</p>
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{STRINGS.wizard.title}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{STRINGS.wizard.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="secondary" disabled={isApplying} onClick={handleSaveDraft}>
@@ -282,10 +282,10 @@ export function SetupWizard({
               onClick={() => goToStep(s.num)}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-default ${
                 isActive
-                  ? 'border-blue-600 bg-blue-50 text-blue-800'
+                  ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200'
                   : isDone
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                    : 'border-zinc-200 bg-white text-zinc-500'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
+                    : 'border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400'
               }`}
             >
               <span className="font-semibold">{s.num}</span>

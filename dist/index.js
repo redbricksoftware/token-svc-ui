@@ -1016,7 +1016,7 @@ var MeterBreakdownGranularityENUM;
 var Card = React.forwardRef(function Card({ className, children, ...rest }, ref) {
 	return /* @__PURE__ */ jsx("div", {
 		ref,
-		className: cn("rounded-lg border border-zinc-200 bg-white p-4 shadow-sm", className),
+		className: cn("rounded-lg border border-zinc-200 bg-white p-4 text-zinc-900 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100", className),
 		...rest,
 		children
 	});
@@ -1024,7 +1024,7 @@ var Card = React.forwardRef(function Card({ className, children, ...rest }, ref)
 var CardTitle = React.forwardRef(function CardTitle({ className, children, ...rest }, ref) {
 	return /* @__PURE__ */ jsx("h3", {
 		ref,
-		className: cn("mb-2 text-base font-semibold", className),
+		className: cn("mb-2 text-base font-semibold text-zinc-900 dark:text-zinc-100", className),
 		...rest,
 		children
 	});
@@ -1135,9 +1135,9 @@ var button = cva("inline-flex cursor-pointer items-center justify-center gap-2 r
 	variants: {
 		variant: {
 			primary: "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600",
-			secondary: "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 focus-visible:ring-zinc-400",
+			secondary: "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 focus-visible:ring-zinc-400 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
 			danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600",
-			ghost: "bg-transparent hover:bg-zinc-100"
+			ghost: "bg-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
 		},
 		size: {
 			sm: "h-8 px-3",
@@ -3192,7 +3192,7 @@ function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", requir
 			className: "relative flex items-center",
 			children: [/* @__PURE__ */ jsx("span", {
 				"aria-hidden": "true",
-				className: "pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500",
+				className: "pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500 dark:text-zinc-400",
 				children: "$"
 			}), /* @__PURE__ */ jsx("input", {
 				id: inputId,
@@ -3211,7 +3211,7 @@ function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", requir
 					const parsed = parseUsdToCents(value, { allowNegative });
 					if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
 				},
-				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100", displayedError && "border-red-500")
+				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:disabled:bg-zinc-900", displayedError && "border-red-500")
 			})]
 		}), displayedError && /* @__PURE__ */ jsx("span", {
 			id: errorId,
@@ -10344,10 +10344,10 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-start justify-between gap-3",
 				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h2", {
-					className: "text-lg font-semibold text-zinc-900",
+					className: "text-lg font-semibold text-zinc-900 dark:text-zinc-100",
 					children: STRINGS.wizard.title
 				}), /* @__PURE__ */ jsx("p", {
-					className: "text-sm text-zinc-600",
+					className: "text-sm text-zinc-600 dark:text-zinc-400",
 					children: STRINGS.wizard.subtitle
 				})] }), /* @__PURE__ */ jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
@@ -10407,7 +10407,7 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 						"aria-current": isActive ? "step" : void 0,
 						disabled: isApplying || !isDone && !isActive,
 						onClick: () => goToStep(s.num),
-						className: `inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-default ${isActive ? "border-blue-600 bg-blue-50 text-blue-800" : isDone ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-zinc-200 bg-white text-zinc-500"}`,
+						className: `inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-default ${isActive ? "border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200" : isDone ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200" : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"}`,
 						children: [/* @__PURE__ */ jsx("span", {
 							className: "font-semibold",
 							children: s.num
@@ -15205,13 +15205,13 @@ function AdminConsole({ basePath, className }) {
 	return /* @__PURE__ */ jsx(TokenSvcErrorBoundary, {
 		onError: config.onError,
 		children: /* @__PURE__ */ jsxs("div", {
-			className: className ? `pb-20 ${className}` : "pb-20",
+			className: className ? `tsui-console pb-20 text-zinc-900 dark:text-zinc-100 ${className}` : "tsui-console pb-20 text-zinc-900 dark:text-zinc-100",
 			children: [/* @__PURE__ */ jsx("nav", {
 				"aria-label": STRINGS.nav.adminNavLabel,
-				className: "mb-4 flex border-b border-zinc-200",
+				className: "mb-4 flex flex-wrap border-b border-zinc-200 dark:border-zinc-700",
 				children: topTabs.map((t) => /* @__PURE__ */ jsx(NavLink, {
 					to: `${basePath}/${t.id}`,
-					className: ({ isActive }) => `px-4 py-2 text-sm font-medium no-underline ${isActive ? "border-b-2 border-blue-600 text-blue-700" : "text-zinc-700"}`,
+					className: ({ isActive }) => `px-4 py-2 text-sm font-medium no-underline ${isActive ? "border-b-2 border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-400" : "text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"}`,
 					children: t.label
 				}, t.id))
 			}), /* @__PURE__ */ jsxs(Routes, { children: [

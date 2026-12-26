@@ -104,3 +104,40 @@
 .tsui-unlimited-bar {
   background: linear-gradient(90deg, var(--tsui-accent) 0%, #60a5fa 60%, rgba(96, 165, 250, 0.18) 100%);
 }
+
+/* Scoped dark-mode overrides for AdminConsole surfaces, borders, text, and inputs. */
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console {
+  color: #f4f4f5;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console .bg-white {
+  background-color: #1a2537;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console .bg-zinc-50 {
+  background-color: #151e2d;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console .bg-zinc-100 {
+  background-color: #243247;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console .bg-zinc-200 {
+  background-color: #334155;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(.border-zinc-200, .border-zinc-300, .divide-zinc-200 > :not(:first-child)) {
+  border-color: #334155;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(.text-zinc-900, .text-zinc-800) {
+  color: #f4f4f5;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(.text-zinc-700, .text-zinc-600) {
+  color: #cbd5e1;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console .text-zinc-500 {
+  color: #94a3b8;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background-color: #0f1623;
+  border-color: #334155;
+  color: #f4f4f5;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)::placeholder {
+  color: #64748b;
+}

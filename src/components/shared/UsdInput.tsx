@@ -51,7 +51,7 @@ export function UsdInput({
       <div className="relative flex items-center">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500"
+          className="pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500 dark:text-zinc-400"
         >
           $
         </span>
@@ -75,7 +75,7 @@ export function UsdInput({
             }
           }}
           className={cn(
-            'box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100',
+            'box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:disabled:bg-zinc-900',
             displayedError && 'border-red-500',
           )}
         />

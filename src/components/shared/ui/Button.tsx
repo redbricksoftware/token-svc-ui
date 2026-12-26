@@ -8,9 +8,9 @@ const button = cva(
     variants: {
       variant: {
         primary: 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600',
-        secondary: 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200 focus-visible:ring-zinc-400',
+        secondary: 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200 focus-visible:ring-zinc-400 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700',
         danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600',
-        ghost: 'bg-transparent hover:bg-zinc-100',
+        ghost: 'bg-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
       },
       size: {
         sm: 'h-8 px-3',

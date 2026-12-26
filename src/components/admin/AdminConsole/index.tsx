@@ -33,14 +33,14 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
 
   return (
     <TokenSvcErrorBoundary onError={config.onError}>
-      <div className={className ? `pb-20 ${className}` : 'pb-20'}>
-        <nav aria-label={STRINGS.nav.adminNavLabel} className="mb-4 flex border-b border-zinc-200">
+      <div className={className ? `tsui-console pb-20 text-zinc-900 dark:text-zinc-100 ${className}` : 'tsui-console pb-20 text-zinc-900 dark:text-zinc-100'}>
+        <nav aria-label={STRINGS.nav.adminNavLabel} className="mb-4 flex flex-wrap border-b border-zinc-200 dark:border-zinc-700">
           {topTabs.map((t) => (
             <NavLink
               key={t.id}
               to={`${basePath}/${t.id}`}
               className={({ isActive }) =>
-                `px-4 py-2 text-sm font-medium no-underline ${isActive ? 'border-b-2 border-blue-600 text-blue-700' : 'text-zinc-700'}`
+                `px-4 py-2 text-sm font-medium no-underline ${isActive ? 'border-b-2 border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-400' : 'text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100'}`
               }
             >
               {t.label}
