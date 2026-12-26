@@ -139,6 +139,8 @@ export type {
 } from '@redbricksoftware/token-svc-sdk/types';
 
 export {
+  ApiKeyClassENUM,
+  ApiKeyScopeModeENUM,
   BillingModeENUM,
   BillingSubmissionStatusENUM,
   BillingTargetCadenceENUM,
@@ -148,6 +150,7 @@ export {
   CreditBillingPeriodENUM,
   CreditCapWindowENUM,
   CreditGrantSourceENUM,
+  CreditOutagePolicyENUM,
   CreditRateCardStatusENUM,
   MappingTransformENUM,
   MeterAggregationENUM,
@@ -155,6 +158,8 @@ export {
   MeterCapWindowENUM,
   MeterEventSourceENUM,
   MeterRateCardStatusENUM,
+  OrgBillingModeENUM,
+  OrgCreditPoolModeENUM,
   PricingModelENUM,
   TokenApiKeyScopeENUM,
   TokenAlertThresholdENUM,

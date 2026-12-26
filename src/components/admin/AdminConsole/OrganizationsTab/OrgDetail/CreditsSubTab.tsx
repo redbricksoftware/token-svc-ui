@@ -32,6 +32,7 @@ import {
   ChargeCadenceENUM,
   ChargeKindENUM,
   CreditBillingPeriodENUM,
+  CreditOutagePolicyENUM,
   MeterCapWindowENUM,
   type CreditPolicyDTO,
 } from '../../../../../types';
@@ -81,6 +82,9 @@ function CreditPolicyForm({
   const [weeklyCutoffCredits, setWeeklyCutoffCredits] = useState(initialPolicy?.weeklyCutoffCredits ?? '');
   const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? '');
   const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? '');
+  const [outagePolicy, setOutagePolicy] = useState<CreditOutagePolicyENUM>(
+    initialPolicy?.outagePolicy ?? CreditOutagePolicyENUM.FAIL_CLOSED,
+  );
   const [policyUsd, setPolicyUsd] = useState({
     allotment: '',
     overage: '',
@@ -152,6 +156,7 @@ function CreditPolicyForm({
         weeklyCutoffCredits: rWc.value,
         dailyWarningCredits: rDw.value,
         weeklyWarningCredits: rWw.value,
+        outagePolicy,
       });
       setPolicyMsg(STRINGS.state.saved);
       setDirtyUsd({});
@@ -282,6 +287,18 @@ function CreditPolicyForm({
           </label>
         ),
       )}
+      <label className="block text-sm sm:col-span-2">
+        Credit gate outage policy
+        <select
+          className="mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm"
+          value={outagePolicy}
+          onChange={(e) => setOutagePolicy(e.target.value as CreditOutagePolicyENUM)}
+        >
+          <option value={CreditOutagePolicyENUM.FAIL_CLOSED}>Fail closed (strict prepaid protection)</option>
+          <option value={CreditOutagePolicyENUM.FAIL_OPEN_CAPPED}>Fail open (capped emergency allowance)</option>
+          <option value={CreditOutagePolicyENUM.FAIL_OPEN}>Fail open (postpaid / high availability)</option>
+        </select>
+      </label>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={updatePolicy.isPending}>
           {updatePolicy.isPending ? STRINGS.state.saving : STRINGS.cta.save}

@@ -6,13 +6,16 @@ import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { STRINGS } from '../../../../../strings';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
-import type { OrgApiKeyIssuedDTO } from '../../../../../types';
+import type { ApiKeyClassENUM, ApiKeyScopeModeENUM, OrgApiKeyIssuedDTO } from '../../../../../types';
 
 export function KeysSubTab({ orgId }: { orgId: string }) {
   const keys = useOrgApiKeys(orgId);
   const create = useCreateOrgApiKey(orgId);
   const revoke = useRevokeOrgApiKey(orgId);
   const [name, setName] = useState('');
+  const [keyClass, setKeyClass] = useState<'org_runtime' | 'org_admin'>('org_runtime');
+  const [scopeMode, setScopeMode] = useState<'single_org' | 'org_subtree'>('single_org');
+  const [expiresAt, setExpiresAt] = useState('');
   const [issued, setIssued] = useState<OrgApiKeyIssuedDTO | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
@@ -48,7 +51,12 @@ export function KeysSubTab({ orgId }: { orgId: string }) {
     if (!name.trim()) return;
     setCreateError(null);
     try {
-      const k = await create.mutateAsync({ name: name.trim() });
+      const k = await create.mutateAsync({
+        name: name.trim(),
+        keyClass: keyClass as ApiKeyClassENUM.ORG_RUNTIME | ApiKeyClassENUM.ORG_ADMIN,
+        scopeMode: scopeMode as ApiKeyScopeModeENUM.SINGLE_ORG | ApiKeyScopeModeENUM.ORG_SUBTREE,
+        ...(expiresAt ? { expiresAt: new Date(expiresAt).toISOString() } : {}),
+      });
       setIssued(k);
       setCopied(false);
       setCopyError(null);
@@ -78,15 +86,44 @@ export function KeysSubTab({ orgId }: { orgId: string }) {
           )}
         </div>
       )}
-      <form className="mb-4 flex gap-2" onSubmit={handleCreate}>
+      <form className="mb-4 flex flex-wrap gap-2" onSubmit={handleCreate}>
         <label className="sr-only" htmlFor="key-label-input">{STRINGS.fields.keyLabel}</label>
         <input
           id="key-label-input"
           aria-label={STRINGS.fields.keyLabel}
-          className="h-9 flex-1 rounded-md border border-zinc-300 px-3 text-sm"
+          className="h-9 min-w-[180px] flex-1 rounded-md border border-zinc-300 px-3 text-sm"
           placeholder={STRINGS.placeholders.keyLabel}
           value={name}
           onChange={(e) => setName(e.target.value)}
+        />
+        <select
+          aria-label="Key class"
+          className="h-9 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+          value={keyClass}
+          onChange={(e) => {
+            const next = e.target.value as 'org_runtime' | 'org_admin';
+            setKeyClass(next);
+            if (next === 'org_admin') setScopeMode('org_subtree');
+          }}
+        >
+          <option value="org_runtime">Runtime key</option>
+          <option value="org_admin">Org admin key</option>
+        </select>
+        <select
+          aria-label="Scope mode"
+          className="h-9 rounded-md border border-zinc-300 bg-white px-2 text-sm"
+          value={scopeMode}
+          onChange={(e) => setScopeMode(e.target.value as 'single_org' | 'org_subtree')}
+        >
+          <option value="single_org">This org only</option>
+          <option value="org_subtree">Org subtree</option>
+        </select>
+        <input
+          aria-label="Expires at"
+          type="date"
+          className="h-9 rounded-md border border-zinc-300 px-2 text-sm"
+          value={expiresAt}
+          onChange={(e) => setExpiresAt(e.target.value)}
         />
         <Button type="submit" disabled={create.isPending || !name.trim()}>
           {STRINGS.cta.issueKey}
@@ -114,7 +151,9 @@ export function KeysSubTab({ orgId }: { orgId: string }) {
           {keys.data.items.map((k) => (
             <li key={k.id} className="flex items-center justify-between py-2 text-sm">
               <span>
-                <code className="text-xs">{k.keyPrefix}</code> · {k.name} · {k.scope}
+                <code className="text-xs">{k.keyPrefix}</code> · {k.name} · {k.keyClass ?? k.scope}
+                {k.scopeMode && <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700">{k.scopeMode}</span>}
+                {k.expiresAt && <span className="ml-1.5 text-xs text-zinc-500">exp {k.expiresAt.slice(0, 10)}</span>}
                 {k.revokedAt && <span className="ml-2 text-zinc-500">{STRINGS.state.revoked}</span>}
               </span>
               {!k.revokedAt && (

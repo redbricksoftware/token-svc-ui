@@ -2834,7 +2834,12 @@ function OverviewSubTab({ orgId }) {
 	const { register, handleSubmit, reset, formState } = useForm({ values: org.data ? {
 		name: org.data.name,
 		isActive: org.data.isActive,
-		billingExportDayOfMonth: org.data.billingExportDayOfMonth
+		billingExportDayOfMonth: org.data.billingExportDayOfMonth,
+		billingMode: org.data.billingMode ?? OrgBillingModeENUM.INDEPENDENT,
+		creditPoolMode: org.data.creditPoolMode ?? OrgCreditPoolModeENUM.ISOLATED,
+		erpEntityCode: org.data.erpEntityCode ?? "",
+		costCenterCode: org.data.costCenterCode ?? "",
+		externalBillingId: org.data.externalBillingId ?? ""
 	} : void 0 });
 	if (org.isPending) return /* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: STRINGS.nav.overview }), /* @__PURE__ */ jsx("p", {
 		className: "text-sm text-zinc-500",
@@ -2848,11 +2853,21 @@ function OverviewSubTab({ orgId }) {
 	const onSubmit = handleSubmit(async (vals) => {
 		setSubmitError(null);
 		try {
-			const updated = await update.mutateAsync(vals);
+			const updated = await update.mutateAsync({
+				...vals,
+				erpEntityCode: vals.erpEntityCode?.trim() || null,
+				costCenterCode: vals.costCenterCode?.trim() || null,
+				externalBillingId: vals.externalBillingId?.trim() || null
+			});
 			reset({
 				name: updated.name,
 				isActive: updated.isActive,
-				billingExportDayOfMonth: updated.billingExportDayOfMonth
+				billingExportDayOfMonth: updated.billingExportDayOfMonth,
+				billingMode: updated.billingMode ?? OrgBillingModeENUM.INDEPENDENT,
+				creditPoolMode: updated.creditPoolMode ?? OrgCreditPoolModeENUM.ISOLATED,
+				erpEntityCode: updated.erpEntityCode ?? "",
+				costCenterCode: updated.costCenterCode ?? "",
+				externalBillingId: updated.externalBillingId ?? ""
 			});
 		} catch (err) {
 			setSubmitError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -2914,6 +2929,74 @@ function OverviewSubTab({ orgId }) {
 						className: "mt-1 box-border block h-9 w-32 rounded-md border border-zinc-300 px-3",
 						...register("billingExportDayOfMonth", { valueAsNumber: true })
 					})]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-3 border-t border-zinc-200 pt-3 sm:grid-cols-2",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: ["Billing ownership mode", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm",
+								...register("billingMode"),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: OrgBillingModeENUM.INDEPENDENT,
+									children: "Independent billing entity"
+								}), /* @__PURE__ */ jsx("option", {
+									value: OrgBillingModeENUM.ROLL_UP_TO_PARENT,
+									children: "Roll up to parent"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: ["Credit pool mode", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm",
+								...register("creditPoolMode"),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: OrgCreditPoolModeENUM.ISOLATED,
+									children: "Isolated credit pool"
+								}), /* @__PURE__ */ jsx("option", {
+									value: OrgCreditPoolModeENUM.SHARED_WITH_PARENT,
+									children: "Shared with parent pool"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: ["ERP entity code", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm",
+								placeholder: "e.g. ENT-US-01",
+								...register("erpEntityCode")
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm",
+							children: ["Cost center code", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm",
+								placeholder: "e.g. CC-4100",
+								...register("costCenterCode")
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-sm sm:col-span-2",
+							children: ["External billing / ERP ID", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm",
+								placeholder: "e.g. NetSuite / SAP customer ID",
+								...register("externalBillingId")
+							})]
+						}),
+						org.data?.parentOrgId && /* @__PURE__ */ jsxs("div", {
+							className: "text-xs text-zinc-500 sm:col-span-2",
+							children: [
+								"Parent org: ",
+								/* @__PURE__ */ jsx("code", { children: org.data.parentOrgId }),
+								" · Depth: ",
+								org.data.depth ?? 0,
+								org.data.billingOrgId && /* @__PURE__ */ jsxs(Fragment$1, { children: [" · Billed to: ", /* @__PURE__ */ jsx("code", { children: org.data.billingOrgId })] }),
+								org.data.creditPoolOrgId && /* @__PURE__ */ jsxs(Fragment$1, { children: [" · Credit pool: ", /* @__PURE__ */ jsx("code", { children: org.data.creditPoolOrgId })] })
+							]
+						})
+					]
 				}),
 				submitError && /* @__PURE__ */ jsx("p", {
 					role: "alert",
@@ -3063,6 +3146,9 @@ function KeysSubTab({ orgId }) {
 	const create = useCreateOrgApiKey(orgId);
 	const revoke = useRevokeOrgApiKey(orgId);
 	const [name, setName] = useState("");
+	const [keyClass, setKeyClass] = useState("org_runtime");
+	const [scopeMode, setScopeMode] = useState("single_org");
+	const [expiresAt, setExpiresAt] = useState("");
 	const [issued, setIssued] = useState(null);
 	const [copied, setCopied] = useState(false);
 	const [copyError, setCopyError] = useState(null);
@@ -3090,7 +3176,12 @@ function KeysSubTab({ orgId }) {
 		if (!name.trim()) return;
 		setCreateError(null);
 		try {
-			const k = await create.mutateAsync({ name: name.trim() });
+			const k = await create.mutateAsync({
+				name: name.trim(),
+				keyClass,
+				scopeMode,
+				...expiresAt ? { expiresAt: new Date(expiresAt).toISOString() } : {}
+			});
 			setIssued(k);
 			setCopied(false);
 			setCopyError(null);
@@ -3134,7 +3225,7 @@ function KeysSubTab({ orgId }) {
 			]
 		}),
 		/* @__PURE__ */ jsxs("form", {
-			className: "mb-4 flex gap-2",
+			className: "mb-4 flex flex-wrap gap-2",
 			onSubmit: handleCreate,
 			children: [
 				/* @__PURE__ */ jsx("label", {
@@ -3145,10 +3236,47 @@ function KeysSubTab({ orgId }) {
 				/* @__PURE__ */ jsx("input", {
 					id: "key-label-input",
 					"aria-label": STRINGS.fields.keyLabel,
-					className: "h-9 flex-1 rounded-md border border-zinc-300 px-3 text-sm",
+					className: "h-9 min-w-[180px] flex-1 rounded-md border border-zinc-300 px-3 text-sm",
 					placeholder: STRINGS.placeholders.keyLabel,
 					value: name,
 					onChange: (e) => setName(e.target.value)
+				}),
+				/* @__PURE__ */ jsxs("select", {
+					"aria-label": "Key class",
+					className: "h-9 rounded-md border border-zinc-300 bg-white px-2 text-sm",
+					value: keyClass,
+					onChange: (e) => {
+						const next = e.target.value;
+						setKeyClass(next);
+						if (next === "org_admin") setScopeMode("org_subtree");
+					},
+					children: [/* @__PURE__ */ jsx("option", {
+						value: "org_runtime",
+						children: "Runtime key"
+					}), /* @__PURE__ */ jsx("option", {
+						value: "org_admin",
+						children: "Org admin key"
+					})]
+				}),
+				/* @__PURE__ */ jsxs("select", {
+					"aria-label": "Scope mode",
+					className: "h-9 rounded-md border border-zinc-300 bg-white px-2 text-sm",
+					value: scopeMode,
+					onChange: (e) => setScopeMode(e.target.value),
+					children: [/* @__PURE__ */ jsx("option", {
+						value: "single_org",
+						children: "This org only"
+					}), /* @__PURE__ */ jsx("option", {
+						value: "org_subtree",
+						children: "Org subtree"
+					})]
+				}),
+				/* @__PURE__ */ jsx("input", {
+					"aria-label": "Expires at",
+					type: "date",
+					className: "h-9 rounded-md border border-zinc-300 px-2 text-sm",
+					value: expiresAt,
+					onChange: (e) => setExpiresAt(e.target.value)
 				}),
 				/* @__PURE__ */ jsx(Button, {
 					type: "submit",
@@ -3198,7 +3326,15 @@ function KeysSubTab({ orgId }) {
 					" · ",
 					k.name,
 					" · ",
-					k.scope,
+					k.keyClass ?? k.scope,
+					k.scopeMode && /* @__PURE__ */ jsx("span", {
+						className: "ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700",
+						children: k.scopeMode
+					}),
+					k.expiresAt && /* @__PURE__ */ jsxs("span", {
+						className: "ml-1.5 text-xs text-zinc-500",
+						children: ["exp ", k.expiresAt.slice(0, 10)]
+					}),
 					k.revokedAt && /* @__PURE__ */ jsx("span", {
 						className: "ml-2 text-zinc-500",
 						children: STRINGS.state.revoked
@@ -3600,6 +3736,7 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 	const [weeklyCutoffCredits, setWeeklyCutoffCredits] = useState(initialPolicy?.weeklyCutoffCredits ?? "");
 	const [dailyWarningCredits, setDailyWarningCredits] = useState(initialPolicy?.dailyWarningCredits ?? "");
 	const [weeklyWarningCredits, setWeeklyWarningCredits] = useState(initialPolicy?.weeklyWarningCredits ?? "");
+	const [outagePolicy, setOutagePolicy] = useState(initialPolicy?.outagePolicy ?? CreditOutagePolicyENUM.FAIL_CLOSED);
 	const [policyUsd, setPolicyUsd] = useState({
 		allotment: "",
 		overage: "",
@@ -3684,7 +3821,8 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 				dailyCutoffCredits: rDc.value,
 				weeklyCutoffCredits: rWc.value,
 				dailyWarningCredits: rDw.value,
-				weeklyWarningCredits: rWw.value
+				weeklyWarningCredits: rWw.value,
+				outagePolicy
 			});
 			setPolicyMsg(STRINGS.state.saved);
 			setDirtyUsd({});
@@ -3880,6 +4018,28 @@ function CreditPolicyForm({ orgId, initialPolicy, activePeg }) {
 					onChange: (e) => f.setRaw(e.target.value)
 				})]
 			}, f.key)),
+			/* @__PURE__ */ jsxs("label", {
+				className: "block text-sm sm:col-span-2",
+				children: ["Credit gate outage policy", /* @__PURE__ */ jsxs("select", {
+					className: "mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm",
+					value: outagePolicy,
+					onChange: (e) => setOutagePolicy(e.target.value),
+					children: [
+						/* @__PURE__ */ jsx("option", {
+							value: CreditOutagePolicyENUM.FAIL_CLOSED,
+							children: "Fail closed (strict prepaid protection)"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: CreditOutagePolicyENUM.FAIL_OPEN_CAPPED,
+							children: "Fail open (capped emergency allowance)"
+						}),
+						/* @__PURE__ */ jsx("option", {
+							value: CreditOutagePolicyENUM.FAIL_OPEN,
+							children: "Fail open (postpaid / high availability)"
+						})
+					]
+				})]
+			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "sm:col-span-2",
 				children: [
@@ -26963,6 +27123,6 @@ function AiSettingsPanel({ className }) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version$1;
-export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, featureValueTypeLabel, formatCredits, formatEntitlementValue, formatMoney, isSelectFeatureType, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateFeature, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteFeature, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useFeatures, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateFeature, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
+export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, ApiKeyClassENUM, ApiKeyScopeModeENUM, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditOutagePolicyENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgBillingModeENUM, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgCreditPoolModeENUM, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, featureValueTypeLabel, formatCredits, formatEntitlementValue, formatMoney, isSelectFeatureType, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateFeature, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteFeature, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useFeatures, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateFeature, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
 
 //# sourceMappingURL=index.js.map

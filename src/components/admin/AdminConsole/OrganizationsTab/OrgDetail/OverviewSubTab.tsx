@@ -13,7 +13,13 @@ import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { STRINGS } from '../../../../../strings';
 import { parseTokenSvcError } from '../../../../../errors/parseTokenSvcError';
-import { formatEntitlementValue, type SdkEntitlementValue, type UpdateOrgDTO } from '../../../../../types';
+import {
+  OrgBillingModeENUM,
+  OrgCreditPoolModeENUM,
+  formatEntitlementValue,
+  type SdkEntitlementValue,
+  type UpdateOrgDTO,
+} from '../../../../../types';
 import {
   entitlementEntriesToRecord,
   FeatureEntitlementsEditor,
@@ -53,6 +59,11 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
           name: org.data.name,
           isActive: org.data.isActive,
           billingExportDayOfMonth: org.data.billingExportDayOfMonth,
+          billingMode: org.data.billingMode ?? OrgBillingModeENUM.INDEPENDENT,
+          creditPoolMode: org.data.creditPoolMode ?? OrgCreditPoolModeENUM.ISOLATED,
+          erpEntityCode: org.data.erpEntityCode ?? '',
+          costCenterCode: org.data.costCenterCode ?? '',
+          externalBillingId: org.data.externalBillingId ?? '',
         }
       : undefined,
   });
@@ -78,11 +89,21 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const onSubmit = handleSubmit(async (vals) => {
     setSubmitError(null);
     try {
-      const updated = await update.mutateAsync(vals);
+      const updated = await update.mutateAsync({
+        ...vals,
+        erpEntityCode: vals.erpEntityCode?.trim() || null,
+        costCenterCode: vals.costCenterCode?.trim() || null,
+        externalBillingId: vals.externalBillingId?.trim() || null,
+      });
       reset({
         name: updated.name,
         isActive: updated.isActive,
         billingExportDayOfMonth: updated.billingExportDayOfMonth,
+        billingMode: updated.billingMode ?? OrgBillingModeENUM.INDEPENDENT,
+        creditPoolMode: updated.creditPoolMode ?? OrgCreditPoolModeENUM.ISOLATED,
+        erpEntityCode: updated.erpEntityCode ?? '',
+        costCenterCode: updated.costCenterCode ?? '',
+        externalBillingId: updated.externalBillingId ?? '',
       });
     } catch (err) {
       setSubmitError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -141,6 +162,59 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
               {...register('billingExportDayOfMonth', { valueAsNumber: true })}
             />
           </label>
+          <div className="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              Billing ownership mode
+              <select
+                className="mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm"
+                {...register('billingMode')}
+              >
+                <option value={OrgBillingModeENUM.INDEPENDENT}>Independent billing entity</option>
+                <option value={OrgBillingModeENUM.ROLL_UP_TO_PARENT}>Roll up to parent</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              Credit pool mode
+              <select
+                className="mt-1 block h-9 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm"
+                {...register('creditPoolMode')}
+              >
+                <option value={OrgCreditPoolModeENUM.ISOLATED}>Isolated credit pool</option>
+                <option value={OrgCreditPoolModeENUM.SHARED_WITH_PARENT}>Shared with parent pool</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              ERP entity code
+              <input
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm"
+                placeholder="e.g. ENT-US-01"
+                {...register('erpEntityCode')}
+              />
+            </label>
+            <label className="block text-sm">
+              Cost center code
+              <input
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm"
+                placeholder="e.g. CC-4100"
+                {...register('costCenterCode')}
+              />
+            </label>
+            <label className="block text-sm sm:col-span-2">
+              External billing / ERP ID
+              <input
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-3 text-sm"
+                placeholder="e.g. NetSuite / SAP customer ID"
+                {...register('externalBillingId')}
+              />
+            </label>
+            {org.data?.parentOrgId && (
+              <div className="text-xs text-zinc-500 sm:col-span-2">
+                Parent org: <code>{org.data.parentOrgId}</code> · Depth: {org.data.depth ?? 0}
+                {org.data.billingOrgId && <> · Billed to: <code>{org.data.billingOrgId}</code></>}
+                {org.data.creditPoolOrgId && <> · Credit pool: <code>{org.data.creditPoolOrgId}</code></>}
+              </div>
+            )}
+          </div>
           {submitError && (
             <p role="alert" className="mt-2 text-sm text-red-700">{submitError}</p>
           )}
