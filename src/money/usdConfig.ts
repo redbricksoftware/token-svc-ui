@@ -6,6 +6,8 @@ import { parseMoneyInput } from './parseMoneyInput';
 export const MICROS_PER_CENT = 1_000_000n;
 export const MICROS_PER_UNIT = 1_000_000n;
 export const UNBILLED_TOKENS_PER_CREDIT = 2_000_000_000;
+export const METER_PRICE_PER_UNITS_OPTIONS = [1, 100, 1_000, 10_000, 1_000_000] as const;
+export type MeterPricePerUnits = (typeof METER_PRICE_PER_UNITS_OPTIONS)[number];
 
 export function isZeroUsd(raw: string | undefined | null): boolean {
   if (!raw?.trim()) return true;
@@ -80,6 +82,40 @@ export function usdToMicroCentsString(raw: string): string | null {
   const parsed = parseUsdToCents(raw);
   if ('error' in parsed) return null;
   return (parsed.cents * MICROS_PER_CENT).toString();
+}
+
+export function usdPerUnitsToMicroCentsString(raw: string, pricePerUnits = 1): string | null {
+  if (!Number.isInteger(pricePerUnits) || pricePerUnits < 1) return null;
+  const parsed = parseUsdToCents(raw);
+  if ('error' in parsed) return null;
+  return roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString();
+}
+
+export function formatExactMicroCentsPerUnit(microCents: string | bigint): string {
+  const mc = typeof microCents === 'string' ? BigInt(microCents) : microCents;
+  const negative = mc < 0n;
+  const abs = negative ? -mc : mc;
+  const microCentsPerDollar = 100_000_000n;
+  const whole = abs / microCentsPerDollar;
+  const frac8 = (abs % microCentsPerDollar).toString().padStart(8, '0');
+  let frac = frac8.replace(/0+$/, '');
+  if (frac.length < 2) frac = frac.padEnd(2, '0');
+  return `${negative ? '-' : ''}$${whole.toString()}.${frac}`;
+}
+
+export function formatMeterUnitRate(microCents: string | bigint): string {
+  const mc = typeof microCents === 'string' ? BigInt(microCents) : microCents;
+  if (mc % MICROS_PER_CENT === 0n) {
+    return centsToUsdDisplay(mc / MICROS_PER_CENT);
+  }
+  const abs = mc < 0n ? -mc : mc;
+  for (const scale of [1_000, 10_000, 1_000_000, 100]) {
+    const scaled = abs * BigInt(scale);
+    if (scaled % MICROS_PER_CENT === 0n && scaled / MICROS_PER_CENT >= 1n) {
+      return `${centsToUsdDisplay((mc * BigInt(scale)) / MICROS_PER_CENT)} / ${scale.toLocaleString('en-US')}`;
+    }
+  }
+  return formatExactMicroCentsPerUnit(mc);
 }
 
 export function microCentsToCentsRounded(microCents: string | bigint): bigint {
@@ -213,6 +249,7 @@ export interface MeterEstimateInput {
   pricingModel: PricingModelENUM;
   quantity: string;
   unitPriceUsd: string;
+  pricePerUnits?: number;
   packageSize?: string;
   includedQuantity?: string;
   minChargeUsd?: string;
@@ -238,10 +275,11 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
 
   const billableMicro = qtyMicro > includedMicro ? qtyMicro - includedMicro : 0n;
 
+  const pricePerUnits = input.pricePerUnits ?? 1;
   let totalMicroCents = 0n;
 
   if (input.pricingModel === PricingModelENUM.PER_UNIT) {
-    const unitMicroCentsStr = usdToMicroCentsString(input.unitPriceUsd || '0');
+    const unitMicroCentsStr = usdPerUnitsToMicroCentsString(input.unitPriceUsd || '0', pricePerUnits);
     if (unitMicroCentsStr === null) return null;
     totalMicroCents = roundDivBigInt(billableMicro * BigInt(unitMicroCentsStr), MICROS_PER_UNIT);
   } else if (input.pricingModel === PricingModelENUM.PACKAGE) {
@@ -258,7 +296,7 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
     let prevCap = 0n;
     for (const tier of tiers) {
       if (remaining <= 0n) break;
-      const tierUnitStr = usdToMicroCentsString(tier.unitPriceUsd || '0');
+      const tierUnitStr = usdPerUnitsToMicroCentsString(tier.unitPriceUsd || '0', pricePerUnits);
       if (tierUnitStr === null) return null;
       const flatCentsStr = tier.flatFeeUsd?.trim() ? usdToCentsString(tier.flatFeeUsd) : '0';
       if (flatCentsStr === null) return null;
@@ -295,7 +333,7 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
           break;
         }
       }
-      const tierUnitStr = usdToMicroCentsString(chosen.unitPriceUsd || '0');
+      const tierUnitStr = usdPerUnitsToMicroCentsString(chosen.unitPriceUsd || '0', pricePerUnits);
       if (tierUnitStr === null) return null;
       const flatCentsStr = chosen.flatFeeUsd?.trim() ? usdToCentsString(chosen.flatFeeUsd) : '0';
       if (flatCentsStr === null) return null;

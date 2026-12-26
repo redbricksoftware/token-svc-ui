@@ -2,6 +2,8 @@ import { PricingModelENUM } from '../types';
 export declare const MICROS_PER_CENT = 1000000n;
 export declare const MICROS_PER_UNIT = 1000000n;
 export declare const UNBILLED_TOKENS_PER_CREDIT = 2000000000;
+export declare const METER_PRICE_PER_UNITS_OPTIONS: readonly [1, 100, 1000, 10000, 1000000];
+export type MeterPricePerUnits = (typeof METER_PRICE_PER_UNITS_OPTIONS)[number];
 export declare function isZeroUsd(raw: string | undefined | null): boolean;
 export declare function isZeroMicroCents(raw: string | undefined | null): boolean;
 export type ParseUsdError = 'NOT_A_NUMBER' | 'TOO_MANY_DECIMALS' | 'NEGATIVE';
@@ -21,6 +23,9 @@ export declare function usdToCentsString(raw: string, opts?: {
 export declare function centsToUsdInput(cents: string | bigint): string;
 export declare function centsToUsdDisplay(cents: string | bigint): string;
 export declare function usdToMicroCentsString(raw: string): string | null;
+export declare function usdPerUnitsToMicroCentsString(raw: string, pricePerUnits?: number): string | null;
+export declare function formatExactMicroCentsPerUnit(microCents: string | bigint): string;
+export declare function formatMeterUnitRate(microCents: string | bigint): string;
 export declare function microCentsToCentsRounded(microCents: string | bigint): bigint;
 export declare function hasSubCentMicroRemainder(microCents: string | bigint): boolean;
 export declare function microCentsToUsdDisplay(microCents: string | bigint): string;
@@ -54,6 +59,7 @@ export interface MeterEstimateInput {
     pricingModel: PricingModelENUM;
     quantity: string;
     unitPriceUsd: string;
+    pricePerUnits?: number;
     packageSize?: string;
     includedQuantity?: string;
     minChargeUsd?: string;

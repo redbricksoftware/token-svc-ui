@@ -260,9 +260,11 @@ declare const DEFAULT_STRINGS: {
         readonly unit: "Unit";
         readonly aggregation: "Aggregation";
         readonly pricingModel: "Pricing model";
+        readonly pricePerUnits: "Price per";
         readonly unitPriceMicroCents: "Unit price ($)";
         readonly packagePriceUsd: "Package price ($)";
         readonly packageSizeMicro: "Package size (units)";
+        readonly packageRoundsUpHint: "Rounds up to whole blocks";
         readonly includedQuantity: "Included free units";
         readonly minChargeCents: "Min charge ($)";
         readonly maxChargeCents: "Max charge ($)";

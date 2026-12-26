@@ -105,9 +105,15 @@
   background: linear-gradient(90deg, var(--tsui-accent) 0%, #60a5fa 60%, rgba(96, 165, 250, 0.18) 100%);
 }
 
-/* Keep native <select> dropdown caret inline on the right in Chromium */
-.tsui-console select.block {
-  display: inline-block;
+/* Keep native <select> dropdown chevron cleanly aligned on the right across browsers */
+.tsui-console select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2371717a'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem 1rem;
 }
 
 /* Table spacing inside AdminConsole so headers/cells never collide */
@@ -204,4 +210,7 @@
 }
 :is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)::placeholder {
   color: #64748b;
+}
+:is(.dark, [data-tsui-theme="dark"], [data-theme="dark"], .tsui-dark) .tsui-console select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
 }

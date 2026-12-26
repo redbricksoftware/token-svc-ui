@@ -74,6 +74,7 @@ export interface WizardNewMeterDraft {
   unit: string;
   aggregation: MeterAggregationENUM;
   pricingModel: PricingModelENUM;
+  pricePerUnits?: number;
   unitPriceUsd: string;
   packageSize: string;
   includedQuantity: string;
@@ -259,6 +260,7 @@ export function makeDefaultNewMeter(tempId: string): WizardNewMeterDraft {
     unit: 'call',
     aggregation: MeterAggregationENUM.SUM,
     pricingModel: PricingModelENUM.PER_UNIT,
+    pricePerUnits: 1,
     unitPriceUsd: '1.00',
     packageSize: '',
     includedQuantity: '',

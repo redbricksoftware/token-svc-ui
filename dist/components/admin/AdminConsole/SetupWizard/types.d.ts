@@ -58,6 +58,7 @@ export interface WizardNewMeterDraft {
     unit: string;
     aggregation: MeterAggregationENUM;
     pricingModel: PricingModelENUM;
+    pricePerUnits?: number;
     unitPriceUsd: string;
     packageSize: string;
     includedQuantity: string;

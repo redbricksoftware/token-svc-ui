@@ -3,8 +3,11 @@ import type { PricingTierDTO } from '../../../../types';
 import {
   MICROS_PER_CENT,
   decimalToMicroString,
+  formatExactMicroCentsPerUnit,
   parseUsdToCents,
+  roundDivBigInt,
   usdParseErrorMessage,
+  usdPerUnitsToMicroCentsString,
 } from '../../../../money/usdConfig';
 import { UsdInput } from '../../../shared/UsdInput';
 import { Button } from '../../../shared/ui/Button';
@@ -18,7 +21,10 @@ export interface TierDraftRow {
   flatFeeUsd: string;
 }
 
-export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
+export function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits = 1): PricingTierDTO[] {
+  if (!Number.isInteger(pricePerUnits) || pricePerUnits < 1) {
+    throw new Error('Price per units must be a positive whole number.');
+  }
   return rows.map((r, idx) => {
     const unitParsed = parseUsdToCents(r.unitPriceUsd.trim() === '' ? '0' : r.unitPriceUsd);
     if ('error' in unitParsed) {
@@ -42,7 +48,7 @@ export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
     }
     return {
       upToUnitsMicro,
-      unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
+      unitPriceMicroCents: roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString(),
       ...(flatFeeCents !== undefined ? { flatFeeCents } : {}),
     };
   });
@@ -51,10 +57,22 @@ export function tierRowsToDtos(rows: TierDraftRow[]): PricingTierDTO[] {
 export interface TierBracketsEditorProps {
   rows: TierDraftRow[];
   onChange: (rows: TierDraftRow[]) => void;
+  pricePerUnits?: number;
+  unitLabel?: string;
 }
 
-export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) {
+export function TierBracketsEditor({
+  rows,
+  onChange,
+  pricePerUnits = 1,
+  unitLabel = 'unit',
+}: TierBracketsEditorProps) {
   const uid = useId();
+  const displayUnit = unitLabel.trim() || 'unit';
+  const priceLabel =
+    pricePerUnits === 1
+      ? STRINGS.meters.unitPriceMicroCents
+      : `Price per ${pricePerUnits.toLocaleString('en-US')} ($)`;
 
   function updateRow(idx: number, patch: Partial<TierDraftRow>) {
     onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
@@ -89,7 +107,7 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
           </label>
           <div className="block text-xs">
             <label htmlFor={`${uid}-unit-${idx}`} className="block">
-              {STRINGS.meters.unitPriceMicroCents}
+              {priceLabel}
             </label>
             <UsdInput
               id={`${uid}-unit-${idx}`}
@@ -98,6 +116,17 @@ export function TierBracketsEditor({ rows, onChange }: TierBracketsEditorProps) 
               value={row.unitPriceUsd}
               onChange={(val) => updateRow(idx, { unitPriceUsd: val })}
             />
+            {pricePerUnits > 1 && (() => {
+              const eff = usdPerUnitsToMicroCentsString(
+                row.unitPriceUsd.trim() === '' ? '0' : row.unitPriceUsd,
+                pricePerUnits,
+              );
+              return eff !== null ? (
+                <span className="mt-0.5 block text-[11px] text-zinc-500">
+                  = {formatExactMicroCentsPerUnit(eff)} / {displayUnit}
+                </span>
+              ) : null;
+            })()}
           </div>
           <div className="block text-xs">
             <label htmlFor={`${uid}-flat-${idx}`} className="block">

@@ -10,13 +10,19 @@ import {
 } from '../../../../hooks/admin/useMeters';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
+  METER_PRICE_PER_UNITS_OPTIONS,
   MICROS_PER_CENT,
   centsToUsdDisplay,
   decimalToMicroString,
+  formatExactMicroCentsPerUnit,
+  formatMeterUnitRate,
   microCentsToUsdDisplay,
   microToDecimalString,
   parseUsdToCents,
+  roundDivBigInt,
   usdParseErrorMessage,
+  usdPerUnitsToMicroCentsString,
+  type MeterPricePerUnits,
 } from '../../../../money/usdConfig';
 import {
   MeterAggregationENUM,
@@ -30,7 +36,7 @@ import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
 import { TierBracketsEditor, tierRowsToDtos, type TierDraftRow } from './TierBracketsEditor';
 
-function MeterRateCardsPanel({ meterId }: { meterId: string }) {
+function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string; unitLabel?: string }) {
   const cards = useMeterRateCards(meterId);
   const createCard = useCreateMeterRateCard(meterId);
   const publishCard = usePublishMeterRateCard(meterId);
@@ -39,6 +45,7 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
 
   const [version, setVersion] = useState('1.0');
   const [pricingModel, setPricingModel] = useState<PricingModelENUM>(PricingModelENUM.PER_UNIT);
+  const [pricePerUnits, setPricePerUnits] = useState<MeterPricePerUnits>(1);
   const [unitPriceUsd, setUnitPriceUsd] = useState('1.00');
   const [packageSize, setPackageSize] = useState('');
   const [includedQuantity, setIncludedQuantity] = useState('');
@@ -50,13 +57,21 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
   const [simQty, setSimQty] = useState('10');
   const [error, setError] = useState<string | null>(null);
 
+  const isTiered = pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME;
+  const displayUnit = unitLabel.trim() || 'unit';
+  const perUnitPriceLabel =
+    pricePerUnits === 1
+      ? STRINGS.meters.unitPriceMicroCents
+      : `Price per ${pricePerUnits.toLocaleString('en-US')} ($)`;
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
     let tiers: PricingTierDTO[] | null = null;
-    if (pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) {
+    let unitPriceMicroCents = '0';
+    if (isTiered) {
       try {
-        tiers = tierRowsToDtos(tierRows);
+        tiers = tierRowsToDtos(tierRows, pricePerUnits);
       } catch (err) {
         setError(err instanceof Error ? err.message : STRINGS.money.notANumber);
         return;
@@ -65,11 +80,16 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
         setError('Add at least one tier bracket');
         return;
       }
-    }
-    const unitParsed = parseUsdToCents(unitPriceUsd.trim() === '' ? '0' : unitPriceUsd);
-    if ('error' in unitParsed) {
-      setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-      return;
+    } else {
+      const unitParsed = parseUsdToCents(unitPriceUsd.trim() === '' ? '0' : unitPriceUsd);
+      if ('error' in unitParsed) {
+        setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+        return;
+      }
+      unitPriceMicroCents =
+        pricingModel === PricingModelENUM.PER_UNIT
+          ? roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString()
+          : (unitParsed.cents * MICROS_PER_CENT).toString();
     }
     let minCents: string | null = null;
     if (minimumChargeUsd.trim()) {
@@ -102,7 +122,7 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
       await createCard.mutateAsync({
         version: version.trim(),
         pricingModel,
-        unitPriceMicroCents: (unitParsed.cents * MICROS_PER_CENT).toString(),
+        unitPriceMicroCents,
         packageSizeMicro: pkgMicro,
         ...(includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {}),
         minimumChargeCents: minCents,
@@ -133,24 +153,64 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
             <option value={PricingModelENUM.VOLUME}>VOLUME</option>
           </select>
         </label>
-        <div className="block text-xs">
-          <label htmlFor={`meter-unit-${meterId}`} className="block">
-            {pricingModel === PricingModelENUM.PACKAGE
-              ? STRINGS.meters.packagePriceUsd
-              : STRINGS.meters.unitPriceMicroCents}
-          </label>
-          <UsdInput
-            id={`meter-unit-${meterId}`}
-            className="mt-1"
-            value={unitPriceUsd}
-            onChange={setUnitPriceUsd}
-          />
-        </div>
-        {pricingModel === PricingModelENUM.PACKAGE && (
+        {pricingModel !== PricingModelENUM.PACKAGE && (
           <label className="block text-xs">
-            {STRINGS.meters.packageSizeMicro}
-            <input className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" placeholder="e.g. 1000" value={packageSize} onChange={(e) => setPackageSize(e.target.value)} />
+            {STRINGS.meters.pricePerUnits}
+            <select
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+              value={String(pricePerUnits)}
+              onChange={(e) => setPricePerUnits(Number(e.target.value) as MeterPricePerUnits)}
+            >
+              {METER_PRICE_PER_UNITS_OPTIONS.map((opt) => (
+                <option key={opt} value={String(opt)}>
+                  {opt === 1 ? `1 ${displayUnit}` : `${opt.toLocaleString('en-US')} units`}
+                </option>
+              ))}
+            </select>
           </label>
+        )}
+        {!isTiered && (
+          <div className="block text-xs">
+            <label htmlFor={`meter-unit-${meterId}`} className="block">
+              {pricingModel === PricingModelENUM.PACKAGE
+                ? STRINGS.meters.packagePriceUsd
+                : perUnitPriceLabel}
+            </label>
+            <UsdInput
+              id={`meter-unit-${meterId}`}
+              className="mt-1"
+              value={unitPriceUsd}
+              onChange={setUnitPriceUsd}
+            />
+            {pricingModel === PricingModelENUM.PER_UNIT && pricePerUnits > 1 && (() => {
+              const eff = usdPerUnitsToMicroCentsString(
+                unitPriceUsd.trim() === '' ? '0' : unitPriceUsd,
+                pricePerUnits,
+              );
+              return eff !== null ? (
+                <span className="mt-0.5 block text-[11px] text-zinc-500">
+                  = {formatExactMicroCentsPerUnit(eff)} / {displayUnit}
+                </span>
+              ) : null;
+            })()}
+          </div>
+        )}
+        {pricingModel === PricingModelENUM.PACKAGE && (
+          <div className="block text-xs">
+            <label htmlFor={`meter-pkg-size-${meterId}`} className="block">
+              {STRINGS.meters.packageSizeMicro}
+            </label>
+            <input
+              id={`meter-pkg-size-${meterId}`}
+              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+              placeholder="e.g. 1000"
+              value={packageSize}
+              onChange={(e) => setPackageSize(e.target.value)}
+            />
+            <span className="mt-0.5 block text-[11px] text-zinc-500">
+              {STRINGS.meters.packageRoundsUpHint}
+            </span>
+          </div>
         )}
         <label className="block text-xs">
           {STRINGS.meters.includedQuantity}
@@ -180,8 +240,13 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
             onChange={setMaximumChargeUsd}
           />
         </div>
-        {(pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME) && (
-          <TierBracketsEditor rows={tierRows} onChange={setTierRows} />
+        {isTiered && (
+          <TierBracketsEditor
+            rows={tierRows}
+            pricePerUnits={pricePerUnits}
+            unitLabel={displayUnit}
+            onChange={setTierRows}
+          />
         )}
         <div className="col-span-2 sm:col-span-4">
           <Button type="submit" disabled={createCard.isPending}>{STRINGS.credits.createDraft}</Button>
@@ -226,8 +291,15 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
                     c.pricingModel === PricingModelENUM.PACKAGE
                       ? `${microCentsToUsdDisplay(c.unitPriceMicroCents)}${c.packageSizeMicro ? ` / ${microToDecimalString(c.packageSizeMicro)}` : ''}`
                       : c.pricingModel === PricingModelENUM.PER_UNIT
-                        ? microCentsToUsdDisplay(c.unitPriceMicroCents)
-                        : null,
+                        ? formatMeterUnitRate(c.unitPriceMicroCents)
+                        : c.tiers?.length
+                          ? c.tiers
+                              .map(
+                                (t) =>
+                                  `${t.upToUnitsMicro ? `≤${microToDecimalString(t.upToUnitsMicro)}` : '∞'}: ${formatMeterUnitRate(t.unitPriceMicroCents)}`,
+                              )
+                              .join(', ')
+                          : null,
                     c.includedQuantityDecimal && c.includedQuantityDecimal !== '0' ? `incl ${c.includedQuantityDecimal}` : null,
                     c.minimumChargeCents ? `min ${centsToUsdDisplay(c.minimumChargeCents)}` : null,
                     c.maximumChargeCents ? `max ${centsToUsdDisplay(c.maximumChargeCents)}` : null,
@@ -357,7 +429,12 @@ export function MetersTab() {
           </div>
         )}
       </Card>
-      {selectedMeterId && <MeterRateCardsPanel meterId={selectedMeterId} />}
+      {selectedMeterId && (
+        <MeterRateCardsPanel
+          meterId={selectedMeterId}
+          unitLabel={rows.find((m) => m.id === selectedMeterId)?.unit}
+        />
+      )}
     </div>
   );
 }

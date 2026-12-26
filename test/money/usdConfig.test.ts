@@ -9,7 +9,9 @@ import {
   creditsToUsdCents,
   decimalToMicroString,
   estimateMeterUsdCents,
+  formatExactMicroCentsPerUnit,
   formatMarginReadout,
+  formatMeterUnitRate,
   hasSubCentMicroRemainder,
   isZeroMicroCents,
   isZeroUsd,
@@ -25,6 +27,7 @@ import {
   tokensPerCreditToUsdPer1M,
   usdPer1MToMicroCentsPerToken,
   usdPer1MToTokensPerCredit,
+  usdPerUnitsToMicroCentsString,
   usdToCentsString,
   usdToCreditsString,
   usdToMicroCentsString,
@@ -192,6 +195,54 @@ describe('usdConfig', () => {
         ],
       }),
     ).toBe(50000n);
+  });
+
+  it('converts and formats meter rates scaled per N units', () => {
+    expect(usdPerUnitsToMicroCentsString('10.00', 1)).toBe('1000000000');
+    expect(usdPerUnitsToMicroCentsString('10.00', 1000)).toBe('1000000');
+    expect(usdPerUnitsToMicroCentsString('5.00', 1000)).toBe('500000');
+    expect(usdPerUnitsToMicroCentsString('0.50', 1000)).toBe('50000');
+    expect(usdPerUnitsToMicroCentsString('bad', 1000)).toBeNull();
+    expect(usdPerUnitsToMicroCentsString('5.00', 0)).toBeNull();
+
+    expect(formatExactMicroCentsPerUnit('0')).toBe('$0.00');
+    expect(formatExactMicroCentsPerUnit('1000000')).toBe('$0.01');
+    expect(formatExactMicroCentsPerUnit('500000')).toBe('$0.005');
+    expect(formatExactMicroCentsPerUnit('50000')).toBe('$0.0005');
+    expect(formatExactMicroCentsPerUnit('1')).toBe('$0.00000001');
+    expect(formatExactMicroCentsPerUnit('1500000000')).toBe('$15.00');
+
+    expect(formatMeterUnitRate('1500000000')).toBe('$15.00');
+    expect(formatMeterUnitRate('1000000')).toBe('$0.01');
+    expect(formatMeterUnitRate('0')).toBe('$0.00');
+    expect(formatMeterUnitRate('500000')).toBe('$5.00 / 1,000');
+    expect(formatMeterUnitRate('50000')).toBe('$0.50 / 1,000');
+    expect(formatMeterUnitRate('500')).toBe('$0.05 / 10,000');
+
+    // Scenario 5 API Calls: 15,000 calls, 1,000 free, ≤9,000 @ $10/1,000, ∞ @ $5/1,000 = $115.00
+    expect(
+      estimateMeterUsdCents({
+        pricingModel: PricingModelENUM.GRADUATED,
+        quantity: '15000',
+        unitPriceUsd: '0.00',
+        pricePerUnits: 1000,
+        includedQuantity: '1000',
+        tiers: [
+          { upToUnits: '9000', unitPriceUsd: '10.00' },
+          { upToUnits: '', unitPriceUsd: '5.00' },
+        ],
+      }),
+    ).toBe(11500n);
+
+    // PER_UNIT: $0.50 / 1,000 for 10,000 calls = $5.00
+    expect(
+      estimateMeterUsdCents({
+        pricingModel: PricingModelENUM.PER_UNIT,
+        quantity: '10000',
+        unitPriceUsd: '0.50',
+        pricePerUnits: 1000,
+      }),
+    ).toBe(500n);
   });
 
   it('bumps versions and slugifies display names', () => {

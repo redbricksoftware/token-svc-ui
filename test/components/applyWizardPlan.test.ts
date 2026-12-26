@@ -878,4 +878,78 @@ describe('applyWizardPlan', () => {
       }),
     );
   });
+
+  it('scales PER_UNIT and GRADUATED meter prices by pricePerUnits when creating rate cards', async () => {
+    const draft: WizardDraft = {
+      ...createEmptyDraft(),
+      newMeters: [
+        {
+          tempId: 'mtr-per',
+          slug: 'webhooks',
+          displayName: 'Webhooks',
+          unit: 'event',
+          aggregation: MeterAggregationENUM.SUM,
+          pricingModel: PricingModelENUM.PER_UNIT,
+          pricePerUnits: 1000,
+          unitPriceUsd: '5.00',
+          packageSize: '',
+          includedQuantity: '',
+          minChargeUsd: '',
+          maxChargeUsd: '',
+          tiers: [],
+        },
+        {
+          tempId: 'mtr-grad',
+          slug: 'api-calls',
+          displayName: 'API Calls',
+          unit: 'call',
+          aggregation: MeterAggregationENUM.SUM,
+          pricingModel: PricingModelENUM.GRADUATED,
+          pricePerUnits: 1000,
+          unitPriceUsd: '0.00',
+          packageSize: '',
+          includedQuantity: '1000',
+          minChargeUsd: '',
+          maxChargeUsd: '',
+          tiers: [
+            { upToUnits: '9000', unitPriceUsd: '10.00', flatFeeUsd: '' },
+            { upToUnits: '', unitPriceUsd: '5.00', flatFeeUsd: '' },
+          ],
+        },
+      ],
+      plan: {
+        ...createEmptyDraft().plan,
+        mode: 'skip',
+      },
+    };
+    const { api } = makeMockApi();
+    const res = await applyWizardPlan({
+      draft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: '1000000',
+      actorUserId: '00000000-0000-4000-8000-000000000001',
+      api,
+      onProgress: () => {},
+    });
+    expect(res.failedItem).toBeUndefined();
+    expect(api.createMeterRateCard).toHaveBeenCalledWith(
+      'meter-webhooks',
+      expect.objectContaining({
+        pricingModel: PricingModelENUM.PER_UNIT,
+        unitPriceMicroCents: '500000',
+      }),
+    );
+    expect(api.createMeterRateCard).toHaveBeenCalledWith(
+      'meter-api-calls',
+      expect.objectContaining({
+        pricingModel: PricingModelENUM.GRADUATED,
+        unitPriceMicroCents: '0',
+        includedQuantity: '1000',
+        tiers: [
+          { upToUnitsMicro: '9000000000', unitPriceMicroCents: '1000000' },
+          { upToUnitsMicro: null, unitPriceMicroCents: '500000' },
+        ],
+      }),
+    );
+  });
 });

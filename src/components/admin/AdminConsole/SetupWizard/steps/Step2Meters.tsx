@@ -5,12 +5,15 @@ import {
   useSimulateMeterRateCard,
 } from '../../../../../hooks/admin/useMeters';
 import {
+  METER_PRICE_PER_UNITS_OPTIONS,
   centsToUsdDisplay,
   decimalToMicroString,
   estimateMeterUsdCents,
+  formatExactMicroCentsPerUnit,
   parseUsdToCents,
   slugify,
   usdParseErrorMessage,
+  usdPerUnitsToMicroCentsString,
 } from '../../../../../money/usdConfig';
 import {
   MeterAggregationENUM,
@@ -74,11 +77,21 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
   const [error, setError] = useState<string | null>(null);
 
   const meterRows = meters.data?.items ?? [];
+  const pricePerUnits = meterDraft.pricePerUnits ?? 1;
+  const isTiered =
+    meterDraft.pricingModel === PricingModelENUM.GRADUATED ||
+    meterDraft.pricingModel === PricingModelENUM.VOLUME;
+  const unitDisplay = meterDraft.unit.trim() || 'unit';
+  const perUnitPriceLabel =
+    pricePerUnits === 1
+      ? STRINGS.meters.unitPriceMicroCents
+      : `Price per ${pricePerUnits.toLocaleString('en-US')} ($)`;
 
   const estimateCents = estimateMeterUsdCents({
     pricingModel: meterDraft.pricingModel,
     quantity: previewQty,
     unitPriceUsd: meterDraft.unitPriceUsd,
+    pricePerUnits,
     packageSize: meterDraft.packageSize,
     includedQuantity: meterDraft.includedQuantity,
     minChargeUsd: meterDraft.minChargeUsd,
@@ -102,10 +115,12 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
       setError('Enter a meter name and slug.');
       return;
     }
-    const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd);
-    if ('error' in unitParsed) {
-      setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-      return;
+    if (!isTiered) {
+      const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd);
+      if ('error' in unitParsed) {
+        setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+        return;
+      }
     }
     if (meterDraft.pricingModel === PricingModelENUM.PACKAGE) {
       const pkg = decimalToMicroString(meterDraft.packageSize);
@@ -122,12 +137,9 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
       const p = parseUsdToCents(meterDraft.maxChargeUsd);
       if ('error' in p) { setError(`Max charge: ${usdParseErrorMessage(p.error)}`); return; }
     }
-    if (
-      meterDraft.pricingModel === PricingModelENUM.GRADUATED ||
-      meterDraft.pricingModel === PricingModelENUM.VOLUME
-    ) {
+    if (isTiered) {
       try {
-        const dtos = tierRowsToDtos(meterDraft.tiers);
+        const dtos = tierRowsToDtos(meterDraft.tiers, pricePerUnits);
         if (dtos.length === 0) {
           setError('Add at least one tier bracket.');
           return;
@@ -186,21 +198,30 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
         {draft.newMeters.length > 0 && (
           <div className="mt-4 space-y-2 border-t border-zinc-200 pt-3">
             <h4 className="text-xs font-semibold uppercase text-zinc-500">New meters to create & publish</h4>
-            {draft.newMeters.map((nm) => (
-              <div key={nm.tempId} className="flex items-center justify-between rounded border border-zinc-200 p-2 text-sm">
-                <span>
-                  <strong>{nm.displayName}</strong> ({nm.slug}) · {nm.pricingModel}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) })}
-                >
-                  {STRINGS.targets.remove}
-                </Button>
-              </div>
-            ))}
+            {draft.newMeters.map((nm) => {
+              const nmScale = nm.pricePerUnits ?? 1;
+              const nmTerms =
+                nm.pricingModel === PricingModelENUM.PACKAGE
+                  ? ` · $${nm.unitPriceUsd || '0.00'} / ${nm.packageSize || '?'}`
+                  : nm.pricingModel === PricingModelENUM.PER_UNIT
+                    ? ` · $${nm.unitPriceUsd || '0.00'}${nmScale > 1 ? ` / ${nmScale.toLocaleString('en-US')}` : ''}`
+                    : ` · ${nm.tiers.length} tier(s)`;
+              return (
+                <div key={nm.tempId} className="flex items-center justify-between rounded border border-zinc-200 p-2 text-sm">
+                  <span>
+                    <strong>{nm.displayName}</strong> ({nm.slug}) · {nm.pricingModel}{nmTerms}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) })}
+                  >
+                    {STRINGS.targets.remove}
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -273,29 +294,66 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                   <option value={PricingModelENUM.VOLUME}>VOLUME</option>
                 </select>
               </label>
-              <div className="block text-xs">
-                <label htmlFor={`${uid}-price`} className="block">
-                  {meterDraft.pricingModel === PricingModelENUM.PACKAGE
-                    ? STRINGS.meters.packagePriceUsd
-                    : STRINGS.meters.unitPriceMicroCents}
-                </label>
-                <UsdInput
-                  id={`${uid}-price`}
-                  className="mt-1"
-                  value={meterDraft.unitPriceUsd}
-                  onChange={(v) => setMeterDraft((prev) => ({ ...prev, unitPriceUsd: v }))}
-                />
-              </div>
-              {meterDraft.pricingModel === PricingModelENUM.PACKAGE && (
+              {meterDraft.pricingModel !== PricingModelENUM.PACKAGE && (
                 <label className="block text-xs">
-                  {STRINGS.meters.packageSizeMicro}
+                  {STRINGS.meters.pricePerUnits}
+                  <select
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                    value={String(pricePerUnits)}
+                    onChange={(e) =>
+                      setMeterDraft((prev) => ({ ...prev, pricePerUnits: Number(e.target.value) }))
+                    }
+                  >
+                    {METER_PRICE_PER_UNITS_OPTIONS.map((opt) => (
+                      <option key={opt} value={String(opt)}>
+                        {opt === 1 ? `1 ${unitDisplay}` : `${opt.toLocaleString('en-US')} units`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!isTiered && (
+                <div className="block text-xs">
+                  <label htmlFor={`${uid}-price`} className="block">
+                    {meterDraft.pricingModel === PricingModelENUM.PACKAGE
+                      ? STRINGS.meters.packagePriceUsd
+                      : perUnitPriceLabel}
+                  </label>
+                  <UsdInput
+                    id={`${uid}-price`}
+                    className="mt-1"
+                    value={meterDraft.unitPriceUsd}
+                    onChange={(v) => setMeterDraft((prev) => ({ ...prev, unitPriceUsd: v }))}
+                  />
+                  {meterDraft.pricingModel === PricingModelENUM.PER_UNIT && pricePerUnits > 1 && (() => {
+                    const eff = usdPerUnitsToMicroCentsString(
+                      meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd,
+                      pricePerUnits,
+                    );
+                    return eff !== null ? (
+                      <span className="mt-0.5 block text-[11px] text-zinc-500">
+                        = {formatExactMicroCentsPerUnit(eff)} / {unitDisplay}
+                      </span>
+                    ) : null;
+                  })()}
+                </div>
+              )}
+              {meterDraft.pricingModel === PricingModelENUM.PACKAGE && (
+                <div className="block text-xs">
+                  <label htmlFor={`${uid}-pkg-size`} className="block">
+                    {STRINGS.meters.packageSizeMicro}
+                  </label>
                   <input
+                    id={`${uid}-pkg-size`}
                     className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
                     placeholder="e.g. 1000"
                     value={meterDraft.packageSize}
                     onChange={(e) => setMeterDraft((prev) => ({ ...prev, packageSize: e.target.value }))}
                   />
-                </label>
+                  <span className="mt-0.5 block text-[11px] text-zinc-500">
+                    {STRINGS.meters.packageRoundsUpHint}
+                  </span>
+                </div>
               )}
               <label className="block text-xs">
                 {STRINGS.meters.includedQuantity}
@@ -328,11 +386,12 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               </div>
             </div>
 
-            {(meterDraft.pricingModel === PricingModelENUM.GRADUATED ||
-              meterDraft.pricingModel === PricingModelENUM.VOLUME) && (
+            {isTiered && (
               <div className="grid grid-cols-2 sm:grid-cols-4">
                 <TierBracketsEditor
                   rows={meterDraft.tiers}
+                  pricePerUnits={pricePerUnits}
+                  unitLabel={unitDisplay}
                   onChange={(tiers) => setMeterDraft((prev) => ({ ...prev, tiers }))}
                 />
               </div>

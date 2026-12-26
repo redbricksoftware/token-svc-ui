@@ -246,4 +246,96 @@ describe('MetersTab', () => {
     await userEvent.click(await screen.findByRole('button', { name: STRINGS.cta.select }));
     expect(await screen.findByText('$5.00 / 1000')).toBeInTheDocument();
   });
+
+  it('scales GRADUATED tier prices by Price per N units and formats sub-cent PER_UNIT rates', async () => {
+    let createdBody: unknown = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-api',
+              slug: 'api-calls',
+              displayName: 'API Calls',
+              unit: 'call',
+              aggregation: 'SUM',
+              description: null,
+              isActive: true,
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters/m-api/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc-sub',
+              meterId: 'm-api',
+              orgId: null,
+              version: '1.0',
+              status: 'PUBLISHED',
+              pricingModel: 'PER_UNIT',
+              currency: 'USD',
+              unitPriceMicroCents: '500000',
+              packageSizeMicro: null,
+              tiers: null,
+              effectiveFrom: '2026-06-01T00:00:00Z',
+              publishedAt: '2026-06-01T00:00:00Z',
+              createdAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters/m-api/rate-cards', async ({ request }) => {
+        createdBody = await request.json();
+        return HttpResponse.json({
+          id: 'rc-grad',
+          meterId: 'm-api',
+          orgId: null,
+          version: '2.0',
+          status: 'DRAFT',
+          pricingModel: 'GRADUATED',
+          currency: 'USD',
+          unitPriceMicroCents: '0',
+          packageSizeMicro: null,
+          tiers: [],
+          effectiveFrom: '2026-06-01T00:00:00Z',
+          publishedAt: null,
+          createdAt: '2026-06-01T00:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<MetersTab />);
+    await userEvent.click(await screen.findByRole('button', { name: STRINGS.cta.select }));
+    expect(await screen.findByText('$5.00 / 1,000')).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricingModel), 'GRADUATED');
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricePerUnits), '1000');
+    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '9000');
+    const firstPrice = screen.getByLabelText('Price per 1,000 ($)');
+    await userEvent.clear(firstPrice);
+    await userEvent.type(firstPrice, '10.00');
+    expect(screen.getByText('= $0.01 / call')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const priceInputs = screen.getAllByLabelText('Price per 1,000 ($)');
+    await userEvent.clear(priceInputs[1]!);
+    await userEvent.type(priceInputs[1]!, '5.00');
+    expect(screen.getByText('= $0.005 / call')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+    expect(createdBody).toMatchObject({
+      pricingModel: 'GRADUATED',
+      unitPriceMicroCents: '0',
+      tiers: [
+        { upToUnitsMicro: '9000000000', unitPriceMicroCents: '1000000' },
+        { upToUnitsMicro: null, unitPriceMicroCents: '500000' },
+      ],
+    });
+  });
 });

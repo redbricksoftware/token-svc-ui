@@ -538,4 +538,41 @@ describe('SetupWizard Step2Meters', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it('supports GRADUATED meter with Price per 1,000 units and shows live per-unit readout and estimate', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    await userEvent.click(await screen.findByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls');
+    await userEvent.selectOptions(screen.getByLabelText(/Pricing model/i), 'GRADUATED');
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricePerUnits), '1000');
+    await userEvent.type(screen.getByLabelText(STRINGS.meters.includedQuantity), '1000');
+
+    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '9000');
+    const firstPrice = screen.getByLabelText('Price per 1,000 ($)');
+    await userEvent.clear(firstPrice);
+    await userEvent.type(firstPrice, '10.00');
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const priceInputs = screen.getAllByLabelText('Price per 1,000 ($)');
+    await userEvent.clear(priceInputs[1]!);
+    await userEvent.type(priceInputs[1]!, '5.00');
+    expect(screen.getByText('= $0.005 / call')).toBeInTheDocument();
+
+    const qtyInput = screen.getByLabelText(/Preview quantity/i);
+    await userEvent.clear(qtyInput);
+    await userEvent.type(qtyInput, '15000');
+
+    await waitFor(() => {
+      expect(screen.getByText(/Estimated: \$115\.00/i)).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
+    expect(await screen.findByText(/GRADUATED · 2 tier\(s\)/)).toBeInTheDocument();
+  });
 });

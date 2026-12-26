@@ -563,7 +563,18 @@ export async function applyWizardPlan(args: {
         () => {
           const isTiered =
             m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
-          const unitCents = requireUsdCents(m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd, 'Unit price');
+          const pricePerUnits =
+            m.pricePerUnits && Number.isInteger(m.pricePerUnits) && m.pricePerUnits >= 1
+              ? m.pricePerUnits
+              : 1;
+          let unitPriceMicroCents = '0';
+          if (!isTiered) {
+            const unitCents = requireUsdCents(m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd, 'Unit price');
+            unitPriceMicroCents =
+              m.pricingModel === PricingModelENUM.PER_UNIT
+                ? roundDivBigInt(unitCents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString()
+                : (unitCents * MICROS_PER_CENT).toString();
+          }
           let pkgMicro: string | null = null;
           if (m.pricingModel === PricingModelENUM.PACKAGE) {
             pkgMicro = decimalToMicroString(m.packageSize);
@@ -576,12 +587,12 @@ export async function applyWizardPlan(args: {
           return api.createMeterRateCard(meterId, {
             version: '1.0',
             pricingModel: m.pricingModel,
-            unitPriceMicroCents: (unitCents * MICROS_PER_CENT).toString(),
+            unitPriceMicroCents,
             packageSizeMicro: pkgMicro,
             ...(m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {}),
             minimumChargeCents: minCents,
             maximumChargeCents: maxCents,
-            tiers: isTiered ? tierRowsToDtos(m.tiers) : null,
+            tiers: isTiered ? tierRowsToDtos(m.tiers, pricePerUnits) : null,
           });
         },
         (val, next) => {
