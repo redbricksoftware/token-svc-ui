@@ -27,6 +27,7 @@ export interface FeatureEntitlementEntry {
 export function entitlementEntryToValue(entry: FeatureEntitlementEntry): EntitlementValue | null {
   if (entry.kind === 'boolean') return entry.value === 'true';
   if (entry.kind === 'number') {
+    if (entry.value.trim() === '') return null;
     const n = Number(entry.value);
     return Number.isFinite(n) ? n : null;
   }

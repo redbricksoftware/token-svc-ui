@@ -114,6 +114,41 @@ describe('AI Copilot UI components', () => {
     expect(savedBody).not.toHaveProperty('apiKey');
   });
 
+  it('AiSettingsPanel uses autoComplete="new-password" and handles save/clear rejections gracefully', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${BASE}/admin/token-svc/ai/settings`, () =>
+        HttpResponse.json({
+          enabled: true,
+          configured: true,
+          source: 'db',
+          provider: 'anthropic',
+          model: 'claude-sonnet-4',
+          hasApiKey: true,
+          baseUrl: null,
+          mcpEnabled: false,
+          encryptionKeyConfigured: true,
+          updatedAt: '2026-12-25T12:00:00.000Z',
+        }),
+      ),
+      http.put(`${BASE}/admin/token-svc/ai/settings`, () =>
+        HttpResponse.json({ message: 'Server error' }, { status: 500 }),
+      ),
+    );
+
+    renderWithProviders(<AiSettingsPanel />);
+    await waitFor(() => expect(screen.getByText(/Configured/)).toBeInTheDocument());
+
+    const keyInput = screen.getByPlaceholderText(/leave blank to keep existing key/i);
+    expect(keyInput.getAttribute('autocomplete')).toBe('new-password');
+
+    await user.click(screen.getByRole('button', { name: /Save AI Settings/i }));
+    await waitFor(() => expect(screen.getByText(/500|Server error|Failed|Request/i)).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: /Clear key/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Save AI Settings/i })).toBeEnabled());
+  });
+
   it('TokenAssistantDrawer disables input when AI status is disabled', async () => {
     server.use(
       http.get(`${BASE}/token-svc/ai/status`, () =>

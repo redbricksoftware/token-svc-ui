@@ -150,6 +150,8 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             Endpoint URL
             <input
               required
+              type="url"
+              pattern="https?://.+"
               className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
               value={config.url}
               onChange={(e) => onChange({ ...config, url: e.target.value })}
@@ -200,6 +202,7 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             Auth secret (write-only)
             <input
               type="password"
+              autoComplete="new-password"
               placeholder={config.authSecretConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
               className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
               value={config.authSecret ?? ''}
@@ -328,6 +331,7 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
           Stripe API key (write-only, optional)
           <input
             type="password"
+            autoComplete="new-password"
             placeholder={config.apiKeyConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
             className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
             value={config.apiKey ?? ''}
@@ -346,12 +350,14 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             placeholder="blank = exact decimal"
             className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
             value={config.valueScale ?? ''}
-            onChange={(e) =>
+            onChange={(e) => {
+              const trimmed = e.target.value.trim();
+              const parsed = Number(trimmed);
               onChange({
                 ...config,
-                valueScale: e.target.value.trim() ? Number(e.target.value) : undefined,
-              })
-            }
+                valueScale: trimmed !== '' && Number.isFinite(parsed) && parsed > 0 ? parsed : undefined,
+              });
+            }}
           />
         </label>
       </div>

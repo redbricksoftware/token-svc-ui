@@ -31,23 +31,31 @@ export function AiSettingsPanel({ className }: AiSettingsPanelProps) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSavedMsg(null);
-    await update.mutateAsync({
-      enabled,
-      provider,
-      model: model.trim() || null,
-      baseUrl: baseUrl.trim() || null,
-      ...(apiKey.trim() !== '' ? { apiKey: apiKey.trim() } : {}),
-    });
-    setDraft({});
-    setApiKey('');
-    setSavedMsg('AI settings saved.');
+    try {
+      await update.mutateAsync({
+        enabled,
+        provider,
+        model: model.trim() || null,
+        baseUrl: baseUrl.trim() || null,
+        ...(apiKey.trim() !== '' ? { apiKey: apiKey.trim() } : {}),
+      });
+      setDraft({});
+      setApiKey('');
+      setSavedMsg('AI settings saved.');
+    } catch {
+      /* surfaced via update.error */
+    }
   }
 
   async function handleClearKey() {
     setSavedMsg(null);
-    await update.mutateAsync({ apiKey: null });
-    setApiKey('');
-    setSavedMsg('Stored API key cleared.');
+    try {
+      await update.mutateAsync({ apiKey: null });
+      setApiKey('');
+      setSavedMsg('Stored API key cleared.');
+    } catch {
+      /* surfaced via update.error */
+    }
   }
 
   if (isLoading) return <div className="p-4 text-sm text-slate-500">Loading AI settings…</div>;
@@ -103,7 +111,7 @@ export function AiSettingsPanel({ className }: AiSettingsPanelProps) {
           <input
             type="password"
             value={apiKey}
-            autoComplete="off"
+            autoComplete="new-password"
             placeholder={data?.hasApiKey ? '•••••••• (leave blank to keep existing key)' : 'Enter provider API key'}
             onChange={(e) => setApiKey(e.target.value)}
             className="flex-1 rounded border border-slate-300 px-2 py-1.5"

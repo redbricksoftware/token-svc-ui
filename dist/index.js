@@ -2172,6 +2172,7 @@ function slugify(input) {
 function entitlementEntryToValue(entry) {
 	if (entry.kind === "boolean") return entry.value === "true";
 	if (entry.kind === "number") {
+		if (entry.value.trim() === "") return null;
 		const n = Number(entry.value);
 		return Number.isFinite(n) ? n : null;
 	}
@@ -14423,6 +14424,8 @@ function TargetConfigBuilder({ config, onChange }) {
 							className: "text-xs sm:col-span-2",
 							children: ["Endpoint URL", /* @__PURE__ */ jsx("input", {
 								required: true,
+								type: "url",
+								pattern: "https?://.+",
 								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
 								value: config.url,
 								onChange: (e) => onChange({
@@ -14500,6 +14503,7 @@ function TargetConfigBuilder({ config, onChange }) {
 								"Auth secret (write-only)",
 								/* @__PURE__ */ jsx("input", {
 									type: "password",
+									autoComplete: "new-password",
 									placeholder: config.authSecretConfigured ? STRINGS.targets.secretConfiguredHint : void 0,
 									className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
 									value: config.authSecret ?? "",
@@ -14693,6 +14697,7 @@ function TargetConfigBuilder({ config, onChange }) {
 						"Stripe API key (write-only, optional)",
 						/* @__PURE__ */ jsx("input", {
 							type: "password",
+							autoComplete: "new-password",
 							placeholder: config.apiKeyConfigured ? STRINGS.targets.secretConfiguredHint : void 0,
 							className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
 							value: config.apiKey ?? "",
@@ -14714,10 +14719,14 @@ function TargetConfigBuilder({ config, onChange }) {
 						placeholder: "blank = exact decimal",
 						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
 						value: config.valueScale ?? "",
-						onChange: (e) => onChange({
-							...config,
-							valueScale: e.target.value.trim() ? Number(e.target.value) : void 0
-						})
+						onChange: (e) => {
+							const trimmed = e.target.value.trim();
+							const parsed = Number(trimmed);
+							onChange({
+								...config,
+								valueScale: trimmed !== "" && Number.isFinite(parsed) && parsed > 0 ? parsed : void 0
+							});
+						}
 					})]
 				})
 			]
@@ -26644,22 +26653,26 @@ function AiSettingsPanel({ className }) {
 	async function handleSubmit(e) {
 		e.preventDefault();
 		setSavedMsg(null);
-		await update.mutateAsync({
-			enabled,
-			provider,
-			model: model.trim() || null,
-			baseUrl: baseUrl.trim() || null,
-			...apiKey.trim() !== "" ? { apiKey: apiKey.trim() } : {}
-		});
-		setDraft({});
-		setApiKey("");
-		setSavedMsg("AI settings saved.");
+		try {
+			await update.mutateAsync({
+				enabled,
+				provider,
+				model: model.trim() || null,
+				baseUrl: baseUrl.trim() || null,
+				...apiKey.trim() !== "" ? { apiKey: apiKey.trim() } : {}
+			});
+			setDraft({});
+			setApiKey("");
+			setSavedMsg("AI settings saved.");
+		} catch {}
 	}
 	async function handleClearKey() {
 		setSavedMsg(null);
-		await update.mutateAsync({ apiKey: null });
-		setApiKey("");
-		setSavedMsg("Stored API key cleared.");
+		try {
+			await update.mutateAsync({ apiKey: null });
+			setApiKey("");
+			setSavedMsg("Stored API key cleared.");
+		} catch {}
 	}
 	if (isLoading) return /* @__PURE__ */ jsx("div", {
 		className: "p-4 text-sm text-slate-500",
@@ -26751,7 +26764,7 @@ function AiSettingsPanel({ className }) {
 					children: [/* @__PURE__ */ jsx("input", {
 						type: "password",
 						value: apiKey,
-						autoComplete: "off",
+						autoComplete: "new-password",
 						placeholder: data?.hasApiKey ? "•••••••• (leave blank to keep existing key)" : "Enter provider API key",
 						onChange: (e) => setApiKey(e.target.value),
 						className: "flex-1 rounded border border-slate-300 px-2 py-1.5"
