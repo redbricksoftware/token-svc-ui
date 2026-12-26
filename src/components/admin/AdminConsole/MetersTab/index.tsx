@@ -8,6 +8,7 @@ import {
   useRetireMeterRateCard,
   useSimulateMeterRateCard,
 } from '../../../../hooks/admin/useMeters';
+import { useFeatures } from '../../../../hooks/admin/useFeatures';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
   METER_PRICE_PER_UNITS_OPTIONS,
@@ -363,9 +364,11 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
 export function MetersTab() {
   const meters = useMeters();
   const createMeter = useCreateMeter();
+  const features = useFeatures();
   const [slug, setSlug] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [unit, setUnit] = useState('');
+  const [featureKey, setFeatureKey] = useState('');
   const [aggregation, setAggregation] = useState<MeterAggregationENUM>(MeterAggregationENUM.SUM);
   const [selectedMeterId, setSelectedMeterId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -379,10 +382,12 @@ export function MetersTab() {
         displayName: displayName.trim(),
         unit: unit.trim(),
         aggregation,
+        ...(featureKey.trim() ? { featureKey: featureKey.trim() } : {}),
       });
       setSlug('');
       setDisplayName('');
       setUnit('');
+      setFeatureKey('');
       setSelectedMeterId(created.id);
     } catch (err) {
       setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -416,6 +421,24 @@ export function MetersTab() {
               ))}
             </select>
           </label>
+          {(features.data?.items?.length ?? 0) > 0 && (
+            <label className="block text-xs sm:col-span-2">
+              Feature tag (optional)
+              <select
+                aria-label="Meter feature tag"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+                value={featureKey}
+                onChange={(e) => setFeatureKey(e.target.value)}
+              >
+                <option value="">No feature tag</option>
+                {(features.data?.items ?? []).map((f) => (
+                  <option key={f.id} value={f.key}>
+                    {f.name} ({f.key})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="col-span-2 sm:col-span-4">
             <Button type="submit" disabled={createMeter.isPending}>{STRINGS.meters.createMeter}</Button>
           </div>

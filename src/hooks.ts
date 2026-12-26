@@ -65,6 +65,7 @@ export * from './hooks/admin/useFeesAndCaps';
 export * from './hooks/admin/useBillingTargets';
 export * from './hooks/admin/usePlans';
 export * from './hooks/admin/useFeatures';
+export * from './hooks/admin/useDiscounts';
 export * from './hooks/admin/useMeterAnalytics';
 export * from './hooks/org/useOrgUsage';
 export * from './hooks/org/useOrgCreditEstimate';

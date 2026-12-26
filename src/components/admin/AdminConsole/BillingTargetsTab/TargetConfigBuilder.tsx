@@ -323,6 +323,23 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
           </select>
         </label>
         <label className="text-xs">
+          Discount presentation
+          <select
+            aria-label="Stripe discount presentation"
+            className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
+            value={config.discountPresentation ?? 'NET_LINES'}
+            onChange={(e) =>
+              onChange({
+                ...config,
+                discountPresentation: e.target.value as 'NET_LINES' | 'SEPARATE_DISCOUNT_ITEMS',
+              })
+            }
+          >
+            <option value="NET_LINES">Net line items (default)</option>
+            <option value="SEPARATE_DISCOUNT_ITEMS">Gross + negative discount items</option>
+          </select>
+        </label>
+        <label className="text-xs">
           Stripe customer ID
           <input
             required

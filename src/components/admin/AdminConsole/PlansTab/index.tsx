@@ -6,6 +6,7 @@ import {
   useUpdatePlan,
 } from '../../../../hooks/admin/usePlans';
 import { useMeters } from '../../../../hooks/admin/useMeters';
+import { useFeatures } from '../../../../hooks/admin/useFeatures';
 import { useCreditPeg } from '../../../../hooks/admin/useCreditPeg';
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
@@ -57,6 +58,7 @@ function formatCadenceShort(cadence: string): string {
 export function PlansTab() {
   const plans = usePlans();
   const meters = useMeters();
+  const features = useFeatures();
   const peg = useCreditPeg();
   const activePeg = peg.data?.creditValueMicroCents ?? null;
   const createPlan = useCreatePlan();
@@ -151,6 +153,7 @@ export function PlansTab() {
         sku: f.sku,
         name: f.name,
         ...(f.currency ? { currency: f.currency } : {}),
+        ...(f.featureKey ? { featureKey: f.featureKey } : {}),
         amountUsd: centsToUsdInput(f.amountCents),
       })),
     );
@@ -231,6 +234,7 @@ export function PlansTab() {
         name: resolvedName,
         amountCents: parsedFee.cents.toString(),
         ...(f.currency ? { currency: f.currency } : {}),
+        ...(f.featureKey ? { featureKey: f.featureKey } : {}),
       });
     }
     const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
@@ -546,6 +550,29 @@ export function PlansTab() {
                 >
                   {STRINGS.targets.remove}
                 </Button>
+                {(features.data?.items?.length ?? 0) > 0 && (
+                  <label className="col-span-2 flex items-center gap-2 text-[11px] text-zinc-600 md:col-span-3 xl:col-span-6">
+                    Feature tag (optional)
+                    <select
+                      aria-label={`Fee feature tag ${idx + 1}`}
+                      className="h-7 rounded-md border border-zinc-300 px-2 text-xs"
+                      value={f.featureKey ?? ''}
+                      onChange={(e) => {
+                        const nextKey = e.target.value || null;
+                        setFeeDefaults((prev) =>
+                          prev.map((row, i) => (i === idx ? { ...row, featureKey: nextKey } : row)),
+                        );
+                      }}
+                    >
+                      <option value="">No feature tag</option>
+                      {(features.data?.items ?? []).map((feat) => (
+                        <option key={feat.id} value={feat.key}>
+                          {feat.name} ({feat.key})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
             ))}
           </div>

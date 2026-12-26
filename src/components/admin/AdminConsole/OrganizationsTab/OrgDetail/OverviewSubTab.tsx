@@ -15,6 +15,7 @@ import {
   usePlans,
   useUnassignOrgPlan,
 } from '../../../../../hooks/admin/usePlans';
+import { useCreditPeg } from '../../../../../hooks/admin/useCreditPeg';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { Button } from '../../../../shared/ui/Button';
 import { STRINGS } from '../../../../../strings';
@@ -23,6 +24,7 @@ import {
   OrgBillingModeENUM,
   OrgCreditPoolModeENUM,
   formatEntitlementValue,
+  type AssignOrgDiscountInputDTO,
   type OrgTreeNodeDTO,
   type SdkEntitlementValue,
   type UpdateOrgDTO,
@@ -33,6 +35,10 @@ import {
   recordToEntitlementEntries,
   type FeatureEntitlementEntry,
 } from '../../PlansTab/FeatureEntitlementsEditor';
+import {
+  OrgActiveDiscountsCard,
+  PlanDiscountDraftEditor,
+} from './OrgDiscountsPanel';
 
 function OrgTreeBranch({ node, currentOrgId }: { node: OrgTreeNodeDTO; currentOrgId: string }) {
   const isCurrent = node.id === currentOrgId;
@@ -83,6 +89,7 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const rotateEncryptionKey = useRotateOrgEncryptionKey(orgId);
   const update = useUpdateOrg(orgId);
   const plans = usePlans();
+  const peg = useCreditPeg();
   const orgPlan = useOrgPlan(orgId);
   const assignPlan = useAssignOrgPlan(orgId);
   const unassignPlan = useUnassignOrgPlan(orgId);
@@ -92,6 +99,7 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const [selectedPlanSlug, setSelectedPlanSlug] = useState('');
   const [applyDefaults, setApplyDefaults] = useState(true);
   const [overrideRows, setOverrideRows] = useState<FeatureEntitlementEntry[]>([]);
+  const [discountDrafts, setDiscountDrafts] = useState<AssignOrgDiscountInputDTO[]>([]);
   const [planError, setPlanError] = useState<string | null>(null);
   const [parentDraft, setParentDraft] = useState<string | null>(null);
   const [reparentError, setReparentError] = useState<string | null>(null);
@@ -215,7 +223,9 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
         ...(Object.keys(entitlementOverrides).length > 0
           ? { entitlementOverrides: entitlementOverrides as Record<string, SdkEntitlementValue> }
           : {}),
+        ...(discountDrafts.length > 0 ? { discounts: discountDrafts } : {}),
       });
+      setDiscountDrafts([]);
     } catch (err) {
       setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
     }
@@ -360,6 +370,14 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
                 onChange={setOverrideRows}
                 baseValues={chosenPlan?.entitlements}
               />
+              <PlanDiscountDraftEditor
+                orgBillingMode={org.data?.billingMode ?? null}
+                billingOrgId={org.data?.billingOrgId ?? null}
+                selectedPlan={chosenPlan}
+                activePegMicroCents={peg.data?.creditValueMicroCents ?? null}
+                value={discountDrafts}
+                onChange={setDiscountDrafts}
+              />
               <label className="flex items-center gap-2 text-xs">
                 <input
                   type="checkbox"
@@ -430,6 +448,12 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
           )}
         </Card>
       )}
+
+      <OrgActiveDiscountsCard
+        orgId={orgId}
+        orgBillingMode={org.data?.billingMode ?? null}
+        billingOrgId={org.data?.billingOrgId ?? null}
+      />
 
       <Card>
         <CardTitle>Organization Hierarchy</CardTitle>

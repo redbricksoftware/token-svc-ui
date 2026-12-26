@@ -53,6 +53,14 @@ export interface TokenSvcRoutes {
     adminPlan: (id: string) => string;
     adminFeatures: () => string;
     adminFeature: (id: string) => string;
+    adminDiscounts: () => string;
+    adminDiscount: (id: string) => string;
+    adminOrgDiscounts: (orgId: string) => string;
+    adminOrgDiscount: (orgId: string, discountId: string) => string;
+    adminOrgDiscountRevoke: (orgId: string, discountId: string) => string;
+    adminOrgDiscountPreview: (orgId: string) => string;
+    adminOrgDiscountApplications: (orgId: string) => string;
+    orgDiscounts: (orgId: string) => string;
     adminOrgPlan: (orgId: string) => string;
     adminOrgEntitlements: (orgId: string) => string;
     adminBillingTargets: () => string;

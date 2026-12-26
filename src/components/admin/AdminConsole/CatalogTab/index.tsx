@@ -3,6 +3,7 @@ import { LlmsView } from './LlmsView';
 import { ModelsView } from './ModelsView';
 import { ModelDetailView } from './ModelDetailView';
 import { FeaturesView } from './FeaturesView';
+import { DiscountsView } from './DiscountsView';
 import { STRINGS } from '../../../../strings';
 
 export function CatalogTab({ basePath }: { basePath: string }) {
@@ -21,6 +22,10 @@ export function CatalogTab({ basePath }: { basePath: string }) {
           to={`${basePath}/features`}
           className={({ isActive }) => `px-3 py-2 text-sm ${isActive ? 'border-b-2 border-blue-600' : ''}`}
         >Features</NavLink>
+        <NavLink
+          to={`${basePath}/discounts`}
+          className={({ isActive }) => `px-3 py-2 text-sm ${isActive ? 'border-b-2 border-blue-600' : ''}`}
+        >Discounts</NavLink>
       </nav>
       <Routes>
         <Route index element={<Navigate to="models" replace />} />
@@ -28,6 +33,7 @@ export function CatalogTab({ basePath }: { basePath: string }) {
         <Route path="models" element={<ModelsView basePath={basePath} />} />
         <Route path="models/:modelId" element={<ModelDetailView />} />
         <Route path="features" element={<FeaturesView />} />
+        <Route path="discounts" element={<DiscountsView />} />
       </Routes>
     </div>
   );

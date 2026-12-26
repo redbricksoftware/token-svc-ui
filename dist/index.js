@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useCreateOrgMeterCap, $t as useOrgCreditEstimate, A as useMeters, At as useUpdatePlan, B as useTriggerBillingExport, Bt as useAdminAiSettings, C as useSetCreditPeg, Ct as useAdminOrgEntitlements, D as useCreateMeter, Dt as useOrgPlan, E as useCreateLlm, Et as useDeletePlan, F as useModelPriceHistory, Ft as useReparentOrg, G as useOrgMeterEvents, Gt as useOrgMeterUsageBreakdown, H as useCrossOrgCostSummary, Ht as useCancelAiProposal, I as useCatalogModels, It as useUpdateOrg, J as useVoidMeterEvent, Jt as useDownloadUsageCsv, K as useOrgRatingSummary, Kt as useOrgMeterUsageSummary, L as useCatalogLlms, Lt as useTokenSvcOrg, M as useRetireMeterRateCard, Mt as useRotateOrgEncryptionKey, N as useSimulateMeterRateCard, Nt as useOrgDescendants, O as useCreateMeterRateCard, Ot as usePlans, P as useUpdateMeter, Pt as useOrgTree, Q as useCreateOrgFeeSchedule, Qt as useOrgCreditBalance, R as useCreditRateCards, Rt as useCreateOrg, S as useCreateCreditRateCard, St as useUpdateFeature, T as useCreateModel, Tt as useCreatePlan, U as useCrossOrgRatingSummary, Ut as useConfirmAiProposal, V as useBillingExportRuns, Vt as useAiStatus, W as useOrgMeterBreakdown, Wt as useUpdateAdminAiSettings, X as useAdminUsageRollups, Xt as usePublicCatalogModels, Y as useAdminUsageBreakdown, Yt as useOrgUsage, Z as useAdminUsage, Zt as usePublicCatalogLlms, _ as useCreditReconciliation, _t as useCreateOrgApiKey, a as useReleaseCreditReservation, an as useWidgetStyling, at as useCreditPeg, b as usePublishCreditRateCard, bt as useDeleteFeature, c as useBillingSubmissionsInfinite, cn as TokenSvcContext, ct as useSetOrgCreditMetering, d as useDeleteBillingTarget, dn as DIRECT_ROUTES, dt as useOrgWebhookDeliveriesInfinite, en as cacheKeys, et as useDeleteOrgFeeSchedule, f as useDownloadSubmissionCsv, fn as resolveTokenSvcRoutes, ft as useReplayOrgWebhookDelivery, g as useUpdateBillingTarget, gt as useRevokeOrgApiKey, h as useSubmitBillingTarget, ht as useOrgWebhooks, i as useExtendCreditReservation, in as useOptionalTokenSvc, it as useUpdateOrgMeterCap, j as usePublishMeterRateCard, jt as useOrgEncryptionKey, k as useMeterRateCards, kt as useUnassignOrgPlan, l as useBillingTargets, ln as useTokenSvc, lt as useUpdateOrgCreditPolicy, m as useReplayBillingSubmission, mt as useUpdateOrgWebhooks, n as useUpdateCreditRateCard, nn as computeBarGeometry, nt as useOrgFeeSchedules, o as useReserveCredit, on as cn, ot as useCreateOrgCreditGrant, p as usePreviewBillingTarget, pt as useTestOrgWebhook, q as useSubmitMeterEvent, qt as useOrgEntitlements, r as useConsumeCreditReservation, rn as computeLinearProjection, rt as useOrgMeterCaps, s as useBillingSubmissions, sn as clsx, st as useOrgCreditGrants, t as useInvalidateTokenSvc, tn as parseTokenSvcError, tt as useDeleteOrgMeterCap, u as useCreateBillingTarget, un as BFF_ROUTES, ut as useOrgCreditPolicy, v as useCreditRateCardMarginReadout, vt as useOrgApiKeys, w as useSetModelPrice, wt as useAssignOrgPlan, x as useDeleteCreditRateCard, xt as useFeatures, y as useRetireCreditRateCard, yt as useCreateFeature, z as useDownloadExportCsv, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-TlbKDdrh.js";
+import { $ as useSetOrgCreditMetering, $t as useConfirmAiProposal, A as useCreditRateCards, At as useFeatures, B as useVoidMeterEvent, Bt as useUpdatePlan, C as useSetCreditPeg, Ct as useOrgDiscounts, D as useModelPriceHistory, Dt as useUpdateOrgDiscount, E as useCreateLlm, Et as useUpdateDiscount, F as useCrossOrgRatingSummary, Ft as useCreatePlan, G as useCreateOrgMeterCap, Gt as useReparentOrg, H as useAdminUsageRollups, Ht as useRotateOrgEncryptionKey, I as useOrgMeterBreakdown, It as useDeletePlan, J as useOrgFeeSchedules, Jt as useCreateOrg, K as useDeleteOrgFeeSchedule, Kt as useUpdateOrg, L as useOrgMeterEvents, Lt as useOrgPlan, M as useTriggerBillingExport, Mt as useCreditPeg, N as useBillingExportRuns, Nt as useAdminOrgEntitlements, O as useCatalogModels, Ot as useCreateFeature, P as useCrossOrgCostSummary, Pt as useAssignOrgPlan, Q as useOrgCreditGrants, Qt as useCancelAiProposal, R as useOrgRatingSummary, Rt as usePlans, S as useCreateCreditRateCard, Sn as resolveTokenSvcRoutes, T as useCreateModel, Tt as useRevokeOrgDiscount, U as useAdminUsage, Ut as useOrgDescendants, V as useAdminUsageBreakdown, Vt as useOrgEncryptionKey, W as useCreateOrgFeeSchedule, Wt as useOrgTree, X as useUpdateOrgMeterCap, Xt as useAdminAiSettings, Y as useOrgMeterCaps, Yt as useTokenSvcOrgs, Z as useCreateOrgCreditGrant, Zt as useAiStatus, _ as useCreditReconciliation, _n as clsx, _t as useUpdateMeter, a as useReleaseCreditReservation, an as useOrgUsage, at as useUpdateOrgWebhooks, b as usePublishCreditRateCard, bn as BFF_ROUTES, bt as useDeleteDiscount, c as useBillingSubmissionsInfinite, cn as useOrgCreditBalance, ct as useCreateOrgApiKey, d as useDeleteBillingTarget, dn as parseTokenSvcError, dt as useCreateMeterRateCard, en as useUpdateAdminAiSettings, et as useUpdateOrgCreditPolicy, f as useDownloadSubmissionCsv, fn as computeBarGeometry, ft as useMeterRateCards, g as useUpdateBillingTarget, gn as cn, gt as useSimulateMeterRateCard, h as useSubmitBillingTarget, hn as useWidgetStyling, ht as useRetireMeterRateCard, i as useExtendCreditReservation, in as useDownloadUsageCsv, it as useTestOrgWebhook, j as useDownloadExportCsv, jt as useUpdateFeature, k as useCatalogLlms, kt as useDeleteFeature, l as useBillingTargets, ln as useOrgCreditEstimate, lt as useOrgApiKeys, m as useReplayBillingSubmission, mn as useOptionalTokenSvc, mt as usePublishMeterRateCard, n as useUpdateCreditRateCard, nn as useOrgMeterUsageSummary, nt as useOrgWebhookDeliveriesInfinite, o as useReserveCredit, on as usePublicCatalogModels, ot as useOrgWebhooks, p as usePreviewBillingTarget, pn as computeLinearProjection, pt as useMeters, q as useDeleteOrgMeterCap, qt as useTokenSvcOrg, r as useConsumeCreditReservation, rn as useOrgEntitlements, rt as useReplayOrgWebhookDelivery, s as useBillingSubmissions, sn as usePublicCatalogLlms, st as useRevokeOrgApiKey, t as useInvalidateTokenSvc, tn as useOrgMeterUsageBreakdown, tt as useOrgCreditPolicy, u as useCreateBillingTarget, un as cacheKeys, ut as useCreateMeter, v as useCreditRateCardMarginReadout, vn as TokenSvcContext, vt as useAssignOrgDiscount, w as useSetModelPrice, x as useDeleteCreditRateCard, xn as DIRECT_ROUTES, xt as useDiscounts, y as useRetireCreditRateCard, yn as useTokenSvc, yt as useCreateDiscount, z as useSubmitMeterEvent, zt as useUnassignOrgPlan } from "./useInvalidateTokenSvc-D0PU3clK.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -1060,6 +1060,8 @@ var WebhookEventTypeENUM;
 	WebhookEventTypeENUM["METER_THRESHOLD_REACHED"] = "meter.threshold_reached";
 	WebhookEventTypeENUM["METER_SOFT_CAP_REACHED"] = "meter.soft_cap_reached";
 	WebhookEventTypeENUM["METER_HARD_CAP_REACHED"] = "meter.hard_cap_reached";
+	WebhookEventTypeENUM["DISCOUNT_EXPIRING_SOON"] = "discount.expiring_soon";
+	WebhookEventTypeENUM["DISCOUNT_CAP_REACHED"] = "discount.cap_reached";
 	WebhookEventTypeENUM["WEBHOOK_TEST"] = "webhook.test";
 })(WebhookEventTypeENUM || (WebhookEventTypeENUM = {}));
 var WebhookDeliveryStatusENUM;
@@ -1101,6 +1103,56 @@ var ApiKeyScopeModeENUM;
 	ApiKeyScopeModeENUM["ORG_SUBTREE"] = "org_subtree";
 	ApiKeyScopeModeENUM["PLATFORM"] = "platform";
 })(ApiKeyScopeModeENUM || (ApiKeyScopeModeENUM = {}));
+var DiscountTypeENUM;
+(function(DiscountTypeENUM) {
+	DiscountTypeENUM["PERCENTAGE"] = "PERCENTAGE";
+	DiscountTypeENUM["FIXED_AMOUNT"] = "FIXED_AMOUNT";
+	DiscountTypeENUM["BONUS_UNITS"] = "BONUS_UNITS";
+	DiscountTypeENUM["FIXED_UNIT_PRICE"] = "FIXED_UNIT_PRICE";
+})(DiscountTypeENUM || (DiscountTypeENUM = {}));
+var DiscountScopeTypeENUM;
+(function(DiscountScopeTypeENUM) {
+	DiscountScopeTypeENUM["ALL_CHARGES"] = "ALL_CHARGES";
+	DiscountScopeTypeENUM["ALL_METERS"] = "ALL_METERS";
+	DiscountScopeTypeENUM["METER"] = "METER";
+	DiscountScopeTypeENUM["ALL_FEES"] = "ALL_FEES";
+	DiscountScopeTypeENUM["FEE_SKU"] = "FEE_SKU";
+	DiscountScopeTypeENUM["FEE_KIND"] = "FEE_KIND";
+	DiscountScopeTypeENUM["ALL_LLM"] = "ALL_LLM";
+	DiscountScopeTypeENUM["LLM_MODEL"] = "LLM_MODEL";
+	DiscountScopeTypeENUM["FEATURE_TAG"] = "FEATURE_TAG";
+	DiscountScopeTypeENUM["CREDIT_OVERAGE"] = "CREDIT_OVERAGE";
+})(DiscountScopeTypeENUM || (DiscountScopeTypeENUM = {}));
+var DiscountStackingModeENUM;
+(function(DiscountStackingModeENUM) {
+	DiscountStackingModeENUM["STACKABLE"] = "STACKABLE";
+	DiscountStackingModeENUM["EXCLUSIVE"] = "EXCLUSIVE";
+	DiscountStackingModeENUM["BEST_ONLY"] = "BEST_ONLY";
+})(DiscountStackingModeENUM || (DiscountStackingModeENUM = {}));
+var DiscountCompoundModeENUM;
+(function(DiscountCompoundModeENUM) {
+	DiscountCompoundModeENUM["COMPOUND"] = "COMPOUND";
+	DiscountCompoundModeENUM["ADDITIVE"] = "ADDITIVE";
+})(DiscountCompoundModeENUM || (DiscountCompoundModeENUM = {}));
+var DiscountDurationTypeENUM;
+(function(DiscountDurationTypeENUM) {
+	DiscountDurationTypeENUM["FOREVER"] = "FOREVER";
+	DiscountDurationTypeENUM["FIXED_PERIODS"] = "FIXED_PERIODS";
+	DiscountDurationTypeENUM["DATE_RANGE"] = "DATE_RANGE";
+	DiscountDurationTypeENUM["ONE_TIME"] = "ONE_TIME";
+})(DiscountDurationTypeENUM || (DiscountDurationTypeENUM = {}));
+var DiscountCreditImpactENUM;
+(function(DiscountCreditImpactENUM) {
+	DiscountCreditImpactENUM["BILLING_ONLY"] = "BILLING_ONLY";
+	DiscountCreditImpactENUM["REDUCE_CREDITS"] = "REDUCE_CREDITS";
+})(DiscountCreditImpactENUM || (DiscountCreditImpactENUM = {}));
+var OrgDiscountStatusENUM;
+(function(OrgDiscountStatusENUM) {
+	OrgDiscountStatusENUM["ACTIVE"] = "ACTIVE";
+	OrgDiscountStatusENUM["PAUSED"] = "PAUSED";
+	OrgDiscountStatusENUM["EXPIRED"] = "EXPIRED";
+	OrgDiscountStatusENUM["REVOKED"] = "REVOKED";
+})(OrgDiscountStatusENUM || (OrgDiscountStatusENUM = {}));
 // src/components/shared/ui/Card.tsx
 var Card = React.forwardRef(function Card({ className, children, ...rest }, ref) {
 	return /* @__PURE__ */ jsx("div", {
@@ -8296,6 +8348,1703 @@ function FeatureEntitlementsEditor({ value, onChange, title = STRINGS.plans.enti
 		]
 	});
 }
+// src/components/shared/UsdInput.tsx
+function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", required, disabled, allowNegative = false, minCents, maxDecimals = 2, className, error: externalError }) {
+	const autoId = useId();
+	const inputId = id ?? autoId;
+	const errorId = `${inputId}-error`;
+	let localError = null;
+	if (value.trim() !== "") {
+		if (maxDecimals === 2) {
+			const parsed = parseUsdToCents(value, { allowNegative });
+			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, 2);
+			else if (minCents !== void 0 && parsed.cents < minCents) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+		} else {
+			const parsed = parseUsdToMicroCents(value, {
+				allowNegative,
+				maxDecimals
+			});
+			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, maxDecimals);
+			else if (minCents !== void 0 && parsed.microCents < minCents * 1000000n) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+		}
+	}
+	const displayedError = externalError ?? localError;
+	return /* @__PURE__ */ jsxs("div", {
+		className: cn("w-full", className),
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "relative flex items-center",
+			children: [/* @__PURE__ */ jsx("span", {
+				"aria-hidden": "true",
+				className: "pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500 dark:text-zinc-400",
+				children: "$"
+			}), /* @__PURE__ */ jsx("input", {
+				id: inputId,
+				type: "text",
+				inputMode: "decimal",
+				"aria-label": ariaLabel,
+				"aria-invalid": Boolean(displayedError),
+				"aria-describedby": displayedError ? errorId : void 0,
+				required,
+				disabled,
+				placeholder,
+				value,
+				onChange: (e) => onChange(e.target.value),
+				onBlur: () => {
+					if (value.trim() === "" || localError) return;
+					if (maxDecimals === 2) {
+						const parsed = parseUsdToCents(value, { allowNegative });
+						if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
+					} else {
+						const parsed = parseUsdToMicroCents(value, {
+							allowNegative,
+							maxDecimals
+						});
+						if (!("error" in parsed)) onChange(microCentsToUsdInputExact(parsed.microCents, 2));
+					}
+				},
+				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:disabled:bg-zinc-900", displayedError && "border-red-500")
+			})]
+		}), displayedError && /* @__PURE__ */ jsx("span", {
+			id: errorId,
+			role: "alert",
+			className: "mt-1 block text-xs text-red-700",
+			children: displayedError
+		})]
+	});
+}
+// src/components/admin/AdminConsole/CatalogTab/DiscountsView.tsx
+function discountValueSummary(d) {
+	switch (d.discountType) {
+		case DiscountTypeENUM.PERCENTAGE: return `${((d.percentBps ?? 0) / 100).toFixed((d.percentBps ?? 0) % 100 === 0 ? 0 : 2)}% off`;
+		case DiscountTypeENUM.FIXED_AMOUNT: return d.amountCents ? `${centsToUsdDisplay(d.amountCents)} off` : "—";
+		case DiscountTypeENUM.BONUS_UNITS: return d.bonusQuantityMicro ? `+${microToDecimalString(d.bonusQuantityMicro)} free units` : "—";
+		case DiscountTypeENUM.FIXED_UNIT_PRICE: return d.overrideUnitPriceMicroCents ? `${centsToUsdDisplay(BigInt(d.overrideUnitPriceMicroCents) / 1000000n)}/unit` : "—";
+	}
+}
+function discountScopeLabel(scopeType, targets) {
+	const t = targets ?? {};
+	switch (scopeType) {
+		case DiscountScopeTypeENUM.ALL_CHARGES: return "All charges";
+		case DiscountScopeTypeENUM.ALL_METERS: return "All meters";
+		case DiscountScopeTypeENUM.METER: return `Meter: ${t.meterSlugs?.join(", ") || "—"}`;
+		case DiscountScopeTypeENUM.ALL_FEES: return "All fees";
+		case DiscountScopeTypeENUM.FEE_SKU: return `Fee SKU: ${t.feeSkus?.join(", ") || "—"}`;
+		case DiscountScopeTypeENUM.FEE_KIND: return `Fee kind: ${t.feeKind || "—"}`;
+		case DiscountScopeTypeENUM.ALL_LLM: return "All AI models";
+		case DiscountScopeTypeENUM.LLM_MODEL: return `AI: ${t.llmSlug || "*"}${t.modelSlug ? `/${t.modelSlug}` : ""}`;
+		case DiscountScopeTypeENUM.FEATURE_TAG: return `Feature: ${t.featureKeys?.join(", ") || "—"}`;
+		case DiscountScopeTypeENUM.CREDIT_OVERAGE: return "Credit overage";
+	}
+}
+function DiscountsView() {
+	const discounts = useDiscounts();
+	const createDiscount = useCreateDiscount();
+	const updateDiscount = useUpdateDiscount();
+	const deleteDiscount = useDeleteDiscount();
+	const features = useFeatures();
+	const meters = useMeters();
+	const plans = usePlans();
+	const [editingId, setEditingId] = useState(null);
+	const [name, setName] = useState("");
+	const [code, setCode] = useState("");
+	const [codeEdited, setCodeEdited] = useState(false);
+	const [description, setDescription] = useState("");
+	const [discountType, setDiscountType] = useState(DiscountTypeENUM.PERCENTAGE);
+	const [percentInput, setPercentInput] = useState("20");
+	const [amountUsd, setAmountUsd] = useState("");
+	const [bonusUnits, setBonusUnits] = useState("");
+	const [overrideUnitUsd, setOverrideUnitUsd] = useState("");
+	const [scopeType, setScopeType] = useState(DiscountScopeTypeENUM.METER);
+	const [meterSlugTarget, setMeterSlugTarget] = useState("");
+	const [feeSkuTarget, setFeeSkuTarget] = useState("");
+	const [featureKeyTarget, setFeatureKeyTarget] = useState("");
+	const [llmSlugTarget, setLlmSlugTarget] = useState("");
+	const [modelSlugTarget, setModelSlugTarget] = useState("");
+	const [stackingMode, setStackingMode] = useState(DiscountStackingModeENUM.STACKABLE);
+	const [compoundMode, setCompoundMode] = useState(DiscountCompoundModeENUM.COMPOUND);
+	const [creditImpact, setCreditImpact] = useState(DiscountCreditImpactENUM.BILLING_ONLY);
+	const [durationType, setDurationType] = useState(DiscountDurationTypeENUM.FOREVER);
+	const [durationPeriods, setDurationPeriods] = useState("");
+	const [maxPerPeriodUsd, setMaxPerPeriodUsd] = useState("");
+	const [maxTotalUsd, setMaxTotalUsd] = useState("");
+	const [minSubtotalUsd, setMinSubtotalUsd] = useState("");
+	const [eligiblePlanSlug, setEligiblePlanSlug] = useState("");
+	const [error, setError] = useState(null);
+	const rows = discounts.data?.items ?? [];
+	function resetForm() {
+		setEditingId(null);
+		setName("");
+		setCode("");
+		setCodeEdited(false);
+		setDescription("");
+		setDiscountType(DiscountTypeENUM.PERCENTAGE);
+		setPercentInput("20");
+		setAmountUsd("");
+		setBonusUnits("");
+		setOverrideUnitUsd("");
+		setScopeType(DiscountScopeTypeENUM.METER);
+		setMeterSlugTarget("");
+		setFeeSkuTarget("");
+		setFeatureKeyTarget("");
+		setLlmSlugTarget("");
+		setModelSlugTarget("");
+		setStackingMode(DiscountStackingModeENUM.STACKABLE);
+		setCompoundMode(DiscountCompoundModeENUM.COMPOUND);
+		setCreditImpact(DiscountCreditImpactENUM.BILLING_ONLY);
+		setDurationType(DiscountDurationTypeENUM.FOREVER);
+		setDurationPeriods("");
+		setMaxPerPeriodUsd("");
+		setMaxTotalUsd("");
+		setMinSubtotalUsd("");
+		setEligiblePlanSlug("");
+		setError(null);
+	}
+	function startEdit(d) {
+		setEditingId(d.id);
+		setName(d.name);
+		setCode(d.code);
+		setCodeEdited(true);
+		setDescription(d.description ?? "");
+		setDiscountType(d.discountType);
+		setPercentInput(d.percentBps !== null ? String(d.percentBps / 100) : "20");
+		setAmountUsd(d.amountCents !== null ? centsToUsdInput(d.amountCents) : "");
+		setBonusUnits(d.bonusQuantityMicro !== null ? microToDecimalString(d.bonusQuantityMicro) : "");
+		setOverrideUnitUsd("");
+		setScopeType(d.scopeType);
+		setMeterSlugTarget(d.scopeTargets?.meterSlugs?.join(", ") ?? "");
+		setFeeSkuTarget(d.scopeTargets?.feeSkus?.join(", ") ?? "");
+		setFeatureKeyTarget(d.scopeTargets?.featureKeys?.join(", ") ?? "");
+		setLlmSlugTarget(d.scopeTargets?.llmSlug ?? "");
+		setModelSlugTarget(d.scopeTargets?.modelSlug ?? "");
+		setStackingMode(d.stackingMode);
+		setCompoundMode(d.compoundMode);
+		setCreditImpact(d.creditImpact);
+		setDurationType(d.durationType);
+		setDurationPeriods(d.durationPeriods !== null ? String(d.durationPeriods) : "");
+		setMaxPerPeriodUsd(d.maxDiscountCentsPerPeriod !== null ? centsToUsdInput(d.maxDiscountCentsPerPeriod) : "");
+		setMaxTotalUsd(d.maxTotalDiscountCents !== null ? centsToUsdInput(d.maxTotalDiscountCents) : "");
+		setMinSubtotalUsd(d.minSubtotalCents !== null ? centsToUsdInput(d.minSubtotalCents) : "");
+		setEligiblePlanSlug(d.eligiblePlanSlugs?.join(", ") ?? "");
+		setError(null);
+	}
+	async function handleSubmit(e) {
+		e.preventDefault();
+		setError(null);
+		const resolvedCode = (code.trim() || slugify(name).toUpperCase().replace(/-/g, "_")).trim();
+		if (!resolvedCode || !name.trim()) {
+			setError("Name and code are required.");
+			return;
+		}
+		const scopeTargets = {};
+		if (scopeType === DiscountScopeTypeENUM.METER) scopeTargets.meterSlugs = meterSlugTarget.split(",").map((s) => s.trim()).filter(Boolean);
+		else if (scopeType === DiscountScopeTypeENUM.FEE_SKU) scopeTargets.feeSkus = feeSkuTarget.split(",").map((s) => s.trim()).filter(Boolean);
+		else if (scopeType === DiscountScopeTypeENUM.FEATURE_TAG) scopeTargets.featureKeys = featureKeyTarget.split(",").map((s) => s.trim()).filter(Boolean);
+		else if (scopeType === DiscountScopeTypeENUM.LLM_MODEL) {
+			scopeTargets.llmSlug = llmSlugTarget.trim() || null;
+			scopeTargets.modelSlug = modelSlugTarget.trim() || null;
+		}
+		let percentBps = null;
+		let amountCents = null;
+		let bonusQuantityMicro = null;
+		let overrideUnitPriceMicroCents = null;
+		if (discountType === DiscountTypeENUM.PERCENTAGE) {
+			const pct = Number(percentInput);
+			if (!Number.isFinite(pct) || pct <= 0 || pct > 100) {
+				setError("Percentage must be between 0.01 and 100.");
+				return;
+			}
+			percentBps = Math.round(pct * 100);
+		} else if (discountType === DiscountTypeENUM.FIXED_AMOUNT) {
+			const parsed = parseUsdToCents(amountUsd);
+			if ("error" in parsed || parsed.cents <= 0n) {
+				setError("Enter a valid positive dollar amount.");
+				return;
+			}
+			amountCents = parsed.cents.toString();
+		} else if (discountType === DiscountTypeENUM.BONUS_UNITS) {
+			const micro = decimalToMicroString(bonusUnits);
+			if (!micro || BigInt(micro) <= 0n) {
+				setError("Enter a positive bonus quantity.");
+				return;
+			}
+			bonusQuantityMicro = micro;
+		} else if (discountType === DiscountTypeENUM.FIXED_UNIT_PRICE) {
+			const parsed = parseUsdToMicroCents(overrideUnitUsd);
+			if ("error" in parsed) {
+				setError("Enter a valid unit price override.");
+				return;
+			}
+			overrideUnitPriceMicroCents = parsed.microCents.toString();
+		}
+		const parseOptCents = (raw) => {
+			if (!raw.trim()) return null;
+			const p = parseUsdToCents(raw);
+			return "error" in p ? null : p.cents.toString();
+		};
+		const eligiblePlanSlugs = eligiblePlanSlug.trim() ? eligiblePlanSlug.split(",").map((s) => s.trim()).filter(Boolean) : null;
+		const payload = {
+			code: resolvedCode,
+			name: name.trim(),
+			description: description.trim() || null,
+			discountType,
+			percentBps,
+			amountCents,
+			bonusQuantityMicro,
+			overrideUnitPriceMicroCents,
+			scopeType,
+			scopeTargets,
+			stackingMode,
+			compoundMode,
+			creditImpact,
+			durationType,
+			durationPeriods: durationType === DiscountDurationTypeENUM.FIXED_PERIODS ? Number(durationPeriods) || null : null,
+			maxDiscountCentsPerPeriod: parseOptCents(maxPerPeriodUsd),
+			maxTotalDiscountCents: parseOptCents(maxTotalUsd),
+			minSubtotalCents: parseOptCents(minSubtotalUsd),
+			eligiblePlanSlugs
+		};
+		try {
+			if (editingId) await updateDiscount.mutateAsync({
+				id: editingId,
+				body: payload
+			});
+			else await createDiscount.mutateAsync(payload);
+			resetForm();
+		} catch (err) {
+			setError(parseTokenSvcError(err).message || "Could not save discount template.");
+		}
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: editingId ? "Edit discount template" : "Create discount template" }), /* @__PURE__ */ jsxs("form", {
+			className: "space-y-3",
+			onSubmit: (e) => void handleSubmit(e),
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Name", /* @__PURE__ */ jsx("input", {
+								required: true,
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: name,
+								onChange: (e) => {
+									const next = e.target.value;
+									setName(next);
+									if (!codeEdited) setCode(slugify(next).toUpperCase().replace(/-/g, "_"));
+								}
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Code", /* @__PURE__ */ jsx("input", {
+								required: true,
+								disabled: Boolean(editingId),
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 font-mono text-sm disabled:bg-zinc-100",
+								value: code,
+								onChange: (e) => {
+									setCodeEdited(true);
+									setCode(e.target.value);
+								}
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Description", /* @__PURE__ */ jsx("input", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: description,
+								onChange: (e) => setDescription(e.target.value)
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-2 gap-3 sm:grid-cols-4",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Discount type", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: discountType,
+								disabled: Boolean(editingId),
+								onChange: (e) => setDiscountType(e.target.value),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountTypeENUM.PERCENTAGE,
+										children: "Percentage (% off)"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountTypeENUM.FIXED_AMOUNT,
+										children: "Fixed amount ($ off)"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountTypeENUM.BONUS_UNITS,
+										children: "Bonus free units"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountTypeENUM.FIXED_UNIT_PRICE,
+										children: "Fixed unit price"
+									})
+								]
+							})]
+						}),
+						discountType === DiscountTypeENUM.PERCENTAGE && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Percent off (%)", /* @__PURE__ */ jsx("input", {
+								inputMode: "decimal",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: percentInput,
+								onChange: (e) => setPercentInput(e.target.value)
+							})]
+						}),
+						discountType === DiscountTypeENUM.FIXED_AMOUNT && /* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Amount off ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								ariaLabel: "Discount amount off ($)",
+								className: "mt-1",
+								value: amountUsd,
+								onChange: setAmountUsd
+							})]
+						}),
+						discountType === DiscountTypeENUM.BONUS_UNITS && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Bonus free units", /* @__PURE__ */ jsx("input", {
+								inputMode: "decimal",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: bonusUnits,
+								onChange: (e) => setBonusUnits(e.target.value)
+							})]
+						}),
+						discountType === DiscountTypeENUM.FIXED_UNIT_PRICE && /* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Override unit price ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								ariaLabel: "Override unit price ($)",
+								maxDecimals: 4,
+								className: "mt-1",
+								value: overrideUnitUsd,
+								onChange: setOverrideUnitUsd
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Scope", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: scopeType,
+								disabled: Boolean(editingId),
+								onChange: (e) => setScopeType(e.target.value),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.METER,
+										children: "Specific meter"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.ALL_METERS,
+										children: "All meters"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.FEATURE_TAG,
+										children: "Feature tag"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.FEE_SKU,
+										children: "Specific fee SKU"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.ALL_FEES,
+										children: "All fees"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.LLM_MODEL,
+										children: "AI model"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.ALL_LLM,
+										children: "All AI models"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.ALL_CHARGES,
+										children: "All charges (invoice)"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountScopeTypeENUM.CREDIT_OVERAGE,
+										children: "Credit overage"
+									})
+								]
+							})]
+						}),
+						scopeType === DiscountScopeTypeENUM.METER && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [
+								"Meter slug(s)",
+								/* @__PURE__ */ jsx("input", {
+									list: "discount-meter-slugs",
+									placeholder: "api-calls",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: meterSlugTarget,
+									onChange: (e) => setMeterSlugTarget(e.target.value)
+								}),
+								/* @__PURE__ */ jsx("datalist", {
+									id: "discount-meter-slugs",
+									children: (meters.data?.items ?? []).map((m) => /* @__PURE__ */ jsx("option", { value: m.slug }, m.id))
+								})
+							]
+						}),
+						scopeType === DiscountScopeTypeENUM.FEATURE_TAG && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [
+								"Feature key(s)",
+								/* @__PURE__ */ jsx("input", {
+									list: "discount-feature-keys",
+									placeholder: "doc_ai",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: featureKeyTarget,
+									onChange: (e) => setFeatureKeyTarget(e.target.value)
+								}),
+								/* @__PURE__ */ jsx("datalist", {
+									id: "discount-feature-keys",
+									children: (features.data?.items ?? []).map((f) => /* @__PURE__ */ jsx("option", { value: f.key }, f.id))
+								})
+							]
+						}),
+						scopeType === DiscountScopeTypeENUM.FEE_SKU && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Fee SKU(s)", /* @__PURE__ */ jsx("input", {
+								placeholder: "fee:onboarding",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: feeSkuTarget,
+								onChange: (e) => setFeeSkuTarget(e.target.value)
+							})]
+						}),
+						scopeType === DiscountScopeTypeENUM.LLM_MODEL && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Provider slug", /* @__PURE__ */ jsx("input", {
+								placeholder: "anthropic",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: llmSlugTarget,
+								onChange: (e) => setLlmSlugTarget(e.target.value)
+							})]
+						}), /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Model slug (optional)", /* @__PURE__ */ jsx("input", {
+								placeholder: "claude-opus",
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: modelSlugTarget,
+								onChange: (e) => setModelSlugTarget(e.target.value)
+							})]
+						})] })
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-2 gap-3 sm:grid-cols-4",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Stacking mode", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: stackingMode,
+								onChange: (e) => setStackingMode(e.target.value),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountStackingModeENUM.STACKABLE,
+										children: "Stackable"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountStackingModeENUM.BEST_ONLY,
+										children: "Best only"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountStackingModeENUM.EXCLUSIVE,
+										children: "Exclusive"
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Compound mode", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: compoundMode,
+								onChange: (e) => setCompoundMode(e.target.value),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: DiscountCompoundModeENUM.COMPOUND,
+									children: "Compound"
+								}), /* @__PURE__ */ jsx("option", {
+									value: DiscountCompoundModeENUM.ADDITIVE,
+									children: "Additive"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Credit impact", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: creditImpact,
+								onChange: (e) => setCreditImpact(e.target.value),
+								children: [/* @__PURE__ */ jsx("option", {
+									value: DiscountCreditImpactENUM.BILLING_ONLY,
+									children: "Billing only (default)"
+								}), /* @__PURE__ */ jsx("option", {
+									value: DiscountCreditImpactENUM.REDUCE_CREDITS,
+									children: "Reduce credits"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Duration", /* @__PURE__ */ jsxs("select", {
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: durationType,
+								onChange: (e) => setDurationType(e.target.value),
+								children: [
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountDurationTypeENUM.FOREVER,
+										children: "Forever"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountDurationTypeENUM.FIXED_PERIODS,
+										children: "Fixed periods (months)"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountDurationTypeENUM.DATE_RANGE,
+										children: "Date range"
+									}),
+									/* @__PURE__ */ jsx("option", {
+										value: DiscountDurationTypeENUM.ONE_TIME,
+										children: "One-time"
+									})
+								]
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-2 gap-3 sm:grid-cols-4",
+					children: [
+						durationType === DiscountDurationTypeENUM.FIXED_PERIODS && /* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: ["Duration periods", /* @__PURE__ */ jsx("input", {
+								type: "number",
+								min: 1,
+								className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+								value: durationPeriods,
+								onChange: (e) => setDurationPeriods(e.target.value)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Max / period ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								ariaLabel: "Max discount per period ($)",
+								className: "mt-1",
+								placeholder: "Uncapped",
+								value: maxPerPeriodUsd,
+								onChange: setMaxPerPeriodUsd
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Max lifetime ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								ariaLabel: "Max lifetime discount ($)",
+								className: "mt-1",
+								placeholder: "Uncapped",
+								value: maxTotalUsd,
+								onChange: setMaxTotalUsd
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block",
+								children: "Min subtotal ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								ariaLabel: "Min subtotal ($)",
+								className: "mt-1",
+								placeholder: "Any",
+								value: minSubtotalUsd,
+								onChange: setMinSubtotalUsd
+							})]
+						}),
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [
+								"Eligible plan slug(s)",
+								/* @__PURE__ */ jsx("input", {
+									list: "discount-plan-slugs",
+									placeholder: "All plans",
+									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+									value: eligiblePlanSlug,
+									onChange: (e) => setEligiblePlanSlug(e.target.value)
+								}),
+								/* @__PURE__ */ jsx("datalist", {
+									id: "discount-plan-slugs",
+									children: (plans.data?.items ?? []).map((p) => /* @__PURE__ */ jsx("option", { value: p.slug }, p.id))
+								})
+							]
+						})
+					]
+				}),
+				error && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "text-xs text-red-700",
+					children: error
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ jsx(Button, {
+						type: "submit",
+						size: "sm",
+						disabled: createDiscount.isPending || updateDiscount.isPending,
+						children: editingId ? "Save changes" : "Create discount template"
+					}), editingId && /* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						variant: "ghost",
+						onClick: resetForm,
+						children: "Cancel"
+					})]
+				})
+			]
+		})] }), /* @__PURE__ */ jsxs(Card, { children: [
+			/* @__PURE__ */ jsxs(CardTitle, { children: [
+				"Discount templates (",
+				rows.length,
+				")"
+			] }),
+			discounts.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: "Loading…"
+			}),
+			!discounts.isPending && rows.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: "No reusable discount templates yet."
+			}),
+			rows.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-left text-xs",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "border-b border-zinc-200 uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 pr-3",
+								children: "Name / Code"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 pr-3",
+								children: "Value"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 pr-3",
+								children: "Scope"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 pr-3",
+								children: "Stacking"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 pr-3",
+								children: "Status"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "py-2 text-right",
+								children: "Actions"
+							})
+						] })
+					}), /* @__PURE__ */ jsx("tbody", {
+						className: "divide-y divide-zinc-100",
+						children: rows.map((d) => /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-2 pr-3",
+								children: [/* @__PURE__ */ jsx("div", {
+									className: "font-medium text-zinc-900",
+									children: d.name
+								}), /* @__PURE__ */ jsx("div", {
+									className: "font-mono text-[11px] text-zinc-500",
+									children: d.code
+								})]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-3 font-medium",
+								children: discountValueSummary(d)
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-3",
+								children: discountScopeLabel(d.scopeType, d.scopeTargets)
+							}),
+							/* @__PURE__ */ jsxs("td", {
+								className: "py-2 pr-3",
+								children: [
+									d.stackingMode,
+									" · ",
+									d.creditImpact === DiscountCreditImpactENUM.REDUCE_CREDITS ? "Credits" : "Billing"
+								]
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 pr-3",
+								children: /* @__PURE__ */ jsx("span", {
+									className: `rounded-full px-2 py-0.5 text-[11px] font-medium ${d.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+									children: d.isActive ? "Active" : "Inactive"
+								})
+							}),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-2 text-right",
+								children: /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex items-center gap-1",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											onClick: () => startEdit(d),
+											children: "Edit"
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											onClick: () => void updateDiscount.mutateAsync({
+												id: d.id,
+												body: { isActive: !d.isActive }
+											}),
+											children: d.isActive ? "Deactivate" : "Activate"
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											size: "sm",
+											variant: "ghost",
+											onClick: () => void deleteDiscount.mutateAsync(d.id).catch((err) => setError(parseTokenSvcError(err).message)),
+											children: "Delete"
+										})
+									]
+								})
+							})
+						] }, d.id))
+					})]
+				})
+			})
+		] })]
+	});
+}
+// src/components/admin/AdminConsole/SetupWizard/pricingCalculator.ts
+var ZERO_PERIOD_TOTALS = {
+	monthlyCents: 0n,
+	quarterlyCents: 0n,
+	annualCents: 0n
+};
+function addPeriodTotals(...items) {
+	let monthlyCents = 0n;
+	let quarterlyCents = 0n;
+	let annualCents = 0n;
+	for (const item of items) {
+		monthlyCents += item.monthlyCents;
+		quarterlyCents += item.quarterlyCents;
+		annualCents += item.annualCents;
+	}
+	return {
+		monthlyCents,
+		quarterlyCents,
+		annualCents
+	};
+}
+function scaleMonthlyToPeriod(monthlyCents) {
+	return {
+		monthlyCents,
+		quarterlyCents: monthlyCents * 3n,
+		annualCents: monthlyCents * 12n
+	};
+}
+function projectFeeCadence(amountCents, cadence) {
+	switch (cadence) {
+		case ChargeCadenceENUM.MONTHLY: return {
+			recurring: {
+				monthlyCents: amountCents,
+				quarterlyCents: amountCents * 3n,
+				annualCents: amountCents * 12n
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.QUARTERLY: return {
+			recurring: {
+				monthlyCents: roundDivBigInt(amountCents, 3n),
+				quarterlyCents: amountCents,
+				annualCents: amountCents * 4n
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.ANNUALLY: return {
+			recurring: {
+				monthlyCents: roundDivBigInt(amountCents, 12n),
+				quarterlyCents: roundDivBigInt(amountCents, 4n),
+				annualCents: amountCents
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.ONE_TIME:
+		default: return {
+			recurring: ZERO_PERIOD_TOTALS,
+			oneTimeCents: amountCents
+		};
+	}
+}
+function projectCreditPeriod(allotmentCents, period) {
+	switch (period) {
+		case CreditBillingPeriodENUM.QUARTERLY: return {
+			monthlyCents: roundDivBigInt(allotmentCents, 3n),
+			quarterlyCents: allotmentCents,
+			annualCents: allotmentCents * 4n
+		};
+		case CreditBillingPeriodENUM.ANNUALLY: return {
+			monthlyCents: roundDivBigInt(allotmentCents, 12n),
+			quarterlyCents: roundDivBigInt(allotmentCents, 4n),
+			annualCents: allotmentCents
+		};
+		case CreditBillingPeriodENUM.MONTHLY:
+		default: return {
+			monthlyCents: allotmentCents,
+			quarterlyCents: allotmentCents * 3n,
+			annualCents: allotmentCents * 12n
+		};
+	}
+}
+function formatFeeCadenceLabel(cadence) {
+	switch (cadence) {
+		case ChargeCadenceENUM.ONE_TIME: return "one-time";
+		case ChargeCadenceENUM.MONTHLY: return "monthly";
+		case ChargeCadenceENUM.QUARTERLY: return "quarterly";
+		case ChargeCadenceENUM.ANNUALLY:
+		default: return "annually";
+	}
+}
+function formatFeeDisplayLabel(fee) {
+	const name = fee.name?.trim();
+	if (name) return name;
+	const sku = fee.sku?.trim();
+	if (sku) return sku;
+	return fee.kind === ChargeKindENUM.BASE_FEE ? "Base fee" : "Flat fee";
+}
+function estimateAiTokenChargeCents(millionsRaw, usdPer1MRaw) {
+	const trimmed = millionsRaw.trim();
+	if (!trimmed) return 0n;
+	const microMillions = decimalToMicroString(trimmed);
+	if (microMillions === null) return null;
+	const parsed = parseUsdToCents(usdPer1MRaw.trim() || "0");
+	if ("error" in parsed) return null;
+	return roundDivBigInt(BigInt(microMillions) * parsed.cents, MICROS_PER_UNIT);
+}
+function computeFeesSummary(fees) {
+	const rows = [];
+	let recurringTotal = ZERO_PERIOD_TOTALS;
+	let oneTimeTotalCents = 0n;
+	for (const fee of fees) {
+		const projected = projectFeeCadence(fee.amountCents, fee.cadence);
+		rows.push({
+			label: formatFeeDisplayLabel(fee),
+			cadence: fee.cadence,
+			amountCents: fee.amountCents,
+			recurring: projected.recurring,
+			oneTimeCents: projected.oneTimeCents
+		});
+		recurringTotal = addPeriodTotals(recurringTotal, projected.recurring);
+		oneTimeTotalCents += projected.oneTimeCents;
+	}
+	return {
+		rows,
+		recurringTotal,
+		oneTimeTotalCents
+	};
+}
+function resolvePlanFeesAndCredits(draft, reusedPlan, activePegMicroCents) {
+	const p = draft.plan;
+	if (p.mode === "skip") return {
+		fees: [],
+		creditBudget: null,
+		billingMode: null,
+		planName: null
+	};
+	if (p.mode === "reuse") {
+		if (!reusedPlan) return {
+			fees: [],
+			creditBudget: null,
+			billingMode: null,
+			planName: p.name || p.slug || null
+		};
+		const fees = (reusedPlan.feeDefaults ?? []).map((f) => ({
+			kind: f.kind,
+			cadence: f.cadence,
+			name: f.name,
+			sku: f.sku,
+			amountCents: BigInt(f.amountCents)
+		}));
+		const cpd = reusedPlan.creditPolicyDefaults;
+		if (!cpd) return {
+			fees,
+			creditBudget: null,
+			billingMode: null,
+			planName: reusedPlan.name || reusedPlan.slug
+		};
+		const billingMode = cpd.billingMode ?? BillingModeENUM.PREPAID;
+		const billingPeriod = cpd.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY;
+		const hasAllotment = Boolean(cpd.allotmentCredits);
+		const missingPeg = Boolean((hasAllotment || cpd.overageCapCredits) && !activePegMicroCents);
+		const allotmentCents = hasAllotment && activePegMicroCents ? creditsToUsdCents(cpd.allotmentCredits, activePegMicroCents) : null;
+		return {
+			fees,
+			creditBudget: {
+				billingMode,
+				billingPeriod,
+				allotmentCents,
+				overageCapCents: cpd.overageCapCredits && activePegMicroCents ? creditsToUsdCents(cpd.overageCapCredits, activePegMicroCents) : null,
+				totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, billingPeriod) : null,
+				missingPeg
+			},
+			billingMode,
+			planName: reusedPlan.name || reusedPlan.slug
+		};
+	}
+	const fees = [];
+	for (const f of p.fees) {
+		const parsed = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
+		if ("error" in parsed) continue;
+		fees.push({
+			kind: f.kind,
+			cadence: f.cadence,
+			name: f.name,
+			sku: f.sku,
+			amountCents: parsed.cents
+		});
+	}
+	let creditBudget = null;
+	let billingMode = null;
+	if (p.includeCreditDefaults) {
+		billingMode = p.billingMode;
+		const allotmentParsed = parseUsdToCents(p.allotmentUsd.trim() === "" ? "0" : p.allotmentUsd);
+		const allotmentCents = "error" in allotmentParsed ? null : allotmentParsed.cents;
+		const overageCapRaw = p.overageCapUsd.trim();
+		const overageCapParsed = overageCapRaw ? parseUsdToCents(overageCapRaw) : null;
+		const overageCapCents = overageCapParsed && !("error" in overageCapParsed) ? overageCapParsed.cents : null;
+		creditBudget = {
+			billingMode: p.billingMode,
+			billingPeriod: p.billingPeriod,
+			allotmentCents,
+			overageCapCents,
+			totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, p.billingPeriod) : null,
+			missingPeg: false
+		};
+	}
+	return {
+		fees,
+		creditBudget,
+		billingMode,
+		planName: p.name.trim() || p.slug.trim() || null
+	};
+}
+function rateCardToReadOnlyFields(card) {
+	return {
+		pricingModel: card.pricingModel,
+		pricePerUnits: 1,
+		unitPriceUsd: card.unitPriceMicroCents ? microCentsToUsdInputExact(card.unitPriceMicroCents, 2) : "0.00",
+		packageSize: card.packageSizeMicro ? microToDecimalString(card.packageSizeMicro) : "",
+		includedQuantity: card.includedQuantityDecimal || (card.includedQuantityMicro ? microToDecimalString(card.includedQuantityMicro) : ""),
+		minChargeUsd: card.minimumChargeCents ? centsToUsdInput(card.minimumChargeCents) : "",
+		maxChargeUsd: card.maximumChargeCents ? centsToUsdInput(card.maximumChargeCents) : "",
+		tiers: (card.tiers ?? []).map((t) => ({
+			upToUnits: t.upToUnitsMicro ? microToDecimalString(t.upToUnitsMicro) : "",
+			unitPriceUsd: microCentsToUsdInputExact(t.unitPriceMicroCents, 2),
+			flatFeeUsd: t.flatFeeCents ? centsToUsdInput(t.flatFeeCents) : ""
+		}))
+	};
+}
+function estimateNewMeterCents(meter, qty) {
+	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
+	return estimateMeterUsdCents({
+		pricingModel: meter.pricingModel,
+		quantity: qty,
+		unitPriceUsd: meter.unitPriceUsd,
+		pricePerUnits: meter.pricePerUnits ?? 1,
+		packageSize: meter.packageSize,
+		includedQuantity: isGraduated ? "" : meter.includedQuantity,
+		minChargeUsd: meter.minChargeUsd,
+		maxChargeUsd: meter.maxChargeUsd,
+		tiers: meter.tiers
+	});
+}
+function estimateRateCardCents(card, qty) {
+	const fields = rateCardToReadOnlyFields(card);
+	return estimateMeterUsdCents({
+		pricingModel: fields.pricingModel,
+		quantity: qty,
+		unitPriceUsd: fields.unitPriceUsd,
+		pricePerUnits: fields.pricePerUnits,
+		packageSize: fields.packageSize,
+		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
+		minChargeUsd: fields.minChargeUsd,
+		maxChargeUsd: fields.maxChargeUsd,
+		tiers: fields.tiers
+	});
+}
+// src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/OrgDiscountsPanel.tsx
+function computeDraftDiscountImpactCents(draft, monthlyGrossCents, annualGrossCents) {
+	if (monthlyGrossCents <= 0n && annualGrossCents <= 0n) return {
+		monthlyDiscountCents: 0n,
+		annualDiscountCents: 0n
+	};
+	if (draft.discountType === DiscountTypeENUM.PERCENTAGE && draft.percentBps) {
+		const monthly = (monthlyGrossCents * BigInt(draft.percentBps) + 5000n) / 10000n;
+		const annual = (annualGrossCents * BigInt(draft.percentBps) + 5000n) / 10000n;
+		return {
+			monthlyDiscountCents: monthly > monthlyGrossCents ? monthlyGrossCents : monthly,
+			annualDiscountCents: annual > annualGrossCents ? annualGrossCents : annual
+		};
+	}
+	if (draft.discountType === DiscountTypeENUM.FIXED_AMOUNT && draft.amountCents) {
+		const amt = BigInt(draft.amountCents);
+		return {
+			monthlyDiscountCents: amt > monthlyGrossCents ? monthlyGrossCents : amt,
+			annualDiscountCents: amt * 12n > annualGrossCents ? annualGrossCents : amt * 12n
+		};
+	}
+	return {
+		monthlyDiscountCents: 0n,
+		annualDiscountCents: 0n
+	};
+}
+function PlanDiscountDraftEditor({ orgBillingMode, billingOrgId, selectedPlan, activePegMicroCents = null, value, onChange }) {
+	const templates = useDiscounts({ isActive: true });
+	const features = useFeatures();
+	const meters = useMeters();
+	const [selectedTemplateCode, setSelectedTemplateCode] = useState("");
+	const [bespokeName, setBespokeName] = useState("");
+	const [bespokeType, setBespokeType] = useState(DiscountTypeENUM.PERCENTAGE);
+	const [bespokePercent, setBespokePercent] = useState("15");
+	const [bespokeAmountUsd, setBespokeAmountUsd] = useState("");
+	const [bespokeBonus, setBespokeBonus] = useState("");
+	const [bespokeScope, setBespokeScope] = useState(DiscountScopeTypeENUM.ALL_CHARGES);
+	const [bespokeTarget, setBespokeTarget] = useState("");
+	const [bespokeKeep, setBespokeKeep] = useState(false);
+	const [bespokeReason, setBespokeReason] = useState("");
+	const [showAddBespoke, setShowAddBespoke] = useState(false);
+	const [draftError, setDraftError] = useState(null);
+	const tplList = (templates.data?.items ?? []).filter((t) => {
+		if (!selectedPlan || !t.eligiblePlanSlugs?.length) return true;
+		return t.eligiblePlanSlugs.includes(selectedPlan.slug);
+	});
+	const feesSummary = computeFeesSummary((selectedPlan?.feeDefaults ?? []).map((f) => ({
+		kind: f.kind,
+		cadence: f.cadence,
+		name: f.name,
+		sku: f.sku,
+		amountCents: BigInt(f.amountCents)
+	})));
+	const cpd = selectedPlan?.creditPolicyDefaults;
+	const creditTotals = cpd?.allotmentCredits && activePegMicroCents ? projectCreditPeriod(creditsToUsdCents(cpd.allotmentCredits, activePegMicroCents), cpd.billingPeriod ?? "MONTHLY") : ZERO_PERIOD_TOTALS;
+	const grossMonthly = feesSummary.recurringTotal.monthlyCents + creditTotals.monthlyCents;
+	const grossQuarterly = feesSummary.recurringTotal.quarterlyCents + creditTotals.quarterlyCents;
+	const grossAnnual = feesSummary.recurringTotal.annualCents + creditTotals.annualCents;
+	let monthlyDiscount = 0n;
+	let annualDiscount = 0n;
+	for (const item of value) {
+		const resolved = item.templateCode ? tplList.find((t) => t.code === item.templateCode) : null;
+		const impact = computeDraftDiscountImpactCents(resolved ? {
+			...item,
+			discountType: resolved.discountType,
+			percentBps: resolved.percentBps,
+			amountCents: resolved.amountCents
+		} : item, grossMonthly, grossAnnual);
+		monthlyDiscount += impact.monthlyDiscountCents;
+		annualDiscount += impact.annualDiscountCents;
+	}
+	if (monthlyDiscount > grossMonthly) monthlyDiscount = grossMonthly;
+	if (annualDiscount > grossAnnual) annualDiscount = grossAnnual;
+	const quarterlyDiscount = monthlyDiscount * 3n > grossQuarterly ? grossQuarterly : monthlyDiscount * 3n;
+	function addTemplate() {
+		setDraftError(null);
+		const chosenCode = selectedTemplateCode || tplList[0]?.code || "";
+		const tpl = tplList.find((t) => t.code === chosenCode);
+		if (!tpl) {
+			setDraftError("Select a discount template.");
+			return;
+		}
+		onChange([...value, {
+			templateId: tpl.id,
+			templateCode: tpl.code,
+			name: tpl.name,
+			discountType: tpl.discountType,
+			percentBps: tpl.percentBps,
+			amountCents: tpl.amountCents,
+			bonusQuantityMicro: tpl.bonusQuantityMicro,
+			scopeType: tpl.scopeType,
+			scopeTargets: tpl.scopeTargets,
+			keepOnPlanChange: false
+		}]);
+	}
+	function addBespoke() {
+		setDraftError(null);
+		if (!bespokeName.trim()) {
+			setDraftError("Enter a name for the custom discount.");
+			return;
+		}
+		const entry = {
+			name: bespokeName.trim(),
+			discountType: bespokeType,
+			scopeType: bespokeScope,
+			keepOnPlanChange: bespokeKeep,
+			reason: bespokeReason.trim() || null,
+			scopeTargets: bespokeScope === DiscountScopeTypeENUM.METER ? { meterSlugs: bespokeTarget.split(",").map((s) => s.trim()).filter(Boolean) } : bespokeScope === DiscountScopeTypeENUM.FEATURE_TAG ? { featureKeys: bespokeTarget.split(",").map((s) => s.trim()).filter(Boolean) } : bespokeScope === DiscountScopeTypeENUM.FEE_SKU ? { feeSkus: bespokeTarget.split(",").map((s) => s.trim()).filter(Boolean) } : {}
+		};
+		if (bespokeType === DiscountTypeENUM.PERCENTAGE) {
+			const pct = Number(bespokePercent);
+			if (!Number.isFinite(pct) || pct <= 0 || pct > 100) {
+				setDraftError("Percentage must be between 0.01 and 100.");
+				return;
+			}
+			entry.percentBps = Math.round(pct * 100);
+		} else if (bespokeType === DiscountTypeENUM.FIXED_AMOUNT) {
+			const parsed = parseUsdToCents(bespokeAmountUsd);
+			if ("error" in parsed || parsed.cents <= 0n) {
+				setDraftError("Enter a positive dollar amount.");
+				return;
+			}
+			entry.amountCents = parsed.cents.toString();
+		} else if (bespokeType === DiscountTypeENUM.BONUS_UNITS) {
+			const micro = decimalToMicroString(bespokeBonus);
+			if (!micro || BigInt(micro) <= 0n) {
+				setDraftError("Enter a positive bonus unit quantity.");
+				return;
+			}
+			entry.bonusQuantityMicro = micro;
+		}
+		onChange([...value, entry]);
+		setBespokeName("");
+		setBespokeTarget("");
+		setBespokeReason("");
+		setShowAddBespoke(false);
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-2.5 rounded-md border border-zinc-200 bg-zinc-50/50 p-3",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs font-semibold text-zinc-800",
+					children: "Discounts & commercial adjustments (optional)"
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "ghost",
+					onClick: () => setShowAddBespoke((v) => !v),
+					children: showAddBespoke ? "Hide custom discount" : "+ Custom discount"
+				})]
+			}),
+			orgBillingMode === OrgBillingModeENUM.ROLL_UP_TO_PARENT && /* @__PURE__ */ jsxs("p", {
+				role: "note",
+				className: "rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900",
+				children: [
+					"This organization rolls billing up to its parent",
+					billingOrgId ? ` (${billingOrgId})` : "",
+					". Assign discounts on the paying parent org to affect its invoice."
+				]
+			}),
+			tplList.length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-end gap-2",
+				children: [/* @__PURE__ */ jsxs("label", {
+					className: "block min-w-[220px] flex-1 text-xs",
+					children: ["Add from catalog", /* @__PURE__ */ jsx("select", {
+						"aria-label": "Add discount template",
+						className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+						value: selectedTemplateCode || tplList[0]?.code || "",
+						onChange: (e) => setSelectedTemplateCode(e.target.value),
+						children: tplList.map((t) => /* @__PURE__ */ jsxs("option", {
+							value: t.code,
+							children: [
+								t.name,
+								" (",
+								t.code,
+								") · ",
+								discountValueSummary(t),
+								" · ",
+								discountScopeLabel(t.scopeType, t.scopeTargets)
+							]
+						}, t.id))
+					})]
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "secondary",
+					onClick: addTemplate,
+					children: "Add template"
+				})]
+			}),
+			showAddBespoke && /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2 rounded-md border border-blue-200 bg-white p-2.5 text-xs",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-2 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Discount name", /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									placeholder: "e.g. Launch 20% off API",
+									value: bespokeName,
+									onChange: (e) => setBespokeName(e.target.value)
+								})]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Type", /* @__PURE__ */ jsxs("select", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									value: bespokeType,
+									onChange: (e) => setBespokeType(e.target.value),
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountTypeENUM.PERCENTAGE,
+											children: "Percentage (% off)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountTypeENUM.FIXED_AMOUNT,
+											children: "Fixed amount ($ off)"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountTypeENUM.BONUS_UNITS,
+											children: "Bonus free units"
+										})
+									]
+								})]
+							}),
+							bespokeType === DiscountTypeENUM.PERCENTAGE && /* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Percent (%)", /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									value: bespokePercent,
+									onChange: (e) => setBespokePercent(e.target.value)
+								})]
+							}),
+							bespokeType === DiscountTypeENUM.FIXED_AMOUNT && /* @__PURE__ */ jsxs("div", {
+								className: "block",
+								children: [/* @__PURE__ */ jsx("span", {
+									className: "block",
+									children: "Amount ($)"
+								}), /* @__PURE__ */ jsx(UsdInput, {
+									ariaLabel: "Custom discount amount ($)",
+									className: "mt-1",
+									value: bespokeAmountUsd,
+									onChange: setBespokeAmountUsd
+								})]
+							}),
+							bespokeType === DiscountTypeENUM.BONUS_UNITS && /* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Bonus units", /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									value: bespokeBonus,
+									onChange: (e) => setBespokeBonus(e.target.value)
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "grid grid-cols-1 gap-2 sm:grid-cols-3",
+						children: [
+							/* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Scope", /* @__PURE__ */ jsxs("select", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									value: bespokeScope,
+									onChange: (e) => setBespokeScope(e.target.value),
+									children: [
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.ALL_CHARGES,
+											children: "All charges"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.METER,
+											children: "Specific meter"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.ALL_METERS,
+											children: "All meters"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.FEATURE_TAG,
+											children: "Feature tag"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.FEE_SKU,
+											children: "Specific fee SKU"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.ALL_FEES,
+											children: "All fees"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.ALL_LLM,
+											children: "All AI models"
+										}),
+										/* @__PURE__ */ jsx("option", {
+											value: DiscountScopeTypeENUM.CREDIT_OVERAGE,
+											children: "Credit overage"
+										})
+									]
+								})]
+							}),
+							(bespokeScope === DiscountScopeTypeENUM.METER || bespokeScope === DiscountScopeTypeENUM.FEATURE_TAG || bespokeScope === DiscountScopeTypeENUM.FEE_SKU) && /* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: [
+									"Target key / slug",
+									/* @__PURE__ */ jsx("input", {
+										list: "org-disc-targets",
+										className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+										value: bespokeTarget,
+										onChange: (e) => setBespokeTarget(e.target.value)
+									}),
+									/* @__PURE__ */ jsxs("datalist", {
+										id: "org-disc-targets",
+										children: [bespokeScope === DiscountScopeTypeENUM.METER && (meters.data?.items ?? []).map((m) => /* @__PURE__ */ jsx("option", { value: m.slug }, m.id)), bespokeScope === DiscountScopeTypeENUM.FEATURE_TAG && (features.data?.items ?? []).map((f) => /* @__PURE__ */ jsx("option", { value: f.key }, f.id))]
+									})
+								]
+							}),
+							/* @__PURE__ */ jsxs("label", {
+								className: "block",
+								children: ["Reason (audit)", /* @__PURE__ */ jsx("input", {
+									className: "mt-1 box-border block h-8 w-full rounded border border-zinc-300 px-2",
+									placeholder: "e.g. Q4 annual commit",
+									value: bespokeReason,
+									onChange: (e) => setBespokeReason(e.target.value)
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("label", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "checkbox",
+							checked: bespokeKeep,
+							onChange: (e) => setBespokeKeep(e.target.checked)
+						}), "Keep discount when organization switches plans"]
+					}),
+					/* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						onClick: addBespoke,
+						children: "Add custom discount"
+					})
+				]
+			}),
+			draftError && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-red-700",
+				children: draftError
+			}),
+			value.length > 0 && /* @__PURE__ */ jsx("ul", {
+				className: "space-y-1.5 text-xs",
+				children: value.map((item, idx) => /* @__PURE__ */ jsxs("li", {
+					className: "flex flex-wrap items-center justify-between gap-2 rounded border border-blue-200 bg-white px-2.5 py-1.5",
+					children: [/* @__PURE__ */ jsxs("span", { children: [
+						/* @__PURE__ */ jsx("strong", { children: item.name ?? item.templateCode }),
+						item.discountType && /* @__PURE__ */ jsxs("span", {
+							className: "ml-1.5 text-zinc-600",
+							children: [
+								"·",
+								" ",
+								discountValueSummary({
+									discountType: item.discountType,
+									percentBps: item.percentBps ?? null,
+									amountCents: item.amountCents ?? null,
+									bonusQuantityMicro: item.bonusQuantityMicro ?? null,
+									overrideUnitPriceMicroCents: item.overrideUnitPriceMicroCents ?? null
+								})
+							]
+						}),
+						item.scopeType && /* @__PURE__ */ jsxs("span", {
+							className: "ml-1.5 text-zinc-500",
+							children: ["· ", discountScopeLabel(item.scopeType, item.scopeTargets)]
+						}),
+						item.keepOnPlanChange && /* @__PURE__ */ jsx("span", {
+							className: "ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-800",
+							children: "Account-level"
+						})
+					] }), /* @__PURE__ */ jsx(Button, {
+						type: "button",
+						size: "sm",
+						variant: "ghost",
+						onClick: () => onChange(value.filter((_, i) => i !== idx)),
+						children: "Remove"
+					})]
+				}, idx))
+			}),
+			(grossAnnual > 0n || value.length > 0) && /* @__PURE__ */ jsxs("div", {
+				className: "overflow-x-auto rounded border border-zinc-200 bg-white",
+				children: [/* @__PURE__ */ jsxs("table", {
+					className: "w-full text-left text-[11px]",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "border-b border-zinc-200 bg-zinc-50 text-zinc-600",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "px-2.5 py-1.5",
+								children: "Estimated plan pricing"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-2.5 py-1.5 text-right",
+								children: "Monthly"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-2.5 py-1.5 text-right",
+								children: "Quarterly"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-2.5 py-1.5 text-right",
+								children: "Annual"
+							})
+						] })
+					}), /* @__PURE__ */ jsxs("tbody", {
+						className: "divide-y divide-zinc-100 font-mono",
+						children: [
+							/* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "px-2.5 py-1 font-sans text-zinc-600",
+									children: "Gross (list)"
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-2.5 py-1 text-right",
+									children: centsToUsdDisplay(grossMonthly)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-2.5 py-1 text-right",
+									children: centsToUsdDisplay(grossQuarterly)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-2.5 py-1 text-right",
+									children: centsToUsdDisplay(grossAnnual)
+								})
+							] }),
+							annualDiscount > 0n && /* @__PURE__ */ jsxs("tr", {
+								className: "text-emerald-700",
+								children: [
+									/* @__PURE__ */ jsx("td", {
+										className: "px-2.5 py-1 font-sans",
+										children: "Discounts"
+									}),
+									/* @__PURE__ */ jsxs("td", {
+										className: "px-2.5 py-1 text-right",
+										children: ["-", centsToUsdDisplay(monthlyDiscount)]
+									}),
+									/* @__PURE__ */ jsxs("td", {
+										className: "px-2.5 py-1 text-right",
+										children: ["-", centsToUsdDisplay(quarterlyDiscount)]
+									}),
+									/* @__PURE__ */ jsxs("td", {
+										className: "px-2.5 py-1 text-right",
+										children: ["-", centsToUsdDisplay(annualDiscount)]
+									})
+								]
+							}),
+							/* @__PURE__ */ jsxs("tr", {
+								className: "bg-blue-50/50 font-semibold text-zinc-900",
+								children: [
+									/* @__PURE__ */ jsx("td", {
+										className: "px-2.5 py-1.5 font-sans",
+										children: "Net recurring"
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-2.5 py-1.5 text-right",
+										"data-testid": "org-plan-net-monthly",
+										children: centsToUsdDisplay(grossMonthly - monthlyDiscount)
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-2.5 py-1.5 text-right",
+										children: centsToUsdDisplay(grossQuarterly - quarterlyDiscount)
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-2.5 py-1.5 text-right",
+										"data-testid": "org-plan-net-annual",
+										children: centsToUsdDisplay(grossAnnual - annualDiscount)
+									})
+								]
+							})
+						]
+					})]
+				}), feesSummary.oneTimeTotalCents > 0n && /* @__PURE__ */ jsxs("div", {
+					className: "border-t border-zinc-200 px-2.5 py-1 text-[11px] text-zinc-600",
+					children: ["+ One-time fees: ", /* @__PURE__ */ jsx("strong", {
+						className: "font-mono",
+						children: centsToUsdDisplay(feesSummary.oneTimeTotalCents)
+					})]
+				})]
+			})
+		]
+	});
+}
+function OrgActiveDiscountsCard({ orgId, orgBillingMode, billingOrgId }) {
+	const orgDiscounts = useOrgDiscounts(orgId);
+	const assignDiscount = useAssignOrgDiscount(orgId);
+	const updateDiscount = useUpdateOrgDiscount(orgId);
+	const revokeDiscount = useRevokeOrgDiscount(orgId);
+	const [showAdd, setShowAdd] = useState(false);
+	const [drafts, setDrafts] = useState([]);
+	const [err, setErr] = useState(null);
+	const items = orgDiscounts.data?.items ?? [];
+	async function handleSaveNew(e) {
+		e.preventDefault();
+		setErr(null);
+		try {
+			for (const d of drafts) await assignDiscount.mutateAsync(d);
+			setDrafts([]);
+			setShowAdd(false);
+		} catch (error) {
+			setErr(parseTokenSvcError(error).message || "Could not assign discount.");
+		}
+	}
+	return /* @__PURE__ */ jsxs(Card, { children: [
+		/* @__PURE__ */ jsxs("div", {
+			className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+			children: [/* @__PURE__ */ jsx(CardTitle, { children: "Active & historical discounts" }), /* @__PURE__ */ jsx(Button, {
+				type: "button",
+				size: "sm",
+				variant: "secondary",
+				onClick: () => setShowAdd((v) => !v),
+				children: showAdd ? "Cancel" : "+ Add discount"
+			})]
+		}),
+		showAdd && /* @__PURE__ */ jsxs("form", {
+			className: "mb-4 space-y-2",
+			onSubmit: (e) => void handleSaveNew(e),
+			children: [
+				/* @__PURE__ */ jsx(PlanDiscountDraftEditor, {
+					orgBillingMode,
+					billingOrgId,
+					selectedPlan: null,
+					value: drafts,
+					onChange: setDrafts
+				}),
+				err && /* @__PURE__ */ jsx("p", {
+					role: "alert",
+					className: "text-xs text-red-700",
+					children: err
+				}),
+				/* @__PURE__ */ jsxs(Button, {
+					type: "submit",
+					size: "sm",
+					disabled: drafts.length === 0 || assignDiscount.isPending,
+					children: [
+						"Apply ",
+						drafts.length,
+						" discount(s)"
+					]
+				})
+			]
+		}),
+		orgDiscounts.isPending && /* @__PURE__ */ jsx("p", {
+			className: "text-xs text-zinc-500",
+			children: "Loading discounts…"
+		}),
+		!orgDiscounts.isPending && items.length === 0 && /* @__PURE__ */ jsx("p", {
+			className: "text-xs text-zinc-500",
+			children: "No discounts assigned to this organization."
+		}),
+		items.length > 0 && /* @__PURE__ */ jsx("div", {
+			className: "overflow-x-auto",
+			children: /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-left text-xs",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "border-b border-zinc-200 uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							className: "py-2 pr-3",
+							children: "Discount"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "py-2 pr-3",
+							children: "Value & Scope"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "py-2 pr-3",
+							children: "Applied"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "py-2 pr-3",
+							children: "Status"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							className: "py-2 text-right",
+							children: "Actions"
+						})
+					] })
+				}), /* @__PURE__ */ jsx("tbody", {
+					className: "divide-y divide-zinc-100",
+					children: items.map((d) => /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsxs("td", {
+							className: "py-2 pr-3",
+							children: [
+								/* @__PURE__ */ jsx("div", {
+									className: "font-medium text-zinc-900",
+									children: d.name
+								}),
+								d.code && /* @__PURE__ */ jsx("div", {
+									className: "font-mono text-[11px] text-zinc-500",
+									children: d.code
+								}),
+								d.reason && /* @__PURE__ */ jsx("div", {
+									className: "text-[11px] text-zinc-500",
+									children: d.reason
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("td", {
+							className: "py-2 pr-3",
+							children: [/* @__PURE__ */ jsx("div", { children: discountValueSummary(d) }), /* @__PURE__ */ jsx("div", {
+								className: "text-[11px] text-zinc-500",
+								children: discountScopeLabel(d.scopeType, d.scopeTargets)
+							})]
+						}),
+						/* @__PURE__ */ jsxs("td", {
+							className: "py-2 pr-3 font-mono",
+							children: [centsToUsdDisplay(d.lifetimeAppliedCents ?? "0"), d.maxTotalDiscountCents ? ` / ${centsToUsdDisplay(d.maxTotalDiscountCents)}` : ""]
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 pr-3",
+							children: /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-[11px] font-medium ${d.status === OrgDiscountStatusENUM.ACTIVE ? "bg-emerald-100 text-emerald-800" : d.status === OrgDiscountStatusENUM.PAUSED ? "bg-amber-100 text-amber-800" : "bg-zinc-200 text-zinc-700"}`,
+								children: d.status
+							})
+						}),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-2 text-right",
+							children: (d.status === OrgDiscountStatusENUM.ACTIVE || d.status === OrgDiscountStatusENUM.PAUSED) && /* @__PURE__ */ jsxs("div", {
+								className: "inline-flex gap-1",
+								children: [/* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "ghost",
+									onClick: () => void updateDiscount.mutateAsync({
+										discountId: d.id,
+										body: { status: d.status === OrgDiscountStatusENUM.ACTIVE ? OrgDiscountStatusENUM.PAUSED : OrgDiscountStatusENUM.ACTIVE }
+									}),
+									children: d.status === OrgDiscountStatusENUM.ACTIVE ? "Pause" : "Resume"
+								}), /* @__PURE__ */ jsx(Button, {
+									type: "button",
+									size: "sm",
+									variant: "ghost",
+									onClick: () => void revokeDiscount.mutateAsync({ discountId: d.id }),
+									children: "Revoke"
+								})]
+							})
+						})
+					] }, d.id))
+				})]
+			})
+		})
+	] });
+}
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/OverviewSubTab.tsx
 function OrgTreeBranch({ node, currentOrgId }) {
 	const isCurrent = node.id === currentOrgId;
@@ -8340,6 +10089,7 @@ function OverviewSubTab({ orgId }) {
 	const rotateEncryptionKey = useRotateOrgEncryptionKey(orgId);
 	const update = useUpdateOrg(orgId);
 	const plans = usePlans();
+	const peg = useCreditPeg();
 	const orgPlan = useOrgPlan(orgId);
 	const assignPlan = useAssignOrgPlan(orgId);
 	const unassignPlan = useUnassignOrgPlan(orgId);
@@ -8348,6 +10098,7 @@ function OverviewSubTab({ orgId }) {
 	const [selectedPlanSlug, setSelectedPlanSlug] = useState("");
 	const [applyDefaults, setApplyDefaults] = useState(true);
 	const [overrideRows, setOverrideRows] = useState([]);
+	const [discountDrafts, setDiscountDrafts] = useState([]);
 	const [planError, setPlanError] = useState(null);
 	const [parentDraft, setParentDraft] = useState(null);
 	const [reparentError, setReparentError] = useState(null);
@@ -8447,8 +10198,10 @@ function OverviewSubTab({ orgId }) {
 			await assignPlan.mutateAsync({
 				planSlug: chosenSlug,
 				applyDefaults,
-				...Object.keys(entitlementOverrides).length > 0 ? { entitlementOverrides } : {}
+				...Object.keys(entitlementOverrides).length > 0 ? { entitlementOverrides } : {},
+				...discountDrafts.length > 0 ? { discounts: discountDrafts } : {}
 			});
+			setDiscountDrafts([]);
 		} catch (err) {
 			setPlanError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
 		}
@@ -8619,6 +10372,14 @@ function OverviewSubTab({ orgId }) {
 							onChange: setOverrideRows,
 							baseValues: chosenPlan?.entitlements
 						}),
+						/* @__PURE__ */ jsx(PlanDiscountDraftEditor, {
+							orgBillingMode: org.data?.billingMode ?? null,
+							billingOrgId: org.data?.billingOrgId ?? null,
+							selectedPlan: chosenPlan,
+							activePegMicroCents: peg.data?.creditValueMicroCents ?? null,
+							value: discountDrafts,
+							onChange: setDiscountDrafts
+						}),
 						/* @__PURE__ */ jsxs("label", {
 							className: "flex items-center gap-2 text-xs",
 							children: [/* @__PURE__ */ jsx("input", {
@@ -8697,6 +10458,11 @@ function OverviewSubTab({ orgId }) {
 					})
 				})
 			] }),
+			/* @__PURE__ */ jsx(OrgActiveDiscountsCard, {
+				orgId,
+				orgBillingMode: org.data?.billingMode ?? null,
+				billingOrgId: org.data?.billingOrgId ?? null
+			}),
 			/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsx(CardTitle, { children: "Organization Hierarchy" }), /* @__PURE__ */ jsxs("div", {
 				className: "space-y-4",
 				children: [
@@ -9345,70 +11111,6 @@ function WebhooksSubTab({ orgId }) {
 			}),
 			/* @__PURE__ */ jsx(LoadMore, { query: deliveries })
 		] })]
-	});
-}
-// src/components/shared/UsdInput.tsx
-function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", required, disabled, allowNegative = false, minCents, maxDecimals = 2, className, error: externalError }) {
-	const autoId = useId();
-	const inputId = id ?? autoId;
-	const errorId = `${inputId}-error`;
-	let localError = null;
-	if (value.trim() !== "") {
-		if (maxDecimals === 2) {
-			const parsed = parseUsdToCents(value, { allowNegative });
-			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, 2);
-			else if (minCents !== void 0 && parsed.cents < minCents) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
-		} else {
-			const parsed = parseUsdToMicroCents(value, {
-				allowNegative,
-				maxDecimals
-			});
-			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, maxDecimals);
-			else if (minCents !== void 0 && parsed.microCents < minCents * 1000000n) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
-		}
-	}
-	const displayedError = externalError ?? localError;
-	return /* @__PURE__ */ jsxs("div", {
-		className: cn("w-full", className),
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "relative flex items-center",
-			children: [/* @__PURE__ */ jsx("span", {
-				"aria-hidden": "true",
-				className: "pointer-events-none absolute left-2.5 select-none text-sm text-zinc-500 dark:text-zinc-400",
-				children: "$"
-			}), /* @__PURE__ */ jsx("input", {
-				id: inputId,
-				type: "text",
-				inputMode: "decimal",
-				"aria-label": ariaLabel,
-				"aria-invalid": Boolean(displayedError),
-				"aria-describedby": displayedError ? errorId : void 0,
-				required,
-				disabled,
-				placeholder,
-				value,
-				onChange: (e) => onChange(e.target.value),
-				onBlur: () => {
-					if (value.trim() === "" || localError) return;
-					if (maxDecimals === 2) {
-						const parsed = parseUsdToCents(value, { allowNegative });
-						if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
-					} else {
-						const parsed = parseUsdToMicroCents(value, {
-							allowNegative,
-							maxDecimals
-						});
-						if (!("error" in parsed)) onChange(microCentsToUsdInputExact(parsed.microCents, 2));
-					}
-				},
-				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:disabled:bg-zinc-900", displayedError && "border-red-500")
-			})]
-		}), displayedError && /* @__PURE__ */ jsx("span", {
-			id: errorId,
-			role: "alert",
-			className: "mt-1 block text-xs text-red-700",
-			children: displayedError
-		})]
 	});
 }
 // src/components/admin/AdminConsole/OrganizationsTab/OrgDetail/CreditsSubTab.tsx
@@ -15054,263 +16756,6 @@ function Step2AiModels({ draft, onChange, onBack, onJumpToStep, onNext }) {
 		]
 	});
 }
-// src/components/admin/AdminConsole/SetupWizard/pricingCalculator.ts
-var ZERO_PERIOD_TOTALS = {
-	monthlyCents: 0n,
-	quarterlyCents: 0n,
-	annualCents: 0n
-};
-function addPeriodTotals(...items) {
-	let monthlyCents = 0n;
-	let quarterlyCents = 0n;
-	let annualCents = 0n;
-	for (const item of items) {
-		monthlyCents += item.monthlyCents;
-		quarterlyCents += item.quarterlyCents;
-		annualCents += item.annualCents;
-	}
-	return {
-		monthlyCents,
-		quarterlyCents,
-		annualCents
-	};
-}
-function scaleMonthlyToPeriod(monthlyCents) {
-	return {
-		monthlyCents,
-		quarterlyCents: monthlyCents * 3n,
-		annualCents: monthlyCents * 12n
-	};
-}
-function projectFeeCadence(amountCents, cadence) {
-	switch (cadence) {
-		case ChargeCadenceENUM.MONTHLY: return {
-			recurring: {
-				monthlyCents: amountCents,
-				quarterlyCents: amountCents * 3n,
-				annualCents: amountCents * 12n
-			},
-			oneTimeCents: 0n
-		};
-		case ChargeCadenceENUM.QUARTERLY: return {
-			recurring: {
-				monthlyCents: roundDivBigInt(amountCents, 3n),
-				quarterlyCents: amountCents,
-				annualCents: amountCents * 4n
-			},
-			oneTimeCents: 0n
-		};
-		case ChargeCadenceENUM.ANNUALLY: return {
-			recurring: {
-				monthlyCents: roundDivBigInt(amountCents, 12n),
-				quarterlyCents: roundDivBigInt(amountCents, 4n),
-				annualCents: amountCents
-			},
-			oneTimeCents: 0n
-		};
-		case ChargeCadenceENUM.ONE_TIME:
-		default: return {
-			recurring: ZERO_PERIOD_TOTALS,
-			oneTimeCents: amountCents
-		};
-	}
-}
-function projectCreditPeriod(allotmentCents, period) {
-	switch (period) {
-		case CreditBillingPeriodENUM.QUARTERLY: return {
-			monthlyCents: roundDivBigInt(allotmentCents, 3n),
-			quarterlyCents: allotmentCents,
-			annualCents: allotmentCents * 4n
-		};
-		case CreditBillingPeriodENUM.ANNUALLY: return {
-			monthlyCents: roundDivBigInt(allotmentCents, 12n),
-			quarterlyCents: roundDivBigInt(allotmentCents, 4n),
-			annualCents: allotmentCents
-		};
-		case CreditBillingPeriodENUM.MONTHLY:
-		default: return {
-			monthlyCents: allotmentCents,
-			quarterlyCents: allotmentCents * 3n,
-			annualCents: allotmentCents * 12n
-		};
-	}
-}
-function formatFeeCadenceLabel(cadence) {
-	switch (cadence) {
-		case ChargeCadenceENUM.ONE_TIME: return "one-time";
-		case ChargeCadenceENUM.MONTHLY: return "monthly";
-		case ChargeCadenceENUM.QUARTERLY: return "quarterly";
-		case ChargeCadenceENUM.ANNUALLY:
-		default: return "annually";
-	}
-}
-function formatFeeDisplayLabel(fee) {
-	const name = fee.name?.trim();
-	if (name) return name;
-	const sku = fee.sku?.trim();
-	if (sku) return sku;
-	return fee.kind === ChargeKindENUM.BASE_FEE ? "Base fee" : "Flat fee";
-}
-function estimateAiTokenChargeCents(millionsRaw, usdPer1MRaw) {
-	const trimmed = millionsRaw.trim();
-	if (!trimmed) return 0n;
-	const microMillions = decimalToMicroString(trimmed);
-	if (microMillions === null) return null;
-	const parsed = parseUsdToCents(usdPer1MRaw.trim() || "0");
-	if ("error" in parsed) return null;
-	return roundDivBigInt(BigInt(microMillions) * parsed.cents, MICROS_PER_UNIT);
-}
-function computeFeesSummary(fees) {
-	const rows = [];
-	let recurringTotal = ZERO_PERIOD_TOTALS;
-	let oneTimeTotalCents = 0n;
-	for (const fee of fees) {
-		const projected = projectFeeCadence(fee.amountCents, fee.cadence);
-		rows.push({
-			label: formatFeeDisplayLabel(fee),
-			cadence: fee.cadence,
-			amountCents: fee.amountCents,
-			recurring: projected.recurring,
-			oneTimeCents: projected.oneTimeCents
-		});
-		recurringTotal = addPeriodTotals(recurringTotal, projected.recurring);
-		oneTimeTotalCents += projected.oneTimeCents;
-	}
-	return {
-		rows,
-		recurringTotal,
-		oneTimeTotalCents
-	};
-}
-function resolvePlanFeesAndCredits(draft, reusedPlan, activePegMicroCents) {
-	const p = draft.plan;
-	if (p.mode === "skip") return {
-		fees: [],
-		creditBudget: null,
-		billingMode: null,
-		planName: null
-	};
-	if (p.mode === "reuse") {
-		if (!reusedPlan) return {
-			fees: [],
-			creditBudget: null,
-			billingMode: null,
-			planName: p.name || p.slug || null
-		};
-		const fees = (reusedPlan.feeDefaults ?? []).map((f) => ({
-			kind: f.kind,
-			cadence: f.cadence,
-			name: f.name,
-			sku: f.sku,
-			amountCents: BigInt(f.amountCents)
-		}));
-		const cpd = reusedPlan.creditPolicyDefaults;
-		if (!cpd) return {
-			fees,
-			creditBudget: null,
-			billingMode: null,
-			planName: reusedPlan.name || reusedPlan.slug
-		};
-		const billingMode = cpd.billingMode ?? BillingModeENUM.PREPAID;
-		const billingPeriod = cpd.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY;
-		const hasAllotment = Boolean(cpd.allotmentCredits);
-		const missingPeg = Boolean((hasAllotment || cpd.overageCapCredits) && !activePegMicroCents);
-		const allotmentCents = hasAllotment && activePegMicroCents ? creditsToUsdCents(cpd.allotmentCredits, activePegMicroCents) : null;
-		return {
-			fees,
-			creditBudget: {
-				billingMode,
-				billingPeriod,
-				allotmentCents,
-				overageCapCents: cpd.overageCapCredits && activePegMicroCents ? creditsToUsdCents(cpd.overageCapCredits, activePegMicroCents) : null,
-				totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, billingPeriod) : null,
-				missingPeg
-			},
-			billingMode,
-			planName: reusedPlan.name || reusedPlan.slug
-		};
-	}
-	const fees = [];
-	for (const f of p.fees) {
-		const parsed = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
-		if ("error" in parsed) continue;
-		fees.push({
-			kind: f.kind,
-			cadence: f.cadence,
-			name: f.name,
-			sku: f.sku,
-			amountCents: parsed.cents
-		});
-	}
-	let creditBudget = null;
-	let billingMode = null;
-	if (p.includeCreditDefaults) {
-		billingMode = p.billingMode;
-		const allotmentParsed = parseUsdToCents(p.allotmentUsd.trim() === "" ? "0" : p.allotmentUsd);
-		const allotmentCents = "error" in allotmentParsed ? null : allotmentParsed.cents;
-		const overageCapRaw = p.overageCapUsd.trim();
-		const overageCapParsed = overageCapRaw ? parseUsdToCents(overageCapRaw) : null;
-		const overageCapCents = overageCapParsed && !("error" in overageCapParsed) ? overageCapParsed.cents : null;
-		creditBudget = {
-			billingMode: p.billingMode,
-			billingPeriod: p.billingPeriod,
-			allotmentCents,
-			overageCapCents,
-			totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, p.billingPeriod) : null,
-			missingPeg: false
-		};
-	}
-	return {
-		fees,
-		creditBudget,
-		billingMode,
-		planName: p.name.trim() || p.slug.trim() || null
-	};
-}
-function rateCardToReadOnlyFields(card) {
-	return {
-		pricingModel: card.pricingModel,
-		pricePerUnits: 1,
-		unitPriceUsd: card.unitPriceMicroCents ? microCentsToUsdInputExact(card.unitPriceMicroCents, 2) : "0.00",
-		packageSize: card.packageSizeMicro ? microToDecimalString(card.packageSizeMicro) : "",
-		includedQuantity: card.includedQuantityDecimal || (card.includedQuantityMicro ? microToDecimalString(card.includedQuantityMicro) : ""),
-		minChargeUsd: card.minimumChargeCents ? centsToUsdInput(card.minimumChargeCents) : "",
-		maxChargeUsd: card.maximumChargeCents ? centsToUsdInput(card.maximumChargeCents) : "",
-		tiers: (card.tiers ?? []).map((t) => ({
-			upToUnits: t.upToUnitsMicro ? microToDecimalString(t.upToUnitsMicro) : "",
-			unitPriceUsd: microCentsToUsdInputExact(t.unitPriceMicroCents, 2),
-			flatFeeUsd: t.flatFeeCents ? centsToUsdInput(t.flatFeeCents) : ""
-		}))
-	};
-}
-function estimateNewMeterCents(meter, qty) {
-	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-	return estimateMeterUsdCents({
-		pricingModel: meter.pricingModel,
-		quantity: qty,
-		unitPriceUsd: meter.unitPriceUsd,
-		pricePerUnits: meter.pricePerUnits ?? 1,
-		packageSize: meter.packageSize,
-		includedQuantity: isGraduated ? "" : meter.includedQuantity,
-		minChargeUsd: meter.minChargeUsd,
-		maxChargeUsd: meter.maxChargeUsd,
-		tiers: meter.tiers
-	});
-}
-function estimateRateCardCents(card, qty) {
-	const fields = rateCardToReadOnlyFields(card);
-	return estimateMeterUsdCents({
-		pricingModel: fields.pricingModel,
-		quantity: qty,
-		unitPriceUsd: fields.unitPriceUsd,
-		pricePerUnits: fields.pricePerUnits,
-		packageSize: fields.packageSize,
-		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
-		minChargeUsd: fields.minChargeUsd,
-		maxChargeUsd: fields.maxChargeUsd,
-		tiers: fields.tiers
-	});
-}
 // src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters.tsx
 function ReadOnlyMeterSettings({ displayName, slug, unit, aggregation, pricingModel, pricePerUnits, unitPriceUsd, packageSize, includedQuantity, minChargeUsd, maxChargeUsd, tiers }) {
 	const uid = useId();
@@ -19489,6 +20934,11 @@ function CatalogTab({ basePath }) {
 				to: `${basePath}/features`,
 				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
 				children: "Features"
+			}),
+			/* @__PURE__ */ jsx(NavLink, {
+				to: `${basePath}/discounts`,
+				className: ({ isActive }) => `px-3 py-2 text-sm ${isActive ? "border-b-2 border-blue-600" : ""}`,
+				children: "Discounts"
 			})
 		]
 	}), /* @__PURE__ */ jsxs(Routes, { children: [
@@ -19514,6 +20964,10 @@ function CatalogTab({ basePath }) {
 		/* @__PURE__ */ jsx(Route, {
 			path: "features",
 			element: /* @__PURE__ */ jsx(FeaturesView, {})
+		}),
+		/* @__PURE__ */ jsx(Route, {
+			path: "discounts",
+			element: /* @__PURE__ */ jsx(DiscountsView, {})
 		})
 	] })] });
 }
@@ -19896,9 +21350,11 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 function MetersTab() {
 	const meters = useMeters();
 	const createMeter = useCreateMeter();
+	const features = useFeatures();
 	const [slug, setSlug] = useState("");
 	const [displayName, setDisplayName] = useState("");
 	const [unit, setUnit] = useState("");
+	const [featureKey, setFeatureKey] = useState("");
 	const [aggregation, setAggregation] = useState(MeterAggregationENUM.SUM);
 	const [selectedMeterId, setSelectedMeterId] = useState(null);
 	const [error, setError] = useState(null);
@@ -19910,11 +21366,13 @@ function MetersTab() {
 				slug: slug.trim(),
 				displayName: displayName.trim(),
 				unit: unit.trim(),
-				aggregation
+				aggregation,
+				...featureKey.trim() ? { featureKey: featureKey.trim() } : {}
 			});
 			setSlug("");
 			setDisplayName("");
 			setUnit("");
+			setFeatureKey("");
 			setSelectedMeterId(created.id);
 		} catch (err) {
 			setError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
@@ -19966,6 +21424,27 @@ function MetersTab() {
 								value: a,
 								children: a
 							}, a))
+						})]
+					}),
+					(features.data?.items?.length ?? 0) > 0 && /* @__PURE__ */ jsxs("label", {
+						className: "block text-xs sm:col-span-2",
+						children: ["Feature tag (optional)", /* @__PURE__ */ jsxs("select", {
+							"aria-label": "Meter feature tag",
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							value: featureKey,
+							onChange: (e) => setFeatureKey(e.target.value),
+							children: [/* @__PURE__ */ jsx("option", {
+								value: "",
+								children: "No feature tag"
+							}), (features.data?.items ?? []).map((f) => /* @__PURE__ */ jsxs("option", {
+								value: f.key,
+								children: [
+									f.name,
+									" (",
+									f.key,
+									")"
+								]
+							}, f.id))]
 						})]
 					}),
 					/* @__PURE__ */ jsx("div", {
@@ -20293,6 +21772,7 @@ function formatCadenceShort(cadence) {
 function PlansTab() {
 	const plans = usePlans();
 	const meters = useMeters();
+	const features = useFeatures();
 	const activePeg = useCreditPeg().data?.creditValueMicroCents ?? null;
 	const createPlan = useCreatePlan();
 	const updatePlan = useUpdatePlan();
@@ -20369,6 +21849,7 @@ function PlansTab() {
 			sku: f.sku,
 			name: f.name,
 			...f.currency ? { currency: f.currency } : {},
+			...f.featureKey ? { featureKey: f.featureKey } : {},
 			amountUsd: centsToUsdInput(f.amountCents)
 		})));
 		setCapDefaults(plan.meterCapDefaults ?? []);
@@ -20433,7 +21914,8 @@ function PlansTab() {
 				sku: resolvedSku,
 				name: resolvedName,
 				amountCents: parsedFee.cents.toString(),
-				...f.currency ? { currency: f.currency } : {}
+				...f.currency ? { currency: f.currency } : {},
+				...f.featureKey ? { featureKey: f.featureKey } : {}
 			});
 		}
 		const cleanCaps = capDefaults.filter((c) => c.meterSlug.trim());
@@ -20786,6 +22268,33 @@ function PlansTab() {
 								variant: "ghost",
 								onClick: () => setFeeDefaults((prev) => prev.filter((_, i) => i !== idx)),
 								children: STRINGS.targets.remove
+							}),
+							(features.data?.items?.length ?? 0) > 0 && /* @__PURE__ */ jsxs("label", {
+								className: "col-span-2 flex items-center gap-2 text-[11px] text-zinc-600 md:col-span-3 xl:col-span-6",
+								children: ["Feature tag (optional)", /* @__PURE__ */ jsxs("select", {
+									"aria-label": `Fee feature tag ${idx + 1}`,
+									className: "h-7 rounded-md border border-zinc-300 px-2 text-xs",
+									value: f.featureKey ?? "",
+									onChange: (e) => {
+										const nextKey = e.target.value || null;
+										setFeeDefaults((prev) => prev.map((row, i) => i === idx ? {
+											...row,
+											featureKey: nextKey
+										} : row));
+									},
+									children: [/* @__PURE__ */ jsx("option", {
+										value: "",
+										children: "No feature tag"
+									}), (features.data?.items ?? []).map((feat) => /* @__PURE__ */ jsxs("option", {
+										value: feat.key,
+										children: [
+											feat.name,
+											" (",
+											feat.key,
+											")"
+										]
+									}, feat.id))]
+								})]
 							})
 						]
 					}, idx))]
@@ -22329,6 +23838,25 @@ function TargetConfigBuilder({ config, onChange }) {
 								children: "INVOICE_ITEMS"
 							})
 						]
+					})]
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "text-xs",
+					children: ["Discount presentation", /* @__PURE__ */ jsxs("select", {
+						"aria-label": "Stripe discount presentation",
+						className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
+						value: config.discountPresentation ?? "NET_LINES",
+						onChange: (e) => onChange({
+							...config,
+							discountPresentation: e.target.value
+						}),
+						children: [/* @__PURE__ */ jsx("option", {
+							value: "NET_LINES",
+							children: "Net line items (default)"
+						}), /* @__PURE__ */ jsx("option", {
+							value: "SEPARATE_DISCOUNT_ITEMS",
+							children: "Gross + negative discount items"
+						})]
 					})]
 				}),
 				/* @__PURE__ */ jsxs("label", {
@@ -29047,6 +30575,6 @@ function CrossOrgConsumptionMatrix(props) {
 }
 // src/index.ts
 var tokenSvcUiVersion = version$1;
-export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, ApiKeyClassENUM, ApiKeyScopeModeENUM, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditOutagePolicyENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgBillingModeENUM, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgCreditPoolModeENUM, OrgDimensionBreakdown, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, featureValueTypeLabel, formatCredits, formatEntitlementValue, formatMoney, isSelectFeatureType, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateFeature, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteFeature, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useFeatures, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgDescendants, useOrgEncryptionKey, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgTree, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReparentOrg, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useRotateOrgEncryptionKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateFeature, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
+export { AdminConsole, AiProposalCard, AiSettingsPanel, AlertActivityFeed, ApiKeyClassENUM, ApiKeyScopeModeENUM, AutoTopUpSettingsCard, BFF_ROUTES, BillingHistoryCard, BillingModeENUM, BillingSubmissionStatusENUM, BillingTargetCadenceENUM, BillingTargetTypeENUM, CapacityApprovalQueue, CapacityRequestForm, ChargeCadenceENUM, ChargeKindENUM, CostEstimator, CreditBillingPeriodENUM, CreditCapWindowENUM, CreditGrantLedger, CreditGrantSourceENUM, CreditOutagePolicyENUM, CreditRateCardStatusENUM, CreditTopUpPicker, CrossOrgConsumptionMatrix, DIRECT_ROUTES, DiscountCompoundModeENUM, DiscountCreditImpactENUM, DiscountDurationTypeENUM, DiscountScopeTypeENUM, DiscountStackingModeENUM, DiscountTypeENUM, EntitlementGuard, LiveReservationBadge, MappingTransformENUM, MeterAggregationENUM, MeterBreakdownGranularityENUM, MeterCapWindowENUM, MeterEventSourceENUM, MeterRateCardStatusENUM, ModelCatalogBrowser, ModelMixBreakdownCard, MoneyInput, NotAuthorized, OrgBillingModeENUM, OrgChargesBreakdownCard, OrgCreditBalanceCard, OrgCreditPoolModeENUM, OrgDimensionBreakdown, OrgDiscountStatusENUM, OrgEntitlementsCard, OrgMetersUsageCard, OrgOverviewDashboard, OrgPoolAllocator, OrgSpendControlsCard, OrgUsageExplorer, OrgUsageHistory, OrgUsageTrendsChart, OrgWebhookAlertsCard, PlanUpgradeSwitcher, PreFlightCostEstimate, PricingCalculatorWidget, PricingModelENUM, QuotaPill, QuotaStatusBanner, ResourceCapacityOrderer, ResourceQuotaBar, STRINGS, SetupWizard, TeamMemberUsageTable, TeamUsageRollupCard, TokenAlertThresholdENUM, TokenApiKeyScopeENUM, TokenAssistantDrawer, TokenBillingExportStatusENUM, TokenBudgetBlockerENUM, TokenSvcErrorBoundary, TokenSvcProvider, TopConsumersLeaderboard, UserActivityLedger, UserAllocationCard, UserCapManagerPanel, UtilizationBar, WebhookDeliveryStatusENUM, WebhookEventTypeENUM, computeBarGeometry, computeLinearProjection, featureValueTypeLabel, formatCredits, formatEntitlementValue, formatMoney, isSelectFeatureType, parseMoneyInput, parseTokenSvcError, periodBoundsUtc, resolveTokenSvcRoutes, tokenSvcUiVersion, useAdminAiSettings, useAdminOrgEntitlements, useAdminUsage, useAdminUsageBreakdown, useAdminUsageRollups, useAiStatus, useAssignOrgPlan, useBillingExportRuns, useBillingSubmissions, useBillingSubmissionsInfinite, useBillingTargets, useCancelAiProposal, useCatalogLlms, useCatalogModels, useConfirmAiProposal, useConsumeCreditReservation, useCreateBillingTarget, useCreateCreditRateCard, useCreateFeature, useCreateLlm, useCreateMeter, useCreateMeterRateCard, useCreateModel, useCreateOrg, useCreateOrgApiKey, useCreateOrgCreditGrant, useCreateOrgFeeSchedule, useCreateOrgMeterCap, useCreatePlan, useCreditPeg, useCreditRateCardMarginReadout, useCreditRateCards, useCreditReconciliation, useCrossOrgCostSummary, useCrossOrgRatingSummary, useDeleteBillingTarget, useDeleteCreditRateCard, useDeleteFeature, useDeleteOrgFeeSchedule, useDeleteOrgMeterCap, useDeletePlan, useDownloadExportCsv, useDownloadSubmissionCsv, useDownloadUsageCsv, useExtendCreditReservation, useFeatures, useInvalidateTokenSvc, useMeterRateCards, useMeters, useModelPriceHistory, useOptionalTokenSvc, useOrgApiKeys, useOrgCreditBalance, useOrgCreditEstimate, useOrgCreditGrants, useOrgCreditPolicy, useOrgDescendants, useOrgEncryptionKey, useOrgEntitlements, useOrgFeeSchedules, useOrgMeterBreakdown, useOrgMeterCaps, useOrgMeterEvents, useOrgMeterUsageBreakdown, useOrgMeterUsageSummary, useOrgPlan, useOrgRatingSummary, useOrgTree, useOrgUsage, useOrgWebhookDeliveriesInfinite, useOrgWebhooks, usePlans, usePreviewBillingTarget, usePublicCatalogLlms, usePublicCatalogModels, usePublishCreditRateCard, usePublishMeterRateCard, useReleaseCreditReservation, useReparentOrg, useReplayBillingSubmission, useReplayOrgWebhookDelivery, useReserveCredit, useRetireCreditRateCard, useRetireMeterRateCard, useRevokeOrgApiKey, useRotateOrgEncryptionKey, useSetCreditPeg, useSetModelPrice, useSetOrgCreditMetering, useSimulateMeterRateCard, useSubmitBillingTarget, useSubmitMeterEvent, useTestOrgWebhook, useTokenSvc, useTokenSvcOrg, useTokenSvcOrgs, useTriggerBillingExport, useUnassignOrgPlan, useUpdateAdminAiSettings, useUpdateBillingTarget, useUpdateCreditRateCard, useUpdateFeature, useUpdateMeter, useUpdateOrg, useUpdateOrgCreditPolicy, useUpdateOrgMeterCap, useUpdateOrgWebhooks, useUpdatePlan, useVoidMeterEvent, useWidgetStyling };
 
 //# sourceMappingURL=index.js.map
