@@ -12,6 +12,7 @@ export interface TierBracketsEditorProps {
     onChange: (rows: TierDraftRow[]) => void;
     pricePerUnits?: number;
     unitLabel?: string;
+    showFreeTierHint?: boolean;
 }
-export declare function TierBracketsEditor({ rows, onChange, pricePerUnits, unitLabel, }: TierBracketsEditorProps): import('react').JSX.Element;
+export declare function TierBracketsEditor({ rows, onChange, pricePerUnits, unitLabel, showFreeTierHint, }: TierBracketsEditorProps): import('react').JSX.Element;
 //# sourceMappingURL=TierBracketsEditor.d.ts.map

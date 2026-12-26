@@ -879,7 +879,7 @@ describe('applyWizardPlan', () => {
     );
   });
 
-  it('scales PER_UNIT and GRADUATED meter prices by pricePerUnits when creating rate cards', async () => {
+  it('scales PER_UNIT and GRADUATED meter prices (including 4 decimals) and omits includedQuantity for GRADUATED', async () => {
     const draft: WizardDraft = {
       ...createEmptyDraft(),
       newMeters: [
@@ -899,21 +899,37 @@ describe('applyWizardPlan', () => {
           tiers: [],
         },
         {
+          tempId: 'mtr-per-sub',
+          slug: 'requests',
+          displayName: 'Requests',
+          unit: 'req',
+          aggregation: MeterAggregationENUM.SUM,
+          pricingModel: PricingModelENUM.PER_UNIT,
+          pricePerUnits: 1,
+          unitPriceUsd: '0.005',
+          packageSize: '',
+          includedQuantity: '',
+          minChargeUsd: '',
+          maxChargeUsd: '',
+          tiers: [],
+        },
+        {
           tempId: 'mtr-grad',
           slug: 'api-calls',
           displayName: 'API Calls',
           unit: 'call',
           aggregation: MeterAggregationENUM.SUM,
           pricingModel: PricingModelENUM.GRADUATED,
-          pricePerUnits: 1000,
+          pricePerUnits: 1,
           unitPriceUsd: '0.00',
           packageSize: '',
           includedQuantity: '1000',
           minChargeUsd: '',
           maxChargeUsd: '',
           tiers: [
-            { upToUnits: '9000', unitPriceUsd: '10.00', flatFeeUsd: '' },
-            { upToUnits: '', unitPriceUsd: '5.00', flatFeeUsd: '' },
+            { upToUnits: '1000', unitPriceUsd: '0.00', flatFeeUsd: '' },
+            { upToUnits: '10000', unitPriceUsd: '0.01', flatFeeUsd: '' },
+            { upToUnits: '', unitPriceUsd: '0.005', flatFeeUsd: '' },
           ],
         },
       ],
@@ -940,17 +956,25 @@ describe('applyWizardPlan', () => {
       }),
     );
     expect(api.createMeterRateCard).toHaveBeenCalledWith(
-      'meter-api-calls',
+      'meter-requests',
       expect.objectContaining({
-        pricingModel: PricingModelENUM.GRADUATED,
-        unitPriceMicroCents: '0',
-        includedQuantity: '1000',
-        tiers: [
-          { upToUnitsMicro: '9000000000', unitPriceMicroCents: '1000000' },
-          { upToUnitsMicro: null, unitPriceMicroCents: '500000' },
-        ],
+        pricingModel: PricingModelENUM.PER_UNIT,
+        unitPriceMicroCents: '500000',
       }),
     );
+    const gradCall = vi
+      .mocked(api.createMeterRateCard)
+      .mock.calls.find(([id]) => id === 'meter-api-calls');
+    expect(gradCall?.[1]).toMatchObject({
+      pricingModel: PricingModelENUM.GRADUATED,
+      unitPriceMicroCents: '0',
+      tiers: [
+        { upToUnitsMicro: '1000000000', unitPriceMicroCents: '0' },
+        { upToUnitsMicro: '10000000000', unitPriceMicroCents: '1000000' },
+        { upToUnitsMicro: null, unitPriceMicroCents: '500000' },
+      ],
+    });
+    expect(gradCall?.[1]).not.toHaveProperty('includedQuantity');
   });
 
   it('rejects invalid pricePerUnits instead of silently falling back to 1 (1,000,000x risk)', async () => {

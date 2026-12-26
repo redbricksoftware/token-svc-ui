@@ -4,10 +4,27 @@ import { formatMoney } from './formatMoney';
 import { parseMoneyInput } from './parseMoneyInput';
 
 export const MICROS_PER_CENT = 1_000_000n;
+export const MICRO_CENTS_PER_DOLLAR = 100_000_000n;
+export const METER_UNIT_PRICE_MAX_DECIMALS = 4;
 export const MICROS_PER_UNIT = 1_000_000n;
 export const UNBILLED_TOKENS_PER_CREDIT = 2_000_000_000;
 export const METER_PRICE_PER_UNITS_OPTIONS = [1, 100, 1_000, 10_000, 1_000_000] as const;
 export type MeterPricePerUnits = (typeof METER_PRICE_PER_UNITS_OPTIONS)[number];
+
+export function pricingModelLabel(model: PricingModelENUM): string {
+  switch (model) {
+    case PricingModelENUM.PER_UNIT:
+      return STRINGS.meters.pricingModelPerUnit;
+    case PricingModelENUM.PACKAGE:
+      return STRINGS.meters.pricingModelPackage;
+    case PricingModelENUM.GRADUATED:
+      return STRINGS.meters.pricingModelGraduated;
+    case PricingModelENUM.VOLUME:
+      return STRINGS.meters.pricingModelVolume;
+    default:
+      return model;
+  }
+}
 
 export function isZeroUsd(raw: string | undefined | null): boolean {
   if (!raw?.trim()) return true;
@@ -26,8 +43,14 @@ export type ParseUsdResult =
   | { cents: bigint }
   | { error: ParseUsdError };
 
-export function usdParseErrorMessage(error: ParseUsdError): string {
-  if (error === 'TOO_MANY_DECIMALS') return STRINGS.money.tooManyDecimals;
+export type ParseUsdMicroCentsResult =
+  | { microCents: bigint }
+  | { error: ParseUsdError };
+
+export function usdParseErrorMessage(error: ParseUsdError, maxDecimals = 2): string {
+  if (error === 'TOO_MANY_DECIMALS') {
+    return maxDecimals === 2 ? STRINGS.money.tooManyDecimals : STRINGS.money.tooManyDecimalsN(maxDecimals);
+  }
   if (error === 'NEGATIVE') return STRINGS.money.nonNegative;
   return STRINGS.money.notANumber;
 }
@@ -54,6 +77,36 @@ export function parseUsdToCents(
     return { error: 'NEGATIVE' };
   }
   return { cents: parsed.cents };
+}
+
+export function parseUsdToMicroCents(
+  raw: string,
+  opts: { allowNegative?: boolean; maxDecimals?: number } = {},
+): ParseUsdMicroCentsResult {
+  const { allowNegative = false, maxDecimals = METER_UNIT_PRICE_MAX_DECIMALS } = opts;
+  if (!Number.isInteger(maxDecimals) || maxDecimals < 0 || maxDecimals > 8) {
+    return { error: 'NOT_A_NUMBER' };
+  }
+  const parsed = parseMoneyInput(raw, 'USD', { allowNegative: true, minorUnitDigits: maxDecimals });
+  if ('error' in parsed) {
+    return { error: parsed.error };
+  }
+  if (!allowNegative && parsed.cents < 0n) {
+    return { error: 'NEGATIVE' };
+  }
+  const scale = 10n ** BigInt(8 - maxDecimals);
+  return { microCents: parsed.cents * scale };
+}
+
+export function microCentsToUsdInputExact(microCents: string | bigint, minDecimals = 2): string {
+  const mc = typeof microCents === 'string' ? BigInt(microCents) : microCents;
+  const negative = mc < 0n;
+  const abs = negative ? -mc : mc;
+  const whole = abs / MICRO_CENTS_PER_DOLLAR;
+  const frac8 = (abs % MICRO_CENTS_PER_DOLLAR).toString().padStart(8, '0');
+  let frac = frac8.replace(/0+$/, '');
+  if (frac.length < minDecimals) frac = frac.padEnd(minDecimals, '0');
+  return `${negative ? '-' : ''}${whole.toString()}${frac ? `.${frac}` : ''}`;
 }
 
 export function usdToCentsString(
@@ -84,11 +137,15 @@ export function usdToMicroCentsString(raw: string): string | null {
   return (parsed.cents * MICROS_PER_CENT).toString();
 }
 
-export function usdPerUnitsToMicroCentsString(raw: string, pricePerUnits = 1): string | null {
+export function usdPerUnitsToMicroCentsString(
+  raw: string,
+  pricePerUnits = 1,
+  maxDecimals = METER_UNIT_PRICE_MAX_DECIMALS,
+): string | null {
   if (!Number.isInteger(pricePerUnits) || pricePerUnits < 1) return null;
-  const parsed = parseUsdToCents(raw);
+  const parsed = parseUsdToMicroCents(raw, { maxDecimals });
   if ('error' in parsed) return null;
-  return roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString();
+  return roundDivBigInt(parsed.microCents, BigInt(pricePerUnits)).toString();
 }
 
 export function formatExactMicroCentsPerUnit(microCents: string | bigint): string {
@@ -267,9 +324,12 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
   if (qtyStr === null) return null;
   const qtyMicro = BigInt(qtyStr);
 
-  const includedStr = input.includedQuantity?.trim()
-    ? decimalToMicroString(input.includedQuantity)
-    : '0';
+  const includedStr =
+    input.pricingModel === PricingModelENUM.GRADUATED
+      ? '0'
+      : input.includedQuantity?.trim()
+        ? decimalToMicroString(input.includedQuantity)
+        : '0';
   if (includedStr === null) return null;
   const includedMicro = BigInt(includedStr);
 

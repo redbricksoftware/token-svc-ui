@@ -6,11 +6,14 @@ import {
 } from '../../../../../hooks/admin/useMeters';
 import {
   METER_PRICE_PER_UNITS_OPTIONS,
+  METER_UNIT_PRICE_MAX_DECIMALS,
   centsToUsdDisplay,
   decimalToMicroString,
   estimateMeterUsdCents,
   formatExactMicroCentsPerUnit,
   parseUsdToCents,
+  parseUsdToMicroCents,
+  pricingModelLabel,
   slugify,
   usdParseErrorMessage,
   usdPerUnitsToMicroCentsString,
@@ -78,9 +81,8 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
 
   const meterRows = meters.data?.items ?? [];
   const pricePerUnits = meterDraft.pricePerUnits ?? 1;
-  const isTiered =
-    meterDraft.pricingModel === PricingModelENUM.GRADUATED ||
-    meterDraft.pricingModel === PricingModelENUM.VOLUME;
+  const isGraduated = meterDraft.pricingModel === PricingModelENUM.GRADUATED;
+  const isTiered = isGraduated || meterDraft.pricingModel === PricingModelENUM.VOLUME;
   const unitDisplay = meterDraft.unit.trim() || 'unit';
   const perUnitPriceLabel =
     pricePerUnits === 1
@@ -93,7 +95,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
     unitPriceUsd: meterDraft.unitPriceUsd,
     pricePerUnits,
     packageSize: meterDraft.packageSize,
-    includedQuantity: meterDraft.includedQuantity,
+    includedQuantity: isGraduated ? '' : meterDraft.includedQuantity,
     minChargeUsd: meterDraft.minChargeUsd,
     maxChargeUsd: meterDraft.maxChargeUsd,
     tiers: meterDraft.tiers,
@@ -116,10 +118,19 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
       return;
     }
     if (!isTiered) {
-      const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd);
-      if ('error' in unitParsed) {
-        setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-        return;
+      const rawUnit = meterDraft.unitPriceUsd.trim() === '' ? '0' : meterDraft.unitPriceUsd;
+      if (meterDraft.pricingModel === PricingModelENUM.PER_UNIT) {
+        const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: METER_UNIT_PRICE_MAX_DECIMALS });
+        if ('error' in unitParsed) {
+          setError(`Unit price: ${usdParseErrorMessage(unitParsed.error, METER_UNIT_PRICE_MAX_DECIMALS)}`);
+          return;
+        }
+      } else {
+        const unitParsed = parseUsdToCents(rawUnit);
+        if ('error' in unitParsed) {
+          setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+          return;
+        }
       }
     }
     if (meterDraft.pricingModel === PricingModelENUM.PACKAGE) {
@@ -151,6 +162,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
     }
     const created: WizardNewMeterDraft = {
       ...meterDraft,
+      includedQuantity: isGraduated ? '' : meterDraft.includedQuantity,
       tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       slug: resolvedSlug,
     };
@@ -209,7 +221,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               return (
                 <div key={nm.tempId} className="flex items-center justify-between rounded border border-zinc-200 p-2 text-sm">
                   <span>
-                    <strong>{nm.displayName}</strong> ({nm.slug}) · {nm.pricingModel}{nmTerms}
+                    <strong>{nm.displayName}</strong> ({nm.slug}) · {pricingModelLabel(nm.pricingModel)}{nmTerms}
                   </span>
                   <Button
                     type="button"
@@ -265,7 +277,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               <label className="block text-xs">
                 {STRINGS.meters.aggregation}
                 <select
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                  className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm"
                   value={meterDraft.aggregation}
                   onChange={(e) =>
                     setMeterDraft((prev) => ({ ...prev, aggregation: e.target.value as MeterAggregationENUM }))
@@ -282,23 +294,28 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               <label className="block text-xs">
                 {STRINGS.meters.pricingModel}
                 <select
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                  className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm"
                   value={meterDraft.pricingModel}
-                  onChange={(e) =>
-                    setMeterDraft((prev) => ({ ...prev, pricingModel: e.target.value as PricingModelENUM }))
-                  }
+                  onChange={(e) => {
+                    const nextModel = e.target.value as PricingModelENUM;
+                    setMeterDraft((prev) => ({
+                      ...prev,
+                      pricingModel: nextModel,
+                      ...(nextModel === PricingModelENUM.GRADUATED ? { includedQuantity: '' } : {}),
+                    }));
+                  }}
                 >
-                  <option value={PricingModelENUM.PER_UNIT}>PER_UNIT</option>
-                  <option value={PricingModelENUM.PACKAGE}>PACKAGE</option>
-                  <option value={PricingModelENUM.GRADUATED}>GRADUATED</option>
-                  <option value={PricingModelENUM.VOLUME}>VOLUME</option>
+                  <option value={PricingModelENUM.PER_UNIT}>{pricingModelLabel(PricingModelENUM.PER_UNIT)}</option>
+                  <option value={PricingModelENUM.PACKAGE}>{pricingModelLabel(PricingModelENUM.PACKAGE)}</option>
+                  <option value={PricingModelENUM.GRADUATED}>{pricingModelLabel(PricingModelENUM.GRADUATED)}</option>
+                  <option value={PricingModelENUM.VOLUME}>{pricingModelLabel(PricingModelENUM.VOLUME)}</option>
                 </select>
               </label>
               {meterDraft.pricingModel !== PricingModelENUM.PACKAGE && (
                 <label className="block text-xs">
                   {STRINGS.meters.pricePerUnits}
                   <select
-                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                    className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm"
                     value={String(pricePerUnits)}
                     onChange={(e) =>
                       setMeterDraft((prev) => ({ ...prev, pricePerUnits: Number(e.target.value) }))
@@ -321,6 +338,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                   </label>
                   <UsdInput
                     id={`${uid}-price`}
+                    maxDecimals={meterDraft.pricingModel === PricingModelENUM.PER_UNIT ? METER_UNIT_PRICE_MAX_DECIMALS : 2}
                     className="mt-1"
                     value={meterDraft.unitPriceUsd}
                     onChange={(v) => setMeterDraft((prev) => ({ ...prev, unitPriceUsd: v }))}
@@ -355,15 +373,17 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                   </span>
                 </div>
               )}
-              <label className="block text-xs">
-                {STRINGS.meters.includedQuantity}
-                <input
-                  className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
-                  placeholder="0"
-                  value={meterDraft.includedQuantity}
-                  onChange={(e) => setMeterDraft((prev) => ({ ...prev, includedQuantity: e.target.value }))}
-                />
-              </label>
+              {!isGraduated && (
+                <label className="block text-xs">
+                  {STRINGS.meters.includedQuantity}
+                  <input
+                    className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                    placeholder="0"
+                    value={meterDraft.includedQuantity}
+                    onChange={(e) => setMeterDraft((prev) => ({ ...prev, includedQuantity: e.target.value }))}
+                  />
+                </label>
+              )}
               <div className="block text-xs">
                 <label htmlFor={`${uid}-min`} className="block">{STRINGS.meters.minChargeCents}</label>
                 <UsdInput
@@ -392,6 +412,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                   rows={meterDraft.tiers}
                   pricePerUnits={pricePerUnits}
                   unitLabel={unitDisplay}
+                  showFreeTierHint={isGraduated}
                   onChange={(tiers) => setMeterDraft((prev) => ({ ...prev, tiers }))}
                 />
               </div>

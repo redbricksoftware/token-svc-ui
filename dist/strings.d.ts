@@ -192,6 +192,7 @@ declare const DEFAULT_STRINGS: {
     };
     readonly money: {
         readonly tooManyDecimals: "Use at most 2 decimal places.";
+        readonly tooManyDecimalsN: (max: number) => string;
         readonly notANumber: "Enter a number.";
         readonly nonNegative: "Enter $0.00 or more.";
         readonly minAmount: (min: string) => string;
@@ -260,6 +261,11 @@ declare const DEFAULT_STRINGS: {
         readonly unit: "Unit";
         readonly aggregation: "Aggregation";
         readonly pricingModel: "Pricing model";
+        readonly pricingModelPerUnit: "Per unit";
+        readonly pricingModelPackage: "Package";
+        readonly pricingModelGraduated: "Tiered";
+        readonly pricingModelVolume: "Volume";
+        readonly tieredFreeTierHint: "For included free units, add a first tier priced at $0.00 (e.g. up to 1000 units at $0.00).";
         readonly pricePerUnits: "Price per";
         readonly unitPriceMicroCents: "Unit price ($)";
         readonly packagePriceUsd: "Package price ($)";

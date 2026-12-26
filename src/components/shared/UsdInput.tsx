@@ -1,5 +1,12 @@
 import React, { useId } from 'react';
-import { centsToUsdInput, parseUsdToCents, usdParseErrorMessage } from '../../money/usdConfig';
+import {
+  MICROS_PER_CENT,
+  centsToUsdInput,
+  microCentsToUsdInputExact,
+  parseUsdToCents,
+  parseUsdToMicroCents,
+  usdParseErrorMessage,
+} from '../../money/usdConfig';
 import { STRINGS } from '../../strings';
 import { cn } from './ui/cn';
 
@@ -13,6 +20,7 @@ export interface UsdInputProps {
   disabled?: boolean;
   allowNegative?: boolean;
   minCents?: bigint;
+  maxDecimals?: number;
   className?: string;
   error?: string | null;
 }
@@ -27,6 +35,7 @@ export function UsdInput({
   disabled,
   allowNegative = false,
   minCents,
+  maxDecimals = 2,
   className,
   error: externalError,
 }: UsdInputProps) {
@@ -36,11 +45,20 @@ export function UsdInput({
 
   let localError: string | null = null;
   if (value.trim() !== '') {
-    const parsed = parseUsdToCents(value, { allowNegative });
-    if ('error' in parsed) {
-      localError = usdParseErrorMessage(parsed.error);
-    } else if (minCents !== undefined && parsed.cents < minCents) {
-      localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+    if (maxDecimals === 2) {
+      const parsed = parseUsdToCents(value, { allowNegative });
+      if ('error' in parsed) {
+        localError = usdParseErrorMessage(parsed.error, 2);
+      } else if (minCents !== undefined && parsed.cents < minCents) {
+        localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+      }
+    } else {
+      const parsed = parseUsdToMicroCents(value, { allowNegative, maxDecimals });
+      if ('error' in parsed) {
+        localError = usdParseErrorMessage(parsed.error, maxDecimals);
+      } else if (minCents !== undefined && parsed.microCents < minCents * MICROS_PER_CENT) {
+        localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+      }
     }
   }
 
@@ -69,9 +87,16 @@ export function UsdInput({
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => {
             if (value.trim() === '' || localError) return;
-            const parsed = parseUsdToCents(value, { allowNegative });
-            if (!('error' in parsed)) {
-              onChange(centsToUsdInput(parsed.cents));
+            if (maxDecimals === 2) {
+              const parsed = parseUsdToCents(value, { allowNegative });
+              if (!('error' in parsed)) {
+                onChange(centsToUsdInput(parsed.cents));
+              }
+            } else {
+              const parsed = parseUsdToMicroCents(value, { allowNegative, maxDecimals });
+              if (!('error' in parsed)) {
+                onChange(microCentsToUsdInputExact(parsed.microCents, 2));
+              }
             }
           }}
           className={cn(

@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
 import { formatEntitlementValue } from '../../../../../types';
+import { pricingModelLabel } from '../../../../../money/usdConfig';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
@@ -177,7 +178,7 @@ export function Step5ReviewAndAssign({
 
           {draft.newMeters.map((m) => (
             <div key={m.tempId} className="flex items-center justify-between border-b border-zinc-100 pb-2">
-              <span>Meter: <strong>{m.displayName}</strong> ({m.slug} · {m.pricingModel})</span>
+              <span>Meter: <strong>{m.displayName}</strong> ({m.slug} · {pricingModelLabel(m.pricingModel)})</span>
               <Badge label={STRINGS.wizard.badgeWillPublish} tone="blue" />
             </div>
           ))}

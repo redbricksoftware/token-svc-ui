@@ -20,8 +20,11 @@ import {
   microCentsToCentsRounded,
   microCentsToUsdDisplay,
   microCentsToUsdInput,
+  microCentsToUsdInputExact,
   microToDecimalString,
   parseUsdToCents,
+  parseUsdToMicroCents,
+  pricingModelLabel,
   roundDivBigInt,
   slugify,
   tokensPerCreditToUsdPer1M,
@@ -167,8 +170,8 @@ describe('usdConfig', () => {
       }),
     ).toBe(1500n);
 
-    // GRADUATED with included free units: 15000 - 1000 free = 14000 billable
-    // First 9000 at $0.01 = $90.00, remaining 5000 at $0.02 = $100.00 -> $190.00
+    // GRADUATED ignores includedQuantity — free tiers are modeled via a $0.00 first tier
+    // First 1000 at $0.00 = $0, next 9000 at $0.01 = $90.00, remaining 5000 at $0.02 = $100.00 -> $190.00
     expect(
       estimateMeterUsdCents({
         pricingModel: PricingModelENUM.GRADUATED,
@@ -176,7 +179,8 @@ describe('usdConfig', () => {
         unitPriceUsd: '0.00',
         includedQuantity: '1000',
         tiers: [
-          { upToUnits: '9000', unitPriceUsd: '0.01' },
+          { upToUnits: '1000', unitPriceUsd: '0.00' },
+          { upToUnits: '10000', unitPriceUsd: '0.01' },
           { upToUnits: '', unitPriceUsd: '0.02' },
         ],
       }),
@@ -219,16 +223,33 @@ describe('usdConfig', () => {
     expect(formatMeterUnitRate('50000')).toBe('$0.50 / 1,000');
     expect(formatMeterUnitRate('500')).toBe('$0.05 / 10,000');
 
-    // Scenario 5 API Calls: 15,000 calls, 1,000 free, ≤9,000 @ $10/1,000, ∞ @ $5/1,000 = $115.00
+    // Scenario 5 API Calls directly at pricePerUnits=1 with 4-decimal precision and $0.00 free tier:
+    // ≤1,000 @ $0.00, ≤10,000 @ $0.01, ∞ @ $0.005 for 15,000 calls = $90 + $25 = $115.00
+    expect(
+      estimateMeterUsdCents({
+        pricingModel: PricingModelENUM.GRADUATED,
+        quantity: '15000',
+        unitPriceUsd: '0.00',
+        pricePerUnits: 1,
+        includedQuantity: '5000', // must be ignored for GRADUATED
+        tiers: [
+          { upToUnits: '1000', unitPriceUsd: '0.00' },
+          { upToUnits: '10000', unitPriceUsd: '0.01' },
+          { upToUnits: '', unitPriceUsd: '0.005' },
+        ],
+      }),
+    ).toBe(11500n);
+
+    // Scenario 5 API Calls scaled at pricePerUnits=1000: ≤1,000 @ $0.00, ≤10,000 @ $10/1,000, ∞ @ $5/1,000 = $115.00
     expect(
       estimateMeterUsdCents({
         pricingModel: PricingModelENUM.GRADUATED,
         quantity: '15000',
         unitPriceUsd: '0.00',
         pricePerUnits: 1000,
-        includedQuantity: '1000',
         tiers: [
-          { upToUnits: '9000', unitPriceUsd: '10.00' },
+          { upToUnits: '1000', unitPriceUsd: '0.00' },
+          { upToUnits: '10000', unitPriceUsd: '10.00' },
           { upToUnits: '', unitPriceUsd: '5.00' },
         ],
       }),
@@ -243,6 +264,29 @@ describe('usdConfig', () => {
         pricePerUnits: 1000,
       }),
     ).toBe(500n);
+  });
+
+  it('parses and formats up to 4 decimals for unit prices and maps pricing model labels', () => {
+    expect(parseUsdToMicroCents('0.005')).toEqual({ microCents: 500_000n });
+    expect(parseUsdToMicroCents('0.0001')).toEqual({ microCents: 10_000n });
+    expect(parseUsdToMicroCents('0.00005')).toEqual({ error: 'TOO_MANY_DECIMALS' });
+    expect(parseUsdToMicroCents('-0.005')).toEqual({ error: 'NEGATIVE' });
+
+    expect(microCentsToUsdInputExact(0n)).toBe('0.00');
+    expect(microCentsToUsdInputExact(1_000_000n)).toBe('0.01');
+    expect(microCentsToUsdInputExact(500_000n)).toBe('0.005');
+    expect(microCentsToUsdInputExact(10_000n)).toBe('0.0001');
+    expect(microCentsToUsdInputExact(100_000_000n)).toBe('1.00');
+    expect(microCentsToUsdInputExact(-500_000n)).toBe('-0.005');
+
+    expect(usdPerUnitsToMicroCentsString('0.005', 1)).toBe('500000');
+    expect(usdPerUnitsToMicroCentsString('0.0001', 1)).toBe('10000');
+    expect(usdPerUnitsToMicroCentsString('0.00005', 1)).toBeNull();
+
+    expect(pricingModelLabel(PricingModelENUM.PER_UNIT)).toBe('Per unit');
+    expect(pricingModelLabel(PricingModelENUM.PACKAGE)).toBe('Package');
+    expect(pricingModelLabel(PricingModelENUM.GRADUATED)).toBe('Tiered');
+    expect(pricingModelLabel(PricingModelENUM.VOLUME)).toBe('Volume');
   });
 
   it('bumps versions and slugifies display names', () => {

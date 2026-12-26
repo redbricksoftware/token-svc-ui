@@ -86,7 +86,7 @@ describe('MetersTab', () => {
     renderWithProviders(<MetersTab />);
     expect(await screen.findByText('Active Seats')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.cta.select }));
-    expect(await screen.findByRole('cell', { name: 'PER_UNIT' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: 'Per unit' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.simulate }));
     expect(await screen.findByText('10 → $150.00')).toBeInTheDocument();
   });
@@ -169,27 +169,32 @@ describe('MetersTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.cta.select }));
     expect(await screen.findByRole('cell', { name: 'DRAFT' })).toBeInTheDocument();
 
-    // Switch pricing model to GRADUATED and add a second tier bracket + free-tier & min/max commitments
+    // Switch pricing model to Tiered (GRADUATED); includedQuantity must be hidden and omitted
+    expect(screen.getByRole('option', { name: 'Tiered' })).toHaveValue('GRADUATED');
     await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricingModel), 'GRADUATED');
     expect(await screen.findByText('Tier brackets')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(STRINGS.meters.includedQuantity), '10');
+    expect(screen.queryByLabelText(STRINGS.meters.includedQuantity)).not.toBeInTheDocument();
+    expect(screen.getByText(STRINGS.meters.tieredFreeTierHint)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(STRINGS.meters.minChargeCents), '5.00');
     await userEvent.type(screen.getByLabelText(STRINGS.meters.maxChargeCents), '20.00');
     const firstUpTo = screen.getByPlaceholderText('e.g. 10');
     await userEvent.type(firstUpTo, '10.5');
     await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const tierPriceInputs = screen.getAllByLabelText(STRINGS.meters.unitPriceMicroCents);
+    await userEvent.clear(tierPriceInputs[1]!);
+    await userEvent.type(tierPriceInputs[1]!, '0.005');
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
 
     expect(createdBody).toMatchObject({
       pricingModel: 'GRADUATED',
-      includedQuantity: '10',
       minimumChargeCents: '500',
       maximumChargeCents: '2000',
       tiers: [
         { upToUnitsMicro: '10500000', unitPriceMicroCents: '100000000' },
-        { upToUnitsMicro: null, unitPriceMicroCents: '0' },
+        { upToUnitsMicro: null, unitPriceMicroCents: '500000' },
       ],
     });
+    expect(createdBody).not.toHaveProperty('includedQuantity');
 
     // Publish then retire
     await userEvent.click(screen.getByRole('button', { name: STRINGS.credits.publish }));

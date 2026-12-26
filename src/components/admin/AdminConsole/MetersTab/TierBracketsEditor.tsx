@@ -1,10 +1,11 @@
 import { useId } from 'react';
 import type { PricingTierDTO } from '../../../../types';
 import {
-  MICROS_PER_CENT,
+  METER_UNIT_PRICE_MAX_DECIMALS,
   decimalToMicroString,
   formatExactMicroCentsPerUnit,
   parseUsdToCents,
+  parseUsdToMicroCents,
   roundDivBigInt,
   usdParseErrorMessage,
   usdPerUnitsToMicroCentsString,
@@ -26,9 +27,13 @@ export function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits = 1): Pricing
     throw new Error('Price per units must be a positive whole number.');
   }
   return rows.map((r, idx) => {
-    const unitParsed = parseUsdToCents(r.unitPriceUsd.trim() === '' ? '0' : r.unitPriceUsd);
+    const unitParsed = parseUsdToMicroCents(r.unitPriceUsd.trim() === '' ? '0' : r.unitPriceUsd, {
+      maxDecimals: METER_UNIT_PRICE_MAX_DECIMALS,
+    });
     if ('error' in unitParsed) {
-      throw new Error(`Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+      throw new Error(
+        `Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error, METER_UNIT_PRICE_MAX_DECIMALS)}`,
+      );
     }
     let flatFeeCents: string | undefined;
     if (r.flatFeeUsd.trim()) {
@@ -48,7 +53,7 @@ export function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits = 1): Pricing
     }
     return {
       upToUnitsMicro,
-      unitPriceMicroCents: roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString(),
+      unitPriceMicroCents: roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString(),
       ...(flatFeeCents !== undefined ? { flatFeeCents } : {}),
     };
   });
@@ -59,6 +64,7 @@ export interface TierBracketsEditorProps {
   onChange: (rows: TierDraftRow[]) => void;
   pricePerUnits?: number;
   unitLabel?: string;
+  showFreeTierHint?: boolean;
 }
 
 export function TierBracketsEditor({
@@ -66,6 +72,7 @@ export function TierBracketsEditor({
   onChange,
   pricePerUnits = 1,
   unitLabel = 'unit',
+  showFreeTierHint = false,
 }: TierBracketsEditorProps) {
   const uid = useId();
   const displayUnit = unitLabel.trim() || 'unit';
@@ -94,6 +101,9 @@ export function TierBracketsEditor({
           + {STRINGS.targets.addTier}
         </Button>
       </div>
+      {showFreeTierHint && (
+        <p className="text-[11px] text-zinc-500">{STRINGS.meters.tieredFreeTierHint}</p>
+      )}
       {rows.map((row, idx) => (
         <div key={idx} className="grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4">
           <label className="block text-xs">
@@ -112,6 +122,7 @@ export function TierBracketsEditor({
             <UsdInput
               id={`${uid}-unit-${idx}`}
               required
+              maxDecimals={METER_UNIT_PRICE_MAX_DECIMALS}
               className="mt-1"
               value={row.unitPriceUsd}
               onChange={(val) => updateRow(idx, { unitPriceUsd: val })}

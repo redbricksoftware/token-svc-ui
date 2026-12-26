@@ -11,6 +11,7 @@ import {
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
   METER_PRICE_PER_UNITS_OPTIONS,
+  METER_UNIT_PRICE_MAX_DECIMALS,
   MICROS_PER_CENT,
   centsToUsdDisplay,
   decimalToMicroString,
@@ -19,6 +20,8 @@ import {
   microCentsToUsdDisplay,
   microToDecimalString,
   parseUsdToCents,
+  parseUsdToMicroCents,
+  pricingModelLabel,
   roundDivBigInt,
   usdParseErrorMessage,
   usdPerUnitsToMicroCentsString,
@@ -57,7 +60,8 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
   const [simQty, setSimQty] = useState('10');
   const [error, setError] = useState<string | null>(null);
 
-  const isTiered = pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME;
+  const isGraduated = pricingModel === PricingModelENUM.GRADUATED;
+  const isTiered = isGraduated || pricingModel === PricingModelENUM.VOLUME;
   const displayUnit = unitLabel.trim() || 'unit';
   const perUnitPriceLabel =
     pricePerUnits === 1
@@ -81,15 +85,22 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
         return;
       }
     } else {
-      const unitParsed = parseUsdToCents(unitPriceUsd.trim() === '' ? '0' : unitPriceUsd);
-      if ('error' in unitParsed) {
-        setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-        return;
+      const rawUnit = unitPriceUsd.trim() === '' ? '0' : unitPriceUsd;
+      if (pricingModel === PricingModelENUM.PER_UNIT) {
+        const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: METER_UNIT_PRICE_MAX_DECIMALS });
+        if ('error' in unitParsed) {
+          setError(`Unit price: ${usdParseErrorMessage(unitParsed.error, METER_UNIT_PRICE_MAX_DECIMALS)}`);
+          return;
+        }
+        unitPriceMicroCents = roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString();
+      } else {
+        const unitParsed = parseUsdToCents(rawUnit);
+        if ('error' in unitParsed) {
+          setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+          return;
+        }
+        unitPriceMicroCents = (unitParsed.cents * MICROS_PER_CENT).toString();
       }
-      unitPriceMicroCents =
-        pricingModel === PricingModelENUM.PER_UNIT
-          ? roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString()
-          : (unitParsed.cents * MICROS_PER_CENT).toString();
     }
     let minCents: string | null = null;
     if (minimumChargeUsd.trim()) {
@@ -124,7 +135,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
         pricingModel,
         unitPriceMicroCents,
         packageSizeMicro: pkgMicro,
-        ...(includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {}),
+        ...(!isGraduated && includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {}),
         minimumChargeCents: minCents,
         maximumChargeCents: maxCents,
         tiers,
@@ -146,18 +157,28 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
         </label>
         <label className="block text-xs">
           {STRINGS.meters.pricingModel}
-          <select className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModelENUM)}>
-            <option value={PricingModelENUM.PER_UNIT}>PER_UNIT</option>
-            <option value={PricingModelENUM.PACKAGE}>PACKAGE</option>
-            <option value={PricingModelENUM.GRADUATED}>GRADUATED</option>
-            <option value={PricingModelENUM.VOLUME}>VOLUME</option>
+          <select
+            className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm"
+            value={pricingModel}
+            onChange={(e) => {
+              const nextModel = e.target.value as PricingModelENUM;
+              setPricingModel(nextModel);
+              if (nextModel === PricingModelENUM.GRADUATED) {
+                setIncludedQuantity('');
+              }
+            }}
+          >
+            <option value={PricingModelENUM.PER_UNIT}>{pricingModelLabel(PricingModelENUM.PER_UNIT)}</option>
+            <option value={PricingModelENUM.PACKAGE}>{pricingModelLabel(PricingModelENUM.PACKAGE)}</option>
+            <option value={PricingModelENUM.GRADUATED}>{pricingModelLabel(PricingModelENUM.GRADUATED)}</option>
+            <option value={PricingModelENUM.VOLUME}>{pricingModelLabel(PricingModelENUM.VOLUME)}</option>
           </select>
         </label>
         {pricingModel !== PricingModelENUM.PACKAGE && (
           <label className="block text-xs">
             {STRINGS.meters.pricePerUnits}
             <select
-              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm"
+              className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm"
               value={String(pricePerUnits)}
               onChange={(e) => setPricePerUnits(Number(e.target.value) as MeterPricePerUnits)}
             >
@@ -178,6 +199,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
             </label>
             <UsdInput
               id={`meter-unit-${meterId}`}
+              maxDecimals={pricingModel === PricingModelENUM.PER_UNIT ? METER_UNIT_PRICE_MAX_DECIMALS : 2}
               className="mt-1"
               value={unitPriceUsd}
               onChange={setUnitPriceUsd}
@@ -212,10 +234,12 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
             </span>
           </div>
         )}
-        <label className="block text-xs">
-          {STRINGS.meters.includedQuantity}
-          <input placeholder="0" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={includedQuantity} onChange={(e) => setIncludedQuantity(e.target.value)} />
-        </label>
+        {!isGraduated && (
+          <label className="block text-xs">
+            {STRINGS.meters.includedQuantity}
+            <input placeholder="0" className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={includedQuantity} onChange={(e) => setIncludedQuantity(e.target.value)} />
+          </label>
+        )}
         <div className="block text-xs">
           <label htmlFor={`meter-min-${meterId}`} className="block">
             {STRINGS.meters.minChargeCents}
@@ -245,6 +269,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
             rows={tierRows}
             pricePerUnits={pricePerUnits}
             unitLabel={displayUnit}
+            showFreeTierHint={isGraduated}
             onChange={setTierRows}
           />
         )}
@@ -285,7 +310,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = 'unit' }: { meterId: string;
             {rows.map((c) => (
               <tr key={c.id} className="border-t border-zinc-200">
                 <td className="py-1 font-medium">{c.version}</td>
-                <td>{c.pricingModel}</td>
+                <td>{pricingModelLabel(c.pricingModel)}</td>
                 <td className="text-xs text-zinc-600">
                   {[
                     c.pricingModel === PricingModelENUM.PACKAGE
@@ -385,7 +410,7 @@ export function MetersTab() {
           </label>
           <label className="block text-xs">
             {STRINGS.meters.aggregation}
-            <select className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm" value={aggregation} onChange={(e) => setAggregation(e.target.value as MeterAggregationENUM)}>
+            <select className="mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm" value={aggregation} onChange={(e) => setAggregation(e.target.value as MeterAggregationENUM)}>
               {Object.values(MeterAggregationENUM).map((a) => (
                 <option key={a} value={a}>{a}</option>
               ))}

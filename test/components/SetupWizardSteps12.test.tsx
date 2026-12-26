@@ -539,7 +539,7 @@ describe('SetupWizard Step2Meters', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('supports GRADUATED meter with Price per 1,000 units and shows live per-unit readout and estimate', async () => {
+  it('supports Tiered (GRADUATED) meter without included free units and with 4-decimal direct unit pricing', async () => {
     server.use(
       http.get('http://test.local/api/admin/token-svc/meters', () =>
         HttpResponse.json({ items: [], nextCursor: null }),
@@ -549,19 +549,70 @@ describe('SetupWizard Step2Meters', () => {
     renderWithProviders(<Step2Harness />);
     await userEvent.click(await screen.findByRole('button', { name: /\+ Create new meter/i }));
     await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls');
-    await userEvent.selectOptions(screen.getByLabelText(/Pricing model/i), 'GRADUATED');
-    await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricePerUnits), '1000');
-    await userEvent.type(screen.getByLabelText(STRINGS.meters.includedQuantity), '1000');
+    const pricingSelect = screen.getByLabelText(/Pricing model/i);
+    expect(screen.getByRole('option', { name: 'Tiered' })).toHaveValue('GRADUATED');
+    await userEvent.selectOptions(pricingSelect, 'GRADUATED');
+    expect(screen.queryByLabelText(STRINGS.meters.includedQuantity)).not.toBeInTheDocument();
+    expect(screen.getByText(STRINGS.meters.tieredFreeTierHint)).toBeInTheDocument();
 
-    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '9000');
-    const firstPrice = screen.getByLabelText('Price per 1,000 ($)');
+    // 3 tiers at Price per = 1: 0..1000 @ $0.00, 1000..10000 @ $0.01, >10000 @ $0.005
+    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '1000');
+    const firstPrice = screen.getByLabelText(STRINGS.meters.unitPriceMicroCents);
     await userEvent.clear(firstPrice);
-    await userEvent.type(firstPrice, '10.00');
+    await userEvent.type(firstPrice, '0.00');
 
     await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
-    const priceInputs = screen.getAllByLabelText('Price per 1,000 ($)');
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const upToInputs = screen.getAllByPlaceholderText('e.g. 10');
+    const priceInputs = screen.getAllByLabelText(STRINGS.meters.unitPriceMicroCents);
+
+    await userEvent.type(upToInputs[1]!, '10000');
     await userEvent.clear(priceInputs[1]!);
-    await userEvent.type(priceInputs[1]!, '5.00');
+    await userEvent.type(priceInputs[1]!, '0.01');
+
+    await userEvent.clear(priceInputs[2]!);
+    await userEvent.type(priceInputs[2]!, '0.005');
+
+    const qtyInput = screen.getByLabelText(/Preview quantity/i);
+    await userEvent.clear(qtyInput);
+    await userEvent.type(qtyInput, '15000');
+
+    await waitFor(() => {
+      expect(screen.getByText(/Estimated: \$115\.00/i)).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
+    expect(await screen.findByText(/Tiered · 3 tier\(s\)/)).toBeInTheDocument();
+  });
+
+  it('supports Tiered (GRADUATED) meter with Price per 1,000 units and shows live per-unit readout and estimate', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    await userEvent.click(await screen.findByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls Scaled');
+    await userEvent.selectOptions(screen.getByLabelText(/Pricing model/i), 'GRADUATED');
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.meters.pricePerUnits), '1000');
+    expect(screen.queryByLabelText(STRINGS.meters.includedQuantity)).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '1000');
+    const firstPrice = screen.getByLabelText('Price per 1,000 ($)');
+    await userEvent.clear(firstPrice);
+    await userEvent.type(firstPrice, '0.00');
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const upToInputs = screen.getAllByPlaceholderText('e.g. 10');
+    const priceInputs = screen.getAllByLabelText('Price per 1,000 ($)');
+    await userEvent.type(upToInputs[1]!, '10000');
+    await userEvent.clear(priceInputs[1]!);
+    await userEvent.type(priceInputs[1]!, '10.00');
+    await userEvent.clear(priceInputs[2]!);
+    await userEvent.type(priceInputs[2]!, '5.00');
     expect(screen.getByText('= $0.005 / call')).toBeInTheDocument();
 
     const qtyInput = screen.getByLabelText(/Preview quantity/i);
@@ -573,6 +624,6 @@ describe('SetupWizard Step2Meters', () => {
     });
 
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
-    expect(await screen.findByText(/GRADUATED · 2 tier\(s\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Tiered · 3 tier\(s\)/)).toBeInTheDocument();
   });
 });

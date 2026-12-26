@@ -372,6 +372,7 @@ var DEFAULT_STRINGS = {
 	},
 	money: {
 		tooManyDecimals: "Use at most 2 decimal places.",
+		tooManyDecimalsN: (max) => `Use at most ${max} decimal places.`,
 		notANumber: "Enter a number.",
 		nonNegative: "Enter $0.00 or more.",
 		minAmount: (min) => `Enter at least $${min}.`,
@@ -440,6 +441,11 @@ var DEFAULT_STRINGS = {
 		unit: "Unit",
 		aggregation: "Aggregation",
 		pricingModel: "Pricing model",
+		pricingModelPerUnit: "Per unit",
+		pricingModelPackage: "Package",
+		pricingModelGraduated: "Tiered",
+		pricingModelVolume: "Volume",
+		tieredFreeTierHint: "For included free units, add a first tier priced at $0.00 (e.g. up to 1000 units at $0.00).",
 		pricePerUnits: "Price per",
 		unitPriceMicroCents: "Unit price ($)",
 		packagePriceUsd: "Package price ($)",
@@ -1893,6 +1899,7 @@ function OrgMetersUsageCard({ orgId, from, to, className }) {
 }
 // src/money/usdConfig.ts
 var MICROS_PER_CENT = 1000000n;
+var MICRO_CENTS_PER_DOLLAR = 100000000n;
 var MICROS_PER_UNIT = 1000000n;
 var UNBILLED_TOKENS_PER_CREDIT = 2e9;
 var METER_PRICE_PER_UNITS_OPTIONS = [
@@ -1902,6 +1909,15 @@ var METER_PRICE_PER_UNITS_OPTIONS = [
 	1e4,
 	1e6
 ];
+function pricingModelLabel(model) {
+	switch (model) {
+		case PricingModelENUM.PER_UNIT: return STRINGS.meters.pricingModelPerUnit;
+		case PricingModelENUM.PACKAGE: return STRINGS.meters.pricingModelPackage;
+		case PricingModelENUM.GRADUATED: return STRINGS.meters.pricingModelGraduated;
+		case PricingModelENUM.VOLUME: return STRINGS.meters.pricingModelVolume;
+		default: return model;
+	}
+}
 function isZeroUsd(raw) {
 	if (!raw?.trim()) return true;
 	const parsed = parseUsdToCents(raw);
@@ -1911,8 +1927,8 @@ function isZeroMicroCents(raw) {
 	if (!raw?.trim()) return true;
 	return /^0+$/.test(raw.trim());
 }
-function usdParseErrorMessage(error) {
-	if (error === "TOO_MANY_DECIMALS") return STRINGS.money.tooManyDecimals;
+function usdParseErrorMessage(error, maxDecimals = 2) {
+	if (error === "TOO_MANY_DECIMALS") return maxDecimals === 2 ? STRINGS.money.tooManyDecimals : STRINGS.money.tooManyDecimalsN(maxDecimals);
 	if (error === "NEGATIVE") return STRINGS.money.nonNegative;
 	return STRINGS.money.notANumber;
 }
@@ -1927,6 +1943,27 @@ function parseUsdToCents(raw, opts = {}) {
 	if ("error" in parsed) return { error: parsed.error };
 	if (!allowNegative && parsed.cents < 0n) return { error: "NEGATIVE" };
 	return { cents: parsed.cents };
+}
+function parseUsdToMicroCents(raw, opts = {}) {
+	const { allowNegative = false, maxDecimals = 4 } = opts;
+	if (!Number.isInteger(maxDecimals) || maxDecimals < 0 || maxDecimals > 8) return { error: "NOT_A_NUMBER" };
+	const parsed = parseMoneyInput(raw, "USD", {
+		allowNegative: true,
+		minorUnitDigits: maxDecimals
+	});
+	if ("error" in parsed) return { error: parsed.error };
+	if (!allowNegative && parsed.cents < 0n) return { error: "NEGATIVE" };
+	const scale = 10n ** BigInt(8 - maxDecimals);
+	return { microCents: parsed.cents * scale };
+}
+function microCentsToUsdInputExact(microCents, minDecimals = 2) {
+	const mc = typeof microCents === "string" ? BigInt(microCents) : microCents;
+	const negative = mc < 0n;
+	const abs = negative ? -mc : mc;
+	const whole = abs / MICRO_CENTS_PER_DOLLAR;
+	let frac = (abs % MICRO_CENTS_PER_DOLLAR).toString().padStart(8, "0").replace(/0+$/, "");
+	if (frac.length < minDecimals) frac = frac.padEnd(minDecimals, "0");
+	return `${negative ? "-" : ""}${whole.toString()}${frac ? `.${frac}` : ""}`;
 }
 function usdToCentsString(raw, opts = {}) {
 	const parsed = parseUsdToCents(raw, opts);
@@ -1952,11 +1989,11 @@ function usdToMicroCentsString(raw) {
 	if ("error" in parsed) return null;
 	return (parsed.cents * MICROS_PER_CENT).toString();
 }
-function usdPerUnitsToMicroCentsString(raw, pricePerUnits = 1) {
+function usdPerUnitsToMicroCentsString(raw, pricePerUnits = 1, maxDecimals = 4) {
 	if (!Number.isInteger(pricePerUnits) || pricePerUnits < 1) return null;
-	const parsed = parseUsdToCents(raw);
+	const parsed = parseUsdToMicroCents(raw, { maxDecimals });
 	if ("error" in parsed) return null;
-	return roundDivBigInt(parsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString();
+	return roundDivBigInt(parsed.microCents, BigInt(pricePerUnits)).toString();
 }
 function formatExactMicroCentsPerUnit(microCents) {
 	const mc = typeof microCents === "string" ? BigInt(microCents) : microCents;
@@ -2076,7 +2113,7 @@ function estimateMeterUsdCents(input) {
 	const qtyStr = decimalToMicroString(input.quantity);
 	if (qtyStr === null) return null;
 	const qtyMicro = BigInt(qtyStr);
-	const includedStr = input.includedQuantity?.trim() ? decimalToMicroString(input.includedQuantity) : "0";
+	const includedStr = input.pricingModel === PricingModelENUM.GRADUATED ? "0" : input.includedQuantity?.trim() ? decimalToMicroString(input.includedQuantity) : "0";
 	if (includedStr === null) return null;
 	const includedMicro = BigInt(includedStr);
 	const billableMicro = qtyMicro > includedMicro ? qtyMicro - includedMicro : 0n;
@@ -3447,15 +3484,24 @@ function WebhooksSubTab({ orgId }) {
 	});
 }
 // src/components/shared/UsdInput.tsx
-function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", required, disabled, allowNegative = false, minCents, className, error: externalError }) {
+function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", required, disabled, allowNegative = false, minCents, maxDecimals = 2, className, error: externalError }) {
 	const autoId = useId();
 	const inputId = id ?? autoId;
 	const errorId = `${inputId}-error`;
 	let localError = null;
 	if (value.trim() !== "") {
-		const parsed = parseUsdToCents(value, { allowNegative });
-		if ("error" in parsed) localError = usdParseErrorMessage(parsed.error);
-		else if (minCents !== void 0 && parsed.cents < minCents) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+		if (maxDecimals === 2) {
+			const parsed = parseUsdToCents(value, { allowNegative });
+			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, 2);
+			else if (minCents !== void 0 && parsed.cents < minCents) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+		} else {
+			const parsed = parseUsdToMicroCents(value, {
+				allowNegative,
+				maxDecimals
+			});
+			if ("error" in parsed) localError = usdParseErrorMessage(parsed.error, maxDecimals);
+			else if (minCents !== void 0 && parsed.microCents < minCents * 1000000n) localError = STRINGS.money.minAmount(centsToUsdInput(minCents));
+		}
 	}
 	const displayedError = externalError ?? localError;
 	return /* @__PURE__ */ jsxs("div", {
@@ -3480,8 +3526,16 @@ function UsdInput({ id, value, onChange, ariaLabel, placeholder = "0.00", requir
 				onChange: (e) => onChange(e.target.value),
 				onBlur: () => {
 					if (value.trim() === "" || localError) return;
-					const parsed = parseUsdToCents(value, { allowNegative });
-					if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
+					if (maxDecimals === 2) {
+						const parsed = parseUsdToCents(value, { allowNegative });
+						if (!("error" in parsed)) onChange(centsToUsdInput(parsed.cents));
+					} else {
+						const parsed = parseUsdToMicroCents(value, {
+							allowNegative,
+							maxDecimals
+						});
+						if (!("error" in parsed)) onChange(microCentsToUsdInputExact(parsed.microCents, 2));
+					}
 				},
 				className: cn("box-border block h-9 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2.5 text-sm text-zinc-900 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:disabled:bg-zinc-900", displayedError && "border-red-500")
 			})]
@@ -5335,8 +5389,8 @@ function OrganizationsTab({ basePath }) {
 function tierRowsToDtos(rows, pricePerUnits = 1) {
 	if (!Number.isInteger(pricePerUnits) || pricePerUnits < 1) throw new Error("Price per units must be a positive whole number.");
 	return rows.map((r, idx) => {
-		const unitParsed = parseUsdToCents(r.unitPriceUsd.trim() === "" ? "0" : r.unitPriceUsd);
-		if ("error" in unitParsed) throw new Error(`Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+		const unitParsed = parseUsdToMicroCents(r.unitPriceUsd.trim() === "" ? "0" : r.unitPriceUsd, { maxDecimals: 4 });
+		if ("error" in unitParsed) throw new Error(`Tier ${idx + 1} unit price: ${usdParseErrorMessage(unitParsed.error, 4)}`);
 		let flatFeeCents;
 		if (r.flatFeeUsd.trim()) {
 			const flatParsed = parseUsdToCents(r.flatFeeUsd);
@@ -5351,12 +5405,12 @@ function tierRowsToDtos(rows, pricePerUnits = 1) {
 		}
 		return {
 			upToUnitsMicro,
-			unitPriceMicroCents: roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString(),
+			unitPriceMicroCents: roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString(),
 			...flatFeeCents !== void 0 ? { flatFeeCents } : {}
 		};
 	});
 }
-function TierBracketsEditor({ rows, onChange, pricePerUnits = 1, unitLabel = "unit" }) {
+function TierBracketsEditor({ rows, onChange, pricePerUnits = 1, unitLabel = "unit", showFreeTierHint = false }) {
 	const uid = useId();
 	const displayUnit = unitLabel.trim() || "unit";
 	const priceLabel = pricePerUnits === 1 ? STRINGS.meters.unitPriceMicroCents : `Price per ${pricePerUnits.toLocaleString("en-US")} ($)`;
@@ -5378,85 +5432,93 @@ function TierBracketsEditor({ rows, onChange, pricePerUnits = 1, unitLabel = "un
 	}
 	return /* @__PURE__ */ jsxs("div", {
 		className: "col-span-2 space-y-2 sm:col-span-4",
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "flex items-center justify-between",
-			children: [/* @__PURE__ */ jsx("span", {
-				className: "text-xs font-medium text-zinc-700",
-				children: "Tier brackets"
-			}), /* @__PURE__ */ jsxs(Button, {
-				type: "button",
-				size: "sm",
-				variant: "secondary",
-				onClick: addRow,
-				children: ["+ ", STRINGS.targets.addTier]
-			})]
-		}), rows.map((row, idx) => /* @__PURE__ */ jsxs("div", {
-			className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
-			children: [
-				/* @__PURE__ */ jsxs("label", {
-					className: "block text-xs",
-					children: ["Up to units (blank = ∞)", /* @__PURE__ */ jsx("input", {
-						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
-						placeholder: "e.g. 10",
-						value: row.upToUnits,
-						onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
-					})]
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "block text-xs",
-					children: [
-						/* @__PURE__ */ jsx("label", {
-							htmlFor: `${uid}-unit-${idx}`,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-xs font-medium text-zinc-700",
+					children: "Tier brackets"
+				}), /* @__PURE__ */ jsxs(Button, {
+					type: "button",
+					size: "sm",
+					variant: "secondary",
+					onClick: addRow,
+					children: ["+ ", STRINGS.targets.addTier]
+				})]
+			}),
+			showFreeTierHint && /* @__PURE__ */ jsx("p", {
+				className: "text-[11px] text-zinc-500",
+				children: STRINGS.meters.tieredFreeTierHint
+			}),
+			rows.map((row, idx) => /* @__PURE__ */ jsxs("div", {
+				className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "block text-xs",
+						children: ["Up to units (blank = ∞)", /* @__PURE__ */ jsx("input", {
+							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
+							placeholder: "e.g. 10",
+							value: row.upToUnits,
+							onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "block text-xs",
+						children: [
+							/* @__PURE__ */ jsx("label", {
+								htmlFor: `${uid}-unit-${idx}`,
+								className: "block",
+								children: priceLabel
+							}),
+							/* @__PURE__ */ jsx(UsdInput, {
+								id: `${uid}-unit-${idx}`,
+								required: true,
+								maxDecimals: 4,
+								className: "mt-1",
+								value: row.unitPriceUsd,
+								onChange: (val) => updateRow(idx, { unitPriceUsd: val })
+							}),
+							pricePerUnits > 1 && (() => {
+								const eff = usdPerUnitsToMicroCentsString(row.unitPriceUsd.trim() === "" ? "0" : row.unitPriceUsd, pricePerUnits);
+								return eff !== null ? /* @__PURE__ */ jsxs("span", {
+									className: "mt-0.5 block text-[11px] text-zinc-500",
+									children: [
+										"= ",
+										formatExactMicroCentsPerUnit(eff),
+										" / ",
+										displayUnit
+									]
+								}) : null;
+							})()
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "block text-xs",
+						children: [/* @__PURE__ */ jsx("label", {
+							htmlFor: `${uid}-flat-${idx}`,
 							className: "block",
-							children: priceLabel
-						}),
-						/* @__PURE__ */ jsx(UsdInput, {
-							id: `${uid}-unit-${idx}`,
-							required: true,
+							children: "Flat fee ($)"
+						}), /* @__PURE__ */ jsx(UsdInput, {
+							id: `${uid}-flat-${idx}`,
 							className: "mt-1",
-							value: row.unitPriceUsd,
-							onChange: (val) => updateRow(idx, { unitPriceUsd: val })
-						}),
-						pricePerUnits > 1 && (() => {
-							const eff = usdPerUnitsToMicroCentsString(row.unitPriceUsd.trim() === "" ? "0" : row.unitPriceUsd, pricePerUnits);
-							return eff !== null ? /* @__PURE__ */ jsxs("span", {
-								className: "mt-0.5 block text-[11px] text-zinc-500",
-								children: [
-									"= ",
-									formatExactMicroCentsPerUnit(eff),
-									" / ",
-									displayUnit
-								]
-							}) : null;
-						})()
-					]
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "block text-xs",
-					children: [/* @__PURE__ */ jsx("label", {
-						htmlFor: `${uid}-flat-${idx}`,
-						className: "block",
-						children: "Flat fee ($)"
-					}), /* @__PURE__ */ jsx(UsdInput, {
-						id: `${uid}-flat-${idx}`,
-						className: "mt-1",
-						placeholder: "optional",
-						value: row.flatFeeUsd,
-						onChange: (val) => updateRow(idx, { flatFeeUsd: val })
-					})]
-				}),
-				/* @__PURE__ */ jsx("div", {
-					className: "flex items-end",
-					children: /* @__PURE__ */ jsx(Button, {
-						type: "button",
-						size: "sm",
-						variant: "ghost",
-						onClick: () => removeRow(idx),
-						children: STRINGS.targets.remove
+							placeholder: "optional",
+							value: row.flatFeeUsd,
+							onChange: (val) => updateRow(idx, { flatFeeUsd: val })
+						})]
+					}),
+					/* @__PURE__ */ jsx("div", {
+						className: "flex items-end",
+						children: /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "ghost",
+							onClick: () => removeRow(idx),
+							children: STRINGS.targets.remove
+						})
 					})
-				})
-			]
-		}, idx))]
+				]
+			}, idx))
+		]
 	});
 }
 // src/components/admin/AdminConsole/SetupWizard/applyWizardPlan.ts
@@ -5870,13 +5932,18 @@ async function applyWizardPlan(args) {
 		let mrcId = exec.createdIds.meterRateCardIdsBySlug[slug];
 		if (exec.items[rcKey]?.status !== "done" || !mrcId) {
 			const res = await runItem(rcKey, `Create meter rate card for ${slug}`, () => {
-				const isTiered = m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
+				const isGraduated = m.pricingModel === PricingModelENUM.GRADUATED;
+				const isTiered = isGraduated || m.pricingModel === PricingModelENUM.VOLUME;
 				if (m.pricePerUnits !== void 0 && (!Number.isInteger(m.pricePerUnits) || m.pricePerUnits < 1 || m.pricePerUnits > 1e6)) throw new Error(`Invalid price-per-units value (${String(m.pricePerUnits)}) for meter ${slug}.`);
 				const pricePerUnits = m.pricePerUnits ?? 1;
 				let unitPriceMicroCents = "0";
 				if (!isTiered) {
-					const unitCents = requireUsdCents(m.unitPriceUsd.trim() === "" ? "0" : m.unitPriceUsd, "Unit price");
-					unitPriceMicroCents = m.pricingModel === PricingModelENUM.PER_UNIT ? roundDivBigInt(unitCents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString() : (unitCents * MICROS_PER_CENT).toString();
+					const rawUnit = m.unitPriceUsd.trim() === "" ? "0" : m.unitPriceUsd;
+					if (m.pricingModel === PricingModelENUM.PER_UNIT) {
+						const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: 4 });
+						if ("error" in unitParsed) throw new Error(`Unit price: ${usdParseErrorMessage(unitParsed.error, 4)}`);
+						unitPriceMicroCents = roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString();
+					} else unitPriceMicroCents = (requireUsdCents(rawUnit, "Unit price") * MICROS_PER_CENT).toString();
 				}
 				let pkgMicro = null;
 				if (m.pricingModel === PricingModelENUM.PACKAGE) {
@@ -5890,7 +5957,7 @@ async function applyWizardPlan(args) {
 					pricingModel: m.pricingModel,
 					unitPriceMicroCents,
 					packageSizeMicro: pkgMicro,
-					...m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {},
+					...!isGraduated && m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {},
 					minimumChargeCents: minCents,
 					maximumChargeCents: maxCents,
 					tiers: isTiered ? tierRowsToDtos(m.tiers, pricePerUnits) : null
@@ -9042,7 +9109,8 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 	const [error, setError] = useState(null);
 	const meterRows = meters.data?.items ?? [];
 	const pricePerUnits = meterDraft.pricePerUnits ?? 1;
-	const isTiered = meterDraft.pricingModel === PricingModelENUM.GRADUATED || meterDraft.pricingModel === PricingModelENUM.VOLUME;
+	const isGraduated = meterDraft.pricingModel === PricingModelENUM.GRADUATED;
+	const isTiered = isGraduated || meterDraft.pricingModel === PricingModelENUM.VOLUME;
 	const unitDisplay = meterDraft.unit.trim() || "unit";
 	const perUnitPriceLabel = pricePerUnits === 1 ? STRINGS.meters.unitPriceMicroCents : `Price per ${pricePerUnits.toLocaleString("en-US")} ($)`;
 	const estimateCents = estimateMeterUsdCents({
@@ -9051,7 +9119,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 		unitPriceUsd: meterDraft.unitPriceUsd,
 		pricePerUnits,
 		packageSize: meterDraft.packageSize,
-		includedQuantity: meterDraft.includedQuantity,
+		includedQuantity: isGraduated ? "" : meterDraft.includedQuantity,
 		minChargeUsd: meterDraft.minChargeUsd,
 		maxChargeUsd: meterDraft.maxChargeUsd,
 		tiers: meterDraft.tiers
@@ -9067,10 +9135,19 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 			return;
 		}
 		if (!isTiered) {
-			const unitParsed = parseUsdToCents(meterDraft.unitPriceUsd.trim() === "" ? "0" : meterDraft.unitPriceUsd);
-			if ("error" in unitParsed) {
-				setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-				return;
+			const rawUnit = meterDraft.unitPriceUsd.trim() === "" ? "0" : meterDraft.unitPriceUsd;
+			if (meterDraft.pricingModel === PricingModelENUM.PER_UNIT) {
+				const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: 4 });
+				if ("error" in unitParsed) {
+					setError(`Unit price: ${usdParseErrorMessage(unitParsed.error, 4)}`);
+					return;
+				}
+			} else {
+				const unitParsed = parseUsdToCents(rawUnit);
+				if ("error" in unitParsed) {
+					setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+					return;
+				}
 			}
 		}
 		if (meterDraft.pricingModel === PricingModelENUM.PACKAGE) {
@@ -9105,6 +9182,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 		}
 		const created = {
 			...meterDraft,
+			includedQuantity: isGraduated ? "" : meterDraft.includedQuantity,
 			tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 			slug: resolvedSlug
 		};
@@ -9178,7 +9256,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							" (",
 							nm.slug,
 							") · ",
-							nm.pricingModel,
+							pricingModelLabel(nm.pricingModel),
 							nmTerms
 						] }), /* @__PURE__ */ jsx(Button, {
 							type: "button",
@@ -9239,7 +9317,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							/* @__PURE__ */ jsxs("label", {
 								className: "block text-xs",
 								children: [STRINGS.meters.aggregation, /* @__PURE__ */ jsx("select", {
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+									className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm",
 									value: meterDraft.aggregation,
 									onChange: (e) => setMeterDraft((prev) => ({
 										...prev,
@@ -9259,28 +9337,32 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							/* @__PURE__ */ jsxs("label", {
 								className: "block text-xs",
 								children: [STRINGS.meters.pricingModel, /* @__PURE__ */ jsxs("select", {
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+									className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm",
 									value: meterDraft.pricingModel,
-									onChange: (e) => setMeterDraft((prev) => ({
-										...prev,
-										pricingModel: e.target.value
-									})),
+									onChange: (e) => {
+										const nextModel = e.target.value;
+										setMeterDraft((prev) => ({
+											...prev,
+											pricingModel: nextModel,
+											...nextModel === PricingModelENUM.GRADUATED ? { includedQuantity: "" } : {}
+										}));
+									},
 									children: [
 										/* @__PURE__ */ jsx("option", {
 											value: PricingModelENUM.PER_UNIT,
-											children: "PER_UNIT"
+											children: pricingModelLabel(PricingModelENUM.PER_UNIT)
 										}),
 										/* @__PURE__ */ jsx("option", {
 											value: PricingModelENUM.PACKAGE,
-											children: "PACKAGE"
+											children: pricingModelLabel(PricingModelENUM.PACKAGE)
 										}),
 										/* @__PURE__ */ jsx("option", {
 											value: PricingModelENUM.GRADUATED,
-											children: "GRADUATED"
+											children: pricingModelLabel(PricingModelENUM.GRADUATED)
 										}),
 										/* @__PURE__ */ jsx("option", {
 											value: PricingModelENUM.VOLUME,
-											children: "VOLUME"
+											children: pricingModelLabel(PricingModelENUM.VOLUME)
 										})
 									]
 								})]
@@ -9288,7 +9370,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							meterDraft.pricingModel !== PricingModelENUM.PACKAGE && /* @__PURE__ */ jsxs("label", {
 								className: "block text-xs",
 								children: [STRINGS.meters.pricePerUnits, /* @__PURE__ */ jsx("select", {
-									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+									className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 bg-white px-2 align-top text-sm",
 									value: String(pricePerUnits),
 									onChange: (e) => setMeterDraft((prev) => ({
 										...prev,
@@ -9310,6 +9392,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 									}),
 									/* @__PURE__ */ jsx(UsdInput, {
 										id: `${uid}-price`,
+										maxDecimals: meterDraft.pricingModel === PricingModelENUM.PER_UNIT ? 4 : 2,
 										className: "mt-1",
 										value: meterDraft.unitPriceUsd,
 										onChange: (v) => setMeterDraft((prev) => ({
@@ -9355,7 +9438,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 									})
 								]
 							}),
-							/* @__PURE__ */ jsxs("label", {
+							!isGraduated && /* @__PURE__ */ jsxs("label", {
 								className: "block text-xs",
 								children: [STRINGS.meters.includedQuantity, /* @__PURE__ */ jsx("input", {
 									className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
@@ -9409,6 +9492,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							rows: meterDraft.tiers,
 							pricePerUnits,
 							unitLabel: unitDisplay,
+							showFreeTierHint: isGraduated,
 							onChange: (tiers) => setMeterDraft((prev) => ({
 								...prev,
 								tiers
@@ -10434,7 +10518,7 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 							" (",
 							m.slug,
 							" · ",
-							m.pricingModel,
+							pricingModelLabel(m.pricingModel),
 							")"
 						] }), /* @__PURE__ */ jsx(Badge, {
 							label: STRINGS.wizard.badgeWillPublish,
@@ -11912,7 +11996,8 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 	}]);
 	const [simQty, setSimQty] = useState("10");
 	const [error, setError] = useState(null);
-	const isTiered = pricingModel === PricingModelENUM.GRADUATED || pricingModel === PricingModelENUM.VOLUME;
+	const isGraduated = pricingModel === PricingModelENUM.GRADUATED;
+	const isTiered = isGraduated || pricingModel === PricingModelENUM.VOLUME;
 	const displayUnit = unitLabel.trim() || "unit";
 	const perUnitPriceLabel = pricePerUnits === 1 ? STRINGS.meters.unitPriceMicroCents : `Price per ${pricePerUnits.toLocaleString("en-US")} ($)`;
 	async function handleCreate(e) {
@@ -11932,12 +12017,22 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 				return;
 			}
 		} else {
-			const unitParsed = parseUsdToCents(unitPriceUsd.trim() === "" ? "0" : unitPriceUsd);
-			if ("error" in unitParsed) {
-				setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
-				return;
+			const rawUnit = unitPriceUsd.trim() === "" ? "0" : unitPriceUsd;
+			if (pricingModel === PricingModelENUM.PER_UNIT) {
+				const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: 4 });
+				if ("error" in unitParsed) {
+					setError(`Unit price: ${usdParseErrorMessage(unitParsed.error, 4)}`);
+					return;
+				}
+				unitPriceMicroCents = roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString();
+			} else {
+				const unitParsed = parseUsdToCents(rawUnit);
+				if ("error" in unitParsed) {
+					setError(`Unit price: ${usdParseErrorMessage(unitParsed.error)}`);
+					return;
+				}
+				unitPriceMicroCents = (unitParsed.cents * MICROS_PER_CENT).toString();
 			}
-			unitPriceMicroCents = pricingModel === PricingModelENUM.PER_UNIT ? roundDivBigInt(unitParsed.cents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString() : (unitParsed.cents * MICROS_PER_CENT).toString();
 		}
 		let minCents = null;
 		if (minimumChargeUsd.trim()) {
@@ -11972,7 +12067,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 				pricingModel,
 				unitPriceMicroCents,
 				packageSizeMicro: pkgMicro,
-				...includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {},
+				...!isGraduated && includedQuantity.trim() ? { includedQuantity: includedQuantity.trim() } : {},
 				minimumChargeCents: minCents,
 				maximumChargeCents: maxCents,
 				tiers
@@ -12000,25 +12095,29 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 				/* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.pricingModel, /* @__PURE__ */ jsxs("select", {
-						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm",
 						value: pricingModel,
-						onChange: (e) => setPricingModel(e.target.value),
+						onChange: (e) => {
+							const nextModel = e.target.value;
+							setPricingModel(nextModel);
+							if (nextModel === PricingModelENUM.GRADUATED) setIncludedQuantity("");
+						},
 						children: [
 							/* @__PURE__ */ jsx("option", {
 								value: PricingModelENUM.PER_UNIT,
-								children: "PER_UNIT"
+								children: pricingModelLabel(PricingModelENUM.PER_UNIT)
 							}),
 							/* @__PURE__ */ jsx("option", {
 								value: PricingModelENUM.PACKAGE,
-								children: "PACKAGE"
+								children: pricingModelLabel(PricingModelENUM.PACKAGE)
 							}),
 							/* @__PURE__ */ jsx("option", {
 								value: PricingModelENUM.GRADUATED,
-								children: "GRADUATED"
+								children: pricingModelLabel(PricingModelENUM.GRADUATED)
 							}),
 							/* @__PURE__ */ jsx("option", {
 								value: PricingModelENUM.VOLUME,
-								children: "VOLUME"
+								children: pricingModelLabel(PricingModelENUM.VOLUME)
 							})
 						]
 					})]
@@ -12026,7 +12125,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 				pricingModel !== PricingModelENUM.PACKAGE && /* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.pricePerUnits, /* @__PURE__ */ jsx("select", {
-						className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+						className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm",
 						value: String(pricePerUnits),
 						onChange: (e) => setPricePerUnits(Number(e.target.value)),
 						children: METER_PRICE_PER_UNITS_OPTIONS.map((opt) => /* @__PURE__ */ jsx("option", {
@@ -12045,6 +12144,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 						}),
 						/* @__PURE__ */ jsx(UsdInput, {
 							id: `meter-unit-${meterId}`,
+							maxDecimals: pricingModel === PricingModelENUM.PER_UNIT ? 4 : 2,
 							className: "mt-1",
 							value: unitPriceUsd,
 							onChange: setUnitPriceUsd
@@ -12084,7 +12184,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 						})
 					]
 				}),
-				/* @__PURE__ */ jsxs("label", {
+				!isGraduated && /* @__PURE__ */ jsxs("label", {
 					className: "block text-xs",
 					children: [STRINGS.meters.includedQuantity, /* @__PURE__ */ jsx("input", {
 						placeholder: "0",
@@ -12125,6 +12225,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 					rows: tierRows,
 					pricePerUnits,
 					unitLabel: displayUnit,
+					showFreeTierHint: isGraduated,
 					onChange: setTierRows
 				}),
 				/* @__PURE__ */ jsx("div", {
@@ -12201,7 +12302,7 @@ function MeterRateCardsPanel({ meterId, unitLabel = "unit" }) {
 							className: "py-1 font-medium",
 							children: c.version
 						}),
-						/* @__PURE__ */ jsx("td", { children: c.pricingModel }),
+						/* @__PURE__ */ jsx("td", { children: pricingModelLabel(c.pricingModel) }),
 						/* @__PURE__ */ jsx("td", {
 							className: "text-xs text-zinc-600",
 							children: [
@@ -12315,7 +12416,7 @@ function MetersTab() {
 					/* @__PURE__ */ jsxs("label", {
 						className: "block text-xs",
 						children: [STRINGS.meters.aggregation, /* @__PURE__ */ jsx("select", {
-							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-sm",
+							className: "mt-1 box-border inline-block h-9 w-full appearance-none rounded-md border border-zinc-300 px-2 align-top text-sm",
 							value: aggregation,
 							onChange: (e) => setAggregation(e.target.value),
 							children: Object.values(MeterAggregationENUM).map((a) => /* @__PURE__ */ jsx("option", {

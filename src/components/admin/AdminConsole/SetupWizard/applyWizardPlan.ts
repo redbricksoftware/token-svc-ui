@@ -1,10 +1,12 @@
 import { parseTokenSvcError } from '../../../../errors/parseTokenSvcError';
 import {
+  METER_UNIT_PRICE_MAX_DECIMALS,
   MICROS_PER_CENT,
   bumpVersionString,
   decimalToMicroString,
   markupPctToBps,
   parseUsdToCents,
+  parseUsdToMicroCents,
   roundDivBigInt,
   slugify,
   usdParseErrorMessage,
@@ -561,8 +563,8 @@ export async function applyWizardPlan(args: {
         rcKey,
         `Create meter rate card for ${slug}`,
         () => {
-          const isTiered =
-            m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
+          const isGraduated = m.pricingModel === PricingModelENUM.GRADUATED;
+          const isTiered = isGraduated || m.pricingModel === PricingModelENUM.VOLUME;
           if (
             m.pricePerUnits !== undefined &&
             (!Number.isInteger(m.pricePerUnits) || m.pricePerUnits < 1 || m.pricePerUnits > 1_000_000)
@@ -572,11 +574,19 @@ export async function applyWizardPlan(args: {
           const pricePerUnits = m.pricePerUnits ?? 1;
           let unitPriceMicroCents = '0';
           if (!isTiered) {
-            const unitCents = requireUsdCents(m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd, 'Unit price');
-            unitPriceMicroCents =
-              m.pricingModel === PricingModelENUM.PER_UNIT
-                ? roundDivBigInt(unitCents * MICROS_PER_CENT, BigInt(pricePerUnits)).toString()
-                : (unitCents * MICROS_PER_CENT).toString();
+            const rawUnit = m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd;
+            if (m.pricingModel === PricingModelENUM.PER_UNIT) {
+              const unitParsed = parseUsdToMicroCents(rawUnit, { maxDecimals: METER_UNIT_PRICE_MAX_DECIMALS });
+              if ('error' in unitParsed) {
+                throw new Error(
+                  `Unit price: ${usdParseErrorMessage(unitParsed.error, METER_UNIT_PRICE_MAX_DECIMALS)}`,
+                );
+              }
+              unitPriceMicroCents = roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString();
+            } else {
+              const unitCents = requireUsdCents(rawUnit, 'Unit price');
+              unitPriceMicroCents = (unitCents * MICROS_PER_CENT).toString();
+            }
           }
           let pkgMicro: string | null = null;
           if (m.pricingModel === PricingModelENUM.PACKAGE) {
@@ -592,7 +602,7 @@ export async function applyWizardPlan(args: {
             pricingModel: m.pricingModel,
             unitPriceMicroCents,
             packageSizeMicro: pkgMicro,
-            ...(m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {}),
+            ...(!isGraduated && m.includedQuantity.trim() ? { includedQuantity: m.includedQuantity.trim() } : {}),
             minimumChargeCents: minCents,
             maximumChargeCents: maxCents,
             tiers: isTiered ? tierRowsToDtos(m.tiers, pricePerUnits) : null,
