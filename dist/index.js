@@ -4,7 +4,7 @@ import { $ as useCreateOrgMeterCap, $t as useOrgCreditEstimate, A as useMeters, 
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -15234,30 +15234,16 @@ function ReadOnlyMeterSettings({ displayName, slug, unit, aggregation, pricingMo
 		]
 	});
 }
-function NewMeterSimulatorBar({ meter }) {
-	const [simQty, setSimQty] = useState("10");
-	const pricePerUnits = meter.pricePerUnits ?? 1;
-	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-	const estimateCents = estimateMeterUsdCents({
-		pricingModel: meter.pricingModel,
-		quantity: simQty,
-		unitPriceUsd: meter.unitPriceUsd,
-		pricePerUnits,
-		packageSize: meter.packageSize,
-		includedQuantity: isGraduated ? "" : meter.includedQuantity,
-		minChargeUsd: meter.minChargeUsd,
-		maxChargeUsd: meter.maxChargeUsd,
-		tiers: meter.tiers
-	});
+function NewMeterSimulatorBar({ meterSlug, qty, onQtyChange, estimateCents }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: "mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs",
 		children: [/* @__PURE__ */ jsxs("label", {
 			className: "inline-flex items-center gap-2",
 			children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
-				"aria-label": `Simulate quantity ${meter.slug}`,
+				"aria-label": `Simulate quantity ${meterSlug}`,
 				className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
-				value: simQty,
-				onChange: (e) => setSimQty(e.target.value)
+				value: qty,
+				onChange: (e) => onQtyChange(e.target.value)
 			})]
 		}), /* @__PURE__ */ jsxs("span", {
 			className: "font-semibold text-zinc-900",
@@ -15265,57 +15251,82 @@ function NewMeterSimulatorBar({ meter }) {
 		})]
 	});
 }
-function ExistingMeterSimulatorBar({ meterId }) {
-	const cards = useMeterRateCards(meterId);
-	const simulate = useSimulateMeterRateCard();
-	const [qty, setQty] = useState("10");
-	const published = (cards.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
-	if (!published) return null;
+function ExistingMeterSimulatorBar({ meterId, qty, onQtyChange, publishedCard, isPending, isError }) {
+	if (isPending) return /* @__PURE__ */ jsx("div", {
+		className: "mt-2 rounded bg-zinc-50 p-2 text-xs text-zinc-500",
+		children: STRINGS.state.loading
+	});
+	if (isError) return /* @__PURE__ */ jsx("div", {
+		role: "alert",
+		className: "mt-2 rounded bg-zinc-50 p-2 text-xs text-red-700",
+		children: STRINGS.state.networkError
+	});
+	if (!publishedCard) return /* @__PURE__ */ jsx("div", {
+		className: "mt-2 rounded bg-zinc-50 p-2 text-xs text-zinc-500",
+		children: "No published rate card"
+	});
+	const fields = rateCardToReadOnlyFields(publishedCard);
+	const estimateCents = estimateMeterUsdCents({
+		pricingModel: fields.pricingModel,
+		quantity: qty,
+		unitPriceUsd: fields.unitPriceUsd,
+		pricePerUnits: fields.pricePerUnits,
+		packageSize: fields.packageSize,
+		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
+		minChargeUsd: fields.minChargeUsd,
+		maxChargeUsd: fields.maxChargeUsd,
+		tiers: fields.tiers
+	});
 	return /* @__PURE__ */ jsxs("div", {
-		className: "mt-2 flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs",
-		children: [
-			/* @__PURE__ */ jsxs("label", {
-				className: "inline-flex items-center gap-2",
-				children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
-					"aria-label": `Simulate quantity ${meterId}`,
-					className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
-					value: qty,
-					onChange: (e) => setQty(e.target.value)
-				})]
-			}),
-			/* @__PURE__ */ jsx(Button, {
-				type: "button",
-				size: "sm",
-				variant: "secondary",
-				disabled: simulate.isPending,
-				onClick: () => void simulate.mutateAsync({
-					id: published.id,
-					body: { quantity: qty }
-				}),
-				children: STRINGS.meters.simulate
-			}),
-			simulate.data && /* @__PURE__ */ jsxs("span", {
-				className: "rounded bg-white px-2 py-1 font-medium text-zinc-900",
-				children: [
-					simulate.data.quantityDecimal,
-					" → ",
-					simulate.data.totalUsd
-				]
-			}),
-			simulate.isError && /* @__PURE__ */ jsx("span", {
-				role: "alert",
-				className: "text-red-700",
-				children: STRINGS.state.networkError
-			})
-		]
+		className: "mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs",
+		children: [/* @__PURE__ */ jsxs("label", {
+			className: "inline-flex items-center gap-2",
+			children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
+				"aria-label": `Simulate quantity ${meterId}`,
+				className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
+				value: qty,
+				onChange: (e) => onQtyChange(e.target.value)
+			})]
+		}), /* @__PURE__ */ jsxs("span", {
+			className: "font-semibold text-zinc-900",
+			children: ["Estimated: ", estimateCents !== null ? centsToUsdDisplay(estimateCents) : "—"]
+		})]
 	});
 }
-function NewMeterDetailsPanel({ meter, includeSimulator = true }) {
+function estimateNewMeterCents(meter, qty) {
+	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
+	return estimateMeterUsdCents({
+		pricingModel: meter.pricingModel,
+		quantity: qty,
+		unitPriceUsd: meter.unitPriceUsd,
+		pricePerUnits: meter.pricePerUnits ?? 1,
+		packageSize: meter.packageSize,
+		includedQuantity: isGraduated ? "" : meter.includedQuantity,
+		minChargeUsd: meter.minChargeUsd,
+		maxChargeUsd: meter.maxChargeUsd,
+		tiers: meter.tiers
+	});
+}
+function estimateRateCardCents(card, qty) {
+	const fields = rateCardToReadOnlyFields(card);
+	return estimateMeterUsdCents({
+		pricingModel: fields.pricingModel,
+		quantity: qty,
+		unitPriceUsd: fields.unitPriceUsd,
+		pricePerUnits: fields.pricePerUnits,
+		packageSize: fields.packageSize,
+		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
+		minChargeUsd: fields.minChargeUsd,
+		maxChargeUsd: fields.maxChargeUsd,
+		tiers: fields.tiers
+	});
+}
+function NewMeterDetailsPanel({ meter }) {
 	const pricePerUnits = meter.pricePerUnits ?? 1;
 	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-	return /* @__PURE__ */ jsxs("div", {
+	return /* @__PURE__ */ jsx("div", {
 		className: "mt-3 space-y-3 border-t border-zinc-200 pt-3",
-		children: [/* @__PURE__ */ jsx(ReadOnlyMeterSettings, {
+		children: /* @__PURE__ */ jsx(ReadOnlyMeterSettings, {
 			displayName: meter.displayName,
 			slug: meter.slug,
 			unit: meter.unit,
@@ -15328,7 +15339,7 @@ function NewMeterDetailsPanel({ meter, includeSimulator = true }) {
 			minChargeUsd: meter.minChargeUsd,
 			maxChargeUsd: meter.maxChargeUsd,
 			tiers: meter.tiers
-		}), includeSimulator && /* @__PURE__ */ jsx(NewMeterSimulatorBar, { meter })]
+		})
 	});
 }
 function rateCardToReadOnlyFields(card) {
@@ -15347,10 +15358,10 @@ function rateCardToReadOnlyFields(card) {
 		}))
 	};
 }
-function ExistingMeterDetailsPanel({ meter, includeSimulator = true }) {
+function ExistingMeterDetailsPanel({ meter, includeSimulator = true, qty = "10", onQtyChange }) {
 	const cards = useMeterRateCards(meter.id);
 	const cardItems = cards.data?.items ?? [];
-	const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
+	const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED) ?? null;
 	const activeCard = published ?? cardItems[0] ?? null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "mt-3 space-y-3 border-t border-zinc-200 pt-3",
@@ -15387,24 +15398,76 @@ function ExistingMeterDetailsPanel({ meter, includeSimulator = true }) {
 					aggregation: meter.aggregation,
 					...rateCardToReadOnlyFields(activeCard)
 				}),
-				includeSimulator && published && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, { meterId: meter.id })
+				includeSimulator && published && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, {
+					meterId: meter.id,
+					qty,
+					onQtyChange: onQtyChange ?? (() => {}),
+					publishedCard: published,
+					isPending: cards.isPending,
+					isError: cards.isError
+				})
 			] })
 		]
 	});
 }
 function Step2Meters({ draft, onChange, onBack, onNext }) {
 	const uid = useId();
+	const { http, routes } = useTokenSvc();
 	const meters = useMeters();
 	const [showCreate, setShowCreate] = useState(false);
 	const [meterDraft, setMeterDraft] = useState(() => makeDefaultNewMeter("mtr-draft"));
 	const [slugEdited, setSlugEdited] = useState(false);
 	const [previewQty, setPreviewQty] = useState("10");
+	const [simQuantities, setSimQuantities] = useState({});
 	const [error, setError] = useState(null);
 	const [expandedKey, setExpandedKey] = useState(null);
 	const meterRows = meters.data?.items ?? [];
 	const meterBySlug = new Map(meterRows.map((m) => [m.slug, m]));
 	const availableMeters = meterRows.filter((m) => !draft.selectedMeterSlugs.includes(m.slug));
 	const selectedCount = draft.newMeters.length + draft.selectedMeterSlugs.length;
+	const selectedExistingRows = draft.selectedMeterSlugs.map((slug) => meterBySlug.get(slug)).filter((m) => Boolean(m));
+	const selectedRateCardQueries = useQueries({ queries: selectedExistingRows.map((row) => ({
+		queryKey: cacheKeys.admin.meterRateCards(row.id),
+		queryFn: async () => (await http.get(routes.adminMeterRateCards(row.id))).data
+	})) });
+	const selectedCardStateById = /* @__PURE__ */ new Map();
+	selectedExistingRows.forEach((row, idx) => {
+		const q = selectedRateCardQueries[idx];
+		const published = (q?.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED) ?? null;
+		selectedCardStateById.set(row.id, {
+			published,
+			isPending: q?.isPending ?? false,
+			isError: q?.isError ?? false
+		});
+	});
+	function getSimQty(key) {
+		return simQuantities[key] ?? "10";
+	}
+	function setSimQty(key, qty) {
+		setSimQuantities((prev) => ({
+			...prev,
+			[key]: qty
+		}));
+	}
+	let monthlyTotalCents = 0n;
+	let excludedCount = 0;
+	for (const nm of draft.newMeters) {
+		const est = estimateNewMeterCents(nm, getSimQty(`new:${nm.tempId}`));
+		if (est !== null) monthlyTotalCents += est;
+		else excludedCount += 1;
+	}
+	for (const slug of draft.selectedMeterSlugs) {
+		const row = meterBySlug.get(slug);
+		const state = row ? selectedCardStateById.get(row.id) : void 0;
+		if (!row || !state?.published) {
+			excludedCount += 1;
+			continue;
+		}
+		const est = estimateRateCardCents(state.published, getSimQty(`existing:${slug}`));
+		if (est !== null) monthlyTotalCents += est;
+		else excludedCount += 1;
+	}
+	const annualizedTotalCents = monthlyTotalCents * 12n;
 	const pricePerUnits = meterDraft.pricePerUnits ?? 1;
 	const isGraduated = meterDraft.pricingModel === PricingModelENUM.GRADUATED;
 	const isTiered = isGraduated || meterDraft.pricingModel === PricingModelENUM.VOLUME;
@@ -15491,6 +15554,10 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 			tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 			slug: resolvedSlug
 		};
+		setSimQuantities((prev) => ({
+			...prev,
+			[`new:${created.tempId}`]: previewQty
+		}));
 		onChange({ newMeters: [...draft.newMeters, created] });
 		setMeterDraft(makeDefaultNewMeter("mtr-draft"));
 		setSlugEdited(false);
@@ -15778,11 +15845,44 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 							")"
 						]
 					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-800/50",
+						children: [/* @__PURE__ */ jsxs("div", { children: [
+							/* @__PURE__ */ jsx("span", {
+								className: "font-semibold text-zinc-900 dark:text-zinc-100",
+								children: "Estimated total"
+							}),
+							/* @__PURE__ */ jsx("span", {
+								className: "ml-2 text-zinc-500",
+								children: "from simulated quantities"
+							}),
+							excludedCount > 0 && /* @__PURE__ */ jsxs("span", {
+								className: "ml-2 text-zinc-500",
+								children: [
+									"· excludes ",
+									excludedCount,
+									" unpriced ",
+									excludedCount === 1 ? "meter" : "meters"
+								]
+							})
+						] }), /* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center gap-4",
+							children: [/* @__PURE__ */ jsxs("span", { children: ["Monthly: ", /* @__PURE__ */ jsx("strong", {
+								className: "text-sm text-zinc-900 dark:text-zinc-100",
+								children: centsToUsdDisplay(monthlyTotalCents)
+							})] }), /* @__PURE__ */ jsxs("span", { children: ["Annualized: ", /* @__PURE__ */ jsx("strong", {
+								className: "text-sm text-zinc-900 dark:text-zinc-100",
+								children: centsToUsdDisplay(annualizedTotalCents)
+							})] })]
+						})]
+					}),
 					draft.newMeters.map((nm) => {
 						const rowKey = `new:${nm.tempId}`;
 						const isExpanded = expandedKey === rowKey;
 						const nmScale = nm.pricePerUnits ?? 1;
 						const nmTerms = nm.pricingModel === PricingModelENUM.PACKAGE ? ` · $${nm.unitPriceUsd || "0.00"} / ${nm.packageSize || "?"}` : nm.pricingModel === PricingModelENUM.PER_UNIT ? ` · $${nm.unitPriceUsd || "0.00"}${nmScale > 1 ? ` / ${nmScale.toLocaleString("en-US")}` : ""}` : ` · ${nm.tiers.length} tier(s)`;
+						const nmQty = getSimQty(rowKey);
+						const nmEstimate = estimateNewMeterCents(nm, nmQty);
 						return /* @__PURE__ */ jsxs("div", {
 							className: "rounded-md border border-blue-200 bg-white p-3",
 							children: [
@@ -15826,11 +15926,13 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 										children: STRINGS.targets.remove
 									})]
 								}),
-								isExpanded && /* @__PURE__ */ jsx(NewMeterDetailsPanel, {
-									meter: nm,
-									includeSimulator: false
-								}),
-								/* @__PURE__ */ jsx(NewMeterSimulatorBar, { meter: nm })
+								isExpanded && /* @__PURE__ */ jsx(NewMeterDetailsPanel, { meter: nm }),
+								/* @__PURE__ */ jsx(NewMeterSimulatorBar, {
+									meterSlug: nm.slug,
+									qty: nmQty,
+									onQtyChange: (q) => setSimQty(rowKey, q),
+									estimateCents: nmEstimate
+								})
 							]
 						}, nm.tempId);
 					}),
@@ -15838,6 +15940,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 						const row = meterBySlug.get(slug);
 						const rowKey = `existing:${slug}`;
 						const isExpanded = expandedKey === rowKey;
+						const cardState = row ? selectedCardStateById.get(row.id) : void 0;
 						return /* @__PURE__ */ jsxs("div", {
 							className: "rounded-md border border-emerald-200 bg-white p-3",
 							children: [
@@ -15892,7 +15995,14 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 									meter: row,
 									includeSimulator: false
 								}),
-								row && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, { meterId: row.id })
+								row && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, {
+									meterId: row.id,
+									qty: getSimQty(rowKey),
+									onQtyChange: (q) => setSimQty(rowKey, q),
+									publishedCard: cardState?.published ?? null,
+									isPending: cardState?.isPending ?? false,
+									isError: cardState?.isError ?? false
+								})
 							]
 						}, slug);
 					})
@@ -15957,7 +16067,11 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 									onClick: () => addExisting(m.slug),
 									children: "Add"
 								})]
-							}), isExpanded && /* @__PURE__ */ jsx(ExistingMeterDetailsPanel, { meter: m })]
+							}), isExpanded && /* @__PURE__ */ jsx(ExistingMeterDetailsPanel, {
+								meter: m,
+								qty: getSimQty(rowKey),
+								onQtyChange: (q) => setSimQty(rowKey, q)
+							})]
 						}, m.id);
 					})
 				]

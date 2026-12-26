@@ -849,11 +849,15 @@ describe('SetupWizard Step2Meters', () => {
     expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
     expect(screen.getByText(/All existing catalog meters are already added to this setup/i)).toBeInTheDocument();
 
-    // Simulate is visible and functional even while collapsed
+    // Simulate is live immediately on add while collapsed (no Simulate button needed)
     const collapsedToggle = screen.getByRole('button', { name: /Active Seats/i });
     expect(collapsedToggle).toHaveAttribute('aria-expanded', 'false');
     const collapsedSimInput = await screen.findByLabelText('Simulate quantity m-seats');
     expect(collapsedSimInput).toBeEnabled();
+    expect(await screen.findByText(/Estimated: \$100\.00/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STRINGS.meters.simulate })).not.toBeInTheDocument();
+    expect(screen.getByText(/Monthly:/i)).toHaveTextContent('$100.00');
+    expect(screen.getByText(/Annualized:/i)).toHaveTextContent('$1,200.00');
 
     // Expand existing meter in basket to inspect disabled settings without duplicating Simulate
     await userEvent.click(collapsedToggle);
@@ -868,8 +872,9 @@ describe('SetupWizard Step2Meters', () => {
     expect(simInput).toBeEnabled();
     await userEvent.clear(simInput);
     await userEvent.type(simInput, '26');
-    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.simulate }));
-    expect(await screen.findByText(/26 → \$250\.00/)).toBeInTheDocument();
+    expect(await screen.findByText(/Estimated: \$250\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monthly:/i)).toHaveTextContent('$250.00');
+    expect(screen.getByText(/Annualized:/i)).toHaveTextContent('$3,000.00');
 
     // Remove from basket sends it back to Available catalog meters
     await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
@@ -925,5 +930,80 @@ describe('SetupWizard Step2Meters', () => {
     await userEvent.clear(simInput);
     await userEvent.type(simInput, '26');
     expect(await screen.findByText(/Estimated: \$250\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monthly:/i)).toHaveTextContent('$250.00');
+    expect(screen.getByText(/Annualized:/i)).toHaveTextContent('$3,000.00');
+  });
+
+  it('rolls up Monthly and Annualized totals across both new and existing selected meters', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-seats-2',
+              slug: 'active-seats',
+              displayName: 'Active Seats',
+              unit: 'seat',
+              aggregation: 'MAX',
+              description: null,
+              isActive: true,
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters/m-seats-2/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc-seats-2',
+              meterId: 'm-seats-2',
+              orgId: null,
+              version: '1.0',
+              status: 'PUBLISHED',
+              pricingModel: 'PER_UNIT',
+              currency: 'USD',
+              unitPriceMicroCents: '1500000000', // $15.00/seat
+              packageSizeMicro: null,
+              includedQuantityMicro: '0',
+              includedQuantityDecimal: '0',
+              minimumChargeCents: null,
+              maximumChargeCents: null,
+              tiers: null,
+              effectiveFrom: '2026-06-01T00:00:00Z',
+              publishedAt: '2026-06-01T00:00:00Z',
+              createdAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    // Add existing Active Seats ($15 * default 10 = $150.00/mo)
+    await userEvent.click(await screen.findByRole('button', { name: /Add Active Seats/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Monthly:/i)).toHaveTextContent('$150.00');
+      expect(screen.getByText(/Annualized:/i)).toHaveTextContent('$1,800.00');
+    });
+
+    // Add new meter ($5 * preview qty 20 = $100.00/mo) -> carries preview qty into basket!
+    await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'Extra API');
+    const unitPrice = screen.getByLabelText(STRINGS.meters.unitPriceMicroCents);
+    await userEvent.clear(unitPrice);
+    await userEvent.type(unitPrice, '5.00');
+    const preview = screen.getByLabelText(/Preview quantity/i);
+    await userEvent.clear(preview);
+    await userEvent.type(preview, '20');
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Monthly:/i)).toHaveTextContent('$250.00');
+      expect(screen.getByText(/Annualized:/i)).toHaveTextContent('$3,000.00');
+    });
   });
 });

@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
+import { useTokenSvc } from '../../../../../provider/tokenSvcContext';
+import { cacheKeys } from '../../../../../hooks/cacheKeys';
 import {
   useMeterRateCards,
   useMeters,
-  useSimulateMeterRateCard,
 } from '../../../../../hooks/admin/useMeters';
 import {
   METER_PRICE_PER_UNITS_OPTIONS,
@@ -209,31 +211,26 @@ function ReadOnlyMeterSettings({
   );
 }
 
-function NewMeterSimulatorBar({ meter }: { meter: WizardNewMeterDraft }) {
-  const [simQty, setSimQty] = useState('10');
-  const pricePerUnits = meter.pricePerUnits ?? 1;
-  const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-  const estimateCents = estimateMeterUsdCents({
-    pricingModel: meter.pricingModel,
-    quantity: simQty,
-    unitPriceUsd: meter.unitPriceUsd,
-    pricePerUnits,
-    packageSize: meter.packageSize,
-    includedQuantity: isGraduated ? '' : meter.includedQuantity,
-    minChargeUsd: meter.minChargeUsd,
-    maxChargeUsd: meter.maxChargeUsd,
-    tiers: meter.tiers,
-  });
-
+function NewMeterSimulatorBar({
+  meterSlug,
+  qty,
+  onQtyChange,
+  estimateCents,
+}: {
+  meterSlug: string;
+  qty: string;
+  onQtyChange: (qty: string) => void;
+  estimateCents: bigint | null;
+}) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs">
       <label className="inline-flex items-center gap-2">
         Simulate quantity
         <input
-          aria-label={`Simulate quantity ${meter.slug}`}
+          aria-label={`Simulate quantity ${meterSlug}`}
           className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
-          value={simQty}
-          onChange={(e) => setSimQty(e.target.value)}
+          value={qty}
+          onChange={(e) => onQtyChange(e.target.value)}
         />
       </label>
       <span className="font-semibold text-zinc-900">
@@ -243,53 +240,109 @@ function NewMeterSimulatorBar({ meter }: { meter: WizardNewMeterDraft }) {
   );
 }
 
-function ExistingMeterSimulatorBar({ meterId }: { meterId: string }) {
-  const cards = useMeterRateCards(meterId);
-  const simulate = useSimulateMeterRateCard();
-  const [qty, setQty] = useState('10');
-  const published = (cards.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
-  if (!published) return null;
+function ExistingMeterSimulatorBar({
+  meterId,
+  qty,
+  onQtyChange,
+  publishedCard,
+  isPending,
+  isError,
+}: {
+  meterId: string;
+  qty: string;
+  onQtyChange: (qty: string) => void;
+  publishedCard: MeterRateCardDTO | null;
+  isPending: boolean;
+  isError: boolean;
+}) {
+  if (isPending) {
+    return (
+      <div className="mt-2 rounded bg-zinc-50 p-2 text-xs text-zinc-500">
+        {STRINGS.state.loading}
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div role="alert" className="mt-2 rounded bg-zinc-50 p-2 text-xs text-red-700">
+        {STRINGS.state.networkError}
+      </div>
+    );
+  }
+  if (!publishedCard) {
+    return (
+      <div className="mt-2 rounded bg-zinc-50 p-2 text-xs text-zinc-500">
+        No published rate card
+      </div>
+    );
+  }
+  const fields = rateCardToReadOnlyFields(publishedCard);
+  const estimateCents = estimateMeterUsdCents({
+    pricingModel: fields.pricingModel,
+    quantity: qty,
+    unitPriceUsd: fields.unitPriceUsd,
+    pricePerUnits: fields.pricePerUnits,
+    packageSize: fields.packageSize,
+    includedQuantity:
+      fields.pricingModel === PricingModelENUM.GRADUATED ? '' : fields.includedQuantity,
+    minChargeUsd: fields.minChargeUsd,
+    maxChargeUsd: fields.maxChargeUsd,
+    tiers: fields.tiers,
+  });
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs">
+    <div className="mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs">
       <label className="inline-flex items-center gap-2">
         Simulate quantity
         <input
           aria-label={`Simulate quantity ${meterId}`}
           className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
           value={qty}
-          onChange={(e) => setQty(e.target.value)}
+          onChange={(e) => onQtyChange(e.target.value)}
         />
       </label>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        disabled={simulate.isPending}
-        onClick={() => void simulate.mutateAsync({ id: published.id, body: { quantity: qty } })}
-      >
-        {STRINGS.meters.simulate}
-      </Button>
-      {simulate.data && (
-        <span className="rounded bg-white px-2 py-1 font-medium text-zinc-900">
-          {simulate.data.quantityDecimal} → {simulate.data.totalUsd}
-        </span>
-      )}
-      {simulate.isError && (
-        <span role="alert" className="text-red-700">
-          {STRINGS.state.networkError}
-        </span>
-      )}
+      <span className="font-semibold text-zinc-900">
+        Estimated: {estimateCents !== null ? centsToUsdDisplay(estimateCents) : '—'}
+      </span>
     </div>
   );
 }
 
+function estimateNewMeterCents(meter: WizardNewMeterDraft, qty: string): bigint | null {
+  const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
+  return estimateMeterUsdCents({
+    pricingModel: meter.pricingModel,
+    quantity: qty,
+    unitPriceUsd: meter.unitPriceUsd,
+    pricePerUnits: meter.pricePerUnits ?? 1,
+    packageSize: meter.packageSize,
+    includedQuantity: isGraduated ? '' : meter.includedQuantity,
+    minChargeUsd: meter.minChargeUsd,
+    maxChargeUsd: meter.maxChargeUsd,
+    tiers: meter.tiers,
+  });
+}
+
+function estimateRateCardCents(card: MeterRateCardDTO, qty: string): bigint | null {
+  const fields = rateCardToReadOnlyFields(card);
+  return estimateMeterUsdCents({
+    pricingModel: fields.pricingModel,
+    quantity: qty,
+    unitPriceUsd: fields.unitPriceUsd,
+    pricePerUnits: fields.pricePerUnits,
+    packageSize: fields.packageSize,
+    includedQuantity:
+      fields.pricingModel === PricingModelENUM.GRADUATED ? '' : fields.includedQuantity,
+    minChargeUsd: fields.minChargeUsd,
+    maxChargeUsd: fields.maxChargeUsd,
+    tiers: fields.tiers,
+  });
+}
+
 function NewMeterDetailsPanel({
   meter,
-  includeSimulator = true,
 }: {
   meter: WizardNewMeterDraft;
-  includeSimulator?: boolean;
 }) {
   const pricePerUnits = meter.pricePerUnits ?? 1;
   const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
@@ -310,7 +363,6 @@ function NewMeterDetailsPanel({
         maxChargeUsd={meter.maxChargeUsd}
         tiers={meter.tiers}
       />
-      {includeSimulator && <NewMeterSimulatorBar meter={meter} />}
     </div>
   );
 }
@@ -337,14 +389,18 @@ function rateCardToReadOnlyFields(card: MeterRateCardDTO) {
 function ExistingMeterDetailsPanel({
   meter,
   includeSimulator = true,
+  qty = '10',
+  onQtyChange,
 }: {
   meter: MeterDTO;
   includeSimulator?: boolean;
+  qty?: string;
+  onQtyChange?: (qty: string) => void;
 }) {
   const cards = useMeterRateCards(meter.id);
 
   const cardItems = cards.data?.items ?? [];
-  const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
+  const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED) ?? null;
   const activeCard = published ?? cardItems[0] ?? null;
 
   return (
@@ -378,7 +434,16 @@ function ExistingMeterDetailsPanel({
             {...rateCardToReadOnlyFields(activeCard)}
           />
 
-          {includeSimulator && published && <ExistingMeterSimulatorBar meterId={meter.id} />}
+          {includeSimulator && published && (
+            <ExistingMeterSimulatorBar
+              meterId={meter.id}
+              qty={qty}
+              onQtyChange={onQtyChange ?? (() => {})}
+              publishedCard={published}
+              isPending={cards.isPending}
+              isError={cards.isError}
+            />
+          )}
         </>
       )}
     </div>
@@ -394,6 +459,7 @@ export interface Step2MetersProps {
 
 export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProps) {
   const uid = useId();
+  const { http, routes } = useTokenSvc();
   const meters = useMeters();
   const [showCreate, setShowCreate] = useState(false);
   const [meterDraft, setMeterDraft] = useState<WizardNewMeterDraft>(() =>
@@ -401,6 +467,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
   );
   const [slugEdited, setSlugEdited] = useState(false);
   const [previewQty, setPreviewQty] = useState('10');
+  const [simQuantities, setSimQuantities] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
@@ -408,6 +475,65 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
   const meterBySlug = new Map(meterRows.map((m) => [m.slug, m]));
   const availableMeters = meterRows.filter((m) => !draft.selectedMeterSlugs.includes(m.slug));
   const selectedCount = draft.newMeters.length + draft.selectedMeterSlugs.length;
+
+  const selectedExistingRows = draft.selectedMeterSlugs
+    .map((slug) => meterBySlug.get(slug))
+    .filter((m): m is MeterDTO => Boolean(m));
+
+  const selectedRateCardQueries = useQueries({
+    queries: selectedExistingRows.map((row) => ({
+      queryKey: cacheKeys.admin.meterRateCards(row.id),
+      queryFn: async () =>
+        (
+          await http.get<{ items: MeterRateCardDTO[]; nextCursor: string | null }>(
+            routes.adminMeterRateCards(row.id),
+          )
+        ).data,
+    })),
+  });
+
+  const selectedCardStateById = new Map<
+    string,
+    { published: MeterRateCardDTO | null; isPending: boolean; isError: boolean }
+  >();
+  selectedExistingRows.forEach((row, idx) => {
+    const q = selectedRateCardQueries[idx];
+    const items = q?.data?.items ?? [];
+    const published = items.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED) ?? null;
+    selectedCardStateById.set(row.id, {
+      published,
+      isPending: q?.isPending ?? false,
+      isError: q?.isError ?? false,
+    });
+  });
+
+  function getSimQty(key: string): string {
+    return simQuantities[key] ?? '10';
+  }
+
+  function setSimQty(key: string, qty: string) {
+    setSimQuantities((prev) => ({ ...prev, [key]: qty }));
+  }
+
+  let monthlyTotalCents = 0n;
+  let excludedCount = 0;
+  for (const nm of draft.newMeters) {
+    const est = estimateNewMeterCents(nm, getSimQty(`new:${nm.tempId}`));
+    if (est !== null) monthlyTotalCents += est;
+    else excludedCount += 1;
+  }
+  for (const slug of draft.selectedMeterSlugs) {
+    const row = meterBySlug.get(slug);
+    const state = row ? selectedCardStateById.get(row.id) : undefined;
+    if (!row || !state?.published) {
+      excludedCount += 1;
+      continue;
+    }
+    const est = estimateRateCardCents(state.published, getSimQty(`existing:${slug}`));
+    if (est !== null) monthlyTotalCents += est;
+    else excludedCount += 1;
+  }
+  const annualizedTotalCents = monthlyTotalCents * 12n;
 
   const pricePerUnits = meterDraft.pricePerUnits ?? 1;
   const isGraduated = meterDraft.pricingModel === PricingModelENUM.GRADUATED;
@@ -500,6 +626,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
       tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       slug: resolvedSlug,
     };
+    setSimQuantities((prev) => ({ ...prev, [`new:${created.tempId}`]: previewQty }));
     onChange({ newMeters: [...draft.newMeters, created] });
     setMeterDraft(makeDefaultNewMeter('mtr-draft'));
     setSlugEdited(false);
@@ -724,6 +851,26 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               Selected meters for this setup ({selectedCount})
             </h4>
 
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-800/50">
+              <div>
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100">Estimated total</span>
+                <span className="ml-2 text-zinc-500">from simulated quantities</span>
+                {excludedCount > 0 && (
+                  <span className="ml-2 text-zinc-500">
+                    · excludes {excludedCount} unpriced {excludedCount === 1 ? 'meter' : 'meters'}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <span>
+                  Monthly: <strong className="text-sm text-zinc-900 dark:text-zinc-100">{centsToUsdDisplay(monthlyTotalCents)}</strong>
+                </span>
+                <span>
+                  Annualized: <strong className="text-sm text-zinc-900 dark:text-zinc-100">{centsToUsdDisplay(annualizedTotalCents)}</strong>
+                </span>
+              </div>
+            </div>
+
             {draft.newMeters.map((nm) => {
               const rowKey = `new:${nm.tempId}`;
               const isExpanded = expandedKey === rowKey;
@@ -734,6 +881,8 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                   : nm.pricingModel === PricingModelENUM.PER_UNIT
                     ? ` · $${nm.unitPriceUsd || '0.00'}${nmScale > 1 ? ` / ${nmScale.toLocaleString('en-US')}` : ''}`
                     : ` · ${nm.tiers.length} tier(s)`;
+              const nmQty = getSimQty(rowKey);
+              const nmEstimate = estimateNewMeterCents(nm, nmQty);
               return (
                 <div key={nm.tempId} className="rounded-md border border-blue-200 bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
@@ -765,8 +914,13 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                       {STRINGS.targets.remove}
                     </Button>
                   </div>
-                  {isExpanded && <NewMeterDetailsPanel meter={nm} includeSimulator={false} />}
-                  <NewMeterSimulatorBar meter={nm} />
+                  {isExpanded && <NewMeterDetailsPanel meter={nm} />}
+                  <NewMeterSimulatorBar
+                    meterSlug={nm.slug}
+                    qty={nmQty}
+                    onQtyChange={(q) => setSimQty(rowKey, q)}
+                    estimateCents={nmEstimate}
+                  />
                 </div>
               );
             })}
@@ -775,6 +929,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
               const row = meterBySlug.get(slug);
               const rowKey = `existing:${slug}`;
               const isExpanded = expandedKey === rowKey;
+              const cardState = row ? selectedCardStateById.get(row.id) : undefined;
               return (
                 <div key={slug} className="rounded-md border border-emerald-200 bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
@@ -813,7 +968,16 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                     </Button>
                   </div>
                   {isExpanded && row && <ExistingMeterDetailsPanel meter={row} includeSimulator={false} />}
-                  {row && <ExistingMeterSimulatorBar meterId={row.id} />}
+                  {row && (
+                    <ExistingMeterSimulatorBar
+                      meterId={row.id}
+                      qty={getSimQty(rowKey)}
+                      onQtyChange={(q) => setSimQty(rowKey, q)}
+                      publishedCard={cardState?.published ?? null}
+                      isPending={cardState?.isPending ?? false}
+                      isError={cardState?.isError ?? false}
+                    />
+                  )}
                 </div>
               );
             })}
@@ -865,7 +1029,13 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                     Add
                   </Button>
                 </div>
-                {isExpanded && <ExistingMeterDetailsPanel meter={m} />}
+                {isExpanded && (
+                  <ExistingMeterDetailsPanel
+                    meter={m}
+                    qty={getSimQty(rowKey)}
+                    onQtyChange={(q) => setSimQty(rowKey, q)}
+                  />
+                )}
               </div>
             );
           })}

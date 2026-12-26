@@ -64,10 +64,9 @@ describe('Step2Meters validation, PACKAGE, simulator, and removal', () => {
     renderWithProviders(<Step2Harness />);
     expect(await screen.findByText('Documents')).toBeInTheDocument();
 
-    // Expand existing meter to run ExistingMeterSimulator, then add it to basket
+    // Expand existing meter to see instant live estimate (no Simulate button click needed), then add it to basket
     await user.click(screen.getByRole('button', { name: /^Documents/i }));
-    await user.click(await screen.findByRole('button', { name: STRINGS.meters.simulate }));
-    expect(await screen.findByText('10 → $10.00')).toBeInTheDocument();
+    expect(await screen.findByText(/Estimated: \$10\.00/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add Documents/i }));
 
     // Open create meter form
