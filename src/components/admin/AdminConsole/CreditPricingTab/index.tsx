@@ -480,6 +480,7 @@ export function CreditPricingTab() {
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         )}
         {cards.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -538,6 +539,7 @@ export function CreditPricingTab() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         {inspectId && (
           <div className="mt-3">
@@ -580,6 +582,7 @@ export function CreditPricingTab() {
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         )}
         {reconItems.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -604,6 +607,7 @@ export function CreditPricingTab() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </div>

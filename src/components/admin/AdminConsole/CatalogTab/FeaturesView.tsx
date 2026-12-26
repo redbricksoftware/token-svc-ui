@@ -394,6 +394,7 @@ export function FeaturesView() {
           </p>
         )}
         {rows.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -457,6 +458,7 @@ export function FeaturesView() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </div>

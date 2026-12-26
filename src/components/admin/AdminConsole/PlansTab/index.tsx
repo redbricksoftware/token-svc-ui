@@ -684,6 +684,7 @@ export function PlansTab() {
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         )}
         {rows.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -790,6 +791,7 @@ export function PlansTab() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </div>

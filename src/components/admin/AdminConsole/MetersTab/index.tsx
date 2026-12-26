@@ -205,6 +205,7 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
       {rows.length === 0 ? (
         <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
       ) : (
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-zinc-500">
             <tr>
@@ -256,6 +257,7 @@ function MeterRateCardsPanel({ meterId }: { meterId: string }) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </Card>
   );
@@ -325,6 +327,7 @@ export function MetersTab() {
         {meters.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
         {!meters.isPending && rows.length === 0 && <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>}
         {rows.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -351,6 +354,7 @@ export function MetersTab() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
       {selectedMeterId && <MeterRateCardsPanel meterId={selectedMeterId} />}

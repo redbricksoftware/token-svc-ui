@@ -11376,98 +11376,101 @@ function FeaturesView() {
 				className: "text-sm text-zinc-500",
 				children: "No features configured yet. Create features above before assigning them to plans."
 			}),
-			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
-				className: "w-full text-sm",
-				children: [/* @__PURE__ */ jsx("thead", {
-					className: "text-left text-xs uppercase text-zinc-500",
-					children: /* @__PURE__ */ jsxs("tr", { children: [
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Key"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Name"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Type"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Options / Default"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.status
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: "Actions"
-						})
-					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((f) => /* @__PURE__ */ jsxs("tr", {
-					className: "border-t border-zinc-200",
-					children: [
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1.5 font-mono text-xs",
-							children: f.key
-						}),
-						/* @__PURE__ */ jsx("td", { children: f.name }),
-						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
-							className: "rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700",
-							children: featureValueTypeLabel(f.valueType)
-						}) }),
-						/* @__PURE__ */ jsxs("td", {
-							className: "text-xs text-zinc-600",
-							children: [
-								isSelectFeatureType(f.valueType) && f.options.length > 0 && /* @__PURE__ */ jsxs("span", { children: ["Options: ", f.options.join(", ")] }),
-								f.defaultValue !== null && f.defaultValue !== void 0 && /* @__PURE__ */ jsxs("span", {
-									className: isSelectFeatureType(f.valueType) ? "ml-2 text-zinc-500" : "",
-									children: ["Default: ", formatEntitlementValue(f.defaultValue)]
-								}),
-								!isSelectFeatureType(f.valueType) && f.defaultValue === null && "—"
-							]
-						}),
-						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
-							className: `rounded-full px-2 py-0.5 text-xs font-medium ${f.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
-							children: f.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
-						}) }),
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1.5 text-right",
-							children: /* @__PURE__ */ jsxs("div", {
-								className: "inline-flex gap-1",
-								children: [
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => startEdit(f),
-										children: STRINGS.targets.editTarget
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => void updateFeature.mutateAsync({
-											id: f.id,
-											body: { isActive: !f.isActive }
-										}),
-										children: f.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => void handleDelete(f.id),
-										children: STRINGS.cta.delete
-									})
-								]
+			rows.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Key"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Name"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Type"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Options / Default"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.status
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Actions"
 							})
-						})
-					]
-				}, f.id)) })]
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: rows.map((f) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1.5 font-mono text-xs",
+								children: f.key
+							}),
+							/* @__PURE__ */ jsx("td", { children: f.name }),
+							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+								className: "rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700",
+								children: featureValueTypeLabel(f.valueType)
+							}) }),
+							/* @__PURE__ */ jsxs("td", {
+								className: "text-xs text-zinc-600",
+								children: [
+									isSelectFeatureType(f.valueType) && f.options.length > 0 && /* @__PURE__ */ jsxs("span", { children: ["Options: ", f.options.join(", ")] }),
+									f.defaultValue !== null && f.defaultValue !== void 0 && /* @__PURE__ */ jsxs("span", {
+										className: isSelectFeatureType(f.valueType) ? "ml-2 text-zinc-500" : "",
+										children: ["Default: ", formatEntitlementValue(f.defaultValue)]
+									}),
+									!isSelectFeatureType(f.valueType) && f.defaultValue === null && "—"
+								]
+							}),
+							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-xs font-medium ${f.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+								children: f.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+							}) }),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1.5 text-right",
+								children: /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex gap-1",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => startEdit(f),
+											children: STRINGS.targets.editTarget
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => void updateFeature.mutateAsync({
+												id: f.id,
+												body: { isActive: !f.isActive }
+											}),
+											children: f.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => void handleDelete(f.id),
+											children: STRINGS.cta.delete
+										})
+									]
+								})
+							})
+						]
+					}, f.id)) })]
+				})
 			})
 		] })]
 	});
@@ -11747,84 +11750,87 @@ function MeterRateCardsPanel({ meterId }) {
 		rows.length === 0 ? /* @__PURE__ */ jsx("p", {
 			className: "text-sm text-zinc-500",
 			children: STRINGS.state.empty
-		}) : /* @__PURE__ */ jsxs("table", {
-			className: "w-full text-sm",
-			children: [/* @__PURE__ */ jsx("thead", {
-				className: "text-left text-xs uppercase text-zinc-500",
-				children: /* @__PURE__ */ jsxs("tr", { children: [
-					/* @__PURE__ */ jsx("th", {
-						scope: "col",
-						children: STRINGS.credits.version
-					}),
-					/* @__PURE__ */ jsx("th", {
-						scope: "col",
-						children: STRINGS.meters.pricingModel
-					}),
-					/* @__PURE__ */ jsx("th", {
-						scope: "col",
-						children: "Terms"
-					}),
-					/* @__PURE__ */ jsx("th", {
-						scope: "col",
-						children: STRINGS.fields.status
-					}),
-					/* @__PURE__ */ jsx("th", {
-						scope: "col",
-						className: "text-right",
-						children: "Actions"
-					})
-				] })
-			}), /* @__PURE__ */ jsx("tbody", { children: rows.map((c) => /* @__PURE__ */ jsxs("tr", {
-				className: "border-t border-zinc-200",
-				children: [
-					/* @__PURE__ */ jsx("td", {
-						className: "py-1 font-medium",
-						children: c.version
-					}),
-					/* @__PURE__ */ jsx("td", { children: c.pricingModel }),
-					/* @__PURE__ */ jsx("td", {
-						className: "text-xs text-zinc-600",
-						children: [
-							c.pricingModel === PricingModelENUM.PACKAGE ? `${microCentsToUsdDisplay(c.unitPriceMicroCents)}${c.packageSizeMicro ? ` / ${microToDecimalString(c.packageSizeMicro)}` : ""}` : c.pricingModel === PricingModelENUM.PER_UNIT ? microCentsToUsdDisplay(c.unitPriceMicroCents) : null,
-							c.includedQuantityDecimal && c.includedQuantityDecimal !== "0" ? `incl ${c.includedQuantityDecimal}` : null,
-							c.minimumChargeCents ? `min ${centsToUsdDisplay(c.minimumChargeCents)}` : null,
-							c.maximumChargeCents ? `max ${centsToUsdDisplay(c.maximumChargeCents)}` : null
-						].filter(Boolean).join(" · ") || "—"
-					}),
-					/* @__PURE__ */ jsx("td", { children: c.status }),
-					/* @__PURE__ */ jsx("td", {
-						className: "py-1 text-right",
-						children: /* @__PURE__ */ jsxs("div", {
-							className: "inline-flex gap-1",
-							children: [
-								/* @__PURE__ */ jsx(Button, {
-									size: "sm",
-									variant: "ghost",
-									type: "button",
-									onClick: () => void simulate.mutateAsync({
-										id: c.id,
-										body: { quantity: simQty }
-									}),
-									children: STRINGS.meters.simulate
-								}),
-								c.status === MeterRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsx(Button, {
-									size: "sm",
-									type: "button",
-									onClick: () => void publishCard.mutateAsync(c.id),
-									children: STRINGS.credits.publish
-								}),
-								c.status === MeterRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
-									size: "sm",
-									variant: "secondary",
-									type: "button",
-									onClick: () => void retireCard.mutateAsync(c.id),
-									children: STRINGS.credits.retire
-								})
-							]
+		}) : /* @__PURE__ */ jsx("div", {
+			className: "overflow-x-auto",
+			children: /* @__PURE__ */ jsxs("table", {
+				className: "w-full text-sm",
+				children: [/* @__PURE__ */ jsx("thead", {
+					className: "text-left text-xs uppercase text-zinc-500",
+					children: /* @__PURE__ */ jsxs("tr", { children: [
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.credits.version
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.meters.pricingModel
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: "Terms"
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: STRINGS.fields.status
+						}),
+						/* @__PURE__ */ jsx("th", {
+							scope: "col",
+							className: "text-right",
+							children: "Actions"
 						})
-					})
-				]
-			}, c.id)) })]
+					] })
+				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((c) => /* @__PURE__ */ jsxs("tr", {
+					className: "border-t border-zinc-200",
+					children: [
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 font-medium",
+							children: c.version
+						}),
+						/* @__PURE__ */ jsx("td", { children: c.pricingModel }),
+						/* @__PURE__ */ jsx("td", {
+							className: "text-xs text-zinc-600",
+							children: [
+								c.pricingModel === PricingModelENUM.PACKAGE ? `${microCentsToUsdDisplay(c.unitPriceMicroCents)}${c.packageSizeMicro ? ` / ${microToDecimalString(c.packageSizeMicro)}` : ""}` : c.pricingModel === PricingModelENUM.PER_UNIT ? microCentsToUsdDisplay(c.unitPriceMicroCents) : null,
+								c.includedQuantityDecimal && c.includedQuantityDecimal !== "0" ? `incl ${c.includedQuantityDecimal}` : null,
+								c.minimumChargeCents ? `min ${centsToUsdDisplay(c.minimumChargeCents)}` : null,
+								c.maximumChargeCents ? `max ${centsToUsdDisplay(c.maximumChargeCents)}` : null
+							].filter(Boolean).join(" · ") || "—"
+						}),
+						/* @__PURE__ */ jsx("td", { children: c.status }),
+						/* @__PURE__ */ jsx("td", {
+							className: "py-1 text-right",
+							children: /* @__PURE__ */ jsxs("div", {
+								className: "inline-flex gap-1",
+								children: [
+									/* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "ghost",
+										type: "button",
+										onClick: () => void simulate.mutateAsync({
+											id: c.id,
+											body: { quantity: simQty }
+										}),
+										children: STRINGS.meters.simulate
+									}),
+									c.status === MeterRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										type: "button",
+										onClick: () => void publishCard.mutateAsync(c.id),
+										children: STRINGS.credits.publish
+									}),
+									c.status === MeterRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
+										size: "sm",
+										variant: "secondary",
+										type: "button",
+										onClick: () => void retireCard.mutateAsync(c.id),
+										children: STRINGS.credits.retire
+									})
+								]
+							})
+						})
+					]
+				}, c.id)) })]
+			})
 		})
 	] });
 }
@@ -11926,55 +11932,58 @@ function MetersTab() {
 				className: "text-sm text-zinc-500",
 				children: STRINGS.state.empty
 			}),
-			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
-				className: "w-full text-sm",
-				children: [/* @__PURE__ */ jsx("thead", {
-					className: "text-left text-xs uppercase text-zinc-500",
-					children: /* @__PURE__ */ jsxs("tr", { children: [
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.slug
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.displayName
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.meters.unit
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.meters.aggregation
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: "Rate cards"
-						})
-					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((m) => /* @__PURE__ */ jsxs("tr", {
-					className: "border-t border-zinc-200",
-					children: [
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 font-medium",
-							children: m.slug
-						}),
-						/* @__PURE__ */ jsx("td", { children: m.displayName }),
-						/* @__PURE__ */ jsx("td", { children: m.unit }),
-						/* @__PURE__ */ jsx("td", { children: m.aggregation }),
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 text-right",
-							children: /* @__PURE__ */ jsx(Button, {
-								size: "sm",
-								variant: selectedMeterId === m.id ? "primary" : "ghost",
-								type: "button",
-								onClick: () => setSelectedMeterId(selectedMeterId === m.id ? null : m.id),
-								children: STRINGS.cta.select
+			rows.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.slug
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.displayName
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.meters.unit
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.meters.aggregation
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Rate cards"
 							})
-						})
-					]
-				}, m.id)) })]
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: rows.map((m) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-medium",
+								children: m.slug
+							}),
+							/* @__PURE__ */ jsx("td", { children: m.displayName }),
+							/* @__PURE__ */ jsx("td", { children: m.unit }),
+							/* @__PURE__ */ jsx("td", { children: m.aggregation }),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 text-right",
+								children: /* @__PURE__ */ jsx(Button, {
+									size: "sm",
+									variant: selectedMeterId === m.id ? "primary" : "ghost",
+									type: "button",
+									onClick: () => setSelectedMeterId(selectedMeterId === m.id ? null : m.id),
+									children: STRINGS.cta.select
+								})
+							})
+						]
+					}, m.id)) })]
+				})
 			})
 		] }), selectedMeterId && /* @__PURE__ */ jsx(MeterRateCardsPanel, { meterId: selectedMeterId })]
 	});
@@ -12861,122 +12870,125 @@ function PlansTab() {
 				className: "text-sm text-zinc-500",
 				children: STRINGS.state.empty
 			}),
-			rows.length > 0 && /* @__PURE__ */ jsxs("table", {
-				className: "w-full text-sm",
-				children: [/* @__PURE__ */ jsx("thead", {
-					className: "text-left text-xs uppercase text-zinc-500",
-					children: /* @__PURE__ */ jsxs("tr", { children: [
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.slug
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.name
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Credits"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Fees"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Caps"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: "Flags"
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.status
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: "Actions"
-						})
-					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: rows.map((p) => {
-					const isExpanded = expandedPlanId === p.id;
-					return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
-						className: "border-t border-zinc-200",
-						children: [
-							/* @__PURE__ */ jsx("td", {
-								className: "py-1 font-mono text-xs",
-								children: p.slug
+			rows.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.slug
 							}),
-							/* @__PURE__ */ jsx("td", { children: p.name }),
-							/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", { children: activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` }), (p.creditPolicyDefaults.billingMode || p.creditPolicyDefaults.billingPeriod) && /* @__PURE__ */ jsxs("span", {
-								className: "ml-1 text-xs text-zinc-500",
-								children: [
-									"· ",
-									p.creditPolicyDefaults.billingMode?.toLowerCase() ?? "",
-									p.creditPolicyDefaults.billingPeriod ? formatCadenceShort(p.creditPolicyDefaults.billingPeriod) : ""
-								]
-							})] }) : "—" }),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-xs text-zinc-600",
-								children: p.feeDefaults.length > 0 ? p.feeDefaults.map((f) => `${centsToUsdDisplay(BigInt(f.amountCents))}${formatCadenceShort(f.cadence)}`).join(", ") : "—"
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.name
 							}),
-							/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
-							/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
-							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
-								className: `rounded-full px-2 py-0.5 text-xs font-medium ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
-								children: p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
-							}) }),
-							/* @__PURE__ */ jsx("td", {
-								className: "py-1 text-right",
-								children: /* @__PURE__ */ jsxs("div", {
-									className: "inline-flex gap-1",
-									children: [
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => setExpandedPlanId(isExpanded ? null : p.id),
-											children: isExpanded ? "Hide setup" : "View setup"
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => startEdit(p),
-											children: STRINGS.targets.editTarget
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => void updatePlan.mutateAsync({
-												id: p.id,
-												body: { isActive: !p.isActive }
-											}),
-											children: p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => void handleDelete(p.id),
-											children: STRINGS.cta.delete
-										})
-									]
-								})
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Credits"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Fees"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Caps"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: "Flags"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.status
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Actions"
 							})
-						]
-					}), isExpanded && /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", {
-						colSpan: 8,
-						className: "py-2",
-						children: /* @__PURE__ */ jsx(PlanFullSetupView, {
-							plan: p,
-							activePeg
-						})
-					}) })] }, p.id);
-				}) })]
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: rows.map((p) => {
+						const isExpanded = expandedPlanId === p.id;
+						return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("tr", {
+							className: "border-t border-zinc-200",
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1 font-mono text-xs",
+									children: p.slug
+								}),
+								/* @__PURE__ */ jsx("td", { children: p.name }),
+								/* @__PURE__ */ jsx("td", { children: p.creditPolicyDefaults?.allotmentCredits ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", { children: activePeg ? centsToUsdDisplay(creditsToUsdCents(p.creditPolicyDefaults.allotmentCredits, activePeg)) : `${p.creditPolicyDefaults.allotmentCredits} credits` }), (p.creditPolicyDefaults.billingMode || p.creditPolicyDefaults.billingPeriod) && /* @__PURE__ */ jsxs("span", {
+									className: "ml-1 text-xs text-zinc-500",
+									children: [
+										"· ",
+										p.creditPolicyDefaults.billingMode?.toLowerCase() ?? "",
+										p.creditPolicyDefaults.billingPeriod ? formatCadenceShort(p.creditPolicyDefaults.billingPeriod) : ""
+									]
+								})] }) : "—" }),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-xs text-zinc-600",
+									children: p.feeDefaults.length > 0 ? p.feeDefaults.map((f) => `${centsToUsdDisplay(BigInt(f.amountCents))}${formatCadenceShort(f.cadence)}`).join(", ") : "—"
+								}),
+								/* @__PURE__ */ jsx("td", { children: p.meterCapDefaults.length }),
+								/* @__PURE__ */ jsx("td", { children: Object.keys(p.entitlements).length }),
+								/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+									className: `rounded-full px-2 py-0.5 text-xs font-medium ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-700"}`,
+									children: p.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+								}) }),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1 text-right",
+									children: /* @__PURE__ */ jsxs("div", {
+										className: "inline-flex gap-1",
+										children: [
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => setExpandedPlanId(isExpanded ? null : p.id),
+												children: isExpanded ? "Hide setup" : "View setup"
+											}),
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => startEdit(p),
+												children: STRINGS.targets.editTarget
+											}),
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => void updatePlan.mutateAsync({
+													id: p.id,
+													body: { isActive: !p.isActive }
+												}),
+												children: p.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+											}),
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => void handleDelete(p.id),
+												children: STRINGS.cta.delete
+											})
+										]
+									})
+								})
+							]
+						}), isExpanded && /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", {
+							colSpan: 8,
+							className: "py-2",
+							children: /* @__PURE__ */ jsx(PlanFullSetupView, {
+								plan: p,
+								activePeg
+							})
+						}) })] }, p.id);
+					}) })]
+				})
 			})
 		] })]
 	});
@@ -13559,99 +13571,102 @@ function CreditPricingTab() {
 					className: "text-sm text-zinc-500",
 					children: STRINGS.state.empty
 				}),
-				cards.length > 0 && /* @__PURE__ */ jsxs("table", {
-					className: "w-full text-sm",
-					children: [/* @__PURE__ */ jsx("thead", {
-						className: "text-left text-xs uppercase text-zinc-500",
-						children: /* @__PURE__ */ jsxs("tr", { children: [
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								children: STRINGS.fields.slug
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								children: STRINGS.fields.model
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								children: "Client rates ($ / 1M)"
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								children: STRINGS.fields.status
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.credits.blendedMargin
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: "Actions"
-							})
-						] })
-					}), /* @__PURE__ */ jsx("tbody", { children: cards.map((c) => /* @__PURE__ */ jsxs("tr", {
-						className: "border-t border-zinc-200",
-						children: [
-							/* @__PURE__ */ jsxs("td", {
-								className: "py-1 font-medium",
-								children: [
-									c.slug,
-									"@",
-									c.version
-								]
-							}),
-							/* @__PURE__ */ jsxs("td", { children: [
-								c.llmSlug,
-								"/",
-								c.modelSlug
-							] }),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-xs text-zinc-600",
-								children: activePegMicroCents ? formatCardClientRates(c, activePegMicroCents) : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`
-							}),
-							/* @__PURE__ */ jsx("td", { children: c.status }),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: formatMarginReadout(c.computedBlendedMarginBps)
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "py-1 text-right",
-								children: /* @__PURE__ */ jsxs("div", {
-									className: "inline-flex gap-1",
-									children: [
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => setInspectId(inspectId === c.id ? null : c.id),
-											children: inspectId === c.id ? STRINGS.credits.hideMargin : STRINGS.credits.marginReadout
-										}),
-										c.status === CreditRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											type: "button",
-											onClick: () => void handlePublish(c.id, c.revision),
-											children: STRINGS.credits.publish
-										}), /* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "danger",
-											type: "button",
-											onClick: () => void handleDelete(c.id),
-											children: STRINGS.cta.delete
-										})] }),
-										c.status === CreditRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "secondary",
-											type: "button",
-											onClick: () => void handleRetire(c.id),
-											children: STRINGS.credits.retire
-										})
-									]
+				cards.length > 0 && /* @__PURE__ */ jsx("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ jsxs("table", {
+						className: "w-full text-sm",
+						children: [/* @__PURE__ */ jsx("thead", {
+							className: "text-left text-xs uppercase text-zinc-500",
+							children: /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: STRINGS.fields.slug
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: STRINGS.fields.model
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: "Client rates ($ / 1M)"
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: STRINGS.fields.status
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.credits.blendedMargin
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: "Actions"
 								})
-							})
-						]
-					}, c.id)) })]
+							] })
+						}), /* @__PURE__ */ jsx("tbody", { children: cards.map((c) => /* @__PURE__ */ jsxs("tr", {
+							className: "border-t border-zinc-200",
+							children: [
+								/* @__PURE__ */ jsxs("td", {
+									className: "py-1 font-medium",
+									children: [
+										c.slug,
+										"@",
+										c.version
+									]
+								}),
+								/* @__PURE__ */ jsxs("td", { children: [
+									c.llmSlug,
+									"/",
+									c.modelSlug
+								] }),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-xs text-zinc-600",
+									children: activePegMicroCents ? formatCardClientRates(c, activePegMicroCents) : `in ${c.inPerCredit} · out ${c.outPerCredit} tok/cr`
+								}),
+								/* @__PURE__ */ jsx("td", { children: c.status }),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: formatMarginReadout(c.computedBlendedMarginBps)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1 text-right",
+									children: /* @__PURE__ */ jsxs("div", {
+										className: "inline-flex gap-1",
+										children: [
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => setInspectId(inspectId === c.id ? null : c.id),
+												children: inspectId === c.id ? STRINGS.credits.hideMargin : STRINGS.credits.marginReadout
+											}),
+											c.status === CreditRateCardStatusENUM.DRAFT && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												type: "button",
+												onClick: () => void handlePublish(c.id, c.revision),
+												children: STRINGS.credits.publish
+											}), /* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "danger",
+												type: "button",
+												onClick: () => void handleDelete(c.id),
+												children: STRINGS.cta.delete
+											})] }),
+											c.status === CreditRateCardStatusENUM.PUBLISHED && /* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "secondary",
+												type: "button",
+												onClick: () => void handleRetire(c.id),
+												children: STRINGS.credits.retire
+											})
+										]
+									})
+								})
+							]
+						}, c.id)) })]
+					})
 				}),
 				inspectId && /* @__PURE__ */ jsx("div", {
 					className: "mt-3",
@@ -13716,70 +13731,73 @@ function CreditPricingTab() {
 					className: "text-sm text-zinc-500",
 					children: STRINGS.state.empty
 				}),
-				reconItems.length > 0 && /* @__PURE__ */ jsxs("table", {
-					className: "w-full text-sm",
-					children: [/* @__PURE__ */ jsx("thead", {
-						className: "text-left text-xs uppercase text-zinc-500",
-						children: /* @__PURE__ */ jsxs("tr", { children: [
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								children: groupBy
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.usage.eventCount
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.usage.creditsUsed
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.credits.revenue
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.credits.providerCost
-							}),
-							/* @__PURE__ */ jsx("th", {
-								scope: "col",
-								className: "text-right",
-								children: STRINGS.credits.realizedMargin
-							})
-						] })
-					}), /* @__PURE__ */ jsx("tbody", { children: reconItems.map((r) => /* @__PURE__ */ jsxs("tr", {
-						className: "border-t border-zinc-200",
-						children: [
-							/* @__PURE__ */ jsx("td", {
-								className: "py-1 font-medium",
-								children: r.key
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: r.eventCount
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: formatCredits({ microCredits: r.totalCreditsMicro })
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: microCentsToUsdDisplay(r.revenueMicroCents)
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: microCentsToUsdDisplay(r.costMicroCents)
-							}),
-							/* @__PURE__ */ jsx("td", {
-								className: "text-right",
-								children: formatMarginReadout(r.realizedMarginBps)
-							})
-						]
-					}, r.key)) })]
+				reconItems.length > 0 && /* @__PURE__ */ jsx("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ jsxs("table", {
+						className: "w-full text-sm",
+						children: [/* @__PURE__ */ jsx("thead", {
+							className: "text-left text-xs uppercase text-zinc-500",
+							children: /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									children: groupBy
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.usage.eventCount
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.usage.creditsUsed
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.credits.revenue
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.credits.providerCost
+								}),
+								/* @__PURE__ */ jsx("th", {
+									scope: "col",
+									className: "text-right",
+									children: STRINGS.credits.realizedMargin
+								})
+							] })
+						}), /* @__PURE__ */ jsx("tbody", { children: reconItems.map((r) => /* @__PURE__ */ jsxs("tr", {
+							className: "border-t border-zinc-200",
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1 font-medium",
+									children: r.key
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: r.eventCount
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: formatCredits({ microCredits: r.totalCreditsMicro })
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: microCentsToUsdDisplay(r.revenueMicroCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: microCentsToUsdDisplay(r.costMicroCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: formatMarginReadout(r.realizedMarginBps)
+								})
+							]
+						}, r.key)) })]
+					})
 				})
 			] })
 		]
@@ -14636,109 +14654,112 @@ function BillingTargetsTab() {
 			targetRows.length === 0 ? /* @__PURE__ */ jsx("p", {
 				className: "text-sm text-zinc-500",
 				children: STRINGS.state.empty
-			}) : /* @__PURE__ */ jsxs("table", {
-				className: "w-full text-sm",
-				children: [/* @__PURE__ */ jsx("thead", {
-					className: "text-left text-xs uppercase text-zinc-500",
-					children: /* @__PURE__ */ jsxs("tr", { children: [
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.name
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.targets.type
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.targets.cadence
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.status
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: "Actions"
-						})
-					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: targetRows.map((t) => /* @__PURE__ */ jsxs("tr", {
-					className: "border-t border-zinc-200",
-					children: [
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 font-medium",
-							children: t.name
-						}),
-						/* @__PURE__ */ jsx("td", { children: t.type }),
-						/* @__PURE__ */ jsx("td", { children: t.cadence }),
-						/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
-							className: `rounded-full px-2 py-0.5 text-xs font-medium ${t.isActive ? "bg-green-100 text-green-800" : "bg-zinc-200 text-zinc-700"}`,
-							children: t.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
-						}) }),
-						/* @__PURE__ */ jsx("td", {
-							className: "py-1 text-right",
-							children: /* @__PURE__ */ jsxs("div", {
-								className: "inline-flex flex-wrap justify-end gap-1",
-								children: [
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => startEdit(t),
-										children: STRINGS.targets.editTarget
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										onClick: () => void updateTarget.mutateAsync({
-											id: t.id,
-											body: { isActive: !t.isActive }
-										}),
-										children: t.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "ghost",
-										type: "button",
-										disabled: !runOrgId.trim() && !t.orgId,
-										onClick: () => void preview.mutateAsync({
-											id: t.id,
-											body: {
-												orgId: runOrgId.trim() || t.orgId || "",
-												from: runFrom,
-												to: runTo
-											}
-										}),
-										children: STRINGS.targets.preview
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										type: "button",
-										disabled: !runOrgId.trim() && !t.orgId,
-										onClick: () => void submit.mutateAsync({
-											id: t.id,
-											body: {
-												orgId: runOrgId.trim() || t.orgId || "",
-												from: runFrom,
-												to: runTo
-											}
-										}),
-										children: STRINGS.targets.submit
-									}),
-									/* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "danger",
-										type: "button",
-										onClick: () => void deleteTarget.mutateAsync(t.id),
-										children: STRINGS.cta.delete
-									})
-								]
+			}) : /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.name
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.targets.type
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.targets.cadence
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.status
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Actions"
 							})
-						})
-					]
-				}, t.id)) })]
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: targetRows.map((t) => /* @__PURE__ */ jsxs("tr", {
+						className: "border-t border-zinc-200",
+						children: [
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 font-medium",
+								children: t.name
+							}),
+							/* @__PURE__ */ jsx("td", { children: t.type }),
+							/* @__PURE__ */ jsx("td", { children: t.cadence }),
+							/* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("span", {
+								className: `rounded-full px-2 py-0.5 text-xs font-medium ${t.isActive ? "bg-green-100 text-green-800" : "bg-zinc-200 text-zinc-700"}`,
+								children: t.isActive ? STRINGS.fields.active : STRINGS.fields.inactive
+							}) }),
+							/* @__PURE__ */ jsx("td", {
+								className: "py-1 text-right",
+								children: /* @__PURE__ */ jsxs("div", {
+									className: "inline-flex flex-wrap justify-end gap-1",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => startEdit(t),
+											children: STRINGS.targets.editTarget
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											onClick: () => void updateTarget.mutateAsync({
+												id: t.id,
+												body: { isActive: !t.isActive }
+											}),
+											children: t.isActive ? STRINGS.targets.deactivate : STRINGS.targets.activate
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "ghost",
+											type: "button",
+											disabled: !runOrgId.trim() && !t.orgId,
+											onClick: () => void preview.mutateAsync({
+												id: t.id,
+												body: {
+													orgId: runOrgId.trim() || t.orgId || "",
+													from: runFrom,
+													to: runTo
+												}
+											}),
+											children: STRINGS.targets.preview
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											type: "button",
+											disabled: !runOrgId.trim() && !t.orgId,
+											onClick: () => void submit.mutateAsync({
+												id: t.id,
+												body: {
+													orgId: runOrgId.trim() || t.orgId || "",
+													from: runFrom,
+													to: runTo
+												}
+											}),
+											children: STRINGS.targets.submit
+										}),
+										/* @__PURE__ */ jsx(Button, {
+											size: "sm",
+											variant: "danger",
+											type: "button",
+											onClick: () => void deleteTarget.mutateAsync(t.id),
+											children: STRINGS.cta.delete
+										})
+									]
+								})
+							})
+						]
+					}, t.id)) })]
+				})
 			}),
 			preview.data && /* @__PURE__ */ jsx("pre", {
 				className: "mt-3 max-h-60 overflow-auto rounded bg-zinc-900 p-3 text-xs text-zinc-100",
@@ -14749,96 +14770,99 @@ function BillingTargetsTab() {
 			submissionRows.length === 0 ? /* @__PURE__ */ jsx("p", {
 				className: "text-sm text-zinc-500",
 				children: STRINGS.state.empty
-			}) : /* @__PURE__ */ jsxs("table", {
-				className: "w-full text-sm",
-				children: [/* @__PURE__ */ jsx("thead", {
-					className: "text-left text-xs uppercase text-zinc-500",
-					children: /* @__PURE__ */ jsxs("tr", { children: [
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.fields.status
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							children: STRINGS.targets.externalRef
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: STRINGS.targets.lines
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: STRINGS.fields.total
-						}),
-						/* @__PURE__ */ jsx("th", {
-							scope: "col",
-							className: "text-right",
-							children: "Actions"
-						})
-					] })
-				}), /* @__PURE__ */ jsx("tbody", { children: submissionRows.map((s) => {
-					const isInspected = inspectedSubmissionId === s.id;
-					const hasOutput = Boolean(s.outputPreview || s.lastError);
-					return /* @__PURE__ */ jsxs("tr", {
-						className: "border-t border-zinc-200 align-top",
-						children: [
-							/* @__PURE__ */ jsx("td", {
-								className: "py-1",
-								children: s.status
+			}) : /* @__PURE__ */ jsx("div", {
+				className: "overflow-x-auto",
+				children: /* @__PURE__ */ jsxs("table", {
+					className: "w-full text-sm",
+					children: [/* @__PURE__ */ jsx("thead", {
+						className: "text-left text-xs uppercase text-zinc-500",
+						children: /* @__PURE__ */ jsxs("tr", { children: [
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.fields.status
 							}),
-							/* @__PURE__ */ jsx("td", { children: s.externalRef ?? "—" }),
-							/* @__PURE__ */ jsx("td", {
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								children: STRINGS.targets.externalRef
+							}),
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
 								className: "text-right",
-								children: s.lineCount
+								children: STRINGS.targets.lines
 							}),
-							/* @__PURE__ */ jsx("td", {
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
 								className: "text-right",
-								children: centsToUsdDisplay(s.totalCents)
+								children: STRINGS.fields.total
 							}),
-							/* @__PURE__ */ jsxs("td", {
-								className: "py-1 text-right",
-								children: [/* @__PURE__ */ jsxs("div", {
-									className: "inline-flex flex-wrap justify-end gap-1",
-									children: [
-										hasOutput && /* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => setInspectedSubmissionId(isInspected ? null : s.id),
-											children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => void downloadCsv.mutateAsync({ submissionId: s.id }),
-											children: STRINGS.targets.downloadCsv
-										}),
-										/* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											type: "button",
-											onClick: () => void replay.mutateAsync(s.id),
-											children: STRINGS.targets.replay
-										})
-									]
-								}), isInspected && /* @__PURE__ */ jsxs("div", {
-									className: "mt-2 text-left",
-									children: [s.lastError && /* @__PURE__ */ jsx("p", {
-										role: "alert",
-										className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
-										children: s.lastError
-									}), s.outputPreview && /* @__PURE__ */ jsx("pre", {
-										className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
-										children: s.outputPreview
-									})]
-								})]
+							/* @__PURE__ */ jsx("th", {
+								scope: "col",
+								className: "text-right",
+								children: "Actions"
 							})
-						]
-					}, s.id);
-				}) })]
+						] })
+					}), /* @__PURE__ */ jsx("tbody", { children: submissionRows.map((s) => {
+						const isInspected = inspectedSubmissionId === s.id;
+						const hasOutput = Boolean(s.outputPreview || s.lastError);
+						return /* @__PURE__ */ jsxs("tr", {
+							className: "border-t border-zinc-200 align-top",
+							children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "py-1",
+									children: s.status
+								}),
+								/* @__PURE__ */ jsx("td", { children: s.externalRef ?? "—" }),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: s.lineCount
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "text-right",
+									children: centsToUsdDisplay(s.totalCents)
+								}),
+								/* @__PURE__ */ jsxs("td", {
+									className: "py-1 text-right",
+									children: [/* @__PURE__ */ jsxs("div", {
+										className: "inline-flex flex-wrap justify-end gap-1",
+										children: [
+											hasOutput && /* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => setInspectedSubmissionId(isInspected ? null : s.id),
+												children: isInspected ? STRINGS.targets.hideOutput : STRINGS.targets.inspect
+											}),
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => void downloadCsv.mutateAsync({ submissionId: s.id }),
+												children: STRINGS.targets.downloadCsv
+											}),
+											/* @__PURE__ */ jsx(Button, {
+												size: "sm",
+												variant: "ghost",
+												type: "button",
+												onClick: () => void replay.mutateAsync(s.id),
+												children: STRINGS.targets.replay
+											})
+										]
+									}), isInspected && /* @__PURE__ */ jsxs("div", {
+										className: "mt-2 text-left",
+										children: [s.lastError && /* @__PURE__ */ jsx("p", {
+											role: "alert",
+											className: "mb-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700",
+											children: s.lastError
+										}), s.outputPreview && /* @__PURE__ */ jsx("pre", {
+											className: "max-h-48 overflow-auto rounded bg-zinc-900 p-2 text-xs text-zinc-100",
+											children: s.outputPreview
+										})]
+									})]
+								})
+							]
+						}, s.id);
+					}) })]
+				})
 			}),
 			/* @__PURE__ */ jsx(LoadMore, { query: submissions })
 		] })]
@@ -15059,12 +15083,12 @@ function SystemTab() {
 						className: "flex flex-wrap items-center gap-2 text-xs",
 						children: [/* @__PURE__ */ jsxs("label", { children: [STRINGS.fields.from, /* @__PURE__ */ jsx("input", {
 							"aria-label": "Cross-org from",
-							className: "ml-1 box-border h-8 rounded-md border border-zinc-300 px-2",
+							className: "ml-1 box-border h-8 w-56 rounded-md border border-zinc-300 px-2",
 							value: from,
 							onChange: (e) => setFrom(e.target.value)
 						})] }), /* @__PURE__ */ jsxs("label", { children: [STRINGS.fields.to, /* @__PURE__ */ jsx("input", {
 							"aria-label": "Cross-org to",
-							className: "ml-1 box-border h-8 rounded-md border border-zinc-300 px-2",
+							className: "ml-1 box-border h-8 w-56 rounded-md border border-zinc-300 px-2",
 							value: to,
 							onChange: (e) => setTo(e.target.value)
 						})] })]

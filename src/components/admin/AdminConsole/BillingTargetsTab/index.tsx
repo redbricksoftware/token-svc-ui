@@ -239,6 +239,7 @@ export function BillingTargetsTab() {
         {targetRows.length === 0 ? (
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -315,6 +316,7 @@ export function BillingTargetsTab() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
 
         {preview.data && (
@@ -329,6 +331,7 @@ export function BillingTargetsTab() {
         {submissionRows.length === 0 ? (
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-zinc-500">
               <tr>
@@ -393,6 +396,7 @@ export function BillingTargetsTab() {
               })}
             </tbody>
           </table>
+          </div>
         )}
         <LoadMore query={submissions} />
       </Card>

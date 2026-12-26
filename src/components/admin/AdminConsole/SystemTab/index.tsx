@@ -102,7 +102,7 @@ export function SystemTab() {
               {STRINGS.fields.from}
               <input
                 aria-label="Cross-org from"
-                className="ml-1 box-border h-8 rounded-md border border-zinc-300 px-2"
+                className="ml-1 box-border h-8 w-56 rounded-md border border-zinc-300 px-2"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
               />
@@ -111,7 +111,7 @@ export function SystemTab() {
               {STRINGS.fields.to}
               <input
                 aria-label="Cross-org to"
-                className="ml-1 box-border h-8 rounded-md border border-zinc-300 px-2"
+                className="ml-1 box-border h-8 w-56 rounded-md border border-zinc-300 px-2"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               />
