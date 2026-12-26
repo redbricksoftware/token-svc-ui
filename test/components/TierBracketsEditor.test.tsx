@@ -63,6 +63,18 @@ describe('tierRowsToDtos', () => {
     expect(() =>
       tierRowsToDtos([{ upToUnits: '-5', unitPriceUsd: '1.00', flatFeeUsd: '' }]),
     ).toThrow(/Tier 1 upper bound/i);
+    expect(() =>
+      tierRowsToDtos([
+        { upToUnits: '', unitPriceUsd: '0.00', flatFeeUsd: '' },
+        { upToUnits: '', unitPriceUsd: '0.01', flatFeeUsd: '' },
+      ]),
+    ).toThrow(/Tier 1: Only the last tier can be blank/i);
+    expect(() =>
+      tierRowsToDtos([
+        { upToUnits: '', unitPriceUsd: '0.00', flatFeeUsd: '' },
+        { upToUnits: '10000', unitPriceUsd: '0.01', flatFeeUsd: '' },
+      ]),
+    ).toThrow(/Tier 1: Only the last tier can be blank/i);
   });
 });
 
@@ -102,5 +114,20 @@ describe('TierBracketsEditor component', () => {
       />,
     );
     expect(screen.getByText(STRINGS.meters.tieredFreeTierHint)).toBeInTheDocument();
+  });
+
+  it('shows inline error only on non-last blank tier rows', () => {
+    render(
+      <TierBracketsEditor
+        rows={[
+          { upToUnits: '', unitPriceUsd: '0.00', flatFeeUsd: '' },
+          { upToUnits: '', unitPriceUsd: '0.01', flatFeeUsd: '' },
+        ]}
+        onChange={vi.fn()}
+      />,
+    );
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent(STRINGS.meters.onlyLastTierBlank);
   });
 });

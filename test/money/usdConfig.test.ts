@@ -313,5 +313,30 @@ describe('usdConfig', () => {
       ],
     });
     expect(total).toBe(200_000n);
+
+    // Non-last blank (∞) tier must return null so preview shows — instead of misleading $0.00
+    expect(
+      estimateMeterUsdCents({
+        pricingModel: PricingModelENUM.GRADUATED,
+        quantity: '15000',
+        unitPriceUsd: '0.00',
+        tiers: [
+          { upToUnits: '', unitPriceUsd: '0.00' },
+          { upToUnits: '10000', unitPriceUsd: '0.01' },
+          { upToUnits: '', unitPriceUsd: '0.005' },
+        ],
+      }),
+    ).toBeNull();
+    expect(
+      estimateMeterUsdCents({
+        pricingModel: PricingModelENUM.VOLUME,
+        quantity: '15000',
+        unitPriceUsd: '0.00',
+        tiers: [
+          { upToUnits: '', unitPriceUsd: '0.01' },
+          { upToUnits: '', unitPriceUsd: '0.005' },
+        ],
+      }),
+    ).toBeNull();
   });
 });

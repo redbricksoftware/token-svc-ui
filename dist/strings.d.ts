@@ -266,6 +266,7 @@ declare const DEFAULT_STRINGS: {
         readonly pricingModelGraduated: "Tiered";
         readonly pricingModelVolume: "Volume";
         readonly tieredFreeTierHint: "For included free units, add a first tier priced at $0.00 (e.g. up to 1000 units at $0.00).";
+        readonly onlyLastTierBlank: "Only the last tier can be blank (∞).";
         readonly pricePerUnits: "Price per";
         readonly unitPriceMicroCents: "Unit price ($)";
         readonly packagePriceUsd: "Package price ($)";

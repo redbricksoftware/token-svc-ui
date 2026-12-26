@@ -267,6 +267,7 @@ const DEFAULT_STRINGS = {
     pricingModelGraduated: 'Tiered',
     pricingModelVolume: 'Volume',
     tieredFreeTierHint: 'For included free units, add a first tier priced at $0.00 (e.g. up to 1000 units at $0.00).',
+    onlyLastTierBlank: 'Only the last tier can be blank (∞).',
     pricePerUnits: 'Price per',
     unitPriceMicroCents: 'Unit price ($)',
     packagePriceUsd: 'Package price ($)',

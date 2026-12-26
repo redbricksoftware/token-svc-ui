@@ -446,6 +446,7 @@ var DEFAULT_STRINGS = {
 		pricingModelGraduated: "Tiered",
 		pricingModelVolume: "Volume",
 		tieredFreeTierHint: "For included free units, add a first tier priced at $0.00 (e.g. up to 1000 units at $0.00).",
+		onlyLastTierBlank: "Only the last tier can be blank (∞).",
 		pricePerUnits: "Price per",
 		unitPriceMicroCents: "Unit price ($)",
 		packagePriceUsd: "Package price ($)",
@@ -1071,6 +1072,34 @@ var MeterBreakdownGranularityENUM;
 	MeterBreakdownGranularityENUM["DAY"] = "day";
 	MeterBreakdownGranularityENUM["HOUR"] = "hour";
 })(MeterBreakdownGranularityENUM || (MeterBreakdownGranularityENUM = {}));
+var OrgBillingModeENUM;
+(function(OrgBillingModeENUM) {
+	OrgBillingModeENUM["INDEPENDENT"] = "INDEPENDENT";
+	OrgBillingModeENUM["ROLL_UP_TO_PARENT"] = "ROLL_UP_TO_PARENT";
+})(OrgBillingModeENUM || (OrgBillingModeENUM = {}));
+var OrgCreditPoolModeENUM;
+(function(OrgCreditPoolModeENUM) {
+	OrgCreditPoolModeENUM["ISOLATED"] = "ISOLATED";
+	OrgCreditPoolModeENUM["SHARED_WITH_PARENT"] = "SHARED_WITH_PARENT";
+})(OrgCreditPoolModeENUM || (OrgCreditPoolModeENUM = {}));
+var CreditOutagePolicyENUM;
+(function(CreditOutagePolicyENUM) {
+	CreditOutagePolicyENUM["FAIL_CLOSED"] = "FAIL_CLOSED";
+	CreditOutagePolicyENUM["FAIL_OPEN_CAPPED"] = "FAIL_OPEN_CAPPED";
+	CreditOutagePolicyENUM["FAIL_OPEN"] = "FAIL_OPEN";
+})(CreditOutagePolicyENUM || (CreditOutagePolicyENUM = {}));
+var ApiKeyClassENUM;
+(function(ApiKeyClassENUM) {
+	ApiKeyClassENUM["ORG_RUNTIME"] = "org_runtime";
+	ApiKeyClassENUM["ORG_ADMIN"] = "org_admin";
+	ApiKeyClassENUM["PLATFORM_OPS"] = "platform_ops";
+})(ApiKeyClassENUM || (ApiKeyClassENUM = {}));
+var ApiKeyScopeModeENUM;
+(function(ApiKeyScopeModeENUM) {
+	ApiKeyScopeModeENUM["SINGLE_ORG"] = "single_org";
+	ApiKeyScopeModeENUM["ORG_SUBTREE"] = "org_subtree";
+	ApiKeyScopeModeENUM["PLATFORM"] = "platform";
+})(ApiKeyScopeModeENUM || (ApiKeyScopeModeENUM = {}));
 // src/components/shared/ui/Card.tsx
 var Card = React.forwardRef(function Card({ className, children, ...rest }, ref) {
 	return /* @__PURE__ */ jsx("div", {
@@ -2132,6 +2161,7 @@ function estimateMeterUsdCents(input) {
 		totalMicroCents = ceilDivBigInt(billableMicro, pkgMicro) * BigInt(unitMicroCentsStr);
 	} else if (input.pricingModel === PricingModelENUM.GRADUATED) {
 		const tiers = input.tiers ?? [];
+		if (tiers.some((t, i) => i < tiers.length - 1 && t.upToUnits.trim() === "")) return null;
 		let remaining = billableMicro;
 		let prevCap = 0n;
 		for (const tier of tiers) {
@@ -2157,6 +2187,7 @@ function estimateMeterUsdCents(input) {
 		}
 	} else if (input.pricingModel === PricingModelENUM.VOLUME) {
 		const tiers = input.tiers ?? [];
+		if (tiers.some((t, i) => i < tiers.length - 1 && t.upToUnits.trim() === "")) return null;
 		if (billableMicro > 0n && tiers.length > 0) {
 			let chosen = tiers[tiers.length - 1];
 			for (const tier of tiers) {
@@ -5402,7 +5433,7 @@ function tierRowsToDtos(rows, pricePerUnits = 1) {
 			const parsedCap = decimalToMicroString(r.upToUnits);
 			if (parsedCap === null) throw new Error(`Tier ${idx + 1} upper bound must be a valid non-negative number.`);
 			upToUnitsMicro = parsedCap;
-		}
+		} else if (idx < rows.length - 1) throw new Error(`Tier ${idx + 1}: ${STRINGS.meters.onlyLastTierBlank}`);
 		return {
 			upToUnitsMicro,
 			unitPriceMicroCents: roundDivBigInt(unitParsed.microCents, BigInt(pricePerUnits)).toString(),
@@ -5450,74 +5481,89 @@ function TierBracketsEditor({ rows, onChange, pricePerUnits = 1, unitLabel = "un
 				className: "text-[11px] text-zinc-500",
 				children: STRINGS.meters.tieredFreeTierHint
 			}),
-			rows.map((row, idx) => /* @__PURE__ */ jsxs("div", {
-				className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
-				children: [
-					/* @__PURE__ */ jsxs("label", {
-						className: "block text-xs",
-						children: ["Up to units (blank = ∞)", /* @__PURE__ */ jsx("input", {
-							className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-xs",
-							placeholder: "e.g. 10",
-							value: row.upToUnits,
-							onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
-						})]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "block text-xs",
-						children: [
-							/* @__PURE__ */ jsx("label", {
-								htmlFor: `${uid}-unit-${idx}`,
+			rows.map((row, idx) => {
+				const isBlankNonLast = idx < rows.length - 1 && row.upToUnits.trim() === "";
+				const upToErrorId = `${uid}-upto-err-${idx}`;
+				return /* @__PURE__ */ jsxs("div", {
+					className: "grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4",
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							className: "block text-xs",
+							children: [
+								"Up to units (blank = ∞)",
+								/* @__PURE__ */ jsx("input", {
+									"aria-invalid": isBlankNonLast,
+									"aria-describedby": isBlankNonLast ? upToErrorId : void 0,
+									className: `mt-1 box-border block h-9 w-full rounded-md border px-2 text-xs ${isBlankNonLast ? "border-red-500" : "border-zinc-300"}`,
+									placeholder: "e.g. 10",
+									value: row.upToUnits,
+									onChange: (e) => updateRow(idx, { upToUnits: e.target.value })
+								}),
+								isBlankNonLast && /* @__PURE__ */ jsx("span", {
+									id: upToErrorId,
+									role: "alert",
+									className: "mt-1 block text-xs text-red-700",
+									children: STRINGS.meters.onlyLastTierBlank
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [
+								/* @__PURE__ */ jsx("label", {
+									htmlFor: `${uid}-unit-${idx}`,
+									className: "block",
+									children: priceLabel
+								}),
+								/* @__PURE__ */ jsx(UsdInput, {
+									id: `${uid}-unit-${idx}`,
+									required: true,
+									maxDecimals: 4,
+									className: "mt-1",
+									value: row.unitPriceUsd,
+									onChange: (val) => updateRow(idx, { unitPriceUsd: val })
+								}),
+								pricePerUnits > 1 && (() => {
+									const eff = usdPerUnitsToMicroCentsString(row.unitPriceUsd.trim() === "" ? "0" : row.unitPriceUsd, pricePerUnits);
+									return eff !== null ? /* @__PURE__ */ jsxs("span", {
+										className: "mt-0.5 block text-[11px] text-zinc-500",
+										children: [
+											"= ",
+											formatExactMicroCentsPerUnit(eff),
+											" / ",
+											displayUnit
+										]
+									}) : null;
+								})()
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "block text-xs",
+							children: [/* @__PURE__ */ jsx("label", {
+								htmlFor: `${uid}-flat-${idx}`,
 								className: "block",
-								children: priceLabel
-							}),
-							/* @__PURE__ */ jsx(UsdInput, {
-								id: `${uid}-unit-${idx}`,
-								required: true,
-								maxDecimals: 4,
+								children: "Flat fee ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								id: `${uid}-flat-${idx}`,
 								className: "mt-1",
-								value: row.unitPriceUsd,
-								onChange: (val) => updateRow(idx, { unitPriceUsd: val })
-							}),
-							pricePerUnits > 1 && (() => {
-								const eff = usdPerUnitsToMicroCentsString(row.unitPriceUsd.trim() === "" ? "0" : row.unitPriceUsd, pricePerUnits);
-								return eff !== null ? /* @__PURE__ */ jsxs("span", {
-									className: "mt-0.5 block text-[11px] text-zinc-500",
-									children: [
-										"= ",
-										formatExactMicroCentsPerUnit(eff),
-										" / ",
-										displayUnit
-									]
-								}) : null;
-							})()
-						]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "block text-xs",
-						children: [/* @__PURE__ */ jsx("label", {
-							htmlFor: `${uid}-flat-${idx}`,
-							className: "block",
-							children: "Flat fee ($)"
-						}), /* @__PURE__ */ jsx(UsdInput, {
-							id: `${uid}-flat-${idx}`,
-							className: "mt-1",
-							placeholder: "optional",
-							value: row.flatFeeUsd,
-							onChange: (val) => updateRow(idx, { flatFeeUsd: val })
-						})]
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "flex items-end",
-						children: /* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "ghost",
-							onClick: () => removeRow(idx),
-							children: STRINGS.targets.remove
+								placeholder: "optional",
+								value: row.flatFeeUsd,
+								onChange: (val) => updateRow(idx, { flatFeeUsd: val })
+							})]
+						}),
+						/* @__PURE__ */ jsx("div", {
+							className: "flex items-end",
+							children: /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								size: "sm",
+								variant: "ghost",
+								onClick: () => removeRow(idx),
+								children: STRINGS.targets.remove
+							})
 						})
-					})
-				]
-			}, idx))
+					]
+				}, idx);
+			})
 		]
 	});
 }

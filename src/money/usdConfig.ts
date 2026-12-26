@@ -352,6 +352,9 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
     totalMicroCents = packages * BigInt(unitMicroCentsStr);
   } else if (input.pricingModel === PricingModelENUM.GRADUATED) {
     const tiers = input.tiers ?? [];
+    if (tiers.some((t, i) => i < tiers.length - 1 && t.upToUnits.trim() === '')) {
+      return null;
+    }
     let remaining = billableMicro;
     let prevCap = 0n;
     for (const tier of tiers) {
@@ -379,6 +382,9 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
     }
   } else if (input.pricingModel === PricingModelENUM.VOLUME) {
     const tiers = input.tiers ?? [];
+    if (tiers.some((t, i) => i < tiers.length - 1 && t.upToUnits.trim() === '')) {
+      return null;
+    }
     if (billableMicro > 0n && tiers.length > 0) {
       let chosen = tiers[tiers.length - 1]!;
       for (const tier of tiers) {

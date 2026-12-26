@@ -50,6 +50,8 @@ export function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits = 1): Pricing
         throw new Error(`Tier ${idx + 1} upper bound must be a valid non-negative number.`);
       }
       upToUnitsMicro = parsedCap;
+    } else if (idx < rows.length - 1) {
+      throw new Error(`Tier ${idx + 1}: ${STRINGS.meters.onlyLastTierBlank}`);
     }
     return {
       upToUnitsMicro,
@@ -104,16 +106,26 @@ export function TierBracketsEditor({
       {showFreeTierHint && (
         <p className="text-[11px] text-zinc-500">{STRINGS.meters.tieredFreeTierHint}</p>
       )}
-      {rows.map((row, idx) => (
+      {rows.map((row, idx) => {
+        const isBlankNonLast = idx < rows.length - 1 && row.upToUnits.trim() === '';
+        const upToErrorId = `${uid}-upto-err-${idx}`;
+        return (
         <div key={idx} className="grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4">
           <label className="block text-xs">
             Up to units (blank = ∞)
             <input
-              className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 px-2 text-xs"
+              aria-invalid={isBlankNonLast}
+              aria-describedby={isBlankNonLast ? upToErrorId : undefined}
+              className={`mt-1 box-border block h-9 w-full rounded-md border px-2 text-xs ${isBlankNonLast ? 'border-red-500' : 'border-zinc-300'}`}
               placeholder="e.g. 10"
               value={row.upToUnits}
               onChange={(e) => updateRow(idx, { upToUnits: e.target.value })}
             />
+            {isBlankNonLast && (
+              <span id={upToErrorId} role="alert" className="mt-1 block text-xs text-red-700">
+                {STRINGS.meters.onlyLastTierBlank}
+              </span>
+            )}
           </label>
           <div className="block text-xs">
             <label htmlFor={`${uid}-unit-${idx}`} className="block">
@@ -157,7 +169,8 @@ export function TierBracketsEditor({
             </Button>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
