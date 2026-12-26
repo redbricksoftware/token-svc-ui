@@ -48,6 +48,11 @@ describe('resolveTokenSvcRoutes', () => {
       const prefix = isDirect ? '/v1/' : '/';
       expect(routes.adminOrgs().startsWith(prefix)).toBe(true);
       expect(routes.adminOrg('a/b')).toContain('a%2Fb');
+      expect(routes.adminOrgTree('o/1')).toContain('o%2F1/tree');
+      expect(routes.adminOrgDescendants('o/1')).toContain('o%2F1/descendants');
+      expect(routes.adminOrgReparent('o/1')).toContain('o%2F1/reparent');
+      expect(routes.adminOrgEncryptionKey('o/1')).toContain('o%2F1/encryption-key');
+      expect(routes.adminOrgEncryptionKeyRotate('o/1')).toContain('o%2F1/encryption-key/rotate');
       expect(routes.adminOrgApiKeys('o/1')).toContain('o%2F1');
       expect(routes.adminOrgApiKey('o/1', 'k/2')).toContain('k%2F2');
       expect(routes.adminOrgWebhooks('o1')).toContain('webhooks');
@@ -149,6 +154,31 @@ describe('SystemTab in direct mode', () => {
               revokedAt: null,
             },
           ],
+        }),
+      ),
+      http.get('http://test.local/api/v1/admin/ai/settings', () =>
+        HttpResponse.json({
+          enabled: false,
+          provider: 'anthropic',
+          model: null,
+          baseUrl: null,
+          hasApiKey: false,
+          source: 'none',
+          encryptionKeyConfigured: false,
+        }),
+      ),
+      http.get('http://test.local/api/v1/admin/rating/cross-org-summary', () =>
+        HttpResponse.json({
+          from: '',
+          to: '',
+          orgCount: 0,
+          llmTotalCents: '0',
+          meterTotalCents: '0',
+          feeTotalCents: '0',
+          totalCents: '0',
+          totalUsd: '$0.00',
+          totalCreditsMicro: '0',
+          orgs: [],
         }),
       ),
     );

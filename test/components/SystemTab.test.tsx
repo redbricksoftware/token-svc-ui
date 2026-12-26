@@ -181,4 +181,25 @@ describe('SystemTab — renders data from {items} envelope', () => {
     expect(screen.getAllByText('$29.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('$2,003.40').length).toBeGreaterThanOrEqual(2);
   });
+
+  it('renders AiSettingsPanel inside SystemTab', async () => {
+    seedSystem();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/ai/settings', () =>
+        HttpResponse.json({
+          enabled: true,
+          provider: 'anthropic',
+          model: 'claude-sonnet-4',
+          baseUrl: null,
+          hasApiKey: true,
+          source: 'db',
+          encryptionKeyConfigured: true,
+        }),
+      ),
+    );
+
+    renderWithProviders(<SystemTab />);
+    expect(await screen.findByText('AI Copilot (BYOK)')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('claude-sonnet-4')).toBeInTheDocument();
+  });
 });

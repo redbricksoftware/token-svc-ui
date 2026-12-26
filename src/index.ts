@@ -93,6 +93,8 @@ export * from './hooks/admin/useTokenSvcOrgs';
 export * from './hooks/admin/useTokenSvcOrg';
 export * from './hooks/admin/useCreateOrg';
 export * from './hooks/admin/useUpdateOrg';
+export * from './hooks/admin/useOrgHierarchy';
+export * from './hooks/admin/useOrgEncryptionKey';
 export * from './hooks/admin/useOrgApiKeys';
 export * from './hooks/admin/useCreateOrgApiKey';
 export * from './hooks/admin/useRevokeOrgApiKey';

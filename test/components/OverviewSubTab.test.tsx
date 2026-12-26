@@ -365,3 +365,149 @@ describe('OverviewSubTab — structured plan overrides', () => {
     await waitFor(() => expect(unassigned).toBe(true));
   });
 });
+
+describe('OverviewSubTab — hierarchy, reparent, and encryption key', () => {
+  it('renders recursive org tree highlighting current org and supports reparenting excluding self', async () => {
+    const user = userEvent.setup();
+    let reparentBody: unknown = null;
+
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/orgs', () =>
+        HttpResponse.json({
+          items: [
+            orgPayload,
+            { ...orgPayload, id: 'p-root', name: 'Holding Co' },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/tree', () =>
+        HttpResponse.json({
+          ...orgPayload,
+          id: 'p-root',
+          name: 'Holding Co',
+          depth: 0,
+          billingMode: 'INDEPENDENT',
+          creditPoolMode: 'ISOLATED',
+          children: [
+            {
+              ...orgPayload,
+              id: 'o1',
+              name: 'Acme Corp',
+              parentOrgId: 'p-root',
+              depth: 1,
+              billingMode: 'ROLL_UP_TO_PARENT',
+              creditPoolMode: 'SHARED_WITH_PARENT',
+              children: [],
+            },
+          ],
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/reparent', async ({ request }) => {
+        reparentBody = await request.json();
+        return HttpResponse.json({ ...orgPayload, parentOrgId: 'p-root', depth: 1 });
+      }),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByText('Organization Hierarchy')).toBeInTheDocument();
+    expect(await screen.findByText('Current')).toBeInTheDocument();
+    expect(screen.getByText('ROLL_UP_TO_PARENT')).toBeInTheDocument();
+    expect(screen.getByText('SHARED_WITH_PARENT')).toBeInTheDocument();
+
+    const select = screen.getByLabelText('Parent organization');
+    const optionLabels = Array.from(select.querySelectorAll('option')).map((o) => o.textContent);
+    expect(optionLabels).toContain('(Root — no parent)');
+    expect(optionLabels).toContain('Holding Co');
+    expect(optionLabels).not.toContain('Acme Corp');
+
+    await user.selectOptions(select, 'p-root');
+    await user.click(screen.getByRole('button', { name: 'Update parent' }));
+    await waitFor(() => expect(reparentBody).toEqual({ parentOrgId: 'p-root' }));
+    expect(await screen.findByText('Organization parent updated.')).toBeInTheDocument();
+  });
+
+  it('shows reparent error via role=alert when reparent POST fails', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/reparent', () =>
+        HttpResponse.json({ message: 'Cycle detected' }, { status: 400 }),
+      ),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    await user.click(await screen.findByRole('button', { name: 'Update parent' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Cycle detected/i);
+  });
+
+  it('shows org tree error when tree GET fails', async () => {
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/tree', () =>
+        HttpResponse.json({ message: 'Tree unavailable' }, { status: 500 }),
+      ),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Tree unavailable/i);
+  });
+
+  it('displays encryption key status and rotates key on click', async () => {
+    const user = userEvent.setup();
+    let rotated = false;
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/encryption-key', () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          keyVersion: rotated ? 2 : 1,
+          kekId: 'kek-kms-01',
+          status: 'active',
+          createdAt: '2026-05-01T00:00:00Z',
+          rotatedAt: rotated ? '2026-08-01T00:00:00Z' : null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/encryption-key/rotate', () => {
+        rotated = true;
+        return HttpResponse.json({
+          orgId: 'o1',
+          keyVersion: 2,
+          kekId: 'kek-kms-01',
+          status: 'active',
+          createdAt: '2026-05-01T00:00:00Z',
+          rotatedAt: '2026-08-01T00:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByText('kek-kms-01')).toBeInTheDocument();
+    expect(screen.getByText('v1')).toBeInTheDocument();
+    expect(screen.getByText('Never')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Rotate key' }));
+    await waitFor(() => expect(rotated).toBe(true));
+    expect(await screen.findByText('Encryption key rotated.')).toBeInTheDocument();
+    expect(await screen.findByText('v2')).toBeInTheDocument();
+  });
+
+  it('shows encryption key error alert when status GET or rotate POST fails', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/encryption-key', () =>
+        HttpResponse.json({ message: 'KMS unavailable' }, { status: 500 }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/encryption-key/rotate', () =>
+        HttpResponse.json({ message: 'Rotation blocked' }, { status: 403 }),
+      ),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/KMS unavailable/i);
+    await user.click(screen.getByRole('button', { name: 'Rotate key' }));
+    expect(await screen.findByText(/Rotation blocked/i)).toBeInTheDocument();
+  });
+});

@@ -6,6 +6,9 @@ describe('cacheKeys', () => {
     const samples = [
       cacheKeys.admin.orgs,
       cacheKeys.admin.org('x'),
+      cacheKeys.admin.orgTree('x'),
+      cacheKeys.admin.orgDescendants('x'),
+      cacheKeys.admin.orgEncryptionKey('x'),
       cacheKeys.admin.apiKeys('x'),
       cacheKeys.admin.webhooks('x'),
       cacheKeys.admin.usage('x', { from: 'a', to: 'b' }),

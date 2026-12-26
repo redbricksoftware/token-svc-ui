@@ -11,6 +11,11 @@ var enc = (value) => encodeURIComponent(value);
 var DIRECT_ROUTES = {
 	adminOrgs: () => "/v1/admin/organizations",
 	adminOrg: (id) => `/v1/admin/organizations/${enc(id)}`,
+	adminOrgTree: (orgId) => `/v1/admin/organizations/${enc(orgId)}/tree`,
+	adminOrgDescendants: (orgId) => `/v1/admin/organizations/${enc(orgId)}/descendants`,
+	adminOrgReparent: (orgId) => `/v1/admin/organizations/${enc(orgId)}/reparent`,
+	adminOrgEncryptionKey: (orgId) => `/v1/organizations/${enc(orgId)}/encryption-key`,
+	adminOrgEncryptionKeyRotate: (orgId) => `/v1/organizations/${enc(orgId)}/encryption-key/rotate`,
 	adminOrgApiKeys: (orgId) => `/v1/admin/organizations/${enc(orgId)}/api-keys`,
 	adminOrgApiKey: (orgId, keyId) => `/v1/admin/organizations/${enc(orgId)}/api-keys/${enc(keyId)}`,
 	adminOrgWebhooks: (orgId) => `/v1/admin/organizations/${enc(orgId)}/webhooks`,
@@ -99,6 +104,11 @@ var DIRECT_ROUTES = {
 var BFF_ROUTES = {
 	adminOrgs: () => "/admin/token-svc/orgs",
 	adminOrg: (id) => `/admin/token-svc/orgs/${enc(id)}`,
+	adminOrgTree: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/tree`,
+	adminOrgDescendants: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/descendants`,
+	adminOrgReparent: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/reparent`,
+	adminOrgEncryptionKey: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/encryption-key`,
+	adminOrgEncryptionKeyRotate: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/encryption-key/rotate`,
 	adminOrgApiKeys: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/api-keys`,
 	adminOrgApiKey: (orgId, keyId) => `/admin/token-svc/orgs/${enc(orgId)}/api-keys/${enc(keyId)}`,
 	adminOrgWebhooks: (orgId) => `/admin/token-svc/orgs/${enc(orgId)}/webhooks`,
@@ -4062,6 +4072,27 @@ var cacheKeys = {
 			"orgs",
 			id
 		],
+		orgTree: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"tree"
+		],
+		orgDescendants: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"descendants"
+		],
+		orgEncryptionKey: (orgId) => [
+			"tokenSvc",
+			"admin",
+			"orgs",
+			orgId,
+			"encryption-key"
+		],
 		apiKeys: (orgId) => [
 			"tokenSvc",
 			"admin",
@@ -4643,6 +4674,52 @@ function useOrgMeterUsageBreakdown(orgId, params, enabled = true) {
 		enabled: enabled && Boolean(orgId && params.meterSlug && params.from && params.to)
 	});
 }
+// src/hooks/ai/useAi.ts
+function useAiStatus() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.ai.status,
+		staleTime: 3e4,
+		queryFn: async () => {
+			return (await http.get(routes.aiStatus())).data;
+		}
+	});
+}
+function useAdminAiSettings() {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		queryKey: cacheKeys.admin.aiSettings,
+		staleTime: 15e3,
+		queryFn: async () => {
+			return (await http.get(routes.adminAiSettings())).data;
+		}
+	});
+}
+function useUpdateAdminAiSettings() {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (patch) => {
+			return (await http.put(routes.adminAiSettings(), patch)).data;
+		},
+		onSuccess: (data) => {
+			qc.setQueryData(cacheKeys.admin.aiSettings, data);
+			qc.invalidateQueries({ queryKey: cacheKeys.ai.status });
+		}
+	});
+}
+function useConfirmAiProposal() {
+	const { http, routes } = useTokenSvc();
+	return useMutation({ mutationFn: async (proposalId) => {
+		return (await http.post(routes.adminAiProposalConfirm(proposalId))).data;
+	} });
+}
+function useCancelAiProposal() {
+	const { http, routes } = useTokenSvc();
+	return useMutation({ mutationFn: async (proposalId) => {
+		return (await http.delete(routes.adminAiProposalCancel(proposalId))).data;
+	} });
+}
 // src/hooks/admin/useTokenSvcOrgs.ts
 function useTokenSvcOrgs(_args = {}) {
 	const { http, routes } = useTokenSvc();
@@ -4692,6 +4769,69 @@ function useUpdateOrg(id) {
 		onSuccess: (data) => {
 			qc.setQueryData(cacheKeys.admin.org(id), data);
 			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgs });
+		}
+	});
+}
+// src/hooks/admin/useOrgHierarchy.ts
+function useOrgTree(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		enabled: Boolean(orgId),
+		queryKey: cacheKeys.admin.orgTree(orgId ?? ""),
+		queryFn: async () => {
+			return (await http.get(routes.adminOrgTree(orgId ?? ""))).data;
+		}
+	});
+}
+function useOrgDescendants(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		enabled: Boolean(orgId),
+		queryKey: cacheKeys.admin.orgDescendants(orgId ?? ""),
+		queryFn: async () => {
+			return (await http.get(routes.adminOrgDescendants(orgId ?? ""))).data;
+		}
+	});
+}
+function useReparentOrg(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async (input) => {
+			if (!orgId) throw new Error("useReparentOrg: orgId cannot be empty");
+			return (await http.post(routes.adminOrgReparent(orgId), input)).data;
+		},
+		onSuccess: (data) => {
+			qc.setQueryData(cacheKeys.admin.org(orgId), data);
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgs });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.org(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgTree(orgId) });
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgDescendants(orgId) });
+		}
+	});
+}
+// src/hooks/admin/useOrgEncryptionKey.ts
+function useOrgEncryptionKey(orgId) {
+	const { http, routes } = useTokenSvc();
+	return useQuery({
+		enabled: Boolean(orgId),
+		queryKey: cacheKeys.admin.orgEncryptionKey(orgId ?? ""),
+		queryFn: async () => {
+			return (await http.get(routes.adminOrgEncryptionKey(orgId ?? ""))).data;
+		}
+	});
+}
+function useRotateOrgEncryptionKey(orgId) {
+	const { http, routes } = useTokenSvc();
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: async () => {
+			if (!orgId) throw new Error("useRotateOrgEncryptionKey: orgId cannot be empty");
+			return (await http.post(routes.adminOrgEncryptionKeyRotate(orgId))).data;
+		},
+		onSuccess: (data) => {
+			qc.setQueryData(cacheKeys.admin.orgEncryptionKey(orgId), data);
+			qc.invalidateQueries({ queryKey: cacheKeys.admin.orgEncryptionKey(orgId) });
 		}
 	});
 }
@@ -5678,52 +5818,6 @@ function useReleaseCreditReservation(orgId) {
 		}
 	});
 }
-// src/hooks/ai/useAi.ts
-function useAiStatus() {
-	const { http, routes } = useTokenSvc();
-	return useQuery({
-		queryKey: cacheKeys.ai.status,
-		staleTime: 3e4,
-		queryFn: async () => {
-			return (await http.get(routes.aiStatus())).data;
-		}
-	});
-}
-function useAdminAiSettings() {
-	const { http, routes } = useTokenSvc();
-	return useQuery({
-		queryKey: cacheKeys.admin.aiSettings,
-		staleTime: 15e3,
-		queryFn: async () => {
-			return (await http.get(routes.adminAiSettings())).data;
-		}
-	});
-}
-function useUpdateAdminAiSettings() {
-	const { http, routes } = useTokenSvc();
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: async (patch) => {
-			return (await http.put(routes.adminAiSettings(), patch)).data;
-		},
-		onSuccess: (data) => {
-			qc.setQueryData(cacheKeys.admin.aiSettings, data);
-			qc.invalidateQueries({ queryKey: cacheKeys.ai.status });
-		}
-	});
-}
-function useConfirmAiProposal() {
-	const { http, routes } = useTokenSvc();
-	return useMutation({ mutationFn: async (proposalId) => {
-		return (await http.post(routes.adminAiProposalConfirm(proposalId))).data;
-	} });
-}
-function useCancelAiProposal() {
-	const { http, routes } = useTokenSvc();
-	return useMutation({ mutationFn: async (proposalId) => {
-		return (await http.delete(routes.adminAiProposalCancel(proposalId))).data;
-	} });
-}
 // src/hooks/admin/useUpdateCreditRateCard.ts
 function useUpdateCreditRateCard() {
 	const { http, routes } = useTokenSvc();
@@ -5759,6 +5853,6 @@ function useInvalidateTokenSvc() {
 		invalidateCatalog: useCallback(() => Promise.all([qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicLlms }), qc.invalidateQueries({ queryKey: cacheKeys.catalog.publicModelsPrefix })]), [qc])
 	};
 }
-export { useVoidMeterEvent as $, useOptionalTokenSvc as $t, useCreateModel as A, useCreatePlan as At, useModelPriceHistory as B, useOrgMeterUsageBreakdown as Bt, useCreditRateCardMarginReadout as C, useOrgApiKeys as Ct, useCreateCreditRateCard as D, useUpdateFeature as Dt, useDeleteCreditRateCard as E, useFeatures as Et, useMeters as F, useUpdatePlan as Ft, useTriggerBillingExport as G, usePublicCatalogModels as Gt, useCatalogModels as H, useOrgEntitlements as Ht, usePublishMeterRateCard as I, useUpdateOrg as It, useCrossOrgRatingSummary as J, useOrgCreditEstimate as Jt, useBillingExportRuns as K, usePublicCatalogLlms as Kt, useRetireMeterRateCard as L, useTokenSvcOrg as Lt, useCreateMeter as M, useOrgPlan as Mt, useCreateMeterRateCard as N, usePlans as Nt, useSetCreditPeg as O, useAdminOrgEntitlements as Ot, useMeterRateCards as P, useUnassignOrgPlan as Pt, useSubmitMeterEvent as Q, computeLinearProjection as Qt, useSimulateMeterRateCard as R, useCreateOrg as Rt, useCreditReconciliation as S, useCreateOrgApiKey as St, usePublishCreditRateCard as T, useDeleteFeature as Tt, useCatalogLlms as U, useDownloadUsageCsv as Ut, useCreditRateCards as V, useOrgMeterUsageSummary as Vt, useDownloadExportCsv as W, useOrgUsage as Wt, useOrgMeterEvents as X, parseTokenSvcError as Xt, useOrgMeterBreakdown as Y, cacheKeys as Yt, useOrgRatingSummary as Z, computeBarGeometry as Zt, useDownloadSubmissionCsv as _, useReplayOrgWebhookDelivery as _t, useCancelAiProposal as a, BFF_ROUTES as an, useDeleteOrgFeeSchedule as at, useSubmitBillingTarget as b, useOrgWebhooks as bt, useConsumeCreditReservation as c, useOrgMeterCaps as ct, useReserveCredit as d, useCreateOrgCreditGrant as dt, useWidgetStyling as en, useAdminUsageBreakdown as et, useBillingSubmissions as f, useOrgCreditGrants as ft, useDeleteBillingTarget as g, useOrgWebhookDeliveriesInfinite as gt, useCreateBillingTarget as h, useOrgCreditPolicy as ht, useAiStatus as i, useTokenSvc as in, useCreateOrgMeterCap as it, useCreateLlm as j, useDeletePlan as jt, useSetModelPrice as k, useAssignOrgPlan as kt, useExtendCreditReservation as l, useUpdateOrgMeterCap as lt, useBillingTargets as m, useUpdateOrgCreditPolicy as mt, useUpdateCreditRateCard as n, clsx as nn, useAdminUsage as nt, useConfirmAiProposal as o, DIRECT_ROUTES as on, useDeleteOrgMeterCap as ot, useBillingSubmissionsInfinite as p, useSetOrgCreditMetering as pt, useCrossOrgCostSummary as q, useOrgCreditBalance as qt, useAdminAiSettings as r, TokenSvcContext as rn, useCreateOrgFeeSchedule as rt, useUpdateAdminAiSettings as s, resolveTokenSvcRoutes as sn, useOrgFeeSchedules as st, useInvalidateTokenSvc as t, cn as tn, useAdminUsageRollups as tt, useReleaseCreditReservation as u, useCreditPeg as ut, usePreviewBillingTarget as v, useTestOrgWebhook as vt, useRetireCreditRateCard as w, useCreateFeature as wt, useUpdateBillingTarget as x, useRevokeOrgApiKey as xt, useReplayBillingSubmission as y, useUpdateOrgWebhooks as yt, useUpdateMeter as z, useTokenSvcOrgs as zt };
+export { useCreateOrgMeterCap as $, useOrgCreditEstimate as $t, useMeters as A, useUpdatePlan as At, useTriggerBillingExport as B, useAdminAiSettings as Bt, useSetCreditPeg as C, useAdminOrgEntitlements as Ct, useCreateMeter as D, useOrgPlan as Dt, useCreateLlm as E, useDeletePlan as Et, useModelPriceHistory as F, useReparentOrg as Ft, useOrgMeterEvents as G, useOrgMeterUsageBreakdown as Gt, useCrossOrgCostSummary as H, useCancelAiProposal as Ht, useCreditRateCards as I, useUpdateOrg as It, useVoidMeterEvent as J, useDownloadUsageCsv as Jt, useOrgRatingSummary as K, useOrgMeterUsageSummary as Kt, useCatalogModels as L, useTokenSvcOrg as Lt, useRetireMeterRateCard as M, useRotateOrgEncryptionKey as Mt, useSimulateMeterRateCard as N, useOrgDescendants as Nt, useCreateMeterRateCard as O, usePlans as Ot, useUpdateMeter as P, useOrgTree as Pt, useCreateOrgFeeSchedule as Q, useOrgCreditBalance as Qt, useCatalogLlms as R, useCreateOrg as Rt, useCreateCreditRateCard as S, useUpdateFeature as St, useCreateModel as T, useCreatePlan as Tt, useCrossOrgRatingSummary as U, useConfirmAiProposal as Ut, useBillingExportRuns as V, useAiStatus as Vt, useOrgMeterBreakdown as W, useUpdateAdminAiSettings as Wt, useAdminUsageRollups as X, usePublicCatalogModels as Xt, useAdminUsageBreakdown as Y, useOrgUsage as Yt, useAdminUsage as Z, usePublicCatalogLlms as Zt, useCreditReconciliation as _, useCreateOrgApiKey as _t, useReleaseCreditReservation as a, useWidgetStyling as an, useCreditPeg as at, usePublishCreditRateCard as b, useDeleteFeature as bt, useBillingSubmissionsInfinite as c, TokenSvcContext as cn, useSetOrgCreditMetering as ct, useDeleteBillingTarget as d, DIRECT_ROUTES as dn, useOrgWebhookDeliveriesInfinite as dt, cacheKeys as en, useDeleteOrgFeeSchedule as et, useDownloadSubmissionCsv as f, resolveTokenSvcRoutes as fn, useReplayOrgWebhookDelivery as ft, useUpdateBillingTarget as g, useRevokeOrgApiKey as gt, useSubmitBillingTarget as h, useOrgWebhooks as ht, useExtendCreditReservation as i, useOptionalTokenSvc as in, useUpdateOrgMeterCap as it, usePublishMeterRateCard as j, useOrgEncryptionKey as jt, useMeterRateCards as k, useUnassignOrgPlan as kt, useBillingTargets as l, useTokenSvc as ln, useUpdateOrgCreditPolicy as lt, useReplayBillingSubmission as m, useUpdateOrgWebhooks as mt, useUpdateCreditRateCard as n, computeBarGeometry as nn, useOrgFeeSchedules as nt, useReserveCredit as o, cn as on, useCreateOrgCreditGrant as ot, usePreviewBillingTarget as p, useTestOrgWebhook as pt, useSubmitMeterEvent as q, useOrgEntitlements as qt, useConsumeCreditReservation as r, computeLinearProjection as rn, useOrgMeterCaps as rt, useBillingSubmissions as s, clsx as sn, useOrgCreditGrants as st, useInvalidateTokenSvc as t, parseTokenSvcError as tn, useDeleteOrgMeterCap as tt, useCreateBillingTarget as u, BFF_ROUTES as un, useOrgCreditPolicy as ut, useCreditRateCardMarginReadout as v, useOrgApiKeys as vt, useSetModelPrice as w, useAssignOrgPlan as wt, useDeleteCreditRateCard as x, useFeatures as xt, useRetireCreditRateCard as y, useCreateFeature as yt, useDownloadExportCsv as z, useTokenSvcOrgs as zt };
 
-//# sourceMappingURL=useInvalidateTokenSvc-CJ-2gciF.js.map
+//# sourceMappingURL=useInvalidateTokenSvc-DbKHWsJx.js.map

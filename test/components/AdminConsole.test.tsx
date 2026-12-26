@@ -109,4 +109,23 @@ describe('AdminConsole', () => {
     expect(links[0]?.textContent).toBe(STRINGS.nav.wizard);
     expect(await screen.findByRole('navigation', { name: STRINGS.wizard.stepsNavLabel })).toBeInTheDocument();
   });
+
+  it('toggles the Admin AI Copilot drawer from the nav button', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Routes>
+        <Route path="/admin/token-svc/*" element={<AdminConsole basePath="/admin/token-svc" />} />
+      </Routes>,
+      { initialEntries: ['/admin/token-svc/orgs'] },
+    );
+
+    const copilotBtn = await screen.findByRole('button', { name: 'AI Copilot' });
+    expect(screen.queryByRole('dialog', { name: 'Admin AI Copilot' })).not.toBeInTheDocument();
+
+    await user.click(copilotBtn);
+    expect(await screen.findByRole('dialog', { name: 'Admin AI Copilot' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog', { name: 'Admin AI Copilot' })).not.toBeInTheDocument();
+  });
 });

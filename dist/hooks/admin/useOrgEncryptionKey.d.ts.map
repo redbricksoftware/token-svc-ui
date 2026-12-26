@@ -1,0 +1,1 @@
+{"version":3,"file":"useOrgEncryptionKey.d.ts","sourceRoot":"","sources":["../../../src/hooks/admin/useOrgEncryptionKey.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,yBAAyB,EAAE,MAAM,aAAa,CAAC;AAE7D,wBAAgB,mBAAmB,CAAC,KAAK,EAAE,MAAM,GAAG,SAAS,oFAU5D;AAED,wBAAgB,yBAAyB,CAAC,KAAK,EAAE,MAAM,wGActD"}

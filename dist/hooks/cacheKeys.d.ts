@@ -4,6 +4,9 @@ export declare const cacheKeys: {
         readonly all: readonly ["tokenSvc", "admin"];
         readonly orgs: readonly ["tokenSvc", "admin", "orgs"];
         readonly org: (id: string) => readonly ["tokenSvc", "admin", "orgs", string];
+        readonly orgTree: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "tree"];
+        readonly orgDescendants: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "descendants"];
+        readonly orgEncryptionKey: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "encryption-key"];
         readonly apiKeys: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "api-keys"];
         readonly webhooks: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "webhooks"];
         readonly webhookDeliveries: (orgId: string) => readonly ["tokenSvc", "admin", "orgs", string, "webhook-deliveries"];

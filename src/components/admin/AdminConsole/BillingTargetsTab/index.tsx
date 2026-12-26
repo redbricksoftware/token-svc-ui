@@ -289,7 +289,11 @@ export function BillingTargetsTab() {
           </label>
         </div>
 
-        {targetRows.length === 0 ? (
+        {targets.isError ? (
+          <p role="alert" className="text-sm text-red-700">
+            {parseTokenSvcError(targets.error).message || STRINGS.state.networkError}
+          </p>
+        ) : targetRows.length === 0 ? (
           <p className="text-sm text-zinc-500">{STRINGS.state.empty}</p>
         ) : (
           <div className="overflow-x-auto">

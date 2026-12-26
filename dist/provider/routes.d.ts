@@ -3,6 +3,11 @@ export type TokenSvcApiStyle = 'direct' | 'bff';
 export interface TokenSvcRoutes {
     adminOrgs: () => string;
     adminOrg: (id: string) => string;
+    adminOrgTree: (orgId: string) => string;
+    adminOrgDescendants: (orgId: string) => string;
+    adminOrgReparent: (orgId: string) => string;
+    adminOrgEncryptionKey: (orgId: string) => string;
+    adminOrgEncryptionKeyRotate: (orgId: string) => string;
     adminOrgApiKeys: (orgId: string) => string;
     adminOrgApiKey: (orgId: string, keyId: string) => string;
     adminOrgWebhooks: (orgId: string) => string;

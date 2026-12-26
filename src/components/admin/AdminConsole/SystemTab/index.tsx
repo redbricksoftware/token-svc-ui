@@ -5,6 +5,7 @@ import { useCrossOrgRatingSummary } from '../../../../hooks/admin/useMeterAnalyt
 import { centsToUsdDisplay } from '../../../../money/usdConfig';
 import { periodBoundsUtc } from '../../../../period/periodBoundsUtc';
 import { Card, CardTitle } from '../../../shared/ui/Card';
+import { AiSettingsPanel } from '../../../ai/AiSettingsPanel';
 import { cacheKeys } from '../../../../hooks/cacheKeys';
 import { STRINGS } from '../../../../strings';
 
@@ -159,6 +160,9 @@ export function SystemTab() {
             )}
           </div>
         )}
+      </Card>
+      <Card>
+        <AiSettingsPanel className="space-y-4" />
       </Card>
     </div>
   );

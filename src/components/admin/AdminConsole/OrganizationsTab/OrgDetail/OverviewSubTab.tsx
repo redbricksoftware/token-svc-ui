@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTokenSvcOrg } from '../../../../../hooks/admin/useTokenSvcOrg';
+import { useTokenSvcOrgs } from '../../../../../hooks/admin/useTokenSvcOrgs';
 import { useUpdateOrg } from '../../../../../hooks/admin/useUpdateOrg';
+import { useOrgTree, useReparentOrg } from '../../../../../hooks/admin/useOrgHierarchy';
+import {
+  useOrgEncryptionKey,
+  useRotateOrgEncryptionKey,
+} from '../../../../../hooks/admin/useOrgEncryptionKey';
 import {
   useAdminOrgEntitlements,
   useAssignOrgPlan,
@@ -17,6 +23,7 @@ import {
   OrgBillingModeENUM,
   OrgCreditPoolModeENUM,
   formatEntitlementValue,
+  type OrgTreeNodeDTO,
   type SdkEntitlementValue,
   type UpdateOrgDTO,
 } from '../../../../../types';
@@ -27,8 +34,53 @@ import {
   type FeatureEntitlementEntry,
 } from '../../PlansTab/FeatureEntitlementsEditor';
 
+function OrgTreeBranch({ node, currentOrgId }: { node: OrgTreeNodeDTO; currentOrgId: string }) {
+  const isCurrent = node.id === currentOrgId;
+  return (
+    <li className="space-y-1">
+      <div
+        className={`flex flex-wrap items-center gap-2 rounded-md px-2 py-1 text-xs ${
+          isCurrent
+            ? 'border border-blue-200 bg-blue-50 font-semibold text-blue-900'
+            : 'text-zinc-800'
+        }`}
+      >
+        <span>{node.name}</span>
+        {isCurrent && (
+          <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
+            Current
+          </span>
+        )}
+        <span className="text-zinc-500">depth {node.depth ?? 0}</span>
+        {node.billingMode && (
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
+            {node.billingMode}
+          </span>
+        )}
+        {node.creditPoolMode && (
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
+            {node.creditPoolMode}
+          </span>
+        )}
+      </div>
+      {node.children.length > 0 && (
+        <ul className="ml-4 space-y-1 border-l border-zinc-200 pl-3">
+          {node.children.map((child) => (
+            <OrgTreeBranch key={child.id} node={child} currentOrgId={currentOrgId} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 export function OverviewSubTab({ orgId }: { orgId: string }) {
   const org = useTokenSvcOrg(orgId);
+  const allOrgsQuery = useTokenSvcOrgs();
+  const orgTree = useOrgTree(orgId);
+  const reparent = useReparentOrg(orgId);
+  const encryptionKey = useOrgEncryptionKey(orgId);
+  const rotateEncryptionKey = useRotateOrgEncryptionKey(orgId);
   const update = useUpdateOrg(orgId);
   const plans = usePlans();
   const orgPlan = useOrgPlan(orgId);
@@ -41,6 +93,11 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const [applyDefaults, setApplyDefaults] = useState(true);
   const [overrideRows, setOverrideRows] = useState<FeatureEntitlementEntry[]>([]);
   const [planError, setPlanError] = useState<string | null>(null);
+  const [parentDraft, setParentDraft] = useState<string | null>(null);
+  const [reparentError, setReparentError] = useState<string | null>(null);
+  const [reparentSuccess, setReparentSuccess] = useState<string | null>(null);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keySuccess, setKeySuccess] = useState<string | null>(null);
   const lastSyncedKeyRef = useRef<string | null>(null);
 
   const activeAssignment =
@@ -115,6 +172,32 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const snap = entitlements.data ?? null;
   const chosenPlan = planOptions.find((p) => p.slug === (selectedPlanSlug || planOptions[0]?.slug)) ?? null;
   const activeOverrides = activeAssignment?.entitlementOverrides ?? {};
+  const candidateParents = (allOrgsQuery.data?.pages.flatMap((p) => p.items) ?? []).filter((o) => o.id !== orgId);
+  const selectedParentOrgId = parentDraft ?? org.data?.parentOrgId ?? '';
+
+  async function handleReparent(e: FormEvent) {
+    e.preventDefault();
+    setReparentError(null);
+    setReparentSuccess(null);
+    try {
+      await reparent.mutateAsync({ parentOrgId: selectedParentOrgId || null });
+      setParentDraft(null);
+      setReparentSuccess('Organization parent updated.');
+    } catch (err) {
+      setReparentError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
+
+  async function handleRotateEncryptionKey() {
+    setKeyError(null);
+    setKeySuccess(null);
+    try {
+      await rotateEncryptionKey.mutateAsync();
+      setKeySuccess('Encryption key rotated.');
+    } catch (err) {
+      setKeyError(parseTokenSvcError(err).message || STRINGS.state.couldntSave);
+    }
+  }
 
   async function handleAssignPlan(e: FormEvent) {
     e.preventDefault();
@@ -347,6 +430,103 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
           )}
         </Card>
       )}
+
+      <Card>
+        <CardTitle>Organization Hierarchy</CardTitle>
+        <div className="space-y-4">
+          {orgTree.isPending && (
+            <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>
+          )}
+          {orgTree.isError && (
+            <p role="alert" className="text-sm text-red-700">
+              {parseTokenSvcError(orgTree.error).message || STRINGS.state.networkError}
+            </p>
+          )}
+          {!orgTree.isPending && !orgTree.isError && orgTree.data && (
+            <ul className="space-y-1">
+              <OrgTreeBranch node={orgTree.data} currentOrgId={orgId} />
+            </ul>
+          )}
+
+          <form
+            className="space-y-2 border-t border-zinc-200 pt-3"
+            onSubmit={(e) => void handleReparent(e)}
+          >
+            <label className="block max-w-md text-xs">
+              Reparent organization
+              <select
+                aria-label="Parent organization"
+                className="mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm"
+                value={selectedParentOrgId}
+                onChange={(e) => setParentDraft(e.target.value)}
+              >
+                <option value="">(Root — no parent)</option>
+                {candidateParents.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {reparentError && (
+              <p role="alert" className="text-sm text-red-700">{reparentError}</p>
+            )}
+            {reparentSuccess && (
+              <p className="text-xs text-emerald-700">{reparentSuccess}</p>
+            )}
+            <Button type="submit" size="sm" disabled={reparent.isPending}>
+              {reparent.isPending ? STRINGS.state.saving : 'Update parent'}
+            </Button>
+          </form>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <CardTitle>Encryption Key (BYOK / Envelope DEK)</CardTitle>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={rotateEncryptionKey.isPending}
+            onClick={() => void handleRotateEncryptionKey()}
+          >
+            {rotateEncryptionKey.isPending ? 'Rotating…' : 'Rotate key'}
+          </Button>
+        </div>
+        {encryptionKey.isPending && (
+          <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>
+        )}
+        {encryptionKey.isError && (
+          <p role="alert" className="text-sm text-red-700">
+            {parseTokenSvcError(encryptionKey.error).message || STRINGS.state.networkError}
+          </p>
+        )}
+        {!encryptionKey.isPending && !encryptionKey.isError && encryptionKey.data && (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-zinc-500">Status</dt>
+            <dd>
+              <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-800">
+                {encryptionKey.data.status}
+              </span>
+            </dd>
+            <dt className="text-zinc-500">Key version</dt>
+            <dd className="font-mono text-xs">v{encryptionKey.data.keyVersion}</dd>
+            <dt className="text-zinc-500">KEK ID</dt>
+            <dd className="font-mono text-xs">{encryptionKey.data.kekId}</dd>
+            <dt className="text-zinc-500">Created</dt>
+            <dd className="text-xs">{encryptionKey.data.createdAt}</dd>
+            <dt className="text-zinc-500">Last rotated</dt>
+            <dd className="text-xs">{encryptionKey.data.rotatedAt ?? 'Never'}</dd>
+          </dl>
+        )}
+        {keyError && (
+          <p role="alert" className="mt-2 text-sm text-red-700">{keyError}</p>
+        )}
+        {keySuccess && (
+          <p className="mt-2 text-xs text-emerald-700">{keySuccess}</p>
+        )}
+      </Card>
     </div>
   );
 }

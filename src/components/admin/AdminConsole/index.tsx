@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router';
 import { TokenSvcErrorBoundary } from '../../shared/TokenSvcErrorBoundary';
 import { useTokenSvc } from '../../../provider/tokenSvcContext';
+import { TokenAssistantDrawer } from '../../ai/TokenAssistantDrawer';
 import { OrganizationsTab } from './OrganizationsTab';
 import { SetupWizard } from './SetupWizard';
 import { CatalogTab } from './CatalogTab';
@@ -19,6 +21,7 @@ export interface AdminConsoleProps {
 
 export function AdminConsole({ basePath, className }: AdminConsoleProps) {
   const { config } = useTokenSvc();
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const topTabs = [
     { id: 'wizard', label: STRINGS.nav.wizard },
     { id: 'orgs', label: STRINGS.nav.organizations },
@@ -46,6 +49,13 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
               {t.label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            onClick={() => setCopilotOpen(true)}
+            className="ml-auto self-center rounded-md px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-zinc-800"
+          >
+            AI Copilot
+          </button>
         </nav>
 
         <Routes>
@@ -62,6 +72,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
           <Route path="*" element={<Navigate to="orgs" replace />} />
         </Routes>
       </div>
+      <TokenAssistantDrawer mode="admin" open={copilotOpen} onClose={() => setCopilotOpen(false)} />
     </TokenSvcErrorBoundary>
   );
 }

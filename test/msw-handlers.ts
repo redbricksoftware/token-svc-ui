@@ -231,4 +231,61 @@ export const defaultHandlers = [
       groups: [],
     }),
   ),
+  // AI copilot & settings defaults
+  http.get(`${baseUrl}/token-svc/ai/status`, () =>
+    HttpResponse.json({
+      enabled: false,
+      provider: null,
+      model: null,
+      encryptionKeyConfigured: false,
+    }),
+  ),
+  http.get(`${baseUrl}/admin/token-svc/ai/settings`, () =>
+    HttpResponse.json({
+      enabled: false,
+      provider: 'anthropic',
+      model: null,
+      baseUrl: null,
+      hasApiKey: false,
+      source: 'none',
+      encryptionKeyConfigured: false,
+    }),
+  ),
+  // Org hierarchy & encryption key defaults
+  http.get(`${baseUrl}/admin/token-svc/orgs/:orgId/tree`, ({ params }) =>
+    HttpResponse.json({
+      id: String(params.orgId),
+      name: 'Acme Corp',
+      parentOrgId: null,
+      rootOrgId: String(params.orgId),
+      depth: 0,
+      billingMode: 'INDEPENDENT',
+      billingOrgId: String(params.orgId),
+      creditPoolMode: 'ISOLATED',
+      creditPoolOrgId: String(params.orgId),
+      erpEntityCode: null,
+      costCenterCode: null,
+      externalBillingId: null,
+      emailRecipients: [],
+      currency: 'USD',
+      isActive: true,
+      billingExportDayOfMonth: 1,
+      createdAt: '2026-05-01T00:00:00Z',
+      updatedAt: '2026-05-01T00:00:00Z',
+      children: [],
+    }),
+  ),
+  http.get(`${baseUrl}/admin/token-svc/orgs/:orgId/descendants`, () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
+  http.get(`${baseUrl}/admin/token-svc/orgs/:orgId/encryption-key`, ({ params }) =>
+    HttpResponse.json({
+      orgId: String(params.orgId),
+      keyVersion: 1,
+      kekId: 'kek-default',
+      status: 'active',
+      createdAt: '2026-05-01T00:00:00Z',
+      rotatedAt: null,
+    }),
+  ),
 ];

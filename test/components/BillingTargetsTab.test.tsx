@@ -418,4 +418,16 @@ describe('BillingTargetsTab', () => {
     await user.click(screen.getByRole('button', { name: STRINGS.targets.createTarget }));
     expect(await screen.findByText(/Invalid config JSON/i)).toBeInTheDocument();
   });
+
+  it('shows role=alert when initial billing targets GET fails', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/billing-targets', () =>
+        HttpResponse.json({ message: 'Targets unavailable' }, { status: 500 }),
+      ),
+    );
+
+    renderWithProviders(<BillingTargetsTab />);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/Targets unavailable/i);
+  });
 });
