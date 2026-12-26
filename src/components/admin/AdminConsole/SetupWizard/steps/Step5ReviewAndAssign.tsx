@@ -1,10 +1,19 @@
+import { useState } from 'react';
 import { NavLink } from 'react-router';
 import { formatEntitlementValue } from '../../../../../types';
-import { pricingModelLabel } from '../../../../../money/usdConfig';
+import { centsToUsdDisplay, parseUsdToCents, pricingModelLabel } from '../../../../../money/usdConfig';
 import { Button } from '../../../../shared/ui/Button';
 import { Card, CardTitle } from '../../../../shared/ui/Card';
 import { STRINGS } from '../../../../../strings';
 import { buildAllowedModelsValue, effectivePlanAllowedModelsMode } from '../applyWizardPlan';
+import {
+  formatFeeCadenceLabel,
+  formatFeeDisplayLabel,
+} from '../pricingCalculator';
+import {
+  WizardPricingCalculator,
+  type AiModelSimInput,
+} from '../WizardPricingCalculator';
 import {
   isAiEnabled,
   type WizardDraft,
@@ -22,6 +31,14 @@ export interface Step5ReviewAndAssignProps {
   onApply: () => void;
   onReset: () => void;
   basePath?: string;
+  activePegMicroCents?: string | null;
+  simQuantities?: Record<string, string>;
+  onSimQtyChange?: (key: string, qty: string) => void;
+  overageUsd?: string;
+  onOverageUsdChange?: (val: string) => void;
+  aiTokenSims?: Record<string, AiModelSimInput>;
+  onAiTokenSimChange?: (key: string, next: AiModelSimInput) => void;
+  onResetSimulations?: () => void;
 }
 
 function Badge({ label, tone }: { label: string; tone: 'gray' | 'blue' | 'emerald' | 'amber' }) {
@@ -46,7 +63,48 @@ export function Step5ReviewAndAssign({
   onApply,
   onReset,
   basePath,
+  activePegMicroCents = null,
+  simQuantities: controlledSimQuantities,
+  onSimQtyChange: controlledOnSimQtyChange,
+  overageUsd: controlledOverageUsd,
+  onOverageUsdChange: controlledOnOverageUsdChange,
+  aiTokenSims: controlledAiTokenSims,
+  onAiTokenSimChange: controlledOnAiTokenSimChange,
+  onResetSimulations: controlledOnResetSimulations,
 }: Step5ReviewAndAssignProps) {
+  const [localSimQuantities, setLocalSimQuantities] = useState<Record<string, string>>({});
+  const [localOverageUsd, setLocalOverageUsd] = useState('');
+  const [localAiTokenSims, setLocalAiTokenSims] = useState<Record<string, AiModelSimInput>>({});
+
+  const simQuantities = controlledSimQuantities ?? localSimQuantities;
+  const overageUsd = controlledOverageUsd ?? localOverageUsd;
+  const aiTokenSims = controlledAiTokenSims ?? localAiTokenSims;
+
+  function handleSimQtyChange(key: string, qty: string) {
+    if (controlledOnSimQtyChange) controlledOnSimQtyChange(key, qty);
+    else setLocalSimQuantities((prev) => ({ ...prev, [key]: qty }));
+  }
+
+  function handleOverageUsdChange(val: string) {
+    if (controlledOnOverageUsdChange) controlledOnOverageUsdChange(val);
+    else setLocalOverageUsd(val);
+  }
+
+  function handleAiTokenSimChange(key: string, next: AiModelSimInput) {
+    if (controlledOnAiTokenSimChange) controlledOnAiTokenSimChange(key, next);
+    else setLocalAiTokenSims((prev) => ({ ...prev, [key]: next }));
+  }
+
+  function handleResetSimulations() {
+    if (controlledOnResetSimulations) {
+      controlledOnResetSimulations();
+    } else {
+      setLocalSimQuantities({});
+      setLocalOverageUsd('');
+      setLocalAiTokenSims({});
+    }
+  }
+
   const execItems = Object.values(execution.items);
   const failedItem = execItems.find((i) => i.status === 'failed');
   const hasDone = execItems.some((i) => i.status === 'done');
@@ -227,7 +285,15 @@ export function Step5ReviewAndAssign({
           )}
           {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.plan.fees.length > 0 && (
             <p className="text-xs text-zinc-600">
-              Fees: {draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || '0.00'} ${f.cadence.toLowerCase()})`).join(', ')}
+              Fees:{' '}
+              {draft.plan.fees
+                .map((f) => {
+                  const label = formatFeeDisplayLabel(f);
+                  const parsed = parseUsdToCents(f.amountUsd.trim() === '' ? '0' : f.amountUsd);
+                  const amountDisplay = 'error' in parsed ? `$${f.amountUsd || '0.00'}` : centsToUsdDisplay(parsed.cents);
+                  return `${label} (${amountDisplay} ${formatFeeCadenceLabel(f.cadence)})`;
+                })
+                .join(', ')}
             </p>
           )}
           {draft.plan.mode !== 'reuse' && draft.plan.mode !== 'skip' && draft.plan.entitlements.length > 0 && (
@@ -260,6 +326,18 @@ export function Step5ReviewAndAssign({
           </p>
         </div>
       </Card>
+
+      <WizardPricingCalculator
+        draft={draft}
+        activePegMicroCents={activePegMicroCents}
+        simQuantities={simQuantities}
+        onSimQtyChange={handleSimQtyChange}
+        overageUsd={overageUsd}
+        onOverageUsdChange={handleOverageUsdChange}
+        aiTokenSims={aiTokenSims}
+        onAiTokenSimChange={handleAiTokenSimChange}
+        onResetSimulations={handleResetSimulations}
+      />
 
       {execItems.length > 0 && (
         <Card>

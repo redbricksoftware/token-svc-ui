@@ -10,12 +10,9 @@ import {
   METER_PRICE_PER_UNITS_OPTIONS,
   METER_UNIT_PRICE_MAX_DECIMALS,
   centsToUsdDisplay,
-  centsToUsdInput,
   decimalToMicroString,
   estimateMeterUsdCents,
   formatExactMicroCentsPerUnit,
-  microCentsToUsdInputExact,
-  microToDecimalString,
   parseUsdToCents,
   parseUsdToMicroCents,
   pricingModelLabel,
@@ -40,6 +37,11 @@ import {
   type TierDraftRow,
 } from '../../MetersTab/TierBracketsEditor';
 import { makeDefaultNewMeter, type WizardDraft, type WizardNewMeterDraft } from '../types';
+import {
+  estimateNewMeterCents,
+  estimateRateCardCents,
+  rateCardToReadOnlyFields,
+} from '../pricingCalculator';
 
 interface ReadOnlyMeterSettingsProps {
   displayName: string;
@@ -308,37 +310,6 @@ function ExistingMeterSimulatorBar({
   );
 }
 
-function estimateNewMeterCents(meter: WizardNewMeterDraft, qty: string): bigint | null {
-  const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-  return estimateMeterUsdCents({
-    pricingModel: meter.pricingModel,
-    quantity: qty,
-    unitPriceUsd: meter.unitPriceUsd,
-    pricePerUnits: meter.pricePerUnits ?? 1,
-    packageSize: meter.packageSize,
-    includedQuantity: isGraduated ? '' : meter.includedQuantity,
-    minChargeUsd: meter.minChargeUsd,
-    maxChargeUsd: meter.maxChargeUsd,
-    tiers: meter.tiers,
-  });
-}
-
-function estimateRateCardCents(card: MeterRateCardDTO, qty: string): bigint | null {
-  const fields = rateCardToReadOnlyFields(card);
-  return estimateMeterUsdCents({
-    pricingModel: fields.pricingModel,
-    quantity: qty,
-    unitPriceUsd: fields.unitPriceUsd,
-    pricePerUnits: fields.pricePerUnits,
-    packageSize: fields.packageSize,
-    includedQuantity:
-      fields.pricingModel === PricingModelENUM.GRADUATED ? '' : fields.includedQuantity,
-    minChargeUsd: fields.minChargeUsd,
-    maxChargeUsd: fields.maxChargeUsd,
-    tiers: fields.tiers,
-  });
-}
-
 function NewMeterDetailsPanel({
   meter,
 }: {
@@ -365,25 +336,6 @@ function NewMeterDetailsPanel({
       />
     </div>
   );
-}
-
-function rateCardToReadOnlyFields(card: MeterRateCardDTO) {
-  return {
-    pricingModel: card.pricingModel,
-    pricePerUnits: 1,
-    unitPriceUsd: card.unitPriceMicroCents ? microCentsToUsdInputExact(card.unitPriceMicroCents, 2) : '0.00',
-    packageSize: card.packageSizeMicro ? microToDecimalString(card.packageSizeMicro) : '',
-    includedQuantity:
-      card.includedQuantityDecimal ||
-      (card.includedQuantityMicro ? microToDecimalString(card.includedQuantityMicro) : ''),
-    minChargeUsd: card.minimumChargeCents ? centsToUsdInput(card.minimumChargeCents) : '',
-    maxChargeUsd: card.maximumChargeCents ? centsToUsdInput(card.maximumChargeCents) : '',
-    tiers: (card.tiers ?? []).map((t) => ({
-      upToUnits: t.upToUnitsMicro ? microToDecimalString(t.upToUnitsMicro) : '',
-      unitPriceUsd: microCentsToUsdInputExact(t.unitPriceMicroCents, 2),
-      flatFeeUsd: t.flatFeeCents ? centsToUsdInput(t.flatFeeCents) : '',
-    })),
-  };
 }
 
 function ExistingMeterDetailsPanel({
@@ -455,9 +407,18 @@ export interface Step2MetersProps {
   onChange: (patch: Partial<WizardDraft>) => void;
   onBack: () => void;
   onNext: () => void;
+  simQuantities?: Record<string, string>;
+  onSimQtyChange?: (key: string, qty: string) => void;
 }
 
-export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProps) {
+export function Step2Meters({
+  draft,
+  onChange,
+  onBack,
+  onNext,
+  simQuantities: controlledSimQuantities,
+  onSimQtyChange: controlledOnSimQtyChange,
+}: Step2MetersProps) {
   const uid = useId();
   const { http, routes } = useTokenSvc();
   const meters = useMeters();
@@ -467,9 +428,11 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
   );
   const [slugEdited, setSlugEdited] = useState(false);
   const [previewQty, setPreviewQty] = useState('10');
-  const [simQuantities, setSimQuantities] = useState<Record<string, string>>({});
+  const [localSimQuantities, setLocalSimQuantities] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
+
+  const simQuantities = controlledSimQuantities ?? localSimQuantities;
 
   const meterRows = meters.data?.items ?? [];
   const meterBySlug = new Map(meterRows.map((m) => [m.slug, m]));
@@ -512,7 +475,11 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
   }
 
   function setSimQty(key: string, qty: string) {
-    setSimQuantities((prev) => ({ ...prev, [key]: qty }));
+    if (controlledOnSimQtyChange) {
+      controlledOnSimQtyChange(key, qty);
+    } else {
+      setLocalSimQuantities((prev) => ({ ...prev, [key]: qty }));
+    }
   }
 
   let monthlyTotalCents = 0n;
@@ -626,7 +593,7 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
       tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       slug: resolvedSlug,
     };
-    setSimQuantities((prev) => ({ ...prev, [`new:${created.tempId}`]: previewQty }));
+    setSimQty(`new:${created.tempId}`, previewQty);
     onChange({ newMeters: [...draft.newMeters, created] });
     setMeterDraft(makeDefaultNewMeter('mtr-draft'));
     setSlugEdited(false);

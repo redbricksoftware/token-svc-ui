@@ -34,6 +34,10 @@ import { Step3PlanAndFees } from './steps/Step3PlanAndFees';
 import { Step4Caps } from './steps/Step4Caps';
 import { Step5ReviewAndAssign } from './steps/Step5ReviewAndAssign';
 import {
+  WizardPricingCalculatorDrawer,
+  type AiModelSimInput,
+} from './WizardPricingCalculator';
+import {
   createEmptyDraft,
   createEmptyExecutionState,
   type WizardDraft,
@@ -77,6 +81,10 @@ export function SetupWizard({
   );
   const [showSavedSetups, setShowSavedSetups] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [meterSimQuantities, setMeterSimQuantities] = useState<Record<string, string>>({});
+  const [overageUsd, setOverageUsd] = useState('');
+  const [aiTokenSims, setAiTokenSims] = useState<Record<string, AiModelSimInput>>({});
+  const [showCalculator, setShowCalculator] = useState(false);
 
   const activePegMicroCents =
     draft.pegMode === 'set'
@@ -101,8 +109,23 @@ export function SetupWizard({
   }
 
   function goToStep(nextStep: WizardStep) {
+    if (nextStep === 6) setShowCalculator(false);
     setStep(nextStep);
     persist(nextStep, draft, execution);
+  }
+
+  function resetSimulations() {
+    setMeterSimQuantities({});
+    setOverageUsd('');
+    setAiTokenSims({});
+  }
+
+  function handleSimQtyChange(key: string, qty: string) {
+    setMeterSimQuantities((prev) => ({ ...prev, [key]: qty }));
+  }
+
+  function handleAiTokenSimChange(key: string, next: AiModelSimInput) {
+    setAiTokenSims((prev) => ({ ...prev, [key]: next }));
   }
 
   function handleReset() {
@@ -111,6 +134,8 @@ export function SetupWizard({
     setExecution(createEmptyExecutionState());
     setNoOpCompleted(false);
     setSavedNotice(null);
+    resetSimulations();
+    setShowCalculator(false);
     setStep(1);
   }
 
@@ -134,6 +159,8 @@ export function SetupWizard({
     setNoOpCompleted(false);
     setSavedNotice(null);
     setShowSavedSetups(false);
+    resetSimulations();
+    setShowCalculator(false);
     setStep(1);
     persist(1, setup.draft, nextExec);
   }
@@ -236,6 +263,16 @@ export function SetupWizard({
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{STRINGS.wizard.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {step !== 6 && (
+            <Button
+              type="button"
+              size="sm"
+              variant={showCalculator ? 'primary' : 'secondary'}
+              onClick={() => setShowCalculator((v) => !v)}
+            >
+              Pricing calculator
+            </Button>
+          )}
           <Button type="button" size="sm" variant="secondary" disabled={isApplying} onClick={handleSaveDraft}>
             Save draft
           </Button>
@@ -319,6 +356,8 @@ export function SetupWizard({
           onChange={updateDraft}
           onBack={() => goToStep(2)}
           onNext={() => goToStep(4)}
+          simQuantities={meterSimQuantities}
+          onSimQtyChange={handleSimQtyChange}
         />
       )}
       {step === 4 && (
@@ -350,8 +389,30 @@ export function SetupWizard({
           onApply={() => void handleApply()}
           onReset={handleReset}
           basePath={basePath}
+          activePegMicroCents={activePegMicroCents}
+          simQuantities={meterSimQuantities}
+          onSimQtyChange={handleSimQtyChange}
+          overageUsd={overageUsd}
+          onOverageUsdChange={setOverageUsd}
+          aiTokenSims={aiTokenSims}
+          onAiTokenSimChange={handleAiTokenSimChange}
+          onResetSimulations={resetSimulations}
         />
       )}
+
+      <WizardPricingCalculatorDrawer
+        open={showCalculator && step !== 6}
+        onClose={() => setShowCalculator(false)}
+        draft={draft}
+        activePegMicroCents={activePegMicroCents}
+        simQuantities={meterSimQuantities}
+        onSimQtyChange={handleSimQtyChange}
+        overageUsd={overageUsd}
+        onOverageUsdChange={setOverageUsd}
+        aiTokenSims={aiTokenSims}
+        onAiTokenSimChange={handleAiTokenSimChange}
+        onResetSimulations={resetSimulations}
+      />
     </div>
   );
 }

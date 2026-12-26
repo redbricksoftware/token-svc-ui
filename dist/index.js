@@ -15054,6 +15054,263 @@ function Step2AiModels({ draft, onChange, onBack, onJumpToStep, onNext }) {
 		]
 	});
 }
+// src/components/admin/AdminConsole/SetupWizard/pricingCalculator.ts
+var ZERO_PERIOD_TOTALS = {
+	monthlyCents: 0n,
+	quarterlyCents: 0n,
+	annualCents: 0n
+};
+function addPeriodTotals(...items) {
+	let monthlyCents = 0n;
+	let quarterlyCents = 0n;
+	let annualCents = 0n;
+	for (const item of items) {
+		monthlyCents += item.monthlyCents;
+		quarterlyCents += item.quarterlyCents;
+		annualCents += item.annualCents;
+	}
+	return {
+		monthlyCents,
+		quarterlyCents,
+		annualCents
+	};
+}
+function scaleMonthlyToPeriod(monthlyCents) {
+	return {
+		monthlyCents,
+		quarterlyCents: monthlyCents * 3n,
+		annualCents: monthlyCents * 12n
+	};
+}
+function projectFeeCadence(amountCents, cadence) {
+	switch (cadence) {
+		case ChargeCadenceENUM.MONTHLY: return {
+			recurring: {
+				monthlyCents: amountCents,
+				quarterlyCents: amountCents * 3n,
+				annualCents: amountCents * 12n
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.QUARTERLY: return {
+			recurring: {
+				monthlyCents: roundDivBigInt(amountCents, 3n),
+				quarterlyCents: amountCents,
+				annualCents: amountCents * 4n
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.ANNUALLY: return {
+			recurring: {
+				monthlyCents: roundDivBigInt(amountCents, 12n),
+				quarterlyCents: roundDivBigInt(amountCents, 4n),
+				annualCents: amountCents
+			},
+			oneTimeCents: 0n
+		};
+		case ChargeCadenceENUM.ONE_TIME:
+		default: return {
+			recurring: ZERO_PERIOD_TOTALS,
+			oneTimeCents: amountCents
+		};
+	}
+}
+function projectCreditPeriod(allotmentCents, period) {
+	switch (period) {
+		case CreditBillingPeriodENUM.QUARTERLY: return {
+			monthlyCents: roundDivBigInt(allotmentCents, 3n),
+			quarterlyCents: allotmentCents,
+			annualCents: allotmentCents * 4n
+		};
+		case CreditBillingPeriodENUM.ANNUALLY: return {
+			monthlyCents: roundDivBigInt(allotmentCents, 12n),
+			quarterlyCents: roundDivBigInt(allotmentCents, 4n),
+			annualCents: allotmentCents
+		};
+		case CreditBillingPeriodENUM.MONTHLY:
+		default: return {
+			monthlyCents: allotmentCents,
+			quarterlyCents: allotmentCents * 3n,
+			annualCents: allotmentCents * 12n
+		};
+	}
+}
+function formatFeeCadenceLabel(cadence) {
+	switch (cadence) {
+		case ChargeCadenceENUM.ONE_TIME: return "one-time";
+		case ChargeCadenceENUM.MONTHLY: return "monthly";
+		case ChargeCadenceENUM.QUARTERLY: return "quarterly";
+		case ChargeCadenceENUM.ANNUALLY:
+		default: return "annually";
+	}
+}
+function formatFeeDisplayLabel(fee) {
+	const name = fee.name?.trim();
+	if (name) return name;
+	const sku = fee.sku?.trim();
+	if (sku) return sku;
+	return fee.kind === ChargeKindENUM.BASE_FEE ? "Base fee" : "Flat fee";
+}
+function estimateAiTokenChargeCents(millionsRaw, usdPer1MRaw) {
+	const trimmed = millionsRaw.trim();
+	if (!trimmed) return 0n;
+	const microMillions = decimalToMicroString(trimmed);
+	if (microMillions === null) return null;
+	const parsed = parseUsdToCents(usdPer1MRaw.trim() || "0");
+	if ("error" in parsed) return null;
+	return roundDivBigInt(BigInt(microMillions) * parsed.cents, MICROS_PER_UNIT);
+}
+function computeFeesSummary(fees) {
+	const rows = [];
+	let recurringTotal = ZERO_PERIOD_TOTALS;
+	let oneTimeTotalCents = 0n;
+	for (const fee of fees) {
+		const projected = projectFeeCadence(fee.amountCents, fee.cadence);
+		rows.push({
+			label: formatFeeDisplayLabel(fee),
+			cadence: fee.cadence,
+			amountCents: fee.amountCents,
+			recurring: projected.recurring,
+			oneTimeCents: projected.oneTimeCents
+		});
+		recurringTotal = addPeriodTotals(recurringTotal, projected.recurring);
+		oneTimeTotalCents += projected.oneTimeCents;
+	}
+	return {
+		rows,
+		recurringTotal,
+		oneTimeTotalCents
+	};
+}
+function resolvePlanFeesAndCredits(draft, reusedPlan, activePegMicroCents) {
+	const p = draft.plan;
+	if (p.mode === "skip") return {
+		fees: [],
+		creditBudget: null,
+		billingMode: null,
+		planName: null
+	};
+	if (p.mode === "reuse") {
+		if (!reusedPlan) return {
+			fees: [],
+			creditBudget: null,
+			billingMode: null,
+			planName: p.name || p.slug || null
+		};
+		const fees = (reusedPlan.feeDefaults ?? []).map((f) => ({
+			kind: f.kind,
+			cadence: f.cadence,
+			name: f.name,
+			sku: f.sku,
+			amountCents: BigInt(f.amountCents)
+		}));
+		const cpd = reusedPlan.creditPolicyDefaults;
+		if (!cpd) return {
+			fees,
+			creditBudget: null,
+			billingMode: null,
+			planName: reusedPlan.name || reusedPlan.slug
+		};
+		const billingMode = cpd.billingMode ?? BillingModeENUM.PREPAID;
+		const billingPeriod = cpd.billingPeriod ?? CreditBillingPeriodENUM.MONTHLY;
+		const hasAllotment = Boolean(cpd.allotmentCredits);
+		const missingPeg = Boolean((hasAllotment || cpd.overageCapCredits) && !activePegMicroCents);
+		const allotmentCents = hasAllotment && activePegMicroCents ? creditsToUsdCents(cpd.allotmentCredits, activePegMicroCents) : null;
+		return {
+			fees,
+			creditBudget: {
+				billingMode,
+				billingPeriod,
+				allotmentCents,
+				overageCapCents: cpd.overageCapCredits && activePegMicroCents ? creditsToUsdCents(cpd.overageCapCredits, activePegMicroCents) : null,
+				totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, billingPeriod) : null,
+				missingPeg
+			},
+			billingMode,
+			planName: reusedPlan.name || reusedPlan.slug
+		};
+	}
+	const fees = [];
+	for (const f of p.fees) {
+		const parsed = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
+		if ("error" in parsed) continue;
+		fees.push({
+			kind: f.kind,
+			cadence: f.cadence,
+			name: f.name,
+			sku: f.sku,
+			amountCents: parsed.cents
+		});
+	}
+	let creditBudget = null;
+	let billingMode = null;
+	if (p.includeCreditDefaults) {
+		billingMode = p.billingMode;
+		const allotmentParsed = parseUsdToCents(p.allotmentUsd.trim() === "" ? "0" : p.allotmentUsd);
+		const allotmentCents = "error" in allotmentParsed ? null : allotmentParsed.cents;
+		const overageCapRaw = p.overageCapUsd.trim();
+		const overageCapParsed = overageCapRaw ? parseUsdToCents(overageCapRaw) : null;
+		const overageCapCents = overageCapParsed && !("error" in overageCapParsed) ? overageCapParsed.cents : null;
+		creditBudget = {
+			billingMode: p.billingMode,
+			billingPeriod: p.billingPeriod,
+			allotmentCents,
+			overageCapCents,
+			totals: allotmentCents !== null ? projectCreditPeriod(allotmentCents, p.billingPeriod) : null,
+			missingPeg: false
+		};
+	}
+	return {
+		fees,
+		creditBudget,
+		billingMode,
+		planName: p.name.trim() || p.slug.trim() || null
+	};
+}
+function rateCardToReadOnlyFields(card) {
+	return {
+		pricingModel: card.pricingModel,
+		pricePerUnits: 1,
+		unitPriceUsd: card.unitPriceMicroCents ? microCentsToUsdInputExact(card.unitPriceMicroCents, 2) : "0.00",
+		packageSize: card.packageSizeMicro ? microToDecimalString(card.packageSizeMicro) : "",
+		includedQuantity: card.includedQuantityDecimal || (card.includedQuantityMicro ? microToDecimalString(card.includedQuantityMicro) : ""),
+		minChargeUsd: card.minimumChargeCents ? centsToUsdInput(card.minimumChargeCents) : "",
+		maxChargeUsd: card.maximumChargeCents ? centsToUsdInput(card.maximumChargeCents) : "",
+		tiers: (card.tiers ?? []).map((t) => ({
+			upToUnits: t.upToUnitsMicro ? microToDecimalString(t.upToUnitsMicro) : "",
+			unitPriceUsd: microCentsToUsdInputExact(t.unitPriceMicroCents, 2),
+			flatFeeUsd: t.flatFeeCents ? centsToUsdInput(t.flatFeeCents) : ""
+		}))
+	};
+}
+function estimateNewMeterCents(meter, qty) {
+	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
+	return estimateMeterUsdCents({
+		pricingModel: meter.pricingModel,
+		quantity: qty,
+		unitPriceUsd: meter.unitPriceUsd,
+		pricePerUnits: meter.pricePerUnits ?? 1,
+		packageSize: meter.packageSize,
+		includedQuantity: isGraduated ? "" : meter.includedQuantity,
+		minChargeUsd: meter.minChargeUsd,
+		maxChargeUsd: meter.maxChargeUsd,
+		tiers: meter.tiers
+	});
+}
+function estimateRateCardCents(card, qty) {
+	const fields = rateCardToReadOnlyFields(card);
+	return estimateMeterUsdCents({
+		pricingModel: fields.pricingModel,
+		quantity: qty,
+		unitPriceUsd: fields.unitPriceUsd,
+		pricePerUnits: fields.pricePerUnits,
+		packageSize: fields.packageSize,
+		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
+		minChargeUsd: fields.minChargeUsd,
+		maxChargeUsd: fields.maxChargeUsd,
+		tiers: fields.tiers
+	});
+}
 // src/components/admin/AdminConsole/SetupWizard/steps/Step2Meters.tsx
 function ReadOnlyMeterSettings({ displayName, slug, unit, aggregation, pricingModel, pricePerUnits, unitPriceUsd, packageSize, includedQuantity, minChargeUsd, maxChargeUsd, tiers }) {
 	const uid = useId();
@@ -15293,34 +15550,6 @@ function ExistingMeterSimulatorBar({ meterId, qty, onQtyChange, publishedCard, i
 		})]
 	});
 }
-function estimateNewMeterCents(meter, qty) {
-	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
-	return estimateMeterUsdCents({
-		pricingModel: meter.pricingModel,
-		quantity: qty,
-		unitPriceUsd: meter.unitPriceUsd,
-		pricePerUnits: meter.pricePerUnits ?? 1,
-		packageSize: meter.packageSize,
-		includedQuantity: isGraduated ? "" : meter.includedQuantity,
-		minChargeUsd: meter.minChargeUsd,
-		maxChargeUsd: meter.maxChargeUsd,
-		tiers: meter.tiers
-	});
-}
-function estimateRateCardCents(card, qty) {
-	const fields = rateCardToReadOnlyFields(card);
-	return estimateMeterUsdCents({
-		pricingModel: fields.pricingModel,
-		quantity: qty,
-		unitPriceUsd: fields.unitPriceUsd,
-		pricePerUnits: fields.pricePerUnits,
-		packageSize: fields.packageSize,
-		includedQuantity: fields.pricingModel === PricingModelENUM.GRADUATED ? "" : fields.includedQuantity,
-		minChargeUsd: fields.minChargeUsd,
-		maxChargeUsd: fields.maxChargeUsd,
-		tiers: fields.tiers
-	});
-}
 function NewMeterDetailsPanel({ meter }) {
 	const pricePerUnits = meter.pricePerUnits ?? 1;
 	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
@@ -15341,22 +15570,6 @@ function NewMeterDetailsPanel({ meter }) {
 			tiers: meter.tiers
 		})
 	});
-}
-function rateCardToReadOnlyFields(card) {
-	return {
-		pricingModel: card.pricingModel,
-		pricePerUnits: 1,
-		unitPriceUsd: card.unitPriceMicroCents ? microCentsToUsdInputExact(card.unitPriceMicroCents, 2) : "0.00",
-		packageSize: card.packageSizeMicro ? microToDecimalString(card.packageSizeMicro) : "",
-		includedQuantity: card.includedQuantityDecimal || (card.includedQuantityMicro ? microToDecimalString(card.includedQuantityMicro) : ""),
-		minChargeUsd: card.minimumChargeCents ? centsToUsdInput(card.minimumChargeCents) : "",
-		maxChargeUsd: card.maximumChargeCents ? centsToUsdInput(card.maximumChargeCents) : "",
-		tiers: (card.tiers ?? []).map((t) => ({
-			upToUnits: t.upToUnitsMicro ? microToDecimalString(t.upToUnitsMicro) : "",
-			unitPriceUsd: microCentsToUsdInputExact(t.unitPriceMicroCents, 2),
-			flatFeeUsd: t.flatFeeCents ? centsToUsdInput(t.flatFeeCents) : ""
-		}))
-	};
 }
 function ExistingMeterDetailsPanel({ meter, includeSimulator = true, qty = "10", onQtyChange }) {
 	const cards = useMeterRateCards(meter.id);
@@ -15410,7 +15623,7 @@ function ExistingMeterDetailsPanel({ meter, includeSimulator = true, qty = "10",
 		]
 	});
 }
-function Step2Meters({ draft, onChange, onBack, onNext }) {
+function Step2Meters({ draft, onChange, onBack, onNext, simQuantities: controlledSimQuantities, onSimQtyChange: controlledOnSimQtyChange }) {
 	const uid = useId();
 	const { http, routes } = useTokenSvc();
 	const meters = useMeters();
@@ -15418,9 +15631,10 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 	const [meterDraft, setMeterDraft] = useState(() => makeDefaultNewMeter("mtr-draft"));
 	const [slugEdited, setSlugEdited] = useState(false);
 	const [previewQty, setPreviewQty] = useState("10");
-	const [simQuantities, setSimQuantities] = useState({});
+	const [localSimQuantities, setLocalSimQuantities] = useState({});
 	const [error, setError] = useState(null);
 	const [expandedKey, setExpandedKey] = useState(null);
+	const simQuantities = controlledSimQuantities ?? localSimQuantities;
 	const meterRows = meters.data?.items ?? [];
 	const meterBySlug = new Map(meterRows.map((m) => [m.slug, m]));
 	const availableMeters = meterRows.filter((m) => !draft.selectedMeterSlugs.includes(m.slug));
@@ -15444,7 +15658,8 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 		return simQuantities[key] ?? "10";
 	}
 	function setSimQty(key, qty) {
-		setSimQuantities((prev) => ({
+		if (controlledOnSimQtyChange) controlledOnSimQtyChange(key, qty);
+		else setLocalSimQuantities((prev) => ({
 			...prev,
 			[key]: qty
 		}));
@@ -15554,10 +15769,7 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 			tempId: `mtr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 			slug: resolvedSlug
 		};
-		setSimQuantities((prev) => ({
-			...prev,
-			[`new:${created.tempId}`]: previewQty
-		}));
+		setSimQty(`new:${created.tempId}`, previewQty);
 		onChange({ newMeters: [...draft.newMeters, created] });
 		setMeterDraft(makeDefaultNewMeter("mtr-draft"));
 		setSlugEdited(false);
@@ -16913,6 +17125,660 @@ function Step4Caps({ draft, onChange, onBack, onNext }) {
 		})]
 	});
 }
+// src/components/admin/AdminConsole/SetupWizard/WizardPricingCalculator.tsx
+function billingPeriodLabel(period) {
+	switch (period) {
+		case CreditBillingPeriodENUM.QUARTERLY: return "quarterly";
+		case CreditBillingPeriodENUM.ANNUALLY: return "annually";
+		case CreditBillingPeriodENUM.MONTHLY:
+		default: return "monthly";
+	}
+}
+function WizardPricingCalculator({ draft, activePegMicroCents, simQuantities, onSimQtyChange, overageUsd, onOverageUsdChange, aiTokenSims, onAiTokenSimChange, onResetSimulations, variant = "card" }) {
+	const uid = useId();
+	const { http, routes } = useTokenSvc();
+	const aiEnabled = isAiEnabled(draft);
+	const needsPlans = draft.plan.mode === "reuse";
+	const needsMeters = draft.selectedMeterSlugs.length > 0;
+	const needsCreditRateCards = aiEnabled && draft.selectedModels.some((m) => !m.clientRateDraft);
+	const needsPublicModels = aiEnabled && draft.selectedModels.some((m) => !m.providerCostDraft);
+	const plansQuery = useQuery({
+		queryKey: cacheKeys.admin.plans,
+		enabled: needsPlans,
+		queryFn: async () => (await http.get(routes.adminPlans())).data
+	});
+	const metersQuery = useQuery({
+		queryKey: cacheKeys.admin.meters,
+		enabled: needsMeters,
+		queryFn: async () => (await http.get(routes.adminMeters())).data
+	});
+	const creditRateCardsQuery = useQuery({
+		queryKey: cacheKeys.admin.creditRateCards(CreditRateCardStatusENUM.PUBLISHED),
+		enabled: needsCreditRateCards,
+		queryFn: async () => (await http.get(routes.adminCreditRateCards(), { params: { status: CreditRateCardStatusENUM.PUBLISHED } })).data
+	});
+	const publicModelsQuery = useQuery({
+		queryKey: cacheKeys.catalog.publicModels(void 0),
+		enabled: needsPublicModels,
+		staleTime: 3e5,
+		queryFn: async () => (await http.get(routes.publicCatalogModels())).data
+	});
+	const meterRows = metersQuery.data?.items ?? [];
+	const meterBySlug = new Map(meterRows.map((m) => [m.slug, m]));
+	const matchedExistingRows = draft.selectedMeterSlugs.map((slug) => meterBySlug.get(slug)).filter((m) => Boolean(m));
+	const rateCardQueries = useQueries({ queries: matchedExistingRows.map((row) => ({
+		queryKey: cacheKeys.admin.meterRateCards(row.id),
+		queryFn: async () => (await http.get(routes.adminMeterRateCards(row.id))).data
+	})) });
+	const existingCardStateById = /* @__PURE__ */ new Map();
+	matchedExistingRows.forEach((row, idx) => {
+		const q = rateCardQueries[idx];
+		const published = (q?.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED) ?? null;
+		existingCardStateById.set(row.id, {
+			published,
+			isPending: q?.isPending ?? false,
+			isError: q?.isError ?? false
+		});
+	});
+	const planList = plansQuery.data?.items ?? [];
+	const resolvedPlan = resolvePlanFeesAndCredits(draft, draft.plan.mode === "reuse" ? planList.find((item) => item.id === draft.plan.sourcePlanId) ?? planList[0] ?? null : null, activePegMicroCents);
+	const feesSummary = computeFeesSummary(resolvedPlan.fees);
+	const creditBudget = resolvedPlan.creditBudget;
+	const creditTotals = creditBudget?.totals ?? ZERO_PERIOD_TOTALS;
+	const isPostpaid = resolvedPlan.billingMode === BillingModeENUM.POSTPAID;
+	const overageParsed = isPostpaid && overageUsd.trim() ? parseUsdToCents(overageUsd) : null;
+	const overageMonthlyCents = overageParsed && !("error" in overageParsed) ? overageParsed.cents : 0n;
+	const overageTotals = isPostpaid && overageMonthlyCents > 0n ? scaleMonthlyToPeriod(overageMonthlyCents) : ZERO_PERIOD_TOTALS;
+	const overageExceedsCap = isPostpaid && creditBudget?.overageCapCents !== null && creditBudget?.overageCapCents !== void 0 && overageMonthlyCents > creditBudget.overageCapCents;
+	function getSimQty(key) {
+		return simQuantities[key] ?? "10";
+	}
+	const newMeterRows = draft.newMeters.map((nm) => {
+		const key = `new:${nm.tempId}`;
+		const qty = getSimQty(key);
+		const est = estimateNewMeterCents(nm, qty);
+		return {
+			key,
+			slug: nm.slug,
+			displayName: nm.displayName,
+			subtitle: `${nm.slug} · ${pricingModelLabel(nm.pricingModel)}`,
+			badge: "New",
+			qty,
+			monthlyCents: est,
+			statusNote: null
+		};
+	});
+	const existingMeterRows = draft.selectedMeterSlugs.map((slug) => {
+		const key = `existing:${slug}`;
+		const qty = getSimQty(key);
+		const row = meterBySlug.get(slug);
+		if (!row) return {
+			key,
+			slug,
+			displayName: slug,
+			subtitle: slug,
+			badge: "Existing",
+			qty,
+			monthlyCents: null,
+			statusNote: metersQuery.isPending ? "Loading meter…" : metersQuery.isError ? "Could not load meter pricing" : "Meter details unavailable"
+		};
+		const cardState = existingCardStateById.get(row.id);
+		if (!cardState?.published) {
+			const statusNote = cardState?.isPending ? "Loading rate card…" : cardState?.isError ? "Could not load rate card" : "No published rate card";
+			return {
+				key,
+				slug: row.slug,
+				displayName: row.displayName,
+				subtitle: `${row.slug} · ${row.unit} · ${row.aggregation}`,
+				badge: "Existing",
+				qty,
+				monthlyCents: null,
+				statusNote
+			};
+		}
+		const est = estimateRateCardCents(cardState.published, qty);
+		return {
+			key,
+			slug: row.slug,
+			displayName: row.displayName,
+			subtitle: `${row.slug} · ${row.unit} · ${row.aggregation}`,
+			badge: "Existing",
+			qty,
+			monthlyCents: est,
+			statusNote: null
+		};
+	});
+	const allMeterRows = [...newMeterRows, ...existingMeterRows];
+	let metersMonthlyCents = 0n;
+	let unpricedMetersCount = 0;
+	for (const row of allMeterRows) if (row.monthlyCents !== null) metersMonthlyCents += row.monthlyCents;
+	else unpricedMetersCount += 1;
+	const hasMeters = allMeterRows.length > 0;
+	const meterTotals = hasMeters ? scaleMonthlyToPeriod(metersMonthlyCents) : ZERO_PERIOD_TOTALS;
+	const publishedRateCards = creditRateCardsQuery.data?.items ?? [];
+	const publicModels = publicModelsQuery.data?.items ?? [];
+	const computedAiRows = (aiEnabled ? [...draft.selectedModels.map((m) => {
+		const matchedCard = publishedRateCards.find((c) => c.llmSlug === m.llmSlug && c.modelSlug === m.modelSlug && (!m.existingRateCardSlug || c.slug === m.existingRateCardSlug)) ?? publishedRateCards.find((c) => c.llmSlug === m.llmSlug && c.modelSlug === m.modelSlug);
+		const matchedPublic = publicModels.find((pm) => pm.id === m.modelId || pm.llm?.slug === m.llmSlug && pm.slug === m.modelSlug);
+		const clientInUsd = m.clientRateDraft?.inUsd ?? (matchedCard && activePegMicroCents ? centsToUsdInput(tokensPerCreditToUsdPer1M(matchedCard.inPerCredit, activePegMicroCents)) : null);
+		const clientOutUsd = m.clientRateDraft?.outUsd ?? (matchedCard && activePegMicroCents ? centsToUsdInput(tokensPerCreditToUsdPer1M(matchedCard.outPerCredit, activePegMicroCents)) : null);
+		const costInUsd = m.providerCostDraft?.inUsd ?? (matchedPublic?.currentPrice ? centsToUsdInput(matchedPublic.currentPrice.inputMicroCentsPerToken) : null);
+		const costOutUsd = m.providerCostDraft?.outUsd ?? (matchedPublic?.currentPrice ? centsToUsdInput(matchedPublic.currentPrice.outputMicroCentsPerToken) : null);
+		return {
+			key: `sel:${m.modelId}`,
+			displayName: m.displayName,
+			subtitle: `${m.llmSlug}/${m.modelSlug}`,
+			clientInUsd,
+			clientOutUsd,
+			costInUsd,
+			costOutUsd,
+			missingRate: clientInUsd === null && clientOutUsd === null
+		};
+	}), ...draft.newModels.map((m) => ({
+		key: `new:${m.tempId}`,
+		displayName: m.modelDisplayName,
+		subtitle: `${m.llmSlug}/${m.modelSlug}`,
+		clientInUsd: m.clientRate.inUsd || null,
+		clientOutUsd: m.clientRate.outUsd || null,
+		costInUsd: m.providerCost.inUsd || null,
+		costOutUsd: m.providerCost.outUsd || null,
+		missingRate: !m.clientRate.inUsd && !m.clientRate.outUsd
+	}))] : []).map((entry) => {
+		const sim = aiTokenSims[entry.key] ?? {
+			inputM: "0",
+			outputM: "0"
+		};
+		const revIn = entry.clientInUsd !== null ? estimateAiTokenChargeCents(sim.inputM, entry.clientInUsd) : null;
+		const revOut = entry.clientOutUsd !== null ? estimateAiTokenChargeCents(sim.outputM, entry.clientOutUsd) : null;
+		const revMonthly = revIn !== null || revOut !== null ? (revIn ?? 0n) + (revOut ?? 0n) : null;
+		const costIn = entry.costInUsd !== null ? estimateAiTokenChargeCents(sim.inputM, entry.costInUsd) : null;
+		const costOut = entry.costOutUsd !== null ? estimateAiTokenChargeCents(sim.outputM, entry.costOutUsd) : null;
+		return {
+			entry,
+			sim,
+			revMonthly,
+			costMonthly: costIn !== null || costOut !== null ? (costIn ?? 0n) + (costOut ?? 0n) : null
+		};
+	});
+	let aiRevenueMonthlyCents = 0n;
+	let aiCostMonthlyCents = 0n;
+	let aiHasCostData = false;
+	for (const row of computedAiRows) {
+		if (row.revMonthly !== null) aiRevenueMonthlyCents += row.revMonthly;
+		if (row.costMonthly !== null) {
+			aiCostMonthlyCents += row.costMonthly;
+			aiHasCostData = true;
+		}
+	}
+	const hasAiModels = computedAiRows.length > 0;
+	const aiTotals = hasAiModels ? scaleMonthlyToPeriod(aiRevenueMonthlyCents) : ZERO_PERIOD_TOTALS;
+	const aiMarginCents = aiRevenueMonthlyCents - aiCostMonthlyCents;
+	const aiMarginPct = aiHasCostData && aiRevenueMonthlyCents > 0n ? (Number(aiMarginCents) / Number(aiRevenueMonthlyCents) * 100).toFixed(1) : null;
+	const totalRecurring = addPeriodTotals(feesSummary.recurringTotal, creditTotals, overageTotals, meterTotals, aiTotals);
+	const year1TotalCents = totalRecurring.annualCents + feesSummary.oneTimeTotalCents;
+	const hasFees = feesSummary.rows.length > 0;
+	const hasAnything = hasFees || Boolean(creditBudget) || hasMeters || hasAiModels;
+	const hasSimInput = Object.keys(simQuantities).length > 0 || overageUsd.trim() !== "" || Object.keys(aiTokenSims).length > 0;
+	const content = /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "flex flex-wrap items-start justify-between gap-2",
+			children: [/* @__PURE__ */ jsxs("div", { children: [variant === "card" && /* @__PURE__ */ jsx(CardTitle, { children: "Pricing Calculator" }), /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-zinc-600 dark:text-zinc-400",
+				children: "Project recurring monthly, quarterly, and annual totals by combining plan fees, credit budget, and simulated usage."
+			})] }), hasSimInput && /* @__PURE__ */ jsx(Button, {
+				type: "button",
+				size: "sm",
+				variant: "ghost",
+				onClick: onResetSimulations,
+				children: "Reset simulations"
+			})]
+		}), !hasAnything ? /* @__PURE__ */ jsx("p", {
+			className: "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-400",
+			children: "Add fees, a credit budget, meters, or AI models to project pricing."
+		}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-700",
+				children: [/* @__PURE__ */ jsxs("table", {
+					className: "w-full border-collapse text-left text-xs",
+					children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", {
+						className: "border-b border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300",
+						children: [
+							/* @__PURE__ */ jsx("th", {
+								className: "px-3 py-2 font-semibold",
+								children: "Component"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-3 py-2 text-right font-semibold",
+								children: "Monthly"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-3 py-2 text-right font-semibold",
+								children: "Quarterly"
+							}),
+							/* @__PURE__ */ jsx("th", {
+								className: "px-3 py-2 text-right font-semibold",
+								children: "Annual"
+							})
+						]
+					}) }), /* @__PURE__ */ jsxs("tbody", {
+						className: "divide-y divide-zinc-200 dark:divide-zinc-700",
+						children: [
+							hasFees && /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsxs("td", {
+									className: "px-3 py-2 align-top",
+									children: [/* @__PURE__ */ jsx("div", {
+										className: "font-medium text-zinc-900 dark:text-zinc-100",
+										children: "Platform fees"
+									}), /* @__PURE__ */ jsx("ul", {
+										className: "mt-1 space-y-0.5 text-[11px] text-zinc-500",
+										children: feesSummary.rows.map((row, idx) => /* @__PURE__ */ jsxs("li", { children: [
+											row.label,
+											" (",
+											centsToUsdDisplay(row.amountCents),
+											" ",
+											formatFeeCadenceLabel(row.cadence),
+											")"
+										] }, idx))
+									})]
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right align-top font-mono",
+									children: centsToUsdDisplay(feesSummary.recurringTotal.monthlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right align-top font-mono",
+									children: centsToUsdDisplay(feesSummary.recurringTotal.quarterlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right align-top font-mono",
+									children: centsToUsdDisplay(feesSummary.recurringTotal.annualCents)
+								})
+							] }),
+							creditBudget && /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsxs("td", {
+									className: "px-3 py-2",
+									children: [/* @__PURE__ */ jsx("div", {
+										className: "font-medium text-zinc-900 dark:text-zinc-100",
+										children: "Credit budget"
+									}), /* @__PURE__ */ jsxs("div", {
+										className: "text-[11px] text-zinc-500",
+										children: [
+											creditBudget.billingMode === BillingModeENUM.PREPAID ? "Prepaid" : "Postpaid",
+											" ·",
+											" ",
+											billingPeriodLabel(creditBudget.billingPeriod),
+											creditBudget.missingPeg && " · set credit-to-currency ratio to display USD"
+										]
+									})]
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: creditBudget.totals ? centsToUsdDisplay(creditBudget.totals.monthlyCents) : "—"
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: creditBudget.totals ? centsToUsdDisplay(creditBudget.totals.quarterlyCents) : "—"
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: creditBudget.totals ? centsToUsdDisplay(creditBudget.totals.annualCents) : "—"
+								})
+							] }),
+							isPostpaid && overageMonthlyCents > 0n && /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2",
+									children: /* @__PURE__ */ jsx("div", {
+										className: "font-medium text-zinc-900 dark:text-zinc-100",
+										children: "Simulated overage"
+									})
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(overageTotals.monthlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(overageTotals.quarterlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(overageTotals.annualCents)
+								})
+							] }),
+							hasMeters && /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsxs("td", {
+									className: "px-3 py-2",
+									children: [/* @__PURE__ */ jsx("div", {
+										className: "font-medium text-zinc-900 dark:text-zinc-100",
+										children: "Billable meters"
+									}), unpricedMetersCount > 0 && /* @__PURE__ */ jsxs("div", {
+										className: "text-[11px] text-zinc-500",
+										children: [
+											"Excludes ",
+											unpricedMetersCount,
+											" unpriced ",
+											unpricedMetersCount === 1 ? "meter" : "meters"
+										]
+									})]
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(meterTotals.monthlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(meterTotals.quarterlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(meterTotals.annualCents)
+								})
+							] }),
+							hasAiModels && /* @__PURE__ */ jsxs("tr", { children: [
+								/* @__PURE__ */ jsxs("td", {
+									className: "px-3 py-2",
+									children: [/* @__PURE__ */ jsx("div", {
+										className: "font-medium text-zinc-900 dark:text-zinc-100",
+										children: "AI model usage"
+									}), aiHasCostData && /* @__PURE__ */ jsxs("div", {
+										className: "text-[11px] text-zinc-500",
+										children: [
+											"Vendor cost: ",
+											centsToUsdDisplay(aiCostMonthlyCents),
+											"/mo",
+											aiMarginPct !== null && /* @__PURE__ */ jsxs(Fragment$1, { children: [
+												" · Margin: ",
+												centsToUsdDisplay(aiMarginCents),
+												"/mo (",
+												aiMarginPct,
+												"%)"
+											] })
+										]
+									})]
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(aiTotals.monthlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(aiTotals.quarterlyCents)
+								}),
+								/* @__PURE__ */ jsx("td", {
+									className: "px-3 py-2 text-right font-mono",
+									children: centsToUsdDisplay(aiTotals.annualCents)
+								})
+							] }),
+							/* @__PURE__ */ jsxs("tr", {
+								className: "bg-blue-50/70 font-semibold text-zinc-900 dark:bg-blue-950/40 dark:text-zinc-100",
+								children: [
+									/* @__PURE__ */ jsx("td", {
+										className: "px-3 py-2.5",
+										children: "Total recurring"
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-3 py-2.5 text-right font-mono",
+										"data-testid": "calc-total-monthly",
+										children: centsToUsdDisplay(totalRecurring.monthlyCents)
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-3 py-2.5 text-right font-mono",
+										"data-testid": "calc-total-quarterly",
+										children: centsToUsdDisplay(totalRecurring.quarterlyCents)
+									}),
+									/* @__PURE__ */ jsx("td", {
+										className: "px-3 py-2.5 text-right font-mono",
+										"data-testid": "calc-total-annual",
+										children: centsToUsdDisplay(totalRecurring.annualCents)
+									})
+								]
+							})
+						]
+					})]
+				}), feesSummary.oneTimeTotalCents > 0n && /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-800/50",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "text-zinc-600 dark:text-zinc-300",
+						children: ["+ One-time fees: ", /* @__PURE__ */ jsx("strong", {
+							className: "font-mono",
+							children: centsToUsdDisplay(feesSummary.oneTimeTotalCents)
+						})]
+					}), /* @__PURE__ */ jsxs("span", {
+						className: "font-semibold text-zinc-900 dark:text-zinc-100",
+						"data-testid": "calc-year1-total",
+						children: ["Year 1 total (incl. one-time): ", /* @__PURE__ */ jsx("span", {
+							className: "font-mono",
+							children: centsToUsdDisplay(year1TotalCents)
+						})]
+					})]
+				})]
+			}),
+			draft.plan.mode === "reuse" && plansQuery.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-zinc-500",
+				children: "Loading selected plan fees & credit budget…"
+			}),
+			draft.plan.mode === "reuse" && plansQuery.isError && /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-zinc-500",
+				children: "Could not load selected plan details for pricing projection."
+			}),
+			isPostpaid && /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-700",
+				children: [
+					/* @__PURE__ */ jsx("h4", {
+						className: "text-xs font-semibold uppercase tracking-wide text-zinc-500",
+						children: "Postpaid overage"
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-wrap items-end gap-3",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "w-48 text-xs",
+							children: [/* @__PURE__ */ jsx("label", {
+								htmlFor: `${uid}-overage`,
+								className: "block text-zinc-700 dark:text-zinc-300",
+								children: "Simulated monthly overage ($)"
+							}), /* @__PURE__ */ jsx(UsdInput, {
+								id: `${uid}-overage`,
+								ariaLabel: "Simulated monthly overage ($)",
+								className: "mt-1",
+								placeholder: "0.00",
+								value: overageUsd,
+								onChange: onOverageUsdChange
+							})]
+						}), creditBudget?.overageCapCents !== null && creditBudget?.overageCapCents !== void 0 && /* @__PURE__ */ jsxs("p", {
+							className: "pb-2 text-xs text-zinc-500",
+							children: ["Configured overage cap: ", centsToUsdDisplay(creditBudget.overageCapCents)]
+						})]
+					}),
+					overageExceedsCap && /* @__PURE__ */ jsxs("p", {
+						className: "text-xs text-amber-800 dark:text-amber-300",
+						children: [
+							"Simulated overage exceeds the configured overage cap (",
+							centsToUsdDisplay(creditBudget.overageCapCents),
+							")."
+						]
+					})
+				]
+			}),
+			hasMeters && /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-700",
+				children: [/* @__PURE__ */ jsx("h4", {
+					className: "text-xs font-semibold uppercase tracking-wide text-zinc-500",
+					children: "Billable meters (monthly usage)"
+				}), /* @__PURE__ */ jsx("div", {
+					className: "divide-y divide-zinc-100 dark:divide-zinc-800",
+					children: allMeterRows.map((row) => {
+						const rowPeriod = row.monthlyCents !== null ? scaleMonthlyToPeriod(row.monthlyCents) : null;
+						return /* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3 py-2 text-xs",
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ jsxs("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ jsx("span", {
+											className: "truncate font-medium text-zinc-900 dark:text-zinc-100",
+											children: row.displayName
+										}), /* @__PURE__ */ jsx("span", {
+											className: `rounded-full px-1.5 py-0.5 text-[10px] font-medium ${row.badge === "New" ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"}`,
+											children: row.badge
+										})]
+									}), /* @__PURE__ */ jsx("div", {
+										className: "truncate text-[11px] text-zinc-500",
+										children: row.subtitle
+									})]
+								}),
+								/* @__PURE__ */ jsxs("label", {
+									className: "inline-flex items-center gap-1.5",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "text-zinc-500",
+										children: "Qty/mo"
+									}), /* @__PURE__ */ jsx("input", {
+										"aria-label": `Calculator quantity ${row.slug}`,
+										className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2 text-xs dark:border-zinc-600 dark:bg-zinc-900",
+										value: row.qty,
+										onChange: (e) => onSimQtyChange(row.key, e.target.value)
+									})]
+								}),
+								/* @__PURE__ */ jsx("div", {
+									className: "min-w-[190px] text-right font-mono text-[11px] text-zinc-700 dark:text-zinc-300",
+									children: rowPeriod ? /* @__PURE__ */ jsxs("span", { children: [
+										centsToUsdDisplay(rowPeriod.monthlyCents),
+										"/mo ·",
+										" ",
+										centsToUsdDisplay(rowPeriod.quarterlyCents),
+										"/qtr ·",
+										" ",
+										centsToUsdDisplay(rowPeriod.annualCents),
+										"/yr"
+									] }) : /* @__PURE__ */ jsx("span", {
+										className: "font-sans text-zinc-500",
+										children: row.statusNote ?? "—"
+									})
+								})
+							]
+						}, row.key);
+					})
+				})]
+			}),
+			hasAiModels && /* @__PURE__ */ jsxs("div", {
+				className: "space-y-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-700",
+				children: [/* @__PURE__ */ jsx("h4", {
+					className: "text-xs font-semibold uppercase tracking-wide text-zinc-500",
+					children: "AI model usage (monthly tokens)"
+				}), /* @__PURE__ */ jsx("div", {
+					className: "divide-y divide-zinc-100 dark:divide-zinc-800",
+					children: computedAiRows.map(({ entry, sim, revMonthly, costMonthly }) => {
+						const rowMarginPct = costMonthly !== null && revMonthly !== null && revMonthly > 0n ? ((Number(revMonthly) - Number(costMonthly)) / Number(revMonthly) * 100).toFixed(1) : null;
+						return /* @__PURE__ */ jsxs("div", {
+							className: "space-y-2 py-2 text-xs",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", {
+									className: "font-medium text-zinc-900 dark:text-zinc-100",
+									children: entry.displayName
+								}), /* @__PURE__ */ jsx("span", {
+									className: "ml-2 font-mono text-[11px] text-zinc-500",
+									children: entry.subtitle
+								})] }), /* @__PURE__ */ jsx("div", {
+									className: "text-right font-mono text-[11px] text-zinc-700 dark:text-zinc-300",
+									children: entry.missingRate ? /* @__PURE__ */ jsx("span", {
+										className: "font-sans text-zinc-500",
+										children: "No published client rate"
+									}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("span", { children: [revMonthly !== null ? centsToUsdDisplay(revMonthly) : "—", "/mo"] }), costMonthly !== null && /* @__PURE__ */ jsxs("span", {
+										className: "ml-2 text-zinc-500",
+										children: [
+											"cost ",
+											centsToUsdDisplay(costMonthly),
+											"/mo",
+											rowMarginPct !== null ? ` · ${rowMarginPct}% margin` : ""
+										]
+									})] })
+								})]
+							}), /* @__PURE__ */ jsxs("div", {
+								className: "flex flex-wrap items-center gap-3",
+								children: [/* @__PURE__ */ jsxs("label", {
+									className: "inline-flex items-center gap-1.5",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "text-zinc-500",
+										children: "Input (M tokens)"
+									}), /* @__PURE__ */ jsx("input", {
+										"aria-label": `AI input M tokens ${entry.subtitle}`,
+										className: "h-8 w-20 rounded border border-zinc-300 bg-white px-2 text-xs dark:border-zinc-600 dark:bg-zinc-900",
+										value: sim.inputM,
+										onChange: (e) => onAiTokenSimChange(entry.key, {
+											...sim,
+											inputM: e.target.value
+										})
+									})]
+								}), /* @__PURE__ */ jsxs("label", {
+									className: "inline-flex items-center gap-1.5",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "text-zinc-500",
+										children: "Output (M tokens)"
+									}), /* @__PURE__ */ jsx("input", {
+										"aria-label": `AI output M tokens ${entry.subtitle}`,
+										className: "h-8 w-20 rounded border border-zinc-300 bg-white px-2 text-xs dark:border-zinc-600 dark:bg-zinc-900",
+										value: sim.outputM,
+										onChange: (e) => onAiTokenSimChange(entry.key, {
+											...sim,
+											outputM: e.target.value
+										})
+									})]
+								})]
+							})]
+						}, entry.key);
+					})
+				})]
+			})
+		] })]
+	});
+	if (variant === "drawer") return content;
+	return /* @__PURE__ */ jsx(Card, { children: content });
+}
+function WizardPricingCalculatorDrawer({ open, onClose, ...calcProps }) {
+	useEffect(() => {
+		if (!open) return;
+		function handleKeyDown(e) {
+			if (e.key === "Escape") onClose();
+		}
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [open, onClose]);
+	if (!open) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "fixed inset-0 z-50 flex justify-end",
+		children: [/* @__PURE__ */ jsx("div", {
+			"aria-hidden": "true",
+			className: "fixed inset-0 bg-black/30",
+			onClick: onClose
+		}), /* @__PURE__ */ jsxs("aside", {
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-label": "Pricing calculator",
+			className: "relative z-10 flex h-full w-full max-w-xl flex-col bg-white shadow-xl dark:bg-zinc-900",
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between border-b border-zinc-200 px-5 py-3 dark:border-zinc-700",
+				children: [/* @__PURE__ */ jsx("h3", {
+					className: "text-base font-semibold text-zinc-900 dark:text-zinc-100",
+					children: "Pricing Calculator"
+				}), /* @__PURE__ */ jsx(Button, {
+					type: "button",
+					size: "sm",
+					variant: "ghost",
+					onClick: onClose,
+					children: "Close"
+				})]
+			}), /* @__PURE__ */ jsx("div", {
+				className: "flex-1 overflow-y-auto p-5",
+				children: /* @__PURE__ */ jsx(WizardPricingCalculator, {
+					...calcProps,
+					variant: "drawer"
+				})
+			})]
+		})]
+	});
+}
 // src/components/admin/AdminConsole/SetupWizard/steps/Step5ReviewAndAssign.tsx
 function Badge({ label, tone }) {
 	return /* @__PURE__ */ jsx("span", {
@@ -16920,7 +17786,39 @@ function Badge({ label, tone }) {
 		children: label
 	});
 }
-function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onBack, onJumpToStep, onApply, onReset, basePath }) {
+function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onBack, onJumpToStep, onApply, onReset, basePath, activePegMicroCents = null, simQuantities: controlledSimQuantities, onSimQtyChange: controlledOnSimQtyChange, overageUsd: controlledOverageUsd, onOverageUsdChange: controlledOnOverageUsdChange, aiTokenSims: controlledAiTokenSims, onAiTokenSimChange: controlledOnAiTokenSimChange, onResetSimulations: controlledOnResetSimulations }) {
+	const [localSimQuantities, setLocalSimQuantities] = useState({});
+	const [localOverageUsd, setLocalOverageUsd] = useState("");
+	const [localAiTokenSims, setLocalAiTokenSims] = useState({});
+	const simQuantities = controlledSimQuantities ?? localSimQuantities;
+	const overageUsd = controlledOverageUsd ?? localOverageUsd;
+	const aiTokenSims = controlledAiTokenSims ?? localAiTokenSims;
+	function handleSimQtyChange(key, qty) {
+		if (controlledOnSimQtyChange) controlledOnSimQtyChange(key, qty);
+		else setLocalSimQuantities((prev) => ({
+			...prev,
+			[key]: qty
+		}));
+	}
+	function handleOverageUsdChange(val) {
+		if (controlledOnOverageUsdChange) controlledOnOverageUsdChange(val);
+		else setLocalOverageUsd(val);
+	}
+	function handleAiTokenSimChange(key, next) {
+		if (controlledOnAiTokenSimChange) controlledOnAiTokenSimChange(key, next);
+		else setLocalAiTokenSims((prev) => ({
+			...prev,
+			[key]: next
+		}));
+	}
+	function handleResetSimulations() {
+		if (controlledOnResetSimulations) controlledOnResetSimulations();
+		else {
+			setLocalSimQuantities({});
+			setLocalOverageUsd("");
+			setLocalAiTokenSims({});
+		}
+	}
 	const execItems = Object.values(execution.items);
 	const failedItem = execItems.find((i) => i.status === "failed");
 	const isComplete = execItems.some((i) => i.status === "done") && !failedItem && !isApplying && execItems.every((i) => i.status === "done");
@@ -17109,7 +18007,15 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 					}),
 					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.plan.fees.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
-						children: ["Fees: ", draft.plan.fees.map((f) => `${f.name || f.sku} ($${f.amountUsd || "0.00"} ${f.cadence.toLowerCase()})`).join(", ")]
+						children: [
+							"Fees:",
+							" ",
+							draft.plan.fees.map((f) => {
+								const label = formatFeeDisplayLabel(f);
+								const parsed = parseUsdToCents(f.amountUsd.trim() === "" ? "0" : f.amountUsd);
+								return `${label} (${"error" in parsed ? `$${f.amountUsd || "0.00"}` : centsToUsdDisplay(parsed.cents)} ${formatFeeCadenceLabel(f.cadence)})`;
+							}).join(", ")
+						]
 					}),
 					draft.plan.mode !== "reuse" && draft.plan.mode !== "skip" && draft.plan.entitlements.length > 0 && /* @__PURE__ */ jsxs("p", {
 						className: "text-xs text-zinc-600",
@@ -17139,6 +18045,17 @@ function Step5ReviewAndAssign({ draft, execution, isApplying, noOpCompleted, onB
 					})
 				]
 			})] }),
+			/* @__PURE__ */ jsx(WizardPricingCalculator, {
+				draft,
+				activePegMicroCents,
+				simQuantities,
+				onSimQtyChange: handleSimQtyChange,
+				overageUsd,
+				onOverageUsdChange: handleOverageUsdChange,
+				aiTokenSims,
+				onAiTokenSimChange: handleAiTokenSimChange,
+				onResetSimulations: handleResetSimulations
+			}),
 			execItems.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
 				/* @__PURE__ */ jsx(CardTitle, { children: "Execution Progress" }),
 				/* @__PURE__ */ jsx("ul", {
@@ -17200,6 +18117,10 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 	const [savedSetups, setSavedSetups] = useState(() => loadSavedSetups(config.baseUrl));
 	const [showSavedSetups, setShowSavedSetups] = useState(false);
 	const [savedNotice, setSavedNotice] = useState(null);
+	const [meterSimQuantities, setMeterSimQuantities] = useState({});
+	const [overageUsd, setOverageUsd] = useState("");
+	const [aiTokenSims, setAiTokenSims] = useState({});
+	const [showCalculator, setShowCalculator] = useState(false);
 	const activePegMicroCents = draft.pegMode === "set" ? usdToMicroCentsString(draft.pendingPegUsd) : peg.data?.creditValueMicroCents ?? null;
 	function persist(nextStep, nextDraft, nextExec) {
 		saveWizardState(config.baseUrl, {
@@ -17227,8 +18148,26 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		persist(step, next, nextExec);
 	}
 	function goToStep(nextStep) {
+		if (nextStep === 6) setShowCalculator(false);
 		setStep(nextStep);
 		persist(nextStep, draft, execution);
+	}
+	function resetSimulations() {
+		setMeterSimQuantities({});
+		setOverageUsd("");
+		setAiTokenSims({});
+	}
+	function handleSimQtyChange(key, qty) {
+		setMeterSimQuantities((prev) => ({
+			...prev,
+			[key]: qty
+		}));
+	}
+	function handleAiTokenSimChange(key, next) {
+		setAiTokenSims((prev) => ({
+			...prev,
+			[key]: next
+		}));
 	}
 	function handleReset() {
 		clearWizardState(config.baseUrl);
@@ -17236,6 +18175,8 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		setExecution(createEmptyExecutionState());
 		setNoOpCompleted(false);
 		setSavedNotice(null);
+		resetSimulations();
+		setShowCalculator(false);
 		setStep(1);
 	}
 	function handleSaveDraft() {
@@ -17257,6 +18198,8 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 		setNoOpCompleted(false);
 		setSavedNotice(null);
 		setShowSavedSetups(false);
+		resetSimulations();
+		setShowCalculator(false);
 		setStep(1);
 		persist(1, setup.draft, nextExec);
 	}
@@ -17366,6 +18309,13 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 				})] }), /* @__PURE__ */ jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
 					children: [
+						step !== 6 && /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: showCalculator ? "primary" : "secondary",
+							onClick: () => setShowCalculator((v) => !v),
+							children: "Pricing calculator"
+						}),
 						/* @__PURE__ */ jsx(Button, {
 							type: "button",
 							size: "sm",
@@ -17445,7 +18395,9 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 				draft,
 				onChange: updateDraft,
 				onBack: () => goToStep(2),
-				onNext: () => goToStep(4)
+				onNext: () => goToStep(4),
+				simQuantities: meterSimQuantities,
+				onSimQtyChange: handleSimQtyChange
 			}),
 			step === 4 && /* @__PURE__ */ jsx(Step3PlanAndFees, {
 				draft,
@@ -17470,7 +18422,28 @@ function SetupWizard({ basePath, actorUserId: actorUserIdProp = DEFAULT_ACTOR_ID
 				onJumpToStep: goToStep,
 				onApply: () => void handleApply(),
 				onReset: handleReset,
-				basePath
+				basePath,
+				activePegMicroCents,
+				simQuantities: meterSimQuantities,
+				onSimQtyChange: handleSimQtyChange,
+				overageUsd,
+				onOverageUsdChange: setOverageUsd,
+				aiTokenSims,
+				onAiTokenSimChange: handleAiTokenSimChange,
+				onResetSimulations: resetSimulations
+			}),
+			/* @__PURE__ */ jsx(WizardPricingCalculatorDrawer, {
+				open: showCalculator && step !== 6,
+				onClose: () => setShowCalculator(false),
+				draft,
+				activePegMicroCents,
+				simQuantities: meterSimQuantities,
+				onSimQtyChange: handleSimQtyChange,
+				overageUsd,
+				onOverageUsdChange: setOverageUsd,
+				aiTokenSims,
+				onAiTokenSimChange: handleAiTokenSimChange,
+				onResetSimulations: resetSimulations
 			})
 		]
 	});
