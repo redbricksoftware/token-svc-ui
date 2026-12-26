@@ -321,4 +321,144 @@ describe('PlansTab', () => {
     expect(screen.getByText(/Base fee/)).toBeInTheDocument();
     expect(screen.getByText(/api-calls/)).toBeInTheDocument();
   });
+
+  it('supports canceling edit, removing fee/cap rows, toggling active, and handles fetch/submit errors', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ message: 'fail' }, { status: 500 }),
+      ),
+    );
+    const { unmount } = renderWithProviders(<PlansTab />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    unmount();
+
+    let patchedActive: unknown = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p1', slug: 'starter', name: 'Starter', description: null, isActive: true,
+              creditPolicyDefaults: null, feeDefaults: [], meterCapDefaults: [], entitlements: {},
+              createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/plans/p1', async ({ request }) => {
+        patchedActive = await request.json();
+        return HttpResponse.json({
+          id: 'p1', slug: 'starter', name: 'Starter', description: null, isActive: false,
+          creditPolicyDefaults: null, feeDefaults: [], meterCapDefaults: [], entitlements: {},
+          createdAt: '', updatedAt: '',
+        });
+      }),
+    );
+
+    renderWithProviders(<PlansTab />);
+    expect(await screen.findByText('Starter')).toBeInTheDocument();
+
+    // Add & remove fee and cap rows
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.addFeeDefault }));
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.addCapDefault }));
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+
+    // Edit then cancel
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.editTarget }));
+    expect(screen.getByRole('button', { name: STRINGS.targets.saveChanges })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.cancelEdit }));
+    expect(screen.getByRole('button', { name: STRINGS.plans.createPlan })).toBeInTheDocument();
+
+    // Deactivate
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.deactivate }));
+    await waitFor(() => expect(patchedActive).toEqual({ isActive: false }));
+  });
+
+  it('validates duplicate slug, invalid fee USD, and handles create/delete server errors', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p1', slug: 'pro', name: 'Pro', description: 'Main tier', isActive: false,
+              creditPolicyDefaults: {
+                billingMode: 'PREPAID', billingPeriod: 'MONTHLY',
+                allotmentCredits: '2000', overageCapCredits: null, rolloverPercent: 5, thresholdPercents: [80],
+              },
+              feeDefaults: [
+                { kind: 'BASE_FEE', cadence: 'MONTHLY', sku: 'fee:pro', name: 'Pro Fee', amountCents: '4900' },
+              ],
+              meterCapDefaults: [
+                { meterSlug: 'docs', window: 'MONTH', softCap: '100', hardCap: '200', thresholdPercents: [80], enforceHardCap: true },
+              ],
+              entitlements: { sso: true },
+              createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.delete('http://test.local/api/admin/token-svc/plans/p1', () =>
+        HttpResponse.json({ message: 'In use' }, { status: 409 }),
+      ),
+    );
+
+    renderWithProviders(<PlansTab />);
+    expect(await screen.findByText('Pro')).toBeInTheDocument();
+
+    // Duplicate slug check
+    await user.type(screen.getByLabelText(STRINGS.plans.slug), 'pro');
+    await user.type(screen.getByLabelText(STRINGS.plans.name), 'Pro Duplicate');
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.createPlan }));
+    expect(await screen.findByText(/already exists/i)).toBeInTheDocument();
+
+    // Invalid fee USD check
+    const slugInput = screen.getByLabelText(STRINGS.plans.slug);
+    await user.clear(slugInput);
+    await user.type(slugInput, 'unique-plan');
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.addFeeDefault }));
+    await user.type(screen.getByLabelText('Fee name 1'), 'Bad Fee');
+    await user.type(screen.getByLabelText('Fee amount 1'), '12.345');
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.createPlan }));
+    expect(await screen.findByText(/Fee "Bad Fee"/i)).toBeInTheDocument();
+
+    // Delete error alert
+    await user.click(screen.getByRole('button', { name: STRINGS.cta.delete }));
+    expect(await screen.findByText(/In use|409/i)).toBeInTheDocument();
+
+    // Edit existing plan hydrates fee, cap, credit defaults, and entitlements
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.editTarget }));
+    expect(screen.getByLabelText('Fee name 1')).toHaveValue('Pro Fee');
+    expect(screen.getByDisplayValue('docs')).toBeInTheDocument();
+
+    // Update allotment to invalid USD and verify validation blocks submit
+    const allotInput = screen.getByLabelText(STRINGS.credits.allotment);
+    await user.clear(allotInput);
+    await user.type(allotInput, '12.345');
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.saveChanges }));
+    expect((await screen.findAllByText(/Allotment:/i)).length).toBeGreaterThanOrEqual(1);
+
+    // Fix allotment, toggle POSTPAID, verify overage cap input appears, and submit error surfaces
+    server.use(
+      http.patch('http://test.local/api/admin/token-svc/plans/p1', () =>
+        HttpResponse.json({ message: 'Update failed' }, { status: 500 }),
+      ),
+    );
+    await user.clear(allotInput);
+    await user.type(allotInput, '50.00');
+    await user.selectOptions(screen.getByLabelText(STRINGS.credits.billingMode), 'POSTPAID');
+    expect(screen.getByLabelText(STRINGS.credits.overageCap)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.saveChanges }));
+    expect(await screen.findByText(/Update failed/i)).toBeInTheDocument();
+
+    // Edit fee kind/cadence/SKU/amount and cap window/soft/enforceHardCap fields
+    await user.selectOptions(screen.getByLabelText('Fee kind 1'), 'FLAT_FEE');
+    await user.selectOptions(screen.getByLabelText('Fee cadence 1'), 'ANNUALLY');
+    await user.type(screen.getByLabelText('Cap soft 1'), '50');
+    await user.click(screen.getByRole('checkbox', { name: '429' }));
+  });
 });

@@ -30,6 +30,31 @@ describe('savedSetups', () => {
       ],
     };
     expect(deriveSetupTitle(withModels as never)).toBe('Catalog setup — GPT-5');
+
+    const withManyModels = {
+      ...empty,
+      plan: { ...empty.plan, mode: 'skip' as const },
+      selectedModels: [
+        { modelId: '1', llmSlug: 'a', modelSlug: 'm1', displayName: 'M1', mode: 'reuse' as const },
+        { modelId: '2', llmSlug: 'a', modelSlug: 'm2', displayName: 'M2', mode: 'reuse' as const },
+        { modelId: '3', llmSlug: 'a', modelSlug: 'm3', displayName: 'M3', mode: 'reuse' as const },
+      ],
+    };
+    expect(deriveSetupTitle(withManyModels)).toBe('Catalog setup — M1, M2 +1');
+
+    const withProvider = {
+      ...empty,
+      plan: { ...empty.plan, mode: 'skip' as const },
+      newProviders: [{ slug: 'bedrock', displayName: 'AWS Bedrock' }],
+    };
+    expect(deriveSetupTitle(withProvider)).toBe('Provider setup — AWS Bedrock');
+
+    const withMeter = {
+      ...empty,
+      plan: { ...empty.plan, mode: 'skip' as const },
+      selectedMeterSlugs: ['api-calls'],
+    };
+    expect(deriveSetupTitle(withMeter)).toBe('Meter setup — api-calls');
   });
 
   it('persists, caps at 25, deletes, and survives malformed localStorage JSON', () => {

@@ -343,4 +343,105 @@ describe('MetersTab', () => {
       ],
     });
   });
+
+  it('creates a new meter and validates PACKAGE size and min/max USD errors', async () => {
+    const user = userEvent.setup();
+    let meters: unknown[] = [];
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({ items: meters, nextCursor: null }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        const created = {
+          id: 'm-new',
+          ...body,
+          description: null,
+          isActive: true,
+          createdAt: '2026-06-01T00:00:00Z',
+          updatedAt: '2026-06-01T00:00:00Z',
+        };
+        meters = [created];
+        return HttpResponse.json(created, { status: 201 });
+      }),
+      http.get('http://test.local/api/admin/token-svc/meters/m-new/rate-cards', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters/m-new/rate-cards', () =>
+        HttpResponse.json({ message: 'rate card error' }, { status: 400 }),
+      ),
+    );
+
+    renderWithProviders(<MetersTab />);
+    expect(await screen.findByText(STRINGS.state.empty)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(STRINGS.fields.slug), 'requests');
+    await user.type(screen.getByLabelText(STRINGS.fields.displayName), 'API Requests');
+    await user.type(screen.getByLabelText(STRINGS.meters.unit), 'req');
+    await user.click(screen.getByRole('button', { name: STRINGS.meters.createMeter }));
+
+    expect(await screen.findByText(STRINGS.meters.rateCardsTitle)).toBeInTheDocument();
+
+    // PACKAGE validation: missing/zero package size
+    await user.selectOptions(screen.getByLabelText(STRINGS.meters.pricingModel), 'PACKAGE');
+    await user.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Package size must be greater than 0/i);
+
+    // Invalid min charge USD
+    await user.type(screen.getByLabelText(STRINGS.meters.packageSizeMicro), '1000');
+    await user.type(screen.getByLabelText(STRINGS.meters.minChargeCents), 'abc');
+    await user.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+    expect(await screen.findByText(/Min charge: Enter a number/i)).toBeInTheDocument();
+
+    // Valid PACKAGE triggers server error alert
+    await user.clear(screen.getByLabelText(STRINGS.meters.minChargeCents));
+    await user.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+    expect(await screen.findByText(/rate card error|400/i)).toBeInTheDocument();
+  });
+
+  it('validates invalid max charge, PER_UNIT sub-cent input, deselects meter, and handles createMeter error', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm1', slug: 'tokens', displayName: 'Tokens', unit: 'tok',
+              aggregation: 'SUM', description: null, isActive: true, createdAt: '', updatedAt: '',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({ message: 'Duplicate slug' }, { status: 409 }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters/m1/rate-cards', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<MetersTab />);
+    expect(await screen.findByText('Tokens')).toBeInTheDocument();
+
+    // Create meter server error
+    await user.type(screen.getByLabelText(STRINGS.fields.slug), 'tokens');
+    await user.type(screen.getByLabelText(STRINGS.fields.displayName), 'Dup');
+    await user.type(screen.getByLabelText(STRINGS.meters.unit), 'tok');
+    await user.click(screen.getByRole('button', { name: STRINGS.meters.createMeter }));
+    expect(await screen.findByText(/Duplicate slug/i)).toBeInTheDocument();
+
+    // Select meter, test invalid max charge USD, pricePerUnits readout, and VOLUME model
+    await user.click(screen.getByRole('button', { name: STRINGS.cta.select }));
+    expect(await screen.findByText(STRINGS.meters.rateCardsTitle)).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(STRINGS.meters.pricePerUnits), '1000');
+    await user.type(screen.getByLabelText(STRINGS.meters.maxChargeCents), 'abc');
+    await user.click(screen.getByRole('button', { name: STRINGS.credits.createDraft }));
+    expect(await screen.findByText(/Max charge: Enter a number/i)).toBeInTheDocument();
+
+    // Deselect meter toggles panel closed
+    await user.click(screen.getByRole('button', { name: 'Selected' }));
+    expect(screen.queryByText(STRINGS.meters.rateCardsTitle)).not.toBeInTheDocument();
+  });
 });

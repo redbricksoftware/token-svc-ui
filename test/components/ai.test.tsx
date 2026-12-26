@@ -166,4 +166,49 @@ describe('AI Copilot UI components', () => {
     await waitFor(() => expect(screen.getByText(/currently disabled or not configured/i)).toBeInTheDocument());
     expect(screen.getByPlaceholderText(/AI assistant disabled/i)).toBeDisabled();
   });
+
+  it('TokenAssistantDrawer returns null when closed and shows header/close in admin mode when enabled', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    server.use(
+      http.get(`${BASE}/token-svc/ai/status`, () =>
+        HttpResponse.json({
+          enabled: true,
+          configured: true,
+          provider: 'anthropic',
+          model: 'claude-sonnet-4',
+          mcpEnabled: true,
+        }),
+      ),
+      http.post(`${BASE}/admin/token-svc/ai/chat`, () =>
+        new HttpResponse(
+          'data: {"type":"start","messageId":"m1"}\n\ndata: {"type":"text-start","id":"t1"}\n\ndata: {"type":"text-delta","id":"t1","delta":"Hello from copilot"}\n\ndata: {"type":"text-end","id":"t1"}\n\ndata: {"type":"finish"}\n\n',
+          {
+            headers: {
+              'content-type': 'text/event-stream',
+              'x-vercel-ai-ui-message-stream': 'v1',
+            },
+          },
+        ),
+      ),
+    );
+
+    const { unmount } = renderWithProviders(
+      <TokenAssistantDrawer mode="admin" open={false} onClose={onClose} />,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<TokenAssistantDrawer mode="admin" open onClose={onClose} title="Custom Copilot" />);
+    expect(screen.getByRole('dialog', { name: 'Custom Copilot' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('anthropic/claude-sonnet-4')).toBeInTheDocument());
+
+    const input = screen.getByPlaceholderText(/Ask about usage/i);
+    await user.type(input, 'Check balance');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(screen.getByText('Check balance')).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

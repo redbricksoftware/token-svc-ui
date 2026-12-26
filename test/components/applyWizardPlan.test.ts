@@ -762,6 +762,129 @@ describe('applyWizardPlan', () => {
     });
   });
 
+  it('fails cleanly when peg is invalid (< $0.01) or missing for rate cards and promo grants', async () => {
+    const { api } = makeMockApi();
+
+    // Invalid peg (< $0.01)
+    const badPegDraft: WizardDraft = {
+      ...createEmptyDraft(),
+      pegMode: 'set',
+      pendingPegUsd: '0.00',
+    };
+    const r1 = await applyWizardPlan({
+      draft: badPegDraft,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: 'u1',
+      api,
+      onProgress: () => {},
+    });
+    expect(r1.failedItem?.key).toBe('peg');
+    expect(r1.failedItem?.error).toMatch(/at least \$0\.01/i);
+
+    // Missing peg for newModel rate card
+    const noPegNewModel: WizardDraft = {
+      ...createEmptyDraft(),
+      newModels: [
+        {
+          tempId: 'nm1',
+          llmMode: 'existing',
+          llmSlug: 'openai',
+          llmDisplayName: 'OpenAI',
+          modelSlug: 'gpt-4o',
+          modelDisplayName: 'GPT-4o',
+          providerCost: { inUsd: '2.00', outUsd: '8.00', cacheReadUsd: '0', cacheWriteUsd: '0' },
+          clientRate: { inUsd: '4.00', outUsd: '16.00', cacheReadUsd: '0', cacheWriteUsd: '0', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+    };
+    const r2 = await applyWizardPlan({
+      draft: noPegNewModel,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: 'u1',
+      api,
+      onProgress: () => {},
+    });
+    expect(r2.failedItem?.key).toBe('crc:openai/gpt-4o');
+
+    // Missing peg for selectedModel reprice rate card
+    const noPegSel: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedModels: [
+        {
+          modelId: 'm1',
+          llmSlug: 'openai',
+          modelSlug: 'gpt-4o',
+          displayName: 'GPT-4o',
+          mode: 'configure',
+          clientRateDraft: { inUsd: '4.00', outUsd: '16.00', cacheReadUsd: '0', cacheWriteUsd: '0', targetMarkupPct: '50', floorMarkupPct: '20' },
+        },
+      ],
+    };
+    const r3 = await applyWizardPlan({
+      draft: noPegSel,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: 'u1',
+      api,
+      onProgress: () => {},
+    });
+    expect(r3.failedItem?.key).toBe('crc:openai/gpt-4o');
+
+    // Missing peg for extra pricing profile
+    const noPegExtra: WizardDraft = {
+      ...createEmptyDraft(),
+      selectedModels: [
+        {
+          modelId: 'm1',
+          llmSlug: 'openai',
+          modelSlug: 'gpt-4o',
+          displayName: 'GPT-4o',
+          mode: 'reuse',
+          extraRateCards: [
+            {
+              tempId: 'ex1',
+              slug: 'batch-tier',
+              rate: { inUsd: '2.00', outUsd: '8.00', cacheReadUsd: '0', cacheWriteUsd: '0', targetMarkupPct: '50', floorMarkupPct: '20' },
+            },
+          ],
+        },
+      ],
+    };
+    const r4 = await applyWizardPlan({
+      draft: noPegExtra,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: 'u1',
+      api,
+      onProgress: () => {},
+    });
+    expect(r4.failedItem?.key).toBe('crc:openai/gpt-4o:batch-tier');
+
+    // Missing peg for promo credit grant
+    const noPegGrant: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: { ...createEmptyDraft().plan, mode: 'skip' },
+      clientAssignment: {
+        ...createEmptyDraft().clientAssignment,
+        enabled: true,
+        mode: 'existing',
+        existingOrgId: 'org-1',
+        grantAmountUsd: '10.00',
+      },
+    };
+    const r5 = await applyWizardPlan({
+      draft: noPegGrant,
+      execution: createEmptyExecutionState(),
+      activePegMicroCents: null,
+      actorUserId: 'u1',
+      api,
+      onProgress: () => {},
+    });
+    expect(r5.failedItem?.key).toBe('grant');
+  });
+
   it('creates and publishes extra pricing profiles on a reused model and honors custom rateCardSlug on new models', async () => {
     const draft: WizardDraft = {
       ...createEmptyDraft(),

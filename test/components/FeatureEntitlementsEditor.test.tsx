@@ -100,4 +100,48 @@ describe('FeatureEntitlementsEditor component', () => {
     await user.click(screen.getByRole('button', { name: /Remove/i }));
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
+
+  it('validates inline create form errors and supports cancel and string/number editing', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    server.use(
+      http.get(`${BASE}/admin/token-svc/features`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'f-txt', key: 'regionName', name: 'Region Name', description: null,
+              valueType: 'string', options: [], defaultValue: 'us-east', isActive: true,
+              createdAt: '', updatedAt: '',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(
+      <FeatureEntitlementsEditor
+        value={[{ key: 'regionName', kind: 'string', value: 'us-east' }]}
+        onChange={onChange}
+        baseValues={{ regionName: 'eu-west' }}
+      />,
+    );
+
+    expect(await screen.findByLabelText('Region Name value')).toHaveValue('us-east');
+    await user.type(screen.getByLabelText('Region Name value'), '-2');
+    expect(onChange).toHaveBeenCalled();
+
+    // Open inline create, test empty name validation, select without options validation, then cancel
+    await user.click(screen.getByRole('button', { name: '+ Configure new feature' }));
+    await user.click(screen.getByRole('button', { name: 'Save feature & add' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/name and key are required|required/i);
+
+    await user.type(screen.getByLabelText('New feature name'), 'Tier Level');
+    await user.selectOptions(screen.getByLabelText('New feature type'), 'single_select');
+    await user.click(screen.getByRole('button', { name: 'Save feature & add' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/option/i);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: '+ Configure new feature' })).toBeInTheDocument();
+  });
 });

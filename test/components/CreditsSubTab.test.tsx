@@ -421,4 +421,98 @@ describe('CreditsSubTab', () => {
     expect(screen.getByText(/Updated /)).toBeInTheDocument();
     expect(screen.getByLabelText(STRINGS.fields.status)).toHaveValue('unmetered');
   });
+
+  it('lists and deletes existing fees and caps, and surfaces grant/policy/metering error alerts', async () => {
+    const user = userEvent.setup();
+    let feeDeleted = false;
+    let capDeleted = false;
+
+    server.use(
+      http.get('http://test.local/api/organizations/o1/token-svc/credit/balance', () =>
+        HttpResponse.json({
+          configured: true, canProceed: true, blockedBy: null, boundWindow: null,
+          billingMode: 'PREPAID', allotmentCredits: '500', grantedCredits: '500',
+          spentCredits: '100', remainingCredits: '400', overageCapCredits: null, effectiveLimitCredits: '500',
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/fee-schedules', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'fee-1', orgId: 'o1', kind: 'BASE_FEE', cadence: 'MONTHLY',
+              sku: 'base-sku', name: 'Base Platform', amountCents: '4900', currency: 'USD',
+              effectiveFrom: '2026-06-01T00:00:00Z', effectiveTo: null, isActive: true,
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.delete('http://test.local/api/admin/token-svc/orgs/o1/fee-schedules/fee-1', () => {
+        feeDeleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/meter-caps', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'cap-1', orgId: 'o1', meterSlug: 'docs', window: 'MONTH',
+              dimensionKey: 'region', dimensionValue: 'us', softCapMicro: '5000000',
+              hardCapMicro: '10000000', thresholdPercents: [80], enforceHardCap: true,
+              isActive: true, createdAt: '', updatedAt: '',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.delete('http://test.local/api/admin/token-svc/orgs/o1/meter-caps/cap-1', () => {
+        capDeleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/credit/grants', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'gr-1', orgId: 'o1', source: 'PROMO', amountCredits: '100',
+              grantedAt: '2026-06-01T00:00:00Z', expiresAt: null, periodKey: null,
+              metadata: { reason: 'Welcome' }, idempotencyKey: 'k1', createdAt: '',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/orgs/o1/credit/policy', () =>
+        HttpResponse.json({ message: 'Policy failed' }, { status: 500 }),
+      ),
+      http.put('http://test.local/api/admin/token-svc/orgs/o1/credit/metering', () =>
+        HttpResponse.json({ message: 'Metering failed' }, { status: 500 }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/orgs/o1/credit/grants', () =>
+        HttpResponse.json({ message: 'Grant failed' }, { status: 500 }),
+      ),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    expect(await screen.findByText('Base Platform')).toBeInTheDocument();
+    expect(screen.getByText('docs')).toBeInTheDocument();
+    expect(screen.getByText('Welcome')).toBeInTheDocument();
+
+    const saveButtons = screen.getAllByRole('button', { name: STRINGS.cta.save });
+    await user.click(saveButtons[0]!);
+    expect(await screen.findByText(/Policy failed/i)).toBeInTheDocument();
+
+    await user.type(screen.getAllByLabelText(STRINGS.credits.reason)[0]!, 'toggle');
+    await user.click(saveButtons[1]!);
+    expect(await screen.findByText(/Metering failed/i)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(STRINGS.credits.amountCredits), '5.00');
+    await user.type(screen.getAllByLabelText(STRINGS.credits.reason)[1]!, 'bonus');
+    await user.click(screen.getByRole('button', { name: STRINGS.credits.issueGrant }));
+    expect(await screen.findByText(/Grant failed/i)).toBeInTheDocument();
+
+    const delButtons = screen.getAllByRole('button', { name: STRINGS.cta.delete });
+    await user.click(delButtons[0]!);
+    await waitFor(() => expect(feeDeleted).toBe(true));
+    await user.click(delButtons[1]!);
+    await waitFor(() => expect(capDeleted).toBe(true));
+  });
 });

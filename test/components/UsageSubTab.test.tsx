@@ -203,4 +203,31 @@ describe('UsageSubTab — meter events submission and voiding', () => {
     expect(await screen.findByText(STRINGS.targets.voided)).toBeInTheDocument();
     expect(voidBody).toMatchObject({ reason: 'Admin void' });
   });
+
+  it('shows rating summary lines and surfaces submit meter usage error', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(usageUrl, () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get(`${BASE}/admin/token-svc/orgs/o1/rating-summary`, () =>
+        HttpResponse.json({
+          orgId: 'o1', orgName: 'Acme', currency: 'USD', from: '2026-06-01', to: '2026-07-01',
+          totalCents: '4500', totalUsd: '$45.00', totalCreditsMicro: '0',
+          lines: [
+            { kind: 'METER', sku: 'docs', name: 'Documents', unit: 'doc', quantityDecimal: '100', totalCents: '4500', totalUsd: '$45.00' },
+          ],
+        }),
+      ),
+      http.post(`${BASE}/admin/token-svc/meter-events`, () =>
+        HttpResponse.json({ message: 'Unknown meter' }, { status: 400 }),
+      ),
+    );
+
+    renderWithProviders(<UsageSubTab orgId="o1" />);
+    expect(await screen.findByText('Documents')).toBeInTheDocument();
+    expect(screen.getAllByText('$45.00').length).toBeGreaterThanOrEqual(1);
+
+    await user.type(screen.getByLabelText(STRINGS.meters.meterSlug), 'bad-meter');
+    await user.click(screen.getByRole('button', { name: STRINGS.meters.submitUsage }));
+    expect(await screen.findByText(/Unknown meter/i)).toBeInTheDocument();
+  });
 });

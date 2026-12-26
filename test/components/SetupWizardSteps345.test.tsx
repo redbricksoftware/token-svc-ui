@@ -225,6 +225,83 @@ describe('SetupWizard Step3PlanAndFees', () => {
     expect(slugInput).toHaveValue('starter-2');
     expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
   });
+
+  it('adds, edits, auto-generates SKU, removes fees, and edits POSTPAID credit policy fields', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ items: [SAMPLE_PLAN], nextCursor: null }),
+      ),
+    );
+    renderWithProviders(<Step3Harness />);
+
+    await user.type(screen.getByLabelText(STRINGS.plans.name), 'Enterprise');
+    await user.type(screen.getByLabelText(STRINGS.plans.description), 'Enterprise tier');
+    await user.selectOptions(screen.getByLabelText(STRINGS.credits.billingMode), BillingModeENUM.POSTPAID);
+    await user.selectOptions(screen.getByLabelText(STRINGS.credits.billingPeriod), CreditBillingPeriodENUM.QUARTERLY);
+    expect(screen.getByLabelText(STRINGS.credits.overageCap)).toBeInTheDocument();
+
+    const rollover = screen.getByLabelText(STRINGS.credits.rolloverPercent);
+    await user.clear(rollover);
+    await user.type(rollover, '25');
+    await user.type(screen.getByLabelText(STRINGS.credits.dailyWarning), '10');
+    await user.type(screen.getByLabelText(STRINGS.credits.dailyCutoff), '20');
+    await user.type(screen.getByLabelText(STRINGS.credits.weeklyWarning), '50');
+    await user.type(screen.getByLabelText(STRINGS.credits.weeklyCutoff), '100');
+
+    // Add fee, fill name (auto SKU), amount, then remove
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.addFeeDefault }));
+    await user.selectOptions(screen.getByLabelText('Wizard fee kind 1'), ChargeKindENUM.FLAT_FEE);
+    await user.selectOptions(screen.getByLabelText('Wizard fee cadence 1'), ChargeCadenceENUM.ANNUALLY);
+    await user.type(screen.getByLabelText('Wizard fee name 1'), 'Onboarding');
+    expect(screen.getByLabelText('Wizard fee SKU 1')).toHaveValue('fee:onboarding');
+    await user.type(screen.getByLabelText('Wizard fee amount 1'), '250');
+
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+    expect(screen.queryByLabelText('Wizard fee name 1')).not.toBeInTheDocument();
+
+    // Clone mode switching
+    await user.click(screen.getByRole('radio', { name: STRINGS.wizard.modeClonePlan }));
+    expect(await screen.findByDisplayValue('starter-copy')).toBeInTheDocument();
+  });
+
+  it('validates invalid USD allotment and fee amounts and switches existing plan dropdown', async () => {
+    const user = userEvent.setup();
+    const secondPlan = { ...SAMPLE_PLAN, id: 'plan-2', slug: 'growth', name: 'Growth Plan' };
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ items: [SAMPLE_PLAN, secondPlan], nextCursor: null }),
+      ),
+    );
+    renderWithProviders(<Step3Harness />);
+
+    await user.type(screen.getByLabelText(STRINGS.plans.name), 'Bad Bud');
+    const allot = screen.getByLabelText(STRINGS.credits.allotment);
+    await user.clear(allot);
+    await user.type(allot, '10.005');
+    expect((await screen.findAllByText(/Period budget \/ allotment/i)).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: STRINGS.wizard.next })).toBeDisabled();
+
+    // Fix allotment, test invalid fee amount
+    await user.clear(allot);
+    await user.type(allot, '50.00');
+    await user.click(screen.getByRole('button', { name: STRINGS.plans.addFeeDefault }));
+    await user.type(screen.getByLabelText('Wizard fee name 1'), 'Setup Fee');
+    await user.type(screen.getByLabelText('Wizard fee amount 1'), '9.999');
+    expect(await screen.findByText(/Fee "Setup Fee":/i)).toBeInTheDocument();
+
+    // Switch to Reuse mode and pick second plan from dropdown
+    await user.click(screen.getByRole('radio', { name: /Reuse existing plan/i }));
+    const select = await screen.findByRole('combobox');
+    await user.selectOptions(select, 'plan-2');
+    expect(screen.getAllByText(/\(growth\)/).length).toBeGreaterThanOrEqual(1);
+
+    // Switch to Clone mode and pick first plan from dropdown
+    await user.click(screen.getByRole('radio', { name: STRINGS.wizard.modeClonePlan }));
+    await user.selectOptions(screen.getAllByRole('combobox')[0]!, 'plan-1');
+    expect(await screen.findByDisplayValue('starter-copy')).toBeInTheDocument();
+  });
 });
 
 describe('SetupWizard Step4Caps', () => {
@@ -295,6 +372,40 @@ describe('SetupWizard Step4Caps', () => {
     renderWithProviders(<Step4Harness initial={initial} />);
     expect(screen.getByText(/Meter caps attach to a plan/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STRINGS.meters.addCap })).not.toBeInTheDocument();
+  });
+
+  it('adds, edits, toggles 429, removes caps, and shows reused plan caps read-only', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({ items: [SAMPLE_PLAN], nextCursor: null }),
+      ),
+    );
+
+    const { unmount } = renderWithProviders(
+      <Step4Harness initial={{ ...createEmptyDraft(), capsInitialized: true }} />,
+    );
+    await user.click(screen.getByRole('button', { name: STRINGS.meters.addCap }));
+    await user.selectOptions(screen.getByLabelText(STRINGS.meters.window), MeterCapWindowENUM.DAY);
+    await user.type(screen.getByLabelText(STRINGS.meters.softCap), '100');
+    await user.type(screen.getByLabelText(STRINGS.meters.hardCap), '200');
+    await user.type(screen.getByLabelText(STRINGS.meters.dimensionKey), 'region');
+    await user.type(screen.getByLabelText(STRINGS.meters.dimensionValue), 'us-east');
+    const thresh = screen.getByLabelText(STRINGS.meters.thresholdPercents);
+    await user.clear(thresh);
+    await user.type(thresh, '80,95');
+    await user.click(screen.getByLabelText('429'));
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+    expect(screen.getByText(/No meter caps added/i)).toBeInTheDocument();
+    unmount();
+
+    const reuseDraft: WizardDraft = {
+      ...createEmptyDraft(),
+      plan: { ...createEmptyDraft().plan, mode: 'reuse', sourcePlanId: 'plan-1', name: 'Starter Plan' },
+    };
+    renderWithProviders(<Step4Harness initial={reuseDraft} />);
+    expect(await screen.findByText(/api-calls/)).toBeInTheDocument();
+    expect(screen.getByText(/soft 8000 \/ hard 10000/)).toBeInTheDocument();
   });
 });
 

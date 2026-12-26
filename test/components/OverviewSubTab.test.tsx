@@ -275,4 +275,93 @@ describe('OverviewSubTab — structured plan overrides', () => {
     expect(await screen.findByDisplayValue('Acme Corp')).toBeInTheDocument();
     expect(await screen.findByText(/No plan assigned/i)).toBeInTheDocument();
   });
+
+  it('shows parentOrgId hierarchy metadata, saves updated org fields, handles save error, and unassigns plan', async () => {
+    const user = userEvent.setup();
+    let patched: Record<string, unknown> | null = null;
+    let unassigned = false;
+
+    server.use(
+      http.get(ORG_URL, () =>
+        HttpResponse.json({
+          ...orgPayload,
+          parentOrgId: 'parent-org-1',
+          depth: 2,
+          billingOrgId: 'bill-org-1',
+          creditPoolOrgId: 'pool-org-1',
+          billingMode: 'ROLL_UP_TO_PARENT',
+          creditPoolMode: 'SHARED_WITH_PARENT',
+          erpEntityCode: 'ENT-1',
+          costCenterCode: 'CC-1',
+          externalBillingId: 'ERP-1',
+        }),
+      ),
+      http.patch(ORG_URL, async ({ request }) => {
+        patched = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...orgPayload, ...patched });
+      }),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p1', slug: 'pro', name: 'Pro', description: null, isActive: true,
+              creditPolicyDefaults: null, feeDefaults: [], meterCapDefaults: [], entitlements: {},
+              createdAt: '', updatedAt: '',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/plan', () =>
+        HttpResponse.json({
+          id: 'a1', orgId: 'o1', planId: 'p1',
+          plan: { id: 'p1', slug: 'pro', name: 'Pro', description: null, isActive: true, creditPolicyDefaults: null, feeDefaults: [], meterCapDefaults: [], entitlements: {}, createdAt: '', updatedAt: '' },
+          entitlementOverrides: {}, isActive: true, effectiveFrom: '2026-12-01T00:00:00Z', effectiveTo: null, createdAt: '', updatedAt: '',
+        }),
+      ),
+      http.delete('http://test.local/api/admin/token-svc/orgs/o1/plan', () => {
+        unassigned = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/entitlements', () =>
+        HttpResponse.json({
+          orgId: 'o1',
+          plan: { id: 'p1', slug: 'pro', name: 'Pro' },
+          assignedAt: '2026-12-01T00:00:00Z',
+          effectiveFrom: '2026-12-01T00:00:00Z',
+          entitlements: {},
+          meterCaps: [
+            {
+              capId: 'c1', meterSlug: 'docs', meterDisplayName: 'Docs', unit: 'doc',
+              window: 'MONTH', dimensionKey: null, dimensionValue: null,
+              softCapDecimal: '80', hardCapDecimal: '100', usedDecimal: '90',
+              utilizationPercent: 90, softCapExceeded: true, hardCapExceeded: false,
+              enforceHardCap: true, periodStart: '', periodEnd: '',
+            },
+          ],
+          credits: {
+            configured: false, canProceed: true, blockedBy: null, billingMode: 'PREPAID',
+            allotmentCredits: '0', grantedCredits: '0', spentCredits: '0', remainingCredits: '0',
+            overageCapCredits: null, effectiveLimitCredits: '0',
+          },
+        }),
+      ),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByText('parent-org-1')).toBeInTheDocument();
+    expect(screen.getByText(/Depth: 2/)).toBeInTheDocument();
+    expect(screen.getByText('bill-org-1')).toBeInTheDocument();
+    expect(screen.getByText('pool-org-1')).toBeInTheDocument();
+    expect(screen.getByText('docs')).toBeInTheDocument();
+
+    const nameInput = screen.getByDisplayValue('Acme Corp');
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Acme Updated');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(patched).toMatchObject({ name: 'Acme Updated' }));
+
+    await user.click(screen.getByRole('button', { name: /^Unassign$/i }));
+    await waitFor(() => expect(unassigned).toBe(true));
+  });
 });

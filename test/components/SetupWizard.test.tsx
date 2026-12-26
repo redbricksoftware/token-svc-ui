@@ -326,5 +326,16 @@ describe('SetupWizard integration', () => {
     // Delete removes the snapshot
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('button', { name: 'Saved setups (0)' })).toBeInTheDocument();
+
+    // Save another draft, toggle panel closed/open, load it back, and navigate step pills
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Saved setups (1)' }));
+    expect(screen.queryByRole('button', { name: 'Load into wizard' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Saved setups (1)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Load into wizard' }));
+    expect(screen.queryByRole('button', { name: 'Load into wizard' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next }));
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`1.*${STRINGS.wizard.stepCreditModels}`) }));
+    expect(await screen.findByText(/Current: \$0\.01 \/ credit/)).toBeInTheDocument();
   });
 });

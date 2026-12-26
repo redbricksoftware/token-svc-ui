@@ -398,4 +398,24 @@ describe('BillingTargetsTab', () => {
     expect(patchedBody).not.toBeNull();
     expect((patchedBody!.config as Record<string, unknown>).authSecret).toBeUndefined();
   });
+
+  it('shows empty state and handles raw JSON parse error', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/billing-targets', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+    renderWithProviders(<BillingTargetsTab />);
+    expect((await screen.findAllByText(STRINGS.state.empty)).length).toBeGreaterThanOrEqual(1);
+
+    // Invalid raw JSON blocks submit with alert
+    await user.type(screen.getByLabelText(STRINGS.fields.name), 'Broken');
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.rawJson }));
+    const textarea = screen.getByRole('textbox', { name: STRINGS.targets.configJson });
+    await user.clear(textarea);
+    await user.type(textarea, '{{bad-json');
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.createTarget }));
+    expect(await screen.findByText(/Invalid config JSON/i)).toBeInTheDocument();
+  });
 });

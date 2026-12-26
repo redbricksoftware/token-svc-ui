@@ -77,6 +77,163 @@ describe('FeaturesView', () => {
     });
     expect(await screen.findByText('Options: email, priority, dedicated')).toBeInTheDocument();
   });
+
+  it('validates duplicate keys, empty options, edits, toggles active, deletes, and handles errors', async () => {
+    const user = userEvent.setup();
+    let rows: FeatureDefinitionDTO[] = [
+      {
+        id: 'f-bool',
+        key: 'ssoEnabled',
+        name: 'SSO Enabled',
+        description: 'Enterprise SSO',
+        valueType: 'boolean',
+        options: [],
+        defaultValue: true,
+        isActive: true,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      },
+      {
+        id: 'f-multi',
+        key: 'regions',
+        name: 'Regions',
+        description: null,
+        valueType: 'multi_select',
+        options: ['us-east', 'eu-west'],
+        defaultValue: ['us-east'],
+        isActive: false,
+        createdAt: '2026-12-25T00:00:00Z',
+        updatedAt: '2026-12-25T00:00:00Z',
+      },
+    ];
+
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({ items: rows, nextCursor: null }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/features/:id', async ({ params, request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        const idx = rows.findIndex((r) => r.id === params.id);
+        const updated = { ...rows[idx]!, ...body } as FeatureDefinitionDTO;
+        rows = rows.map((r) => (r.id === params.id ? updated : r));
+        return HttpResponse.json(updated);
+      }),
+      http.delete('http://test.local/api/admin/token-svc/features/:id', ({ params }) => {
+        rows = rows.filter((r) => r.id !== params.id);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithProviders(<FeaturesView />);
+    expect(await screen.findByText('SSO Enabled')).toBeInTheDocument();
+
+    // Duplicate key error
+    await user.type(screen.getByLabelText('Name'), 'Duplicate');
+    await user.clear(screen.getByLabelText('Key'));
+    await user.type(screen.getByLabelText('Key'), 'ssoEnabled');
+    await user.click(screen.getByRole('button', { name: 'Create feature' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/already exists/i);
+
+    // Edit boolean feature and cancel
+    const editButtons = screen.getAllByRole('button', { name: /Edit/i });
+    await user.click(editButtons[0]!);
+    expect(screen.getByText('Edit feature')).toBeInTheDocument();
+    expect(screen.getByLabelText('Key')).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Cancel/i }));
+    expect(screen.getByText('Configure feature')).toBeInTheDocument();
+
+    // Edit multi_select feature and toggle option default, then save
+    await user.click(screen.getAllByRole('button', { name: /Edit/i })[1]!);
+    await user.click(screen.getByLabelText('eu-west'));
+    await user.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(screen.getByText('Configure feature')).toBeInTheDocument());
+
+    // Toggle active status on SSO feature
+    await user.click(screen.getAllByRole('button', { name: /Deactivate/i })[0]!);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /Activate/i }).length).toBeGreaterThanOrEqual(2));
+
+    // Delete feature
+    await user.click(screen.getAllByRole('button', { name: /Delete/i })[0]!);
+    await waitFor(() => expect(screen.queryByText('SSO Enabled')).not.toBeInTheDocument());
+  });
+
+  it('supports number and string default values and shows fetch error state', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({ message: 'boom' }, { status: 500 }),
+      ),
+    );
+    renderWithProviders(<FeaturesView />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    // Switch to number type with default checkbox enabled
+    await user.type(screen.getByLabelText('Name'), 'Max Users');
+    await user.selectOptions(screen.getByLabelText('Type'), 'number');
+    await user.click(screen.getByLabelText(/Set default value/i));
+    await user.type(screen.getByLabelText('Default value'), '25');
+    expect(screen.getByLabelText('Default value')).toHaveValue(25);
+
+    // Switch to string type with default value
+    await user.selectOptions(screen.getByLabelText('Type'), 'string');
+    await user.type(screen.getByLabelText('Default value'), 'enterprise');
+    expect(screen.getByLabelText('Default value')).toHaveValue('enterprise');
+  });
+
+  it('validates empty select options, invalid number default, and surfaces server errors on save/delete', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'f-sel',
+              key: 'tier',
+              name: 'Tier',
+              description: null,
+              valueType: 'single_select',
+              options: ['free', 'pro'],
+              defaultValue: 'free',
+              isActive: true,
+              createdAt: '2026-12-25T00:00:00Z',
+              updatedAt: '2026-12-25T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/features', () =>
+        HttpResponse.json({ message: 'Server failed' }, { status: 500 }),
+      ),
+      http.delete('http://test.local/api/admin/token-svc/features/f-sel', () =>
+        HttpResponse.json({ message: 'Cannot delete' }, { status: 409 }),
+      ),
+    );
+
+    renderWithProviders(<FeaturesView />);
+    expect(await screen.findByText('Tier')).toBeInTheDocument();
+
+    // Edit single_select feature loads options & default
+    await user.click(screen.getByRole('button', { name: /Edit/i }));
+    expect(screen.getByLabelText('Default value')).toHaveValue('free');
+    await user.click(screen.getByRole('button', { name: /Cancel/i }));
+
+    // Delete error alert
+    await user.click(screen.getByRole('button', { name: /Delete/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Cannot delete|409/i);
+
+    // Select feature with only commas/spaces -> empty options validation
+    await user.type(screen.getByLabelText('Name'), 'Empty Opts');
+    await user.selectOptions(screen.getByLabelText('Type'), 'single_select');
+    await user.type(screen.getByLabelText('Allowed options (comma-separated)'), ' , , ');
+    await user.click(screen.getByRole('button', { name: 'Create feature' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter at least one option/i);
+
+    // Create with server error
+    await user.selectOptions(screen.getByLabelText('Type'), 'boolean');
+    await user.click(screen.getByRole('button', { name: 'Create feature' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Server failed|500/i);
+  });
 });
 
 describe('FeatureEntitlementsEditor', () => {
