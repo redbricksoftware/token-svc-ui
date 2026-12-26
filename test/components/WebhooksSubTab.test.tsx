@@ -186,7 +186,8 @@ describe('WebhooksSubTab — removing a webhook (token-svc-ui-001-08)', () => {
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
 
     await waitFor(() => expect(putBodies).toHaveLength(1));
-    expect(putBodies[0]).toMatchObject({ alertWebhookUrl: null, billingWebhookUrl: null, emailRecipients: ['ops@example.com'] });
+    expect(putBodies[0]).toEqual({ alertWebhookUrl: null });
+    expect(putBodies[0]).not.toHaveProperty('billingWebhookUrl');
   });
 });
 
@@ -299,5 +300,35 @@ describe('WebhooksSubTab — event filter, test ping, delivery log & replay', ()
     // Load page 2
     await userEvent.click(screen.getByRole('button', { name: /load more/i }));
     expect(await screen.findByRole('cell', { name: 'credit.threshold_reached' })).toBeInTheDocument();
+  });
+
+  it('sends only dirty webhook fields so an untouched billingWebhookUrl does not block alert updates', async () => {
+    let putBody: Record<string, unknown> | null = null;
+    server.use(
+      http.get(WEBHOOKS_URL, () =>
+        HttpResponse.json({
+          ...webhooksPayload,
+          billingWebhookUrl: 'http://localhost:3000/webhooks/billing',
+        }),
+      ),
+      http.put(WEBHOOKS_URL, async ({ request }) => {
+        putBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(webhooksPayload);
+      }),
+    );
+
+    renderWithProviders(<WebhooksSubTab orgId="o1" />);
+    const alertUrl = await screen.findByLabelText(/alert webhook url/i);
+    await userEvent.clear(alertUrl);
+    await userEvent.type(alertUrl, 'https://example.com/alerts');
+    await userEvent.click(screen.getByLabelText('credit.threshold_reached'));
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => expect(putBody).not.toBeNull());
+    expect(putBody).toEqual({
+      alertWebhookUrl: 'https://example.com/alerts',
+      alertEventFilter: ['credit.threshold_reached'],
+    });
+    expect(putBody).not.toHaveProperty('billingWebhookUrl');
   });
 });

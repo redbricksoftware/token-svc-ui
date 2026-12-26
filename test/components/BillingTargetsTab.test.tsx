@@ -336,4 +336,66 @@ describe('BillingTargetsTab', () => {
     await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.deactivate }));
     expect(toggledBody).toEqual({ isActive: false });
   });
+
+  it('hides redacted auth secret when Auth type is NONE and strips it on PATCH, with visible preview labels', async () => {
+    let patchedBody: Record<string, unknown> | null = null;
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/billing-targets', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 't-none',
+              orgId: null,
+              name: 'External Push',
+              type: 'HTTP_MAPPED',
+              cadence: 'MONTHLY',
+              isActive: true,
+              config: {
+                type: 'HTTP_MAPPED',
+                url: 'https://example.com/ingest',
+                method: 'POST',
+                authType: 'NONE',
+                authSecret: '[REDACTED]',
+                headerMappings: [],
+                lineItemMappings: [],
+              },
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.patch('http://test.local/api/admin/token-svc/billing-targets/t-none', async ({ request }) => {
+        patchedBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 't-none',
+          orgId: null,
+          name: 'External Push',
+          type: 'HTTP_MAPPED',
+          cadence: 'WEEKLY',
+          isActive: true,
+          config: { type: 'HTTP_MAPPED', url: 'https://example.com/ingest', authType: 'NONE', headerMappings: [], lineItemMappings: [] },
+          createdAt: '2026-06-01T00:00:00Z',
+          updatedAt: '2026-06-02T00:00:00Z',
+        });
+      }),
+    );
+
+    renderWithProviders(<BillingTargetsTab />);
+    expect(await screen.findByText('External Push')).toBeInTheDocument();
+    expect(screen.getByText(/Org ID \(preview \/ submit\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STRINGS.targets.preview })).toHaveAttribute(
+      'title',
+      'Enter an Org UUID above to preview or submit',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.editTarget }));
+    expect(screen.queryByLabelText(/Auth secret/i)).not.toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText(STRINGS.targets.cadence), 'WEEKLY');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.saveChanges }));
+
+    expect(patchedBody).not.toBeNull();
+    expect((patchedBody!.config as Record<string, unknown>).authSecret).toBeUndefined();
+  });
 });

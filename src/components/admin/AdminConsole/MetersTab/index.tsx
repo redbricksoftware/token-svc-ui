@@ -443,8 +443,14 @@ export function MetersTab() {
                   <td>{m.unit}</td>
                   <td>{m.aggregation}</td>
                   <td className="py-1 text-right">
-                    <Button size="sm" variant={selectedMeterId === m.id ? 'primary' : 'ghost'} type="button" onClick={() => setSelectedMeterId(selectedMeterId === m.id ? null : m.id)}>
-                      {STRINGS.cta.select}
+                    <Button
+                      size="sm"
+                      variant={selectedMeterId === m.id ? 'primary' : 'ghost'}
+                      aria-pressed={selectedMeterId === m.id}
+                      type="button"
+                      onClick={() => setSelectedMeterId(selectedMeterId === m.id ? null : m.id)}
+                    >
+                      {selectedMeterId === m.id ? 'Selected' : STRINGS.cta.select}
                     </Button>
                   </td>
                 </tr>

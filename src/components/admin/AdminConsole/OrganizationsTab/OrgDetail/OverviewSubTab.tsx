@@ -43,14 +43,15 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
   const [planError, setPlanError] = useState<string | null>(null);
   const lastSyncedKeyRef = useRef<string | null>(null);
 
-  const activeAssignment = orgPlan.data ?? null;
+  const activeAssignment =
+    orgPlan.data && typeof orgPlan.data === 'object' && orgPlan.data.plan ? orgPlan.data : null;
 
   useEffect(() => {
     if (!orgPlan.isFetched) return;
     const syncKey = `${activeAssignment?.id ?? 'none'}:${JSON.stringify(activeAssignment?.entitlementOverrides ?? {})}`;
     if (lastSyncedKeyRef.current === syncKey) return;
     lastSyncedKeyRef.current = syncKey;
-    setSelectedPlanSlug(activeAssignment?.plan.slug ?? '');
+    setSelectedPlanSlug(activeAssignment?.plan?.slug ?? '');
     setOverrideRows(recordToEntitlementEntries(activeAssignment?.entitlementOverrides));
   }, [orgPlan.isFetched, activeAssignment]);
   const { register, handleSubmit, reset, formState } = useForm<UpdateOrgDTO>({
@@ -230,7 +231,9 @@ export function OverviewSubTab({ orgId }: { orgId: string }) {
             <CardTitle>{STRINGS.plans.assignTitle}</CardTitle>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800">
-                {activeAssignment ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})` : STRINGS.plans.noPlanAssigned}
+                {activeAssignment?.plan
+                  ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})`
+                  : STRINGS.plans.noPlanAssigned}
               </span>
               {activeAssignment && (
                 <Button

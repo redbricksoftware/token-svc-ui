@@ -12,6 +12,7 @@ import {
   formatExactMicroCentsPerUnit,
   formatMarginReadout,
   formatMeterUnitRate,
+  formatMicroUnitsDisplay,
   hasSubCentMicroRemainder,
   isZeroMicroCents,
   isZeroUsd,
@@ -139,6 +140,10 @@ describe('usdConfig', () => {
     expect(microToDecimalString('1000000000')).toBe('1000');
     expect(microToDecimalString('10500000')).toBe('10.5');
     expect(microToDecimalString('0')).toBe('0');
+    expect(formatMicroUnitsDisplay('8000000000')).toBe('8,000');
+    expect(formatMicroUnitsDisplay('2000000000')).toBe('2,000');
+    expect(formatMicroUnitsDisplay('10500000')).toBe('10.5');
+    expect(formatMicroUnitsDisplay('0')).toBe('0');
   });
 
   it('estimates meter USD totals for PER_UNIT, PACKAGE, GRADUATED, and VOLUME models', () => {

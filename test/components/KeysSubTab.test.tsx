@@ -243,4 +243,44 @@ describe('KeysSubTab — revoke', () => {
     await userEvent.click(screen.getByRole('button', { name: /revoke/i }));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
+
+  it('dismisses the one-time plaintext banner when that newly issued key is revoked', async () => {
+    const list = [
+      {
+        id: 'k2',
+        orgId: 'o1',
+        name: 'leaked-test-key',
+        keyPrefix: 'tok_live_leak',
+        scope: 'WRITE',
+        createdAt: '2026-05-01T00:00:00Z',
+        revokedAt: null,
+      },
+    ];
+    let issuedOnce = false;
+    server.use(
+      http.get(KEYS_URL, () => HttpResponse.json({ items: issuedOnce ? list : [] })),
+      http.post(KEYS_URL, () => {
+        issuedOnce = true;
+        return HttpResponse.json({
+          id: 'k2',
+          orgId: 'o1',
+          name: 'leaked-test-key',
+          keyPrefix: 'tok_live_leak',
+          scope: 'WRITE',
+          plaintext: 'tok_live_leak_SECRET_VALUE',
+          revokedAt: null,
+        });
+      }),
+      http.delete(`${KEYS_URL}/k2`, () => new HttpResponse(null, { status: 204 })),
+    );
+
+    renderWithProviders(<KeysSubTab orgId="o1" />);
+    const labelInput = await screen.findByRole('textbox');
+    await userEvent.type(labelInput, 'leaked-test-key');
+    await userEvent.click(screen.getByRole('button', { name: /issue key/i }));
+
+    expect(await screen.findByText(/copy this key now/i)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /revoke/i }));
+    await waitFor(() => expect(screen.queryByText(/copy this key now/i)).not.toBeInTheDocument());
+  });
 });

@@ -59,6 +59,7 @@ export function AdminConsole({ basePath, className }: AdminConsoleProps) {
           <Route path="billing-targets" element={<BillingTargetsTab />} />
           <Route path="billing-exports" element={<BillingExportsTab />} />
           <Route path="system" element={<SystemTab />} />
+          <Route path="*" element={<Navigate to="orgs" replace />} />
         </Routes>
       </div>
     </TokenSvcErrorBoundary>

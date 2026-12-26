@@ -124,7 +124,7 @@ export function SystemTab() {
           <div className="space-y-3">
             <div className="flex flex-wrap gap-4 text-xs text-zinc-600">
               <span>
-                {STRINGS.fields.total}: <strong className="text-zinc-900">{crossOrg.data.totalUsd}</strong>
+                {STRINGS.fields.total}: <strong className="text-zinc-900">{centsToUsdDisplay(crossOrg.data.totalCents)}</strong>
               </span>
               <span>Orgs: {crossOrg.data.orgCount}</span>
               <span>LLM: {centsToUsdDisplay(crossOrg.data.llmTotalCents)}</span>
@@ -151,7 +151,7 @@ export function SystemTab() {
                       <td className="text-right">{centsToUsdDisplay(row.llmTotalCents)}</td>
                       <td className="text-right">{centsToUsdDisplay(row.meterTotalCents)}</td>
                       <td className="text-right">{centsToUsdDisplay(row.feeTotalCents)}</td>
-                      <td className="text-right font-medium">{row.totalUsd}</td>
+                      <td className="text-right font-medium">{centsToUsdDisplay(row.totalCents)}</td>
                     </tr>
                   ))}
                 </tbody>

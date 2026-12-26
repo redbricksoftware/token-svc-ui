@@ -63,6 +63,7 @@ export declare function usdToCreditsString(rawUsd: string, pegMicroCents: string
 export declare function creditsToUsdCents(credits: string | bigint, pegMicroCents: string | bigint): bigint;
 export declare function decimalToMicroString(raw: string): string | null;
 export declare function microToDecimalString(micro: string | bigint): string;
+export declare function formatMicroUnitsDisplay(micro: string | bigint): string;
 export interface MeterEstimateTierInput {
     upToUnits: string;
     unitPriceUsd: string;

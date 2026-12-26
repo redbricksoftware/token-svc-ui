@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useVoidMeterEvent, $t as useOptionalTokenSvc, A as useCreateModel, At as useCreatePlan, B as useModelPriceHistory, Bt as useOrgMeterUsageBreakdown, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useUpdateFeature, E as useDeleteCreditRateCard, Et as useFeatures, F as useMeters, Ft as useUpdatePlan, G as useTriggerBillingExport, Gt as usePublicCatalogModels, H as useCatalogModels, Ht as useOrgEntitlements, I as usePublishMeterRateCard, It as useUpdateOrg, J as useCrossOrgRatingSummary, Jt as useOrgCreditEstimate, K as useBillingExportRuns, Kt as usePublicCatalogLlms, L as useRetireMeterRateCard, Lt as useTokenSvcOrg, M as useCreateMeter, Mt as useOrgPlan, N as useCreateMeterRateCard, Nt as usePlans, O as useSetCreditPeg, Ot as useAdminOrgEntitlements, P as useMeterRateCards, Pt as useUnassignOrgPlan, Q as useSubmitMeterEvent, Qt as computeLinearProjection, R as useSimulateMeterRateCard, Rt as useCreateOrg, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useDeleteFeature, U as useCatalogLlms, Ut as useDownloadUsageCsv, V as useCreditRateCards, Vt as useOrgMeterUsageSummary, W as useDownloadExportCsv, Wt as useOrgUsage, X as useOrgMeterEvents, Xt as parseTokenSvcError, Y as useOrgMeterBreakdown, Yt as cacheKeys, Z as useOrgRatingSummary, Zt as computeBarGeometry, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, an as BFF_ROUTES, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useWidgetStyling, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, in as useTokenSvc, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useDeletePlan, k as useSetModelPrice, kt as useAssignOrgPlan, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as clsx, nt as useAdminUsage, o as useConfirmAiProposal, on as DIRECT_ROUTES, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as useOrgCreditBalance, r as useAdminAiSettings, rn as TokenSvcContext, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, sn as resolveTokenSvcRoutes, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as cn, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useCreateFeature, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-DMZZcJgl.js";
+import { $ as useVoidMeterEvent, $t as useOptionalTokenSvc, A as useCreateModel, At as useCreatePlan, B as useModelPriceHistory, Bt as useOrgMeterUsageBreakdown, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useUpdateFeature, E as useDeleteCreditRateCard, Et as useFeatures, F as useMeters, Ft as useUpdatePlan, G as useTriggerBillingExport, Gt as usePublicCatalogModels, H as useCatalogModels, Ht as useOrgEntitlements, I as usePublishMeterRateCard, It as useUpdateOrg, J as useCrossOrgRatingSummary, Jt as useOrgCreditEstimate, K as useBillingExportRuns, Kt as usePublicCatalogLlms, L as useRetireMeterRateCard, Lt as useTokenSvcOrg, M as useCreateMeter, Mt as useOrgPlan, N as useCreateMeterRateCard, Nt as usePlans, O as useSetCreditPeg, Ot as useAdminOrgEntitlements, P as useMeterRateCards, Pt as useUnassignOrgPlan, Q as useSubmitMeterEvent, Qt as computeLinearProjection, R as useSimulateMeterRateCard, Rt as useCreateOrg, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useDeleteFeature, U as useCatalogLlms, Ut as useDownloadUsageCsv, V as useCreditRateCards, Vt as useOrgMeterUsageSummary, W as useDownloadExportCsv, Wt as useOrgUsage, X as useOrgMeterEvents, Xt as parseTokenSvcError, Y as useOrgMeterBreakdown, Yt as cacheKeys, Z as useOrgRatingSummary, Zt as computeBarGeometry, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, an as BFF_ROUTES, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useWidgetStyling, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, in as useTokenSvc, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useDeletePlan, k as useSetModelPrice, kt as useAssignOrgPlan, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as clsx, nt as useAdminUsage, o as useConfirmAiProposal, on as DIRECT_ROUTES, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as useOrgCreditBalance, r as useAdminAiSettings, rn as TokenSvcContext, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, sn as resolveTokenSvcRoutes, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as cn, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useCreateFeature, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-CJ-2gciF.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -2134,6 +2134,11 @@ function microToDecimalString(micro) {
 	const fracStr = frac.toString().padStart(6, "0").replace(/0+$/, "");
 	return `${negative ? "-" : ""}${whole.toString()}.${fracStr}`;
 }
+function formatMicroUnitsDisplay(micro) {
+	const [whole = "0", frac] = microToDecimalString(micro).split(".");
+	const formattedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	return frac ? `${formattedWhole}.${frac}` : formattedWhole;
+}
 function ceilDivBigInt(numer, denom) {
 	if (numer <= 0n) return 0n;
 	return (numer + denom - 1n) / denom;
@@ -2822,13 +2827,13 @@ function OverviewSubTab({ orgId }) {
 	const [overrideRows, setOverrideRows] = useState([]);
 	const [planError, setPlanError] = useState(null);
 	const lastSyncedKeyRef = useRef(null);
-	const activeAssignment = orgPlan.data ?? null;
+	const activeAssignment = orgPlan.data && typeof orgPlan.data === "object" && orgPlan.data.plan ? orgPlan.data : null;
 	useEffect(() => {
 		if (!orgPlan.isFetched) return;
 		const syncKey = `${activeAssignment?.id ?? "none"}:${JSON.stringify(activeAssignment?.entitlementOverrides ?? {})}`;
 		if (lastSyncedKeyRef.current === syncKey) return;
 		lastSyncedKeyRef.current = syncKey;
-		setSelectedPlanSlug(activeAssignment?.plan.slug ?? "");
+		setSelectedPlanSlug(activeAssignment?.plan?.slug ?? "");
 		setOverrideRows(recordToEntitlementEntries(activeAssignment?.entitlementOverrides));
 	}, [orgPlan.isFetched, activeAssignment]);
 	const { register, handleSubmit, reset, formState } = useForm({ values: org.data ? {
@@ -3016,7 +3021,7 @@ function OverviewSubTab({ orgId }) {
 					className: "flex items-center gap-2",
 					children: [/* @__PURE__ */ jsx("span", {
 						className: "rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800",
-						children: activeAssignment ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})` : STRINGS.plans.noPlanAssigned
+						children: activeAssignment?.plan ? `${activeAssignment.plan.name} (${activeAssignment.plan.slug})` : STRINGS.plans.noPlanAssigned
 					}), activeAssignment && /* @__PURE__ */ jsx(Button, {
 						type: "button",
 						size: "sm",
@@ -3345,7 +3350,9 @@ function KeysSubTab({ orgId }) {
 					onClick: () => revoke.mutate({
 						keyId: k.id,
 						name: k.name
-					}),
+					}, { onSuccess: () => {
+						if (issued?.id === k.id) setIssued(null);
+					} }),
 					disabled: revoke.isPending,
 					children: STRINGS.cta.revoke
 				})]
@@ -3388,13 +3395,14 @@ function WebhooksSubTab({ orgId }) {
 	}
 	const onSubmit = handleSubmit(async (vals) => {
 		setSubmitError(null);
+		const payload = {};
+		if (formState.dirtyFields.alertWebhookUrl) payload.alertWebhookUrl = vals.alertWebhookUrl?.trim() || null;
+		if (formState.dirtyFields.alertWebhookSecret && vals.alertWebhookSecret) payload.alertWebhookSecret = vals.alertWebhookSecret;
+		if (formState.dirtyFields.billingWebhookUrl) payload.billingWebhookUrl = vals.billingWebhookUrl?.trim() || null;
+		if (formState.dirtyFields.billingWebhookSecret && vals.billingWebhookSecret) payload.billingWebhookSecret = vals.billingWebhookSecret;
+		if (selectedEventsDraft !== null) payload.alertEventFilter = selectedEventsDraft.length > 0 ? selectedEventsDraft : null;
 		try {
-			await update.mutateAsync({
-				...vals,
-				alertWebhookUrl: vals.alertWebhookUrl?.trim() || null,
-				billingWebhookUrl: vals.billingWebhookUrl?.trim() || null,
-				...selectedEventsDraft !== null ? { alertEventFilter: selectedEventsDraft.length > 0 ? selectedEventsDraft : null } : {}
-			});
+			await update.mutateAsync(payload);
 			setSelectedEventsDraft(null);
 			reset({
 				...vals,
@@ -4608,9 +4616,10 @@ function CreditsSubTab({ orgId }) {
 							/* @__PURE__ */ jsxs("td", {
 								className: "text-right",
 								children: [
-									c.softCapMicro ?? "—",
-									" / ",
-									c.hardCapMicro ?? "—",
+									c.softCapMicro !== null ? formatMicroUnitsDisplay(c.softCapMicro) : "—",
+									" /",
+									" ",
+									c.hardCapMicro !== null ? formatMicroUnitsDisplay(c.hardCapMicro) : "—",
 									c.thresholdPercents && c.thresholdPercents.length > 0 ? ` (${c.thresholdPercents.join(", ")}%)` : "",
 									c.enforceHardCap ? ` · ${STRINGS.meters.enforced}` : ""
 								]
@@ -12698,9 +12707,10 @@ function MetersTab() {
 								children: /* @__PURE__ */ jsx(Button, {
 									size: "sm",
 									variant: selectedMeterId === m.id ? "primary" : "ghost",
+									"aria-pressed": selectedMeterId === m.id,
 									type: "button",
 									onClick: () => setSelectedMeterId(selectedMeterId === m.id ? null : m.id),
-									children: STRINGS.cta.select
+									children: selectedMeterId === m.id ? "Selected" : STRINGS.cta.select
 								})
 							})
 						]
@@ -14764,10 +14774,17 @@ function TargetConfigBuilder({ config, onChange }) {
 							children: ["Auth type", /* @__PURE__ */ jsxs("select", {
 								className: "mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2",
 								value: config.authType ?? "NONE",
-								onChange: (e) => onChange({
-									...config,
-									authType: e.target.value
-								}),
+								onChange: (e) => {
+									const nextAuth = e.target.value;
+									onChange({
+										...config,
+										authType: nextAuth,
+										...nextAuth === "NONE" ? {
+											authSecret: void 0,
+											authSecretConfigured: false
+										} : {}
+									});
+								},
 								children: [
 									/* @__PURE__ */ jsx("option", {
 										value: "NONE",
@@ -14804,7 +14821,7 @@ function TargetConfigBuilder({ config, onChange }) {
 								})
 							})]
 						}),
-						/* @__PURE__ */ jsxs("label", {
+						(config.authType ?? "NONE") !== "NONE" && /* @__PURE__ */ jsxs("label", {
 							className: "text-xs",
 							children: [
 								"Auth secret (write-only)",
@@ -15157,15 +15174,34 @@ function defaultConfigForType(type) {
 	};
 }
 // src/components/admin/AdminConsole/BillingTargetsTab/index.tsx
-function stripBlankSecrets(config) {
+function sanitizeConfigForEdit(config) {
 	if (config.type === "HTTP_MAPPED") {
 		const next = { ...config };
-		if (!next.authSecret?.trim()) delete next.authSecret;
+		const isRedacted = next.authSecret === "[REDACTED]";
+		if (isRedacted || (next.authType ?? "NONE") === "NONE") delete next.authSecret;
+		if ((next.authType ?? "NONE") === "NONE") next.authSecretConfigured = false;
+		else if (isRedacted) next.authSecretConfigured = true;
 		return next;
 	}
 	if (config.type === "STRIPE") {
 		const next = { ...config };
-		if (!next.apiKey?.trim()) delete next.apiKey;
+		if (next.apiKey === "[REDACTED]") {
+			delete next.apiKey;
+			next.apiKeyConfigured = true;
+		}
+		return next;
+	}
+	return config;
+}
+function stripBlankSecrets(config) {
+	if (config.type === "HTTP_MAPPED") {
+		const next = { ...config };
+		if ((next.authType ?? "NONE") === "NONE" || !next.authSecret?.trim() || next.authSecret === "[REDACTED]") delete next.authSecret;
+		return next;
+	}
+	if (config.type === "STRIPE") {
+		const next = { ...config };
+		if (!next.apiKey?.trim() || next.apiKey === "[REDACTED]") delete next.apiKey;
 		return next;
 	}
 	return config;
@@ -15207,13 +15243,14 @@ function BillingTargetsTab() {
 		setError(null);
 	}
 	function startEdit(target) {
+		const sanitized = sanitizeConfigForEdit(target.config);
 		setEditingTargetId(target.id);
 		setName(target.name);
 		setType(target.type);
 		setCadence(target.cadence);
 		setOrgId(target.orgId ?? "");
-		setConfig(target.config);
-		setConfigJson(JSON.stringify(target.config, null, 2));
+		setConfig(sanitized);
+		setConfigJson(JSON.stringify(sanitized, null, 2));
 		setRawMode(false);
 		setError(null);
 	}
@@ -15373,26 +15410,44 @@ function BillingTargetsTab() {
 				children: error
 			}),
 			/* @__PURE__ */ jsxs("div", {
-				className: "mb-3 flex flex-wrap gap-2 text-xs",
+				className: "mb-3 flex flex-wrap items-end gap-2 text-xs",
 				children: [
-					/* @__PURE__ */ jsx("input", {
-						"aria-label": STRINGS.targets.orgId,
-						placeholder: "Org UUID for preview/submit",
-						className: "h-8 rounded-md border border-zinc-300 px-2",
-						value: runOrgId,
-						onChange: (e) => setRunOrgId(e.target.value)
+					/* @__PURE__ */ jsxs("label", {
+						className: "block",
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "mb-1 block text-zinc-500",
+							children: [STRINGS.targets.orgId, " (preview / submit)"]
+						}), /* @__PURE__ */ jsx("input", {
+							"aria-label": STRINGS.targets.orgId,
+							placeholder: "Org UUID for preview/submit",
+							className: "box-border h-8 w-72 rounded-md border border-zinc-300 px-2 font-mono",
+							value: runOrgId,
+							onChange: (e) => setRunOrgId(e.target.value)
+						})]
 					}),
-					/* @__PURE__ */ jsx("input", {
-						"aria-label": STRINGS.fields.from,
-						className: "h-8 rounded-md border border-zinc-300 px-2",
-						value: runFrom,
-						onChange: (e) => setRunFrom(e.target.value)
+					/* @__PURE__ */ jsxs("label", {
+						className: "block",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "mb-1 block text-zinc-500",
+							children: STRINGS.fields.from
+						}), /* @__PURE__ */ jsx("input", {
+							"aria-label": STRINGS.fields.from,
+							className: "box-border h-8 w-56 rounded-md border border-zinc-300 px-2 font-mono",
+							value: runFrom,
+							onChange: (e) => setRunFrom(e.target.value)
+						})]
 					}),
-					/* @__PURE__ */ jsx("input", {
-						"aria-label": STRINGS.fields.to,
-						className: "h-8 rounded-md border border-zinc-300 px-2",
-						value: runTo,
-						onChange: (e) => setRunTo(e.target.value)
+					/* @__PURE__ */ jsxs("label", {
+						className: "block",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "mb-1 block text-zinc-500",
+							children: STRINGS.fields.to
+						}), /* @__PURE__ */ jsx("input", {
+							"aria-label": STRINGS.fields.to,
+							className: "box-border h-8 w-56 rounded-md border border-zinc-300 px-2 font-mono",
+							value: runTo,
+							onChange: (e) => setRunTo(e.target.value)
+						})]
 					})
 				]
 			}),
@@ -15468,6 +15523,7 @@ function BillingTargetsTab() {
 											variant: "ghost",
 											type: "button",
 											disabled: !runOrgId.trim() && !t.orgId,
+											title: !runOrgId.trim() && !t.orgId ? "Enter an Org UUID above to preview or submit" : void 0,
 											onClick: () => void preview.mutateAsync({
 												id: t.id,
 												body: {
@@ -15482,6 +15538,7 @@ function BillingTargetsTab() {
 											size: "sm",
 											type: "button",
 											disabled: !runOrgId.trim() && !t.orgId,
+											title: !runOrgId.trim() && !t.orgId ? "Enter an Org UUID above to preview or submit" : void 0,
 											onClick: () => void submit.mutateAsync({
 												id: t.id,
 												body: {
@@ -15858,7 +15915,7 @@ function SystemTab() {
 								": ",
 								/* @__PURE__ */ jsx("strong", {
 									className: "text-zinc-900",
-									children: crossOrg.data.totalUsd
+									children: centsToUsdDisplay(crossOrg.data.totalCents)
 								})
 							] }),
 							/* @__PURE__ */ jsxs("span", { children: ["Orgs: ", crossOrg.data.orgCount] }),
@@ -15920,7 +15977,7 @@ function SystemTab() {
 								}),
 								/* @__PURE__ */ jsx("td", {
 									className: "text-right font-medium",
-									children: row.totalUsd
+									children: centsToUsdDisplay(row.totalCents)
 								})
 							]
 						}, row.orgId)) })]
@@ -16026,6 +16083,13 @@ function AdminConsole({ basePath, className }) {
 				/* @__PURE__ */ jsx(Route, {
 					path: "system",
 					element: /* @__PURE__ */ jsx(SystemTab, {})
+				}),
+				/* @__PURE__ */ jsx(Route, {
+					path: "*",
+					element: /* @__PURE__ */ jsx(Navigate, {
+						to: "orgs",
+						replace: true
+					})
 				})
 			] })]
 		})

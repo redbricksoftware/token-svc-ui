@@ -296,6 +296,13 @@ export function microToDecimalString(micro: string | bigint): string {
   return `${negative ? '-' : ''}${whole.toString()}.${fracStr}`;
 }
 
+export function formatMicroUnitsDisplay(micro: string | bigint): string {
+  const dec = microToDecimalString(micro);
+  const [whole = '0', frac] = dec.split('.');
+  const formattedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return frac ? `${formattedWhole}.${frac}` : formattedWhole;
+}
+
 export interface MeterEstimateTierInput {
   upToUnits: string;
   unitPriceUsd: string;

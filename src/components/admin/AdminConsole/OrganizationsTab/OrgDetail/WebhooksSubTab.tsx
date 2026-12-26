@@ -76,15 +76,24 @@ export function WebhooksSubTab({ orgId }: { orgId: string }) {
 
   const onSubmit = handleSubmit(async (vals) => {
     setSubmitError(null);
+    const payload: UpdateOrgWebhooksDTO = {};
+    if (formState.dirtyFields.alertWebhookUrl) {
+      payload.alertWebhookUrl = vals.alertWebhookUrl?.trim() || null;
+    }
+    if (formState.dirtyFields.alertWebhookSecret && vals.alertWebhookSecret) {
+      payload.alertWebhookSecret = vals.alertWebhookSecret;
+    }
+    if (formState.dirtyFields.billingWebhookUrl) {
+      payload.billingWebhookUrl = vals.billingWebhookUrl?.trim() || null;
+    }
+    if (formState.dirtyFields.billingWebhookSecret && vals.billingWebhookSecret) {
+      payload.billingWebhookSecret = vals.billingWebhookSecret;
+    }
+    if (selectedEventsDraft !== null) {
+      payload.alertEventFilter = selectedEventsDraft.length > 0 ? selectedEventsDraft : null;
+    }
     try {
-      await update.mutateAsync({
-        ...vals,
-        alertWebhookUrl: vals.alertWebhookUrl?.trim() || null,
-        billingWebhookUrl: vals.billingWebhookUrl?.trim() || null,
-        ...(selectedEventsDraft !== null
-          ? { alertEventFilter: selectedEventsDraft.length > 0 ? selectedEventsDraft : null }
-          : {}),
-      });
+      await update.mutateAsync(payload);
       setSelectedEventsDraft(null);
       reset({ ...vals, alertWebhookSecret: undefined, billingWebhookSecret: undefined });
       setValue('alertWebhookSecret', '', { shouldDirty: false, shouldTouch: false });

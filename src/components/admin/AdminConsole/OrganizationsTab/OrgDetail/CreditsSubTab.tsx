@@ -22,6 +22,7 @@ import {
   centsToUsdDisplay,
   centsToUsdInput,
   creditsToUsdCents,
+  formatMicroUnitsDisplay,
   parseUsdToCents,
   roundDivBigInt,
   usdParseErrorMessage,
@@ -757,7 +758,8 @@ export function CreditsSubTab({ orgId }: { orgId: string }) {
                   <td>{c.window}</td>
                   <td>{c.dimensionKey ? `${c.dimensionKey}=${c.dimensionValue}` : 'org'}</td>
                   <td className="text-right">
-                    {c.softCapMicro ?? '—'} / {c.hardCapMicro ?? '—'}
+                    {c.softCapMicro !== null ? formatMicroUnitsDisplay(c.softCapMicro) : '—'} /{' '}
+                    {c.hardCapMicro !== null ? formatMicroUnitsDisplay(c.hardCapMicro) : '—'}
                     {c.thresholdPercents && c.thresholdPercents.length > 0 ? ` (${c.thresholdPercents.join(', ')}%)` : ''}
                     {c.enforceHardCap ? ` · ${STRINGS.meters.enforced}` : ''}
                   </td>

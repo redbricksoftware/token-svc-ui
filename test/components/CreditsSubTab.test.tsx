@@ -136,8 +136,8 @@ describe('CreditsSubTab', () => {
           window: 'MONTH',
           dimensionKey: null,
           dimensionValue: null,
-          softCapMicro: '8000000',
-          hardCapMicro: '10000000',
+          softCapMicro: '8000000000',
+          hardCapMicro: '10000000000',
           thresholdPercents: [75, 90],
           enforceHardCap: true,
           isActive: true,
@@ -151,8 +151,8 @@ describe('CreditsSubTab', () => {
     await screen.findByText(/Within your credit balance/i);
 
     await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.meterSlug), 'outcomes');
-    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.softCap), '8');
-    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.hardCap), '10');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.softCap), '8000');
+    await userEvent.type(screen.getByPlaceholderText(STRINGS.meters.hardCap), '10000');
     await userEvent.type(screen.getByLabelText(STRINGS.meters.thresholdPercents), '75, 90');
     await userEvent.click(screen.getByLabelText(STRINGS.meters.enforceHardCap));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.addCap }));
@@ -161,12 +161,43 @@ describe('CreditsSubTab', () => {
       expect(capBody).toMatchObject({
         meterSlug: 'outcomes',
         window: 'MONTH',
-        softCap: '8',
-        hardCap: '10',
+        softCap: '8000',
+        hardCap: '10000',
         thresholdPercents: [75, 90],
         enforceHardCap: true,
       }),
     );
+  });
+
+  it('displays meter cap soft/hard limits in human units with thousands commas instead of raw micro-units', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/meter-caps', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'cap-scaled',
+              orgId: 'o1',
+              meterSlug: 'api-calls',
+              window: 'MONTH',
+              dimensionKey: null,
+              dimensionValue: null,
+              softCapMicro: '8000000000',
+              hardCapMicro: '10000000000',
+              thresholdPercents: [75, 90],
+              enforceHardCap: true,
+              isActive: true,
+              createdAt: '2026-12-25T00:00:00Z',
+              updatedAt: '2026-12-25T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<CreditsSubTab orgId="o1" />);
+    expect(await screen.findByText(/8,000 \/ 10,000/)).toBeInTheDocument();
+    expect(screen.queryByText(/8000000000/)).not.toBeInTheDocument();
   });
 
   it('aborts credit policy save when a dirty USD cap input is invalid instead of sending null', async () => {

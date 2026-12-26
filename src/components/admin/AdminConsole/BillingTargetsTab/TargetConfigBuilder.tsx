@@ -173,12 +173,14 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
             <select
               className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
               value={config.authType ?? 'NONE'}
-              onChange={(e) =>
+              onChange={(e) => {
+                const nextAuth = e.target.value as 'NONE' | 'BEARER' | 'API_KEY_HEADER' | 'HMAC' | 'BASIC';
                 onChange({
                   ...config,
-                  authType: e.target.value as 'NONE' | 'BEARER' | 'API_KEY_HEADER' | 'HMAC' | 'BASIC',
-                })
-              }
+                  authType: nextAuth,
+                  ...(nextAuth === 'NONE' ? { authSecret: undefined, authSecretConfigured: false } : {}),
+                });
+              }}
             >
               <option value="NONE">NONE</option>
               <option value="BEARER">BEARER</option>
@@ -198,22 +200,24 @@ export function TargetConfigBuilder({ config, onChange }: TargetConfigBuilderPro
               />
             </label>
           )}
-          <label className="text-xs">
-            Auth secret (write-only)
-            <input
-              type="password"
-              autoComplete="new-password"
-              placeholder={config.authSecretConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
-              className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
-              value={config.authSecret ?? ''}
-              onChange={(e) => onChange({ ...config, authSecret: e.target.value })}
-            />
-            {config.authSecretConfigured && (
-              <span className="mt-0.5 block text-[11px] text-zinc-500">
-                {STRINGS.targets.secretConfiguredHint}
-              </span>
-            )}
-          </label>
+          {(config.authType ?? 'NONE') !== 'NONE' && (
+            <label className="text-xs">
+              Auth secret (write-only)
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder={config.authSecretConfigured ? STRINGS.targets.secretConfiguredHint : undefined}
+                className="mt-1 block h-8 w-full rounded-md border border-zinc-300 px-2"
+                value={config.authSecret ?? ''}
+                onChange={(e) => onChange({ ...config, authSecret: e.target.value })}
+              />
+              {config.authSecretConfigured && (
+                <span className="mt-0.5 block text-[11px] text-zinc-500">
+                  {STRINGS.targets.secretConfiguredHint}
+                </span>
+              )}
+            </label>
+          )}
           <label className="text-xs">
             Line items JSON key
             <input

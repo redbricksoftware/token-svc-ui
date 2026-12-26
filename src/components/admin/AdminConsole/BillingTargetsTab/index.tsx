@@ -25,15 +25,42 @@ import { Button } from '../../../shared/ui/Button';
 import { STRINGS } from '../../../../strings';
 import { TargetConfigBuilder, defaultConfigForType } from './TargetConfigBuilder';
 
-function stripBlankSecrets(config: BillingTargetConfigDTO): BillingTargetConfigDTO {
+function sanitizeConfigForEdit(config: BillingTargetConfigDTO): BillingTargetConfigDTO {
   if (config.type === 'HTTP_MAPPED') {
     const next = { ...config };
-    if (!next.authSecret?.trim()) delete next.authSecret;
+    const isRedacted = next.authSecret === '[REDACTED]';
+    if (isRedacted || (next.authType ?? 'NONE') === 'NONE') {
+      delete next.authSecret;
+    }
+    if ((next.authType ?? 'NONE') === 'NONE') {
+      next.authSecretConfigured = false;
+    } else if (isRedacted) {
+      next.authSecretConfigured = true;
+    }
     return next;
   }
   if (config.type === 'STRIPE') {
     const next = { ...config };
-    if (!next.apiKey?.trim()) delete next.apiKey;
+    if (next.apiKey === '[REDACTED]') {
+      delete next.apiKey;
+      next.apiKeyConfigured = true;
+    }
+    return next;
+  }
+  return config;
+}
+
+function stripBlankSecrets(config: BillingTargetConfigDTO): BillingTargetConfigDTO {
+  if (config.type === 'HTTP_MAPPED') {
+    const next = { ...config };
+    if ((next.authType ?? 'NONE') === 'NONE' || !next.authSecret?.trim() || next.authSecret === '[REDACTED]') {
+      delete next.authSecret;
+    }
+    return next;
+  }
+  if (config.type === 'STRIPE') {
+    const next = { ...config };
+    if (!next.apiKey?.trim() || next.apiKey === '[REDACTED]') delete next.apiKey;
     return next;
   }
   return config;
@@ -83,13 +110,14 @@ export function BillingTargetsTab() {
   }
 
   function startEdit(target: BillingTargetDTO) {
+    const sanitized = sanitizeConfigForEdit(target.config);
     setEditingTargetId(target.id);
     setName(target.name);
     setType(target.type);
     setCadence(target.cadence);
     setOrgId(target.orgId ?? '');
-    setConfig(target.config);
-    setConfigJson(JSON.stringify(target.config, null, 2));
+    setConfig(sanitized);
+    setConfigJson(JSON.stringify(sanitized, null, 2));
     setRawMode(false);
     setError(null);
   }
@@ -230,10 +258,35 @@ export function BillingTargetsTab() {
         </form>
         {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
 
-        <div className="mb-3 flex flex-wrap gap-2 text-xs">
-          <input aria-label={STRINGS.targets.orgId} placeholder="Org UUID for preview/submit" className="h-8 rounded-md border border-zinc-300 px-2" value={runOrgId} onChange={(e) => setRunOrgId(e.target.value)} />
-          <input aria-label={STRINGS.fields.from} className="h-8 rounded-md border border-zinc-300 px-2" value={runFrom} onChange={(e) => setRunFrom(e.target.value)} />
-          <input aria-label={STRINGS.fields.to} className="h-8 rounded-md border border-zinc-300 px-2" value={runTo} onChange={(e) => setRunTo(e.target.value)} />
+        <div className="mb-3 flex flex-wrap items-end gap-2 text-xs">
+          <label className="block">
+            <span className="mb-1 block text-zinc-500">{STRINGS.targets.orgId} (preview / submit)</span>
+            <input
+              aria-label={STRINGS.targets.orgId}
+              placeholder="Org UUID for preview/submit"
+              className="box-border h-8 w-72 rounded-md border border-zinc-300 px-2 font-mono"
+              value={runOrgId}
+              onChange={(e) => setRunOrgId(e.target.value)}
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-zinc-500">{STRINGS.fields.from}</span>
+            <input
+              aria-label={STRINGS.fields.from}
+              className="box-border h-8 w-56 rounded-md border border-zinc-300 px-2 font-mono"
+              value={runFrom}
+              onChange={(e) => setRunFrom(e.target.value)}
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-zinc-500">{STRINGS.fields.to}</span>
+            <input
+              aria-label={STRINGS.fields.to}
+              className="box-border h-8 w-56 rounded-md border border-zinc-300 px-2 font-mono"
+              value={runTo}
+              onChange={(e) => setRunTo(e.target.value)}
+            />
+          </label>
         </div>
 
         {targetRows.length === 0 ? (
@@ -285,6 +338,7 @@ export function BillingTargetsTab() {
                         variant="ghost"
                         type="button"
                         disabled={!runOrgId.trim() && !t.orgId}
+                        title={!runOrgId.trim() && !t.orgId ? 'Enter an Org UUID above to preview or submit' : undefined}
                         onClick={() =>
                           void preview.mutateAsync({
                             id: t.id,
@@ -298,6 +352,7 @@ export function BillingTargetsTab() {
                         size="sm"
                         type="button"
                         disabled={!runOrgId.trim() && !t.orgId}
+                        title={!runOrgId.trim() && !t.orgId ? 'Enter an Org UUID above to preview or submit' : undefined}
                         onClick={() =>
                           void submit.mutateAsync({
                             id: t.id,

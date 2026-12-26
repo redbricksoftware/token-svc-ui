@@ -57,7 +57,10 @@ export function useOrgPlan(orgId: string) {
   const { http, routes } = useTokenSvc();
   return useQuery<OrgPlanAssignmentDTO | null>({
     queryKey: cacheKeys.admin.orgPlan(orgId),
-    queryFn: async () => (await http.get(routes.adminOrgPlan(orgId))).data ?? null,
+    queryFn: async () => {
+      const data = (await http.get(routes.adminOrgPlan(orgId))).data;
+      return data && typeof data === 'object' && 'plan' in data && data.plan ? (data as OrgPlanAssignmentDTO) : null;
+    },
     enabled: Boolean(orgId),
   });
 }

@@ -156,8 +156,8 @@ describe('SystemTab — renders data from {items} envelope', () => {
           llmTotalCents: '1250',
           meterTotalCents: '3400',
           feeTotalCents: '2900',
-          totalCents: '7550',
-          totalUsd: '$75.50',
+          totalCents: '200340',
+          totalUsd: '$2003.40',
           totalCreditsMicro: '0',
           orgs: [
             {
@@ -166,8 +166,8 @@ describe('SystemTab — renders data from {items} envelope', () => {
               llmTotalCents: '1250',
               meterTotalCents: '3400',
               feeTotalCents: '2900',
-              totalCents: '7550',
-              totalUsd: '$75.50',
+              totalCents: '200340',
+              totalUsd: '$2003.40',
               totalCreditsMicro: '0',
             },
           ],
@@ -179,5 +179,6 @@ describe('SystemTab — renders data from {items} envelope', () => {
     expect((await screen.findAllByText('$12.50')).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('$34.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('$29.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('$2,003.40').length).toBeGreaterThanOrEqual(2);
   });
 });

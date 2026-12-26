@@ -244,4 +244,35 @@ describe('OverviewSubTab — structured plan overrides', () => {
     expect(screen.getByText(/Effective entitlements/i)).toBeInTheDocument();
     expect(screen.getByText(/· override/i)).toBeInTheDocument();
   });
+
+  it('handles an empty-string 200 response from GET .../plan without crashing', async () => {
+    server.use(
+      http.get(ORG_URL, () => HttpResponse.json(orgPayload)),
+      http.get('http://test.local/api/admin/token-svc/plans', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'p-starter',
+              slug: 'starter',
+              name: 'Starter Plan',
+              description: null,
+              isActive: true,
+              creditPolicyDefaults: null,
+              feeDefaults: [],
+              meterCapDefaults: [],
+              entitlements: {},
+              createdAt: '2026-12-01T00:00:00Z',
+              updatedAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/orgs/o1/plan', () => new HttpResponse('', { status: 200 })),
+    );
+
+    renderWithProviders(<OverviewSubTab orgId="o1" />);
+    expect(await screen.findByDisplayValue('Acme Corp')).toBeInTheDocument();
+    expect(await screen.findByText(/No plan assigned/i)).toBeInTheDocument();
+  });
 });

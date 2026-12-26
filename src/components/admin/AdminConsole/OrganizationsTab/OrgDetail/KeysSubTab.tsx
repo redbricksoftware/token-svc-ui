@@ -160,7 +160,16 @@ export function KeysSubTab({ orgId }: { orgId: string }) {
                 <Button
                   size="sm"
                   variant="danger"
-                  onClick={() => revoke.mutate({ keyId: k.id, name: k.name })}
+                  onClick={() =>
+                    revoke.mutate(
+                      { keyId: k.id, name: k.name },
+                      {
+                        onSuccess: () => {
+                          if (issued?.id === k.id) setIssued(null);
+                        },
+                      },
+                    )
+                  }
                   disabled={revoke.isPending}
                 >
                   {STRINGS.cta.revoke}
