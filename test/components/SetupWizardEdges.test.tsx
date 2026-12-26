@@ -64,10 +64,11 @@ describe('Step2Meters validation, PACKAGE, simulator, and removal', () => {
     renderWithProviders(<Step2Harness />);
     expect(await screen.findByText('Documents')).toBeInTheDocument();
 
-    // Select existing meter and run ExistingMeterSimulator
-    await user.click(screen.getByLabelText('Documents'));
+    // Expand existing meter to run ExistingMeterSimulator, then add it to basket
+    await user.click(screen.getByRole('button', { name: /^Documents/i }));
     await user.click(await screen.findByRole('button', { name: STRINGS.meters.simulate }));
     expect(await screen.findByText('10 → $10.00')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add Documents/i }));
 
     // Open create meter form
     await user.click(screen.getByRole('button', { name: '+ Create new meter' }));
@@ -95,7 +96,7 @@ describe('Step2Meters validation, PACKAGE, simulator, and removal', () => {
     await user.click(screen.getByRole('button', { name: 'Add meter to setup' }));
     expect(await screen.findByText('Bundle Pack')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+    await user.click(screen.getAllByRole('button', { name: STRINGS.targets.remove })[0]!);
     expect(screen.queryByText('Bundle Pack')).not.toBeInTheDocument();
 
     // Test PER_UNIT invalid unit price and VOLUME tiered error
@@ -108,8 +109,8 @@ describe('Step2Meters validation, PACKAGE, simulator, and removal', () => {
     await user.click(screen.getByRole('button', { name: 'Add meter to setup' }));
     expect(await screen.findByText(/Unit price:/i)).toBeInTheDocument();
 
-    // Deselect existing meter
-    await user.click(screen.getByLabelText('Documents'));
+    // Remove existing meter from basket
+    await user.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
   });
 });
 

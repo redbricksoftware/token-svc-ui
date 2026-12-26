@@ -630,7 +630,9 @@ describe('SetupWizard Step2Meters', () => {
     const onNext = vi.fn();
     renderWithProviders(<Step2Harness onNext={onNext} />);
     expect(await screen.findByText('Active Seats')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('checkbox', { name: /Active Seats/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Add Active Seats/i }));
+
+    expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
     await userEvent.type(screen.getByLabelText(/Meter name/i), 'API Calls');
@@ -774,9 +776,141 @@ describe('SetupWizard Step2Meters', () => {
     await userEvent.type(unitPriceInput, '1.00');
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
 
-    const stagedHeading = await screen.findByText(/New meters to create & publish/i);
+    const stagedHeading = await screen.findByText(/Selected meters for this setup \(1\)/i);
     expect(
       stagedHeading.compareDocumentPosition(existingLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('moves existing meters between available catalog and top basket with Add/Remove and expands read-only details + live Simulate', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'm-seats',
+              slug: 'active-seats',
+              displayName: 'Active Seats',
+              unit: 'seat',
+              aggregation: 'MAX',
+              description: null,
+              isActive: true,
+              createdAt: '2026-06-01T00:00:00Z',
+              updatedAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.get('http://test.local/api/admin/token-svc/meters/m-seats/rate-cards', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'rc-seats-1',
+              meterId: 'm-seats',
+              orgId: null,
+              version: '1.0',
+              status: 'PUBLISHED',
+              pricingModel: 'VOLUME',
+              currency: 'USD',
+              unitPriceMicroCents: '0',
+              packageSizeMicro: null,
+              includedQuantityMicro: '0',
+              includedQuantityDecimal: '0',
+              minimumChargeCents: '10000',
+              maximumChargeCents: null,
+              tiers: [
+                { upToUnitsMicro: '25000000', unitPriceMicroCents: '0', flatFeeCents: '10000' },
+                { upToUnitsMicro: '50000000', unitPriceMicroCents: '0', flatFeeCents: '25000' },
+              ],
+              effectiveFrom: '2026-06-01T00:00:00Z',
+              publishedAt: '2026-06-01T00:00:00Z',
+              createdAt: '2026-06-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+      http.post('http://test.local/api/admin/token-svc/meters/rate-cards/rc-seats-1/simulate', async ({ request }) => {
+        const body = (await request.json()) as { quantity: string };
+        return HttpResponse.json({
+          quantityDecimal: body.quantity,
+          totalCents: body.quantity === '26' ? '25000' : '10000',
+          totalUsd: body.quantity === '26' ? '$250.00' : '$100.00',
+        });
+      }),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    expect(await screen.findByText('Active Seats')).toBeInTheDocument();
+
+    // Move into top basket via Add
+    await userEvent.click(screen.getByRole('button', { name: /Add Active Seats/i }));
+    expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/All existing catalog meters are already added to this setup/i)).toBeInTheDocument();
+
+    // Expand existing meter in basket to inspect disabled settings + simulate
+    await userEvent.click(screen.getByRole('button', { name: /Active Seats/i }));
+    expect(await screen.findByText(/Published · v1\.0/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Meter name/i)).toBeDisabled();
+    expect(screen.getByLabelText(/Pricing model/i)).toBeDisabled();
+    expect(screen.getAllByPlaceholderText('e.g. 10')[0]).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /\+ Add tier/i })).not.toBeInTheDocument();
+
+    const simInput = screen.getByLabelText('Simulate quantity m-seats');
+    expect(simInput).toBeEnabled();
+    await userEvent.clear(simInput);
+    await userEvent.type(simInput, '26');
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.meters.simulate }));
+    expect(await screen.findByText(/26 → \$250\.00/)).toBeInTheDocument();
+
+    // Remove from basket sends it back to Available catalog meters
+    await userEvent.click(screen.getByRole('button', { name: STRINGS.targets.remove }));
+    expect(screen.queryByText(/Selected meters for this setup/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add Active Seats/i })).toBeInTheDocument();
+  });
+
+  it('expands newly created staged meter with disabled config fields and live enabled preview simulator', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    await userEvent.click(await screen.findByRole('button', { name: /\+ Create new meter/i }));
+    await userEvent.type(screen.getByLabelText(/Meter name/i), 'Seats');
+    await userEvent.selectOptions(screen.getByLabelText(/Pricing model/i), 'VOLUME');
+    await userEvent.type(screen.getByPlaceholderText('e.g. 10'), '25');
+    const firstUnitPrice = screen.getByLabelText(STRINGS.meters.unitPriceMicroCents);
+    await userEvent.clear(firstUnitPrice);
+    await userEvent.type(firstUnitPrice, '0.00');
+    await userEvent.type(screen.getByLabelText('Flat fee ($)'), '100.00');
+    await userEvent.click(screen.getByRole('button', { name: /\+ Add tier/i }));
+    const upToInputs = screen.getAllByPlaceholderText('e.g. 10');
+    const flatInputs = screen.getAllByLabelText('Flat fee ($)');
+    await userEvent.type(upToInputs[1]!, '50');
+    await userEvent.type(flatInputs[1]!, '250.00');
+
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
+    expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
+
+    // Click saved meter row to inspect disabled settings + simulate live
+    await userEvent.click(screen.getByRole('button', { name: /Seats/i }));
+    expect(screen.getByLabelText(/Meter name/i)).toBeDisabled();
+    expect(screen.getByLabelText(/Meter slug/i)).toBeDisabled();
+    expect(screen.getByLabelText(/Pricing model/i)).toBeDisabled();
+    expect(screen.getByLabelText(/Pricing model/i)).toHaveValue('VOLUME');
+    expect(screen.queryByRole('button', { name: /\+ Add tier/i })).not.toBeInTheDocument();
+
+    const simInput = screen.getByLabelText('Simulate quantity seats');
+    expect(simInput).toBeEnabled();
+    await userEvent.clear(simInput);
+    await userEvent.type(simInput, '22');
+    expect(await screen.findByText(/Estimated: \$100\.00/i)).toBeInTheDocument();
+
+    await userEvent.clear(simInput);
+    await userEvent.type(simInput, '26');
+    expect(await screen.findByText(/Estimated: \$250\.00/i)).toBeInTheDocument();
   });
 });

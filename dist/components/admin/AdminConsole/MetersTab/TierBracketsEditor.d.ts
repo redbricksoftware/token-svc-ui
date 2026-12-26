@@ -9,10 +9,11 @@ export interface TierDraftRow {
 export declare function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits?: number): PricingTierDTO[];
 export interface TierBracketsEditorProps {
     rows: TierDraftRow[];
-    onChange: (rows: TierDraftRow[]) => void;
+    onChange?: (rows: TierDraftRow[]) => void;
     pricePerUnits?: number;
     unitLabel?: string;
     showFreeTierHint?: boolean;
+    disabled?: boolean;
 }
-export declare function TierBracketsEditor({ rows, onChange, pricePerUnits, unitLabel, showFreeTierHint, }: TierBracketsEditorProps): import('react').JSX.Element;
+export declare function TierBracketsEditor({ rows, onChange, pricePerUnits, unitLabel, showFreeTierHint, disabled, }: TierBracketsEditorProps): import('react').JSX.Element;
 //# sourceMappingURL=TierBracketsEditor.d.ts.map

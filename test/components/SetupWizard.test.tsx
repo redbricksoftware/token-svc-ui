@@ -307,7 +307,7 @@ describe('SetupWizard integration', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /Enable AI metering & model pricing/i }));
     await userEvent.click(await screen.findByRole('checkbox', { name: /Claude Opus/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 3 (Meters)
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Seats/i }));
+    await userEvent.click(await screen.findByRole('button', { name: /Add Seats/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 4 (Plan & Fees)
     await userEvent.click(await screen.findByRole('radio', { name: /Reuse existing plan/i }));
     await userEvent.click(screen.getByRole('button', { name: STRINGS.wizard.next })); // -> Step 5 (Caps)

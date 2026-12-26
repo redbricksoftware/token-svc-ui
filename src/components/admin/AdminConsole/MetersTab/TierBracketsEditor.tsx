@@ -63,10 +63,11 @@ export function tierRowsToDtos(rows: TierDraftRow[], pricePerUnits = 1): Pricing
 
 export interface TierBracketsEditorProps {
   rows: TierDraftRow[];
-  onChange: (rows: TierDraftRow[]) => void;
+  onChange?: (rows: TierDraftRow[]) => void;
   pricePerUnits?: number;
   unitLabel?: string;
   showFreeTierHint?: boolean;
+  disabled?: boolean;
 }
 
 export function TierBracketsEditor({
@@ -75,6 +76,7 @@ export function TierBracketsEditor({
   pricePerUnits = 1,
   unitLabel = 'unit',
   showFreeTierHint = false,
+  disabled = false,
 }: TierBracketsEditorProps) {
   const uid = useId();
   const displayUnit = unitLabel.trim() || 'unit';
@@ -84,14 +86,17 @@ export function TierBracketsEditor({
       : `Price per ${pricePerUnits.toLocaleString('en-US')} ($)`;
 
   function updateRow(idx: number, patch: Partial<TierDraftRow>) {
+    if (disabled || !onChange) return;
     onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   }
 
   function removeRow(idx: number) {
+    if (disabled || !onChange) return;
     onChange(rows.filter((_, i) => i !== idx));
   }
 
   function addRow() {
+    if (disabled || !onChange) return;
     onChange([...rows, { upToUnits: '', unitPriceUsd: '0.00', flatFeeUsd: '' }]);
   }
 
@@ -99,24 +104,27 @@ export function TierBracketsEditor({
     <div className="col-span-2 space-y-2 sm:col-span-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-zinc-700">Tier brackets</span>
-        <Button type="button" size="sm" variant="secondary" onClick={addRow}>
-          + {STRINGS.targets.addTier}
-        </Button>
+        {!disabled && (
+          <Button type="button" size="sm" variant="secondary" onClick={addRow}>
+            + {STRINGS.targets.addTier}
+          </Button>
+        )}
       </div>
-      {showFreeTierHint && (
+      {showFreeTierHint && !disabled && (
         <p className="text-[11px] text-zinc-500">{STRINGS.meters.tieredFreeTierHint}</p>
       )}
       {rows.map((row, idx) => {
-        const isBlankNonLast = idx < rows.length - 1 && row.upToUnits.trim() === '';
+        const isBlankNonLast = !disabled && idx < rows.length - 1 && row.upToUnits.trim() === '';
         const upToErrorId = `${uid}-upto-err-${idx}`;
         return (
         <div key={idx} className="grid grid-cols-1 gap-2 rounded border border-zinc-200 p-2 sm:grid-cols-4">
           <label className="block text-xs">
             Up to units (blank = ∞)
             <input
+              disabled={disabled}
               aria-invalid={isBlankNonLast}
               aria-describedby={isBlankNonLast ? upToErrorId : undefined}
-              className={`mt-1 box-border block h-9 w-full rounded-md border px-2 text-xs ${isBlankNonLast ? 'border-red-500' : 'border-zinc-300'}`}
+              className={`mt-1 box-border block h-9 w-full rounded-md border px-2 text-xs disabled:bg-zinc-100 disabled:text-zinc-600 ${isBlankNonLast ? 'border-red-500' : 'border-zinc-300'}`}
               placeholder="e.g. 10"
               value={row.upToUnits}
               onChange={(e) => updateRow(idx, { upToUnits: e.target.value })}
@@ -133,7 +141,8 @@ export function TierBracketsEditor({
             </label>
             <UsdInput
               id={`${uid}-unit-${idx}`}
-              required
+              required={!disabled}
+              disabled={disabled}
               maxDecimals={METER_UNIT_PRICE_MAX_DECIMALS}
               className="mt-1"
               value={row.unitPriceUsd}
@@ -157,17 +166,20 @@ export function TierBracketsEditor({
             </label>
             <UsdInput
               id={`${uid}-flat-${idx}`}
+              disabled={disabled}
               className="mt-1"
-              placeholder="optional"
+              placeholder={disabled ? '—' : 'optional'}
               value={row.flatFeeUsd}
               onChange={(val) => updateRow(idx, { flatFeeUsd: val })}
             />
           </div>
-          <div className="flex items-end">
-            <Button type="button" size="sm" variant="ghost" onClick={() => removeRow(idx)}>
-              {STRINGS.targets.remove}
-            </Button>
-          </div>
+          {!disabled && (
+            <div className="flex items-end">
+              <Button type="button" size="sm" variant="ghost" onClick={() => removeRow(idx)}>
+                {STRINGS.targets.remove}
+              </Button>
+            </div>
+          )}
         </div>
         );
       })}
