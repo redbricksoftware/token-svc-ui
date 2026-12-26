@@ -209,7 +209,7 @@ function ReadOnlyMeterSettings({
   );
 }
 
-function NewMeterDetailsPanel({ meter }: { meter: WizardNewMeterDraft }) {
+function NewMeterSimulatorBar({ meter }: { meter: WizardNewMeterDraft }) {
   const [simQty, setSimQty] = useState('10');
   const pricePerUnits = meter.pricePerUnits ?? 1;
   const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
@@ -224,6 +224,75 @@ function NewMeterDetailsPanel({ meter }: { meter: WizardNewMeterDraft }) {
     maxChargeUsd: meter.maxChargeUsd,
     tiers: meter.tiers,
   });
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs">
+      <label className="inline-flex items-center gap-2">
+        Simulate quantity
+        <input
+          aria-label={`Simulate quantity ${meter.slug}`}
+          className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
+          value={simQty}
+          onChange={(e) => setSimQty(e.target.value)}
+        />
+      </label>
+      <span className="font-semibold text-zinc-900">
+        Estimated: {estimateCents !== null ? centsToUsdDisplay(estimateCents) : '—'}
+      </span>
+    </div>
+  );
+}
+
+function ExistingMeterSimulatorBar({ meterId }: { meterId: string }) {
+  const cards = useMeterRateCards(meterId);
+  const simulate = useSimulateMeterRateCard();
+  const [qty, setQty] = useState('10');
+  const published = (cards.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
+  if (!published) return null;
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs">
+      <label className="inline-flex items-center gap-2">
+        Simulate quantity
+        <input
+          aria-label={`Simulate quantity ${meterId}`}
+          className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
+        />
+      </label>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        disabled={simulate.isPending}
+        onClick={() => void simulate.mutateAsync({ id: published.id, body: { quantity: qty } })}
+      >
+        {STRINGS.meters.simulate}
+      </Button>
+      {simulate.data && (
+        <span className="rounded bg-white px-2 py-1 font-medium text-zinc-900">
+          {simulate.data.quantityDecimal} → {simulate.data.totalUsd}
+        </span>
+      )}
+      {simulate.isError && (
+        <span role="alert" className="text-red-700">
+          {STRINGS.state.networkError}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function NewMeterDetailsPanel({
+  meter,
+  includeSimulator = true,
+}: {
+  meter: WizardNewMeterDraft;
+  includeSimulator?: boolean;
+}) {
+  const pricePerUnits = meter.pricePerUnits ?? 1;
+  const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
 
   return (
     <div className="mt-3 space-y-3 border-t border-zinc-200 pt-3">
@@ -241,20 +310,7 @@ function NewMeterDetailsPanel({ meter }: { meter: WizardNewMeterDraft }) {
         maxChargeUsd={meter.maxChargeUsd}
         tiers={meter.tiers}
       />
-      <div className="flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs">
-        <label className="inline-flex items-center gap-2">
-          Simulate quantity
-          <input
-            aria-label={`Simulate quantity ${meter.slug}`}
-            className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
-            value={simQty}
-            onChange={(e) => setSimQty(e.target.value)}
-          />
-        </label>
-        <span className="font-semibold text-zinc-900">
-          Estimated: {estimateCents !== null ? centsToUsdDisplay(estimateCents) : '—'}
-        </span>
-      </div>
+      {includeSimulator && <NewMeterSimulatorBar meter={meter} />}
     </div>
   );
 }
@@ -278,10 +334,14 @@ function rateCardToReadOnlyFields(card: MeterRateCardDTO) {
   };
 }
 
-function ExistingMeterDetailsPanel({ meter }: { meter: MeterDTO }) {
+function ExistingMeterDetailsPanel({
+  meter,
+  includeSimulator = true,
+}: {
+  meter: MeterDTO;
+  includeSimulator?: boolean;
+}) {
   const cards = useMeterRateCards(meter.id);
-  const simulate = useSimulateMeterRateCard();
-  const [qty, setQty] = useState('10');
 
   const cardItems = cards.data?.items ?? [];
   const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
@@ -318,38 +378,7 @@ function ExistingMeterDetailsPanel({ meter }: { meter: MeterDTO }) {
             {...rateCardToReadOnlyFields(activeCard)}
           />
 
-          {published && (
-            <div className="flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs">
-              <label className="inline-flex items-center gap-2">
-                Simulate quantity
-                <input
-                  aria-label={`Simulate quantity ${meter.id}`}
-                  className="h-8 w-24 rounded border border-zinc-300 bg-white px-2"
-                  value={qty}
-                  onChange={(e) => setQty(e.target.value)}
-                />
-              </label>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                disabled={simulate.isPending}
-                onClick={() => void simulate.mutateAsync({ id: published.id, body: { quantity: qty } })}
-              >
-                {STRINGS.meters.simulate}
-              </Button>
-              {simulate.data && (
-                <span className="rounded bg-white px-2 py-1 font-medium text-zinc-900">
-                  {simulate.data.quantityDecimal} → {simulate.data.totalUsd}
-                </span>
-              )}
-              {simulate.isError && (
-                <span role="alert" className="text-red-700">
-                  {STRINGS.state.networkError}
-                </span>
-              )}
-            </div>
-          )}
+          {includeSimulator && published && <ExistingMeterSimulatorBar meterId={meter.id} />}
         </>
       )}
     </div>
@@ -736,7 +765,8 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                       {STRINGS.targets.remove}
                     </Button>
                   </div>
-                  {isExpanded && <NewMeterDetailsPanel meter={nm} />}
+                  {isExpanded && <NewMeterDetailsPanel meter={nm} includeSimulator={false} />}
+                  <NewMeterSimulatorBar meter={nm} />
                 </div>
               );
             })}
@@ -782,7 +812,8 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
                       {STRINGS.targets.remove}
                     </Button>
                   </div>
-                  {isExpanded && row && <ExistingMeterDetailsPanel meter={row} />}
+                  {isExpanded && row && <ExistingMeterDetailsPanel meter={row} includeSimulator={false} />}
+                  {row && <ExistingMeterSimulatorBar meterId={row.id} />}
                 </div>
               );
             })}

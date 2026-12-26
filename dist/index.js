@@ -15234,7 +15234,7 @@ function ReadOnlyMeterSettings({ displayName, slug, unit, aggregation, pricingMo
 		]
 	});
 }
-function NewMeterDetailsPanel({ meter }) {
+function NewMeterSimulatorBar({ meter }) {
 	const [simQty, setSimQty] = useState("10");
 	const pricePerUnits = meter.pricePerUnits ?? 1;
 	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
@@ -15250,6 +15250,70 @@ function NewMeterDetailsPanel({ meter }) {
 		tiers: meter.tiers
 	});
 	return /* @__PURE__ */ jsxs("div", {
+		className: "mt-2 flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs",
+		children: [/* @__PURE__ */ jsxs("label", {
+			className: "inline-flex items-center gap-2",
+			children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
+				"aria-label": `Simulate quantity ${meter.slug}`,
+				className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
+				value: simQty,
+				onChange: (e) => setSimQty(e.target.value)
+			})]
+		}), /* @__PURE__ */ jsxs("span", {
+			className: "font-semibold text-zinc-900",
+			children: ["Estimated: ", estimateCents !== null ? centsToUsdDisplay(estimateCents) : "—"]
+		})]
+	});
+}
+function ExistingMeterSimulatorBar({ meterId }) {
+	const cards = useMeterRateCards(meterId);
+	const simulate = useSimulateMeterRateCard();
+	const [qty, setQty] = useState("10");
+	const published = (cards.data?.items ?? []).find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
+	if (!published) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "mt-2 flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs",
+		children: [
+			/* @__PURE__ */ jsxs("label", {
+				className: "inline-flex items-center gap-2",
+				children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
+					"aria-label": `Simulate quantity ${meterId}`,
+					className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
+					value: qty,
+					onChange: (e) => setQty(e.target.value)
+				})]
+			}),
+			/* @__PURE__ */ jsx(Button, {
+				type: "button",
+				size: "sm",
+				variant: "secondary",
+				disabled: simulate.isPending,
+				onClick: () => void simulate.mutateAsync({
+					id: published.id,
+					body: { quantity: qty }
+				}),
+				children: STRINGS.meters.simulate
+			}),
+			simulate.data && /* @__PURE__ */ jsxs("span", {
+				className: "rounded bg-white px-2 py-1 font-medium text-zinc-900",
+				children: [
+					simulate.data.quantityDecimal,
+					" → ",
+					simulate.data.totalUsd
+				]
+			}),
+			simulate.isError && /* @__PURE__ */ jsx("span", {
+				role: "alert",
+				className: "text-red-700",
+				children: STRINGS.state.networkError
+			})
+		]
+	});
+}
+function NewMeterDetailsPanel({ meter, includeSimulator = true }) {
+	const pricePerUnits = meter.pricePerUnits ?? 1;
+	const isGraduated = meter.pricingModel === PricingModelENUM.GRADUATED;
+	return /* @__PURE__ */ jsxs("div", {
 		className: "mt-3 space-y-3 border-t border-zinc-200 pt-3",
 		children: [/* @__PURE__ */ jsx(ReadOnlyMeterSettings, {
 			displayName: meter.displayName,
@@ -15264,21 +15328,7 @@ function NewMeterDetailsPanel({ meter }) {
 			minChargeUsd: meter.minChargeUsd,
 			maxChargeUsd: meter.maxChargeUsd,
 			tiers: meter.tiers
-		}), /* @__PURE__ */ jsxs("div", {
-			className: "flex flex-wrap items-center gap-3 rounded bg-zinc-50 p-2 text-xs",
-			children: [/* @__PURE__ */ jsxs("label", {
-				className: "inline-flex items-center gap-2",
-				children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
-					"aria-label": `Simulate quantity ${meter.slug}`,
-					className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
-					value: simQty,
-					onChange: (e) => setSimQty(e.target.value)
-				})]
-			}), /* @__PURE__ */ jsxs("span", {
-				className: "font-semibold text-zinc-900",
-				children: ["Estimated: ", estimateCents !== null ? centsToUsdDisplay(estimateCents) : "—"]
-			})]
-		})]
+		}), includeSimulator && /* @__PURE__ */ jsx(NewMeterSimulatorBar, { meter })]
 	});
 }
 function rateCardToReadOnlyFields(card) {
@@ -15297,10 +15347,8 @@ function rateCardToReadOnlyFields(card) {
 		}))
 	};
 }
-function ExistingMeterDetailsPanel({ meter }) {
+function ExistingMeterDetailsPanel({ meter, includeSimulator = true }) {
 	const cards = useMeterRateCards(meter.id);
-	const simulate = useSimulateMeterRateCard();
-	const [qty, setQty] = useState("10");
 	const cardItems = cards.data?.items ?? [];
 	const published = cardItems.find((c) => c.status === MeterRateCardStatusENUM.PUBLISHED);
 	const activeCard = published ?? cardItems[0] ?? null;
@@ -15339,44 +15387,7 @@ function ExistingMeterDetailsPanel({ meter }) {
 					aggregation: meter.aggregation,
 					...rateCardToReadOnlyFields(activeCard)
 				}),
-				published && /* @__PURE__ */ jsxs("div", {
-					className: "flex flex-wrap items-center gap-2 rounded bg-zinc-50 p-2 text-xs",
-					children: [
-						/* @__PURE__ */ jsxs("label", {
-							className: "inline-flex items-center gap-2",
-							children: ["Simulate quantity", /* @__PURE__ */ jsx("input", {
-								"aria-label": `Simulate quantity ${meter.id}`,
-								className: "h-8 w-24 rounded border border-zinc-300 bg-white px-2",
-								value: qty,
-								onChange: (e) => setQty(e.target.value)
-							})]
-						}),
-						/* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "secondary",
-							disabled: simulate.isPending,
-							onClick: () => void simulate.mutateAsync({
-								id: published.id,
-								body: { quantity: qty }
-							}),
-							children: STRINGS.meters.simulate
-						}),
-						simulate.data && /* @__PURE__ */ jsxs("span", {
-							className: "rounded bg-white px-2 py-1 font-medium text-zinc-900",
-							children: [
-								simulate.data.quantityDecimal,
-								" → ",
-								simulate.data.totalUsd
-							]
-						}),
-						simulate.isError && /* @__PURE__ */ jsx("span", {
-							role: "alert",
-							className: "text-red-700",
-							children: STRINGS.state.networkError
-						})
-					]
-				})
+				includeSimulator && published && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, { meterId: meter.id })
 			] })
 		]
 	});
@@ -15774,46 +15785,53 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 						const nmTerms = nm.pricingModel === PricingModelENUM.PACKAGE ? ` · $${nm.unitPriceUsd || "0.00"} / ${nm.packageSize || "?"}` : nm.pricingModel === PricingModelENUM.PER_UNIT ? ` · $${nm.unitPriceUsd || "0.00"}${nmScale > 1 ? ` / ${nmScale.toLocaleString("en-US")}` : ""}` : ` · ${nm.tiers.length} tier(s)`;
 						return /* @__PURE__ */ jsxs("div", {
 							className: "rounded-md border border-blue-200 bg-white p-3",
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ jsxs("button", {
-									type: "button",
-									"aria-expanded": isExpanded,
-									onClick: () => toggleExpanded(rowKey),
-									className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm",
-									children: [
-										/* @__PURE__ */ jsx("span", {
-											"aria-hidden": "true",
-											className: "text-xs text-zinc-500",
-											children: isExpanded ? "▾" : "▸"
-										}),
-										/* @__PURE__ */ jsxs("span", {
-											className: "truncate",
-											children: [
-												/* @__PURE__ */ jsx("strong", { children: nm.displayName }),
-												" (",
-												nm.slug,
-												") · ",
-												pricingModelLabel(nm.pricingModel),
-												nmTerms
-											]
-										}),
-										/* @__PURE__ */ jsx("span", {
-											className: "shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-800",
-											children: "New"
-										})
-									]
-								}), /* @__PURE__ */ jsx(Button, {
-									type: "button",
-									size: "sm",
-									variant: "ghost",
-									onClick: () => {
-										onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) });
-										if (isExpanded) setExpandedKey(null);
-									},
-									children: STRINGS.targets.remove
-								})]
-							}), isExpanded && /* @__PURE__ */ jsx(NewMeterDetailsPanel, { meter: nm })]
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ jsxs("button", {
+										type: "button",
+										"aria-expanded": isExpanded,
+										onClick: () => toggleExpanded(rowKey),
+										className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm",
+										children: [
+											/* @__PURE__ */ jsx("span", {
+												"aria-hidden": "true",
+												className: "text-xs text-zinc-500",
+												children: isExpanded ? "▾" : "▸"
+											}),
+											/* @__PURE__ */ jsxs("span", {
+												className: "truncate",
+												children: [
+													/* @__PURE__ */ jsx("strong", { children: nm.displayName }),
+													" (",
+													nm.slug,
+													") · ",
+													pricingModelLabel(nm.pricingModel),
+													nmTerms
+												]
+											}),
+											/* @__PURE__ */ jsx("span", {
+												className: "shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-800",
+												children: "New"
+											})
+										]
+									}), /* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "ghost",
+										onClick: () => {
+											onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) });
+											if (isExpanded) setExpandedKey(null);
+										},
+										children: STRINGS.targets.remove
+									})]
+								}),
+								isExpanded && /* @__PURE__ */ jsx(NewMeterDetailsPanel, {
+									meter: nm,
+									includeSimulator: false
+								}),
+								/* @__PURE__ */ jsx(NewMeterSimulatorBar, { meter: nm })
+							]
 						}, nm.tempId);
 					}),
 					draft.selectedMeterSlugs.map((slug) => {
@@ -15822,53 +15840,60 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 						const isExpanded = expandedKey === rowKey;
 						return /* @__PURE__ */ jsxs("div", {
 							className: "rounded-md border border-emerald-200 bg-white p-3",
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [row ? /* @__PURE__ */ jsxs("button", {
-									type: "button",
-									"aria-expanded": isExpanded,
-									onClick: () => toggleExpanded(rowKey),
-									className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm",
-									children: [
-										/* @__PURE__ */ jsx("span", {
-											"aria-hidden": "true",
-											className: "text-xs text-zinc-500",
-											children: isExpanded ? "▾" : "▸"
-										}),
-										/* @__PURE__ */ jsxs("span", {
-											className: "truncate",
-											children: [
-												/* @__PURE__ */ jsx("strong", { children: row.displayName }),
-												" (",
-												row.slug,
-												") · ",
-												row.unit,
-												" · ",
-												row.aggregation
-											]
-										}),
-										/* @__PURE__ */ jsx("span", {
-											className: "shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800",
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [row ? /* @__PURE__ */ jsxs("button", {
+										type: "button",
+										"aria-expanded": isExpanded,
+										onClick: () => toggleExpanded(rowKey),
+										className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm",
+										children: [
+											/* @__PURE__ */ jsx("span", {
+												"aria-hidden": "true",
+												className: "text-xs text-zinc-500",
+												children: isExpanded ? "▾" : "▸"
+											}),
+											/* @__PURE__ */ jsxs("span", {
+												className: "truncate",
+												children: [
+													/* @__PURE__ */ jsx("strong", { children: row.displayName }),
+													" (",
+													row.slug,
+													") · ",
+													row.unit,
+													" · ",
+													row.aggregation
+												]
+											}),
+											/* @__PURE__ */ jsx("span", {
+												className: "shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800",
+												children: "Existing"
+											})
+										]
+									}) : /* @__PURE__ */ jsxs("span", {
+										className: "flex items-center gap-2 text-sm",
+										children: [/* @__PURE__ */ jsx("span", {
+											className: "font-mono",
+											children: slug
+										}), /* @__PURE__ */ jsx("span", {
+											className: "rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-zinc-700",
 											children: "Existing"
-										})
-									]
-								}) : /* @__PURE__ */ jsxs("span", {
-									className: "flex items-center gap-2 text-sm",
-									children: [/* @__PURE__ */ jsx("span", {
-										className: "font-mono",
-										children: slug
-									}), /* @__PURE__ */ jsx("span", {
-										className: "rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-zinc-700",
-										children: "Existing"
+										})]
+									}), /* @__PURE__ */ jsx(Button, {
+										type: "button",
+										size: "sm",
+										variant: "ghost",
+										onClick: () => removeExisting(slug),
+										children: STRINGS.targets.remove
 									})]
-								}), /* @__PURE__ */ jsx(Button, {
-									type: "button",
-									size: "sm",
-									variant: "ghost",
-									onClick: () => removeExisting(slug),
-									children: STRINGS.targets.remove
-								})]
-							}), isExpanded && row && /* @__PURE__ */ jsx(ExistingMeterDetailsPanel, { meter: row })]
+								}),
+								isExpanded && row && /* @__PURE__ */ jsx(ExistingMeterDetailsPanel, {
+									meter: row,
+									includeSimulator: false
+								}),
+								row && /* @__PURE__ */ jsx(ExistingMeterSimulatorBar, { meterId: row.id })
+							]
 						}, slug);
 					})
 				]

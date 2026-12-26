@@ -849,13 +849,20 @@ describe('SetupWizard Step2Meters', () => {
     expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
     expect(screen.getByText(/All existing catalog meters are already added to this setup/i)).toBeInTheDocument();
 
-    // Expand existing meter in basket to inspect disabled settings + simulate
-    await userEvent.click(screen.getByRole('button', { name: /Active Seats/i }));
+    // Simulate is visible and functional even while collapsed
+    const collapsedToggle = screen.getByRole('button', { name: /Active Seats/i });
+    expect(collapsedToggle).toHaveAttribute('aria-expanded', 'false');
+    const collapsedSimInput = await screen.findByLabelText('Simulate quantity m-seats');
+    expect(collapsedSimInput).toBeEnabled();
+
+    // Expand existing meter in basket to inspect disabled settings without duplicating Simulate
+    await userEvent.click(collapsedToggle);
     expect(await screen.findByText(/Published · v1\.0/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Meter name/i)).toBeDisabled();
     expect(screen.getByLabelText(/Pricing model/i)).toBeDisabled();
     expect(screen.getAllByPlaceholderText('e.g. 10')[0]).toBeDisabled();
     expect(screen.queryByRole('button', { name: /\+ Add tier/i })).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText('Simulate quantity m-seats')).toHaveLength(1);
 
     const simInput = screen.getByLabelText('Simulate quantity m-seats');
     expect(simInput).toBeEnabled();
@@ -895,13 +902,19 @@ describe('SetupWizard Step2Meters', () => {
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
     expect(await screen.findByText(/Selected meters for this setup \(1\)/i)).toBeInTheDocument();
 
-    // Click saved meter row to inspect disabled settings + simulate live
-    await userEvent.click(screen.getByRole('button', { name: /Seats/i }));
+    // Simulate is visible and functional even while collapsed
+    const seatsToggle = screen.getByRole('button', { name: /Seats/i });
+    expect(seatsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByLabelText('Simulate quantity seats')).toBeEnabled();
+
+    // Click saved meter row to inspect disabled settings without duplicating Simulate
+    await userEvent.click(seatsToggle);
     expect(screen.getByLabelText(/Meter name/i)).toBeDisabled();
     expect(screen.getByLabelText(/Meter slug/i)).toBeDisabled();
     expect(screen.getByLabelText(/Pricing model/i)).toBeDisabled();
     expect(screen.getByLabelText(/Pricing model/i)).toHaveValue('VOLUME');
     expect(screen.queryByRole('button', { name: /\+ Add tier/i })).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText('Simulate quantity seats')).toHaveLength(1);
 
     const simInput = screen.getByLabelText('Simulate quantity seats');
     expect(simInput).toBeEnabled();
