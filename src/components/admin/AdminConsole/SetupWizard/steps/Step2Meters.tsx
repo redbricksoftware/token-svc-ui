@@ -182,63 +182,8 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
           </Button>
         </div>
 
-        {meters.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
-        {!meters.isPending && meterRows.length === 0 && (
-          <p className="mb-3 text-sm text-zinc-500">No existing meters yet. Add one below or skip to Step 4.</p>
-        )}
-
-        <div className="space-y-2">
-          {meterRows.map((m) => {
-            const checked = draft.selectedMeterSlugs.includes(m.slug);
-            return (
-              <div key={m.id} className="rounded-md border border-zinc-200 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-2 text-sm font-medium">
-                    <input type="checkbox" checked={checked} onChange={() => toggleExisting(m.slug)} />
-                    {m.displayName}
-                  </label>
-                  <span className="text-xs text-zinc-500">
-                    {m.slug} · {m.unit} · {m.aggregation}
-                  </span>
-                </div>
-                {checked && <ExistingMeterSimulator meterId={m.id} />}
-              </div>
-            );
-          })}
-        </div>
-
-        {draft.newMeters.length > 0 && (
-          <div className="mt-4 space-y-2 border-t border-zinc-200 pt-3">
-            <h4 className="text-xs font-semibold uppercase text-zinc-500">New meters to create & publish</h4>
-            {draft.newMeters.map((nm) => {
-              const nmScale = nm.pricePerUnits ?? 1;
-              const nmTerms =
-                nm.pricingModel === PricingModelENUM.PACKAGE
-                  ? ` · $${nm.unitPriceUsd || '0.00'} / ${nm.packageSize || '?'}`
-                  : nm.pricingModel === PricingModelENUM.PER_UNIT
-                    ? ` · $${nm.unitPriceUsd || '0.00'}${nmScale > 1 ? ` / ${nmScale.toLocaleString('en-US')}` : ''}`
-                    : ` · ${nm.tiers.length} tier(s)`;
-              return (
-                <div key={nm.tempId} className="flex items-center justify-between rounded border border-zinc-200 p-2 text-sm">
-                  <span>
-                    <strong>{nm.displayName}</strong> ({nm.slug}) · {pricingModelLabel(nm.pricingModel)}{nmTerms}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) })}
-                  >
-                    {STRINGS.targets.remove}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
         {showCreate && (
-          <div className="mt-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3">
+          <div className="mb-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
               <label className="block text-xs">
                 Meter name
@@ -438,6 +383,61 @@ export function Step2Meters({ draft, onChange, onBack, onNext }: Step2MetersProp
             </Button>
           </div>
         )}
+
+        {draft.newMeters.length > 0 && (
+          <div className="mb-4 space-y-2 border-b border-zinc-200 pb-3">
+            <h4 className="text-xs font-semibold uppercase text-zinc-500">New meters to create & publish</h4>
+            {draft.newMeters.map((nm) => {
+              const nmScale = nm.pricePerUnits ?? 1;
+              const nmTerms =
+                nm.pricingModel === PricingModelENUM.PACKAGE
+                  ? ` · $${nm.unitPriceUsd || '0.00'} / ${nm.packageSize || '?'}`
+                  : nm.pricingModel === PricingModelENUM.PER_UNIT
+                    ? ` · $${nm.unitPriceUsd || '0.00'}${nmScale > 1 ? ` / ${nmScale.toLocaleString('en-US')}` : ''}`
+                    : ` · ${nm.tiers.length} tier(s)`;
+              return (
+                <div key={nm.tempId} className="flex items-center justify-between rounded border border-zinc-200 p-2 text-sm">
+                  <span>
+                    <strong>{nm.displayName}</strong> ({nm.slug}) · {pricingModelLabel(nm.pricingModel)}{nmTerms}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) })}
+                  >
+                    {STRINGS.targets.remove}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {meters.isPending && <p className="text-sm text-zinc-500">{STRINGS.state.loading}</p>}
+        {!meters.isPending && meterRows.length === 0 && draft.newMeters.length === 0 && (
+          <p className="mb-3 text-sm text-zinc-500">No existing meters yet. Click &ldquo;+ Create new meter&rdquo; above or skip to Step 4.</p>
+        )}
+
+        <div className="space-y-2">
+          {meterRows.map((m) => {
+            const checked = draft.selectedMeterSlugs.includes(m.slug);
+            return (
+              <div key={m.id} className="rounded-md border border-zinc-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 text-sm font-medium">
+                    <input type="checkbox" checked={checked} onChange={() => toggleExisting(m.slug)} />
+                    {m.displayName}
+                  </label>
+                  <span className="text-xs text-zinc-500">
+                    {m.slug} · {m.unit} · {m.aggregation}
+                  </span>
+                </div>
+                {checked && <ExistingMeterSimulator meterId={m.id} />}
+              </div>
+            );
+          })}
+        </div>
       </Card>
 
       <div className="flex justify-between pr-24 pb-2">

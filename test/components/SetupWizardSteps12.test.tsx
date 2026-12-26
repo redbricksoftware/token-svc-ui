@@ -737,4 +737,46 @@ describe('SetupWizard Step2Meters', () => {
     await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
     expect(await screen.findByText(/Tiered · 3 tier\(s\)/)).toBeInTheDocument();
   });
+
+  it('renders the create meter form and newly staged meter above existing meters', async () => {
+    server.use(
+      http.get('http://test.local/api/admin/token-svc/meters', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'mtr-existing-1',
+              slug: 'active-seats',
+              displayName: 'Active Seats',
+              unit: 'seat',
+              aggregation: 'MAX',
+              isActive: true,
+              createdAt: '2026-01-01T00:00:00Z',
+              updatedAt: '2026-01-01T00:00:00Z',
+            },
+          ],
+          nextCursor: null,
+        }),
+      ),
+    );
+
+    renderWithProviders(<Step2Harness />);
+    const existingLabel = await screen.findByText('Active Seats');
+
+    await userEvent.click(screen.getByRole('button', { name: /\+ Create new meter/i }));
+    const meterNameInput = screen.getByLabelText(/Meter name/i);
+    expect(
+      meterNameInput.compareDocumentPosition(existingLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await userEvent.type(meterNameInput, 'Top Meter');
+    const unitPriceInput = screen.getByLabelText(STRINGS.meters.unitPriceMicroCents);
+    await userEvent.clear(unitPriceInput);
+    await userEvent.type(unitPriceInput, '1.00');
+    await userEvent.click(screen.getByRole('button', { name: /Add meter to setup/i }));
+
+    const stagedHeading = await screen.findByText(/New meters to create & publish/i);
+    expect(
+      stagedHeading.compareDocumentPosition(existingLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

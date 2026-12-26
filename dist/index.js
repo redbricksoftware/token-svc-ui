@@ -13862,6 +13862,397 @@ function Step2AiModels({ draft, onChange, onBack, onJumpToStep, onNext }) {
 						children: showNewModel ? STRINGS.cta.cancel : "+ Add new model"
 					})]
 				}),
+				showNewModel && /* @__PURE__ */ jsxs("div", {
+					className: "mb-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3",
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "flex gap-4 text-xs",
+							children: [/* @__PURE__ */ jsxs("label", {
+								className: "inline-flex items-center gap-1.5",
+								children: [/* @__PURE__ */ jsx("input", {
+									type: "radio",
+									name: `${uid}-llm-mode`,
+									checked: newLlmMode === "existing",
+									onChange: () => setNewLlmMode("existing")
+								}), "Existing provider"]
+							}), /* @__PURE__ */ jsxs("label", {
+								className: "inline-flex items-center gap-1.5",
+								children: [/* @__PURE__ */ jsx("input", {
+									type: "radio",
+									name: `${uid}-llm-mode`,
+									checked: newLlmMode === "new",
+									onChange: () => setNewLlmMode("new")
+								}), "New provider"]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+							children: [
+								newLlmMode === "existing" ? /* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Provider", /* @__PURE__ */ jsxs("select", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+										value: newLlmSlug,
+										onChange: (e) => setNewLlmSlug(e.target.value),
+										children: [/* @__PURE__ */ jsx("option", {
+											value: "",
+											children: STRINGS.catalog.pickLlm
+										}), allProviderOptions.map((l) => /* @__PURE__ */ jsxs("option", {
+											value: l.slug,
+											children: [l.displayName, l.isNew ? " (new)" : ""]
+										}, l.slug))]
+									})]
+								}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Provider name", /* @__PURE__ */ jsx("input", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+										value: newLlmName,
+										onChange: (e) => {
+											setNewLlmName(e.target.value);
+											if (!newLlmSlugEdited) setNewLlmSlug(slugify(e.target.value));
+										}
+									})]
+								}), /* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Provider slug", /* @__PURE__ */ jsx("input", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+										value: newLlmSlug,
+										onChange: (e) => {
+											setNewLlmSlugEdited(true);
+											setNewLlmSlug(e.target.value);
+										}
+									})]
+								})] }),
+								/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Model name", /* @__PURE__ */ jsx("input", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+										value: newModelName,
+										onChange: (e) => {
+											setNewModelName(e.target.value);
+											if (!newModelSlugEdited) setNewModelSlug(slugify(e.target.value));
+										}
+									})]
+								}),
+								/* @__PURE__ */ jsxs("label", {
+									className: "block text-xs",
+									children: ["Model slug", /* @__PURE__ */ jsx("input", {
+										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
+										value: newModelSlug,
+										onChange: (e) => {
+											setNewModelSlugEdited(true);
+											setNewModelSlug(e.target.value);
+										}
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "space-y-2 rounded-md border border-zinc-200 bg-white p-3",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block text-xs font-semibold text-zinc-800",
+								children: "1. Vendor cost (what the provider charges you — $ / 1M tokens)"
+							}), /* @__PURE__ */ jsx("div", {
+								className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+								children: [
+									["inUsd", "New model cost input"],
+									["outUsd", "New model cost output"],
+									["cacheReadUsd", "New model cost cache read"],
+									["cacheWriteUsd", "New model cost cache write"]
+								].map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
+									className: "text-xs",
+									children: [/* @__PURE__ */ jsx("label", {
+										htmlFor: `${uid}-new-cost-${k}`,
+										className: "block",
+										children: lbl
+									}), /* @__PURE__ */ jsx(UsdInput, {
+										id: `${uid}-new-cost-${k}`,
+										className: "mt-1",
+										value: newCost[k],
+										onChange: (v) => {
+											const nextCost = {
+												...newCost,
+												[k]: v
+											};
+											setNewCost(nextCost);
+											if ((newRate.pricingMode ?? "flat_markup") === "flat_markup") setNewRate((prev) => ({
+												...prev,
+												...computeRatesFromMarkup(nextCost, prev.flatMarkupPct ?? "100")
+											}));
+										}
+									})]
+								}, k))
+							})]
+						}),
+						(() => {
+							const mode = newRate.pricingMode ?? "flat_markup";
+							const flatPct = newRate.flatMarkupPct ?? "100";
+							const multText = formatMultiplier(flatPct);
+							return /* @__PURE__ */ jsxs("div", {
+								className: "space-y-3 rounded-md border border-blue-200 bg-white p-3",
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ jsx("span", {
+											className: "text-xs font-semibold text-zinc-800",
+											children: "2. Client pricing (what you charge customers)"
+										}), /* @__PURE__ */ jsxs("div", {
+											className: "flex flex-wrap gap-3 text-xs",
+											children: [/* @__PURE__ */ jsxs("label", {
+												className: "inline-flex items-center gap-1.5",
+												children: [/* @__PURE__ */ jsx("input", {
+													type: "radio",
+													name: `${uid}-new-pricing-mode`,
+													checked: mode === "flat_markup",
+													onChange: () => setNewRate((prev) => ({
+														...prev,
+														pricingMode: "flat_markup",
+														flatMarkupPct: flatPct,
+														...computeRatesFromMarkup(newCost, flatPct)
+													}))
+												}), STRINGS.wizard.pricingModeFlat]
+											}), /* @__PURE__ */ jsxs("label", {
+												className: "inline-flex items-center gap-1.5",
+												children: [/* @__PURE__ */ jsx("input", {
+													type: "radio",
+													name: `${uid}-new-pricing-mode`,
+													checked: mode === "custom",
+													onChange: () => setNewRate((prev) => ({
+														...prev,
+														pricingMode: "custom"
+													}))
+												}), STRINGS.wizard.pricingModeCustom]
+											})]
+										})]
+									}),
+									mode === "flat_markup" ? /* @__PURE__ */ jsxs("div", {
+										className: "space-y-2",
+										children: [/* @__PURE__ */ jsxs("div", {
+											className: "flex flex-wrap items-end gap-3",
+											children: [
+												/* @__PURE__ */ jsxs("label", {
+													className: "block text-xs",
+													children: ["Markup over vendor cost (%)", /* @__PURE__ */ jsx("input", {
+														"aria-label": "New model flat markup %",
+														className: "mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm",
+														value: flatPct,
+														onChange: (e) => {
+															const nextPct = e.target.value;
+															setNewRate((prev) => ({
+																...prev,
+																pricingMode: "flat_markup",
+																flatMarkupPct: nextPct,
+																...computeRatesFromMarkup(newCost, nextPct)
+															}));
+														}
+													})]
+												}),
+												multText && /* @__PURE__ */ jsxs("span", {
+													className: "pb-2 text-xs font-medium text-blue-700",
+													children: ["= ", multText]
+												}),
+												/* @__PURE__ */ jsx("div", {
+													className: "flex flex-wrap gap-1 pb-1",
+													children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+														type: "button",
+														size: "sm",
+														variant: flatPct === pct ? "primary" : "secondary",
+														onClick: () => setNewRate((prev) => ({
+															...prev,
+															pricingMode: "flat_markup",
+															flatMarkupPct: pct,
+															...computeRatesFromMarkup(newCost, pct)
+														})),
+														children: lbl
+													}, lbl))
+												})
+											]
+										}), /* @__PURE__ */ jsx("div", {
+											className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+											children: activeTokenFieldsForCost(newCost).map(([k, lbl]) => {
+												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
+												const parsedClient = newRate[k] ? parseUsdToCents(newRate[k]) : null;
+												return /* @__PURE__ */ jsxs("div", {
+													className: "rounded border border-zinc-200 bg-zinc-50 p-2 text-xs",
+													children: [
+														/* @__PURE__ */ jsx("div", {
+															className: "font-medium text-zinc-700",
+															children: lbl
+														}),
+														/* @__PURE__ */ jsxs("div", {
+															className: "mt-0.5 text-zinc-900",
+															children: [
+																parsedCost && !("error" in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : "—",
+																" → ",
+																/* @__PURE__ */ jsx("strong", { children: parsedClient && !("error" in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : "—" }),
+																/* @__PURE__ */ jsx("span", {
+																	className: "text-zinc-500",
+																	children: " / 1M"
+																})
+															]
+														}),
+														/* @__PURE__ */ jsx(TokenRateHint, {
+															rawUsd: newRate[k],
+															pegMicroCents: effectivePegMicroCents
+														})
+													]
+												}, k);
+											})
+										})]
+									}) : /* @__PURE__ */ jsxs("div", {
+										className: "space-y-2",
+										children: [/* @__PURE__ */ jsx("div", {
+											className: "flex flex-wrap justify-end gap-1",
+											children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
+												type: "button",
+												size: "sm",
+												variant: "secondary",
+												onClick: () => setNewRate((prev) => ({
+													...prev,
+													pricingMode: "custom",
+													flatMarkupPct: pct,
+													...computeRatesFromMarkup(newCost, pct)
+												})),
+												children: lbl
+											}, lbl))
+										}), /* @__PURE__ */ jsx("div", {
+											className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+											children: [
+												["inUsd", "New model client input"],
+												["outUsd", "New model client output"],
+												["cacheReadUsd", "New model client cache read"],
+												["cacheWriteUsd", "New model client cache write"]
+											].filter(([k]) => activeTokenFieldsForCost(newCost).some(([ak]) => ak === k)).map(([k, lbl]) => {
+												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
+												return /* @__PURE__ */ jsxs("div", {
+													className: "text-xs",
+													children: [
+														/* @__PURE__ */ jsx("label", {
+															htmlFor: `${uid}-new-rate-${k}`,
+															className: "block",
+															children: lbl
+														}),
+														/* @__PURE__ */ jsx(UsdInput, {
+															id: `${uid}-new-rate-${k}`,
+															className: "mt-1",
+															value: newRate[k],
+															onChange: (v) => setNewRate((prev) => ({
+																...prev,
+																pricingMode: "custom",
+																[k]: v
+															}))
+														}),
+														parsedCost && !("error" in parsedCost) && /* @__PURE__ */ jsxs("span", {
+															className: "mt-0.5 block text-[11px] text-zinc-500",
+															children: ["Vendor: ", centsToUsdDisplay(parsedCost.cents)]
+														}),
+														/* @__PURE__ */ jsx(TokenRateHint, {
+															rawUsd: newRate[k],
+															pegMicroCents: effectivePegMicroCents
+														})
+													]
+												}, k);
+											})
+										})]
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "space-y-2 border-t border-zinc-200 pt-2",
+										children: [/* @__PURE__ */ jsxs("label", {
+											className: "block max-w-xs text-xs",
+											children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
+												placeholder: "Optional (defaults to provider-model-card)",
+												className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs",
+												value: newRate.rateCardSlug ?? "",
+												onChange: (e) => setNewRate((prev) => ({
+													...prev,
+													rateCardSlug: e.target.value
+												}))
+											})]
+										}), /* @__PURE__ */ jsx("p", {
+											className: "text-[11px] text-zinc-500",
+											children: STRINGS.wizard.pricingProfileHint
+										})]
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "space-y-2 border-t border-zinc-200 pt-2",
+										children: [
+											/* @__PURE__ */ jsx("span", {
+												className: "block text-xs font-medium text-zinc-700",
+												children: "Margin guardrails (publish safety checks)"
+											}),
+											/* @__PURE__ */ jsxs("div", {
+												className: "grid grid-cols-2 gap-2 sm:w-96",
+												children: [/* @__PURE__ */ jsxs("label", {
+													className: "block text-xs",
+													children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
+														className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+														value: newRate.targetMarkupPct,
+														onChange: (e) => setNewRate((prev) => ({
+															...prev,
+															targetMarkupPct: e.target.value
+														}))
+													})]
+												}), /* @__PURE__ */ jsxs("label", {
+													className: "block text-xs",
+													children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
+														className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
+														value: newRate.floorMarkupPct,
+														onChange: (e) => setNewRate((prev) => ({
+															...prev,
+															floorMarkupPct: e.target.value
+														}))
+													})]
+												})]
+											}),
+											/* @__PURE__ */ jsx("p", {
+												className: "text-[11px] text-zinc-500",
+												children: STRINGS.wizard.guardrailsNote
+											})
+										]
+									})
+								]
+							});
+						})(),
+						newModelError && /* @__PURE__ */ jsx("p", {
+							role: "alert",
+							className: "text-xs text-red-700",
+							children: newModelError
+						}),
+						/* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							onClick: handleAddNewModel,
+							children: "Add model to setup"
+						})
+					]
+				}),
+				draft.newModels.length > 0 && /* @__PURE__ */ jsxs("div", {
+					className: "mb-4 space-y-2 border-b border-zinc-200 pb-3",
+					children: [/* @__PURE__ */ jsx("h4", {
+						className: "text-xs font-semibold uppercase text-zinc-500",
+						children: "New models to create"
+					}), draft.newModels.map((nm) => /* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between rounded border border-zinc-200 p-2 text-sm",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							/* @__PURE__ */ jsx("strong", { children: nm.modelDisplayName }),
+							" (",
+							nm.llmSlug,
+							"/",
+							nm.modelSlug,
+							") — in $",
+							nm.clientRate.inUsd,
+							" / out $",
+							nm.clientRate.outUsd,
+							" per 1M"
+						] }), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "ghost",
+							onClick: () => onChange({ newModels: draft.newModels.filter((x) => x.tempId !== nm.tempId) }),
+							children: STRINGS.targets.remove
+						})]
+					}, nm.tempId))]
+				}),
 				modelsByProvider.length === 0 && /* @__PURE__ */ jsx("p", {
 					className: "mb-3 text-sm text-zinc-500",
 					children: "No models in catalog yet. Add a model below or continue for a meter-only plan."
@@ -14620,397 +15011,6 @@ function Step2AiModels({ draft, onChange, onBack, onJumpToStep, onNext }) {
 						]
 					}, group.slug))
 				}),
-				draft.newModels.length > 0 && /* @__PURE__ */ jsxs("div", {
-					className: "mt-4 space-y-2 border-t border-zinc-200 pt-3",
-					children: [/* @__PURE__ */ jsx("h4", {
-						className: "text-xs font-semibold uppercase text-zinc-500",
-						children: "New models to create"
-					}), draft.newModels.map((nm) => /* @__PURE__ */ jsxs("div", {
-						className: "flex items-center justify-between rounded border border-zinc-200 p-2 text-sm",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							/* @__PURE__ */ jsx("strong", { children: nm.modelDisplayName }),
-							" (",
-							nm.llmSlug,
-							"/",
-							nm.modelSlug,
-							") — in $",
-							nm.clientRate.inUsd,
-							" / out $",
-							nm.clientRate.outUsd,
-							" per 1M"
-						] }), /* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "ghost",
-							onClick: () => onChange({ newModels: draft.newModels.filter((x) => x.tempId !== nm.tempId) }),
-							children: STRINGS.targets.remove
-						})]
-					}, nm.tempId))]
-				}),
-				showNewModel && /* @__PURE__ */ jsxs("div", {
-					className: "mt-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3",
-					children: [
-						/* @__PURE__ */ jsxs("div", {
-							className: "flex gap-4 text-xs",
-							children: [/* @__PURE__ */ jsxs("label", {
-								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ jsx("input", {
-									type: "radio",
-									name: `${uid}-llm-mode`,
-									checked: newLlmMode === "existing",
-									onChange: () => setNewLlmMode("existing")
-								}), "Existing provider"]
-							}), /* @__PURE__ */ jsxs("label", {
-								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ jsx("input", {
-									type: "radio",
-									name: `${uid}-llm-mode`,
-									checked: newLlmMode === "new",
-									onChange: () => setNewLlmMode("new")
-								}), "New provider"]
-							})]
-						}),
-						/* @__PURE__ */ jsxs("div", {
-							className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
-							children: [
-								newLlmMode === "existing" ? /* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: ["Provider", /* @__PURE__ */ jsxs("select", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
-										value: newLlmSlug,
-										onChange: (e) => setNewLlmSlug(e.target.value),
-										children: [/* @__PURE__ */ jsx("option", {
-											value: "",
-											children: STRINGS.catalog.pickLlm
-										}), allProviderOptions.map((l) => /* @__PURE__ */ jsxs("option", {
-											value: l.slug,
-											children: [l.displayName, l.isNew ? " (new)" : ""]
-										}, l.slug))]
-									})]
-								}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: ["Provider name", /* @__PURE__ */ jsx("input", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
-										value: newLlmName,
-										onChange: (e) => {
-											setNewLlmName(e.target.value);
-											if (!newLlmSlugEdited) setNewLlmSlug(slugify(e.target.value));
-										}
-									})]
-								}), /* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: ["Provider slug", /* @__PURE__ */ jsx("input", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
-										value: newLlmSlug,
-										onChange: (e) => {
-											setNewLlmSlugEdited(true);
-											setNewLlmSlug(e.target.value);
-										}
-									})]
-								})] }),
-								/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: ["Model name", /* @__PURE__ */ jsx("input", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
-										value: newModelName,
-										onChange: (e) => {
-											setNewModelName(e.target.value);
-											if (!newModelSlugEdited) setNewModelSlug(slugify(e.target.value));
-										}
-									})]
-								}),
-								/* @__PURE__ */ jsxs("label", {
-									className: "block text-xs",
-									children: ["Model slug", /* @__PURE__ */ jsx("input", {
-										className: "mt-1 box-border block h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm",
-										value: newModelSlug,
-										onChange: (e) => {
-											setNewModelSlugEdited(true);
-											setNewModelSlug(e.target.value);
-										}
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ jsxs("div", {
-							className: "space-y-2 rounded-md border border-zinc-200 bg-white p-3",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "block text-xs font-semibold text-zinc-800",
-								children: "1. Vendor cost (what the provider charges you — $ / 1M tokens)"
-							}), /* @__PURE__ */ jsx("div", {
-								className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-								children: [
-									["inUsd", "New model cost input"],
-									["outUsd", "New model cost output"],
-									["cacheReadUsd", "New model cost cache read"],
-									["cacheWriteUsd", "New model cost cache write"]
-								].map(([k, lbl]) => /* @__PURE__ */ jsxs("div", {
-									className: "text-xs",
-									children: [/* @__PURE__ */ jsx("label", {
-										htmlFor: `${uid}-new-cost-${k}`,
-										className: "block",
-										children: lbl
-									}), /* @__PURE__ */ jsx(UsdInput, {
-										id: `${uid}-new-cost-${k}`,
-										className: "mt-1",
-										value: newCost[k],
-										onChange: (v) => {
-											const nextCost = {
-												...newCost,
-												[k]: v
-											};
-											setNewCost(nextCost);
-											if ((newRate.pricingMode ?? "flat_markup") === "flat_markup") setNewRate((prev) => ({
-												...prev,
-												...computeRatesFromMarkup(nextCost, prev.flatMarkupPct ?? "100")
-											}));
-										}
-									})]
-								}, k))
-							})]
-						}),
-						(() => {
-							const mode = newRate.pricingMode ?? "flat_markup";
-							const flatPct = newRate.flatMarkupPct ?? "100";
-							const multText = formatMultiplier(flatPct);
-							return /* @__PURE__ */ jsxs("div", {
-								className: "space-y-3 rounded-md border border-blue-200 bg-white p-3",
-								children: [
-									/* @__PURE__ */ jsxs("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ jsx("span", {
-											className: "text-xs font-semibold text-zinc-800",
-											children: "2. Client pricing (what you charge customers)"
-										}), /* @__PURE__ */ jsxs("div", {
-											className: "flex flex-wrap gap-3 text-xs",
-											children: [/* @__PURE__ */ jsxs("label", {
-												className: "inline-flex items-center gap-1.5",
-												children: [/* @__PURE__ */ jsx("input", {
-													type: "radio",
-													name: `${uid}-new-pricing-mode`,
-													checked: mode === "flat_markup",
-													onChange: () => setNewRate((prev) => ({
-														...prev,
-														pricingMode: "flat_markup",
-														flatMarkupPct: flatPct,
-														...computeRatesFromMarkup(newCost, flatPct)
-													}))
-												}), STRINGS.wizard.pricingModeFlat]
-											}), /* @__PURE__ */ jsxs("label", {
-												className: "inline-flex items-center gap-1.5",
-												children: [/* @__PURE__ */ jsx("input", {
-													type: "radio",
-													name: `${uid}-new-pricing-mode`,
-													checked: mode === "custom",
-													onChange: () => setNewRate((prev) => ({
-														...prev,
-														pricingMode: "custom"
-													}))
-												}), STRINGS.wizard.pricingModeCustom]
-											})]
-										})]
-									}),
-									mode === "flat_markup" ? /* @__PURE__ */ jsxs("div", {
-										className: "space-y-2",
-										children: [/* @__PURE__ */ jsxs("div", {
-											className: "flex flex-wrap items-end gap-3",
-											children: [
-												/* @__PURE__ */ jsxs("label", {
-													className: "block text-xs",
-													children: ["Markup over vendor cost (%)", /* @__PURE__ */ jsx("input", {
-														"aria-label": "New model flat markup %",
-														className: "mt-1 box-border block h-9 w-28 rounded-md border border-zinc-300 bg-white px-2 text-sm",
-														value: flatPct,
-														onChange: (e) => {
-															const nextPct = e.target.value;
-															setNewRate((prev) => ({
-																...prev,
-																pricingMode: "flat_markup",
-																flatMarkupPct: nextPct,
-																...computeRatesFromMarkup(newCost, nextPct)
-															}));
-														}
-													})]
-												}),
-												multText && /* @__PURE__ */ jsxs("span", {
-													className: "pb-2 text-xs font-medium text-blue-700",
-													children: ["= ", multText]
-												}),
-												/* @__PURE__ */ jsx("div", {
-													className: "flex flex-wrap gap-1 pb-1",
-													children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
-														type: "button",
-														size: "sm",
-														variant: flatPct === pct ? "primary" : "secondary",
-														onClick: () => setNewRate((prev) => ({
-															...prev,
-															pricingMode: "flat_markup",
-															flatMarkupPct: pct,
-															...computeRatesFromMarkup(newCost, pct)
-														})),
-														children: lbl
-													}, lbl))
-												})
-											]
-										}), /* @__PURE__ */ jsx("div", {
-											className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-											children: activeTokenFieldsForCost(newCost).map(([k, lbl]) => {
-												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
-												const parsedClient = newRate[k] ? parseUsdToCents(newRate[k]) : null;
-												return /* @__PURE__ */ jsxs("div", {
-													className: "rounded border border-zinc-200 bg-zinc-50 p-2 text-xs",
-													children: [
-														/* @__PURE__ */ jsx("div", {
-															className: "font-medium text-zinc-700",
-															children: lbl
-														}),
-														/* @__PURE__ */ jsxs("div", {
-															className: "mt-0.5 text-zinc-900",
-															children: [
-																parsedCost && !("error" in parsedCost) ? centsToUsdDisplay(parsedCost.cents) : "—",
-																" → ",
-																/* @__PURE__ */ jsx("strong", { children: parsedClient && !("error" in parsedClient) ? centsToUsdDisplay(parsedClient.cents) : "—" }),
-																/* @__PURE__ */ jsx("span", {
-																	className: "text-zinc-500",
-																	children: " / 1M"
-																})
-															]
-														}),
-														/* @__PURE__ */ jsx(TokenRateHint, {
-															rawUsd: newRate[k],
-															pegMicroCents: effectivePegMicroCents
-														})
-													]
-												}, k);
-											})
-										})]
-									}) : /* @__PURE__ */ jsxs("div", {
-										className: "space-y-2",
-										children: [/* @__PURE__ */ jsx("div", {
-											className: "flex flex-wrap justify-end gap-1",
-											children: MARKUP_PRESETS.map(([lbl, pct]) => /* @__PURE__ */ jsx(Button, {
-												type: "button",
-												size: "sm",
-												variant: "secondary",
-												onClick: () => setNewRate((prev) => ({
-													...prev,
-													pricingMode: "custom",
-													flatMarkupPct: pct,
-													...computeRatesFromMarkup(newCost, pct)
-												})),
-												children: lbl
-											}, lbl))
-										}), /* @__PURE__ */ jsx("div", {
-											className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-											children: [
-												["inUsd", "New model client input"],
-												["outUsd", "New model client output"],
-												["cacheReadUsd", "New model client cache read"],
-												["cacheWriteUsd", "New model client cache write"]
-											].filter(([k]) => activeTokenFieldsForCost(newCost).some(([ak]) => ak === k)).map(([k, lbl]) => {
-												const parsedCost = newCost[k] ? parseUsdToCents(newCost[k]) : null;
-												return /* @__PURE__ */ jsxs("div", {
-													className: "text-xs",
-													children: [
-														/* @__PURE__ */ jsx("label", {
-															htmlFor: `${uid}-new-rate-${k}`,
-															className: "block",
-															children: lbl
-														}),
-														/* @__PURE__ */ jsx(UsdInput, {
-															id: `${uid}-new-rate-${k}`,
-															className: "mt-1",
-															value: newRate[k],
-															onChange: (v) => setNewRate((prev) => ({
-																...prev,
-																pricingMode: "custom",
-																[k]: v
-															}))
-														}),
-														parsedCost && !("error" in parsedCost) && /* @__PURE__ */ jsxs("span", {
-															className: "mt-0.5 block text-[11px] text-zinc-500",
-															children: ["Vendor: ", centsToUsdDisplay(parsedCost.cents)]
-														}),
-														/* @__PURE__ */ jsx(TokenRateHint, {
-															rawUsd: newRate[k],
-															pegMicroCents: effectivePegMicroCents
-														})
-													]
-												}, k);
-											})
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "space-y-2 border-t border-zinc-200 pt-2",
-										children: [/* @__PURE__ */ jsxs("label", {
-											className: "block max-w-xs text-xs",
-											children: [STRINGS.credits.rateCardSlugLabel, /* @__PURE__ */ jsx("input", {
-												placeholder: "Optional (defaults to provider-model-card)",
-												className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs",
-												value: newRate.rateCardSlug ?? "",
-												onChange: (e) => setNewRate((prev) => ({
-													...prev,
-													rateCardSlug: e.target.value
-												}))
-											})]
-										}), /* @__PURE__ */ jsx("p", {
-											className: "text-[11px] text-zinc-500",
-											children: STRINGS.wizard.pricingProfileHint
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "space-y-2 border-t border-zinc-200 pt-2",
-										children: [
-											/* @__PURE__ */ jsx("span", {
-												className: "block text-xs font-medium text-zinc-700",
-												children: "Margin guardrails (publish safety checks)"
-											}),
-											/* @__PURE__ */ jsxs("div", {
-												className: "grid grid-cols-2 gap-2 sm:w-96",
-												children: [/* @__PURE__ */ jsxs("label", {
-													className: "block text-xs",
-													children: [STRINGS.credits.marginTargetBps, /* @__PURE__ */ jsx("input", {
-														className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
-														value: newRate.targetMarkupPct,
-														onChange: (e) => setNewRate((prev) => ({
-															...prev,
-															targetMarkupPct: e.target.value
-														}))
-													})]
-												}), /* @__PURE__ */ jsxs("label", {
-													className: "block text-xs",
-													children: [STRINGS.credits.marginFloorBps, /* @__PURE__ */ jsx("input", {
-														className: "mt-1 box-border block h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs",
-														value: newRate.floorMarkupPct,
-														onChange: (e) => setNewRate((prev) => ({
-															...prev,
-															floorMarkupPct: e.target.value
-														}))
-													})]
-												})]
-											}),
-											/* @__PURE__ */ jsx("p", {
-												className: "text-[11px] text-zinc-500",
-												children: STRINGS.wizard.guardrailsNote
-											})
-										]
-									})
-								]
-							});
-						})(),
-						newModelError && /* @__PURE__ */ jsx("p", {
-							role: "alert",
-							className: "text-xs text-red-700",
-							children: newModelError
-						}),
-						/* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							onClick: handleAddNewModel,
-							children: "Add model to setup"
-						})
-					]
-				}),
 				draft.plan.mode !== "skip" && /* @__PURE__ */ jsxs("label", {
 					className: "mt-4 flex items-center gap-2 text-sm",
 					children: [/* @__PURE__ */ jsx("input", {
@@ -15190,72 +15190,8 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 					children: showCreate ? STRINGS.cta.cancel : "+ Create new meter"
 				})]
 			}),
-			meters.isPending && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-zinc-500",
-				children: STRINGS.state.loading
-			}),
-			!meters.isPending && meterRows.length === 0 && /* @__PURE__ */ jsx("p", {
-				className: "mb-3 text-sm text-zinc-500",
-				children: "No existing meters yet. Add one below or skip to Step 4."
-			}),
-			/* @__PURE__ */ jsx("div", {
-				className: "space-y-2",
-				children: meterRows.map((m) => {
-					const checked = draft.selectedMeterSlugs.includes(m.slug);
-					return /* @__PURE__ */ jsxs("div", {
-						className: "rounded-md border border-zinc-200 p-3",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "flex flex-wrap items-center justify-between gap-2",
-							children: [/* @__PURE__ */ jsxs("label", {
-								className: "inline-flex items-center gap-2 text-sm font-medium",
-								children: [/* @__PURE__ */ jsx("input", {
-									type: "checkbox",
-									checked,
-									onChange: () => toggleExisting(m.slug)
-								}), m.displayName]
-							}), /* @__PURE__ */ jsxs("span", {
-								className: "text-xs text-zinc-500",
-								children: [
-									m.slug,
-									" · ",
-									m.unit,
-									" · ",
-									m.aggregation
-								]
-							})]
-						}), checked && /* @__PURE__ */ jsx(ExistingMeterSimulator, { meterId: m.id })]
-					}, m.id);
-				})
-			}),
-			draft.newMeters.length > 0 && /* @__PURE__ */ jsxs("div", {
-				className: "mt-4 space-y-2 border-t border-zinc-200 pt-3",
-				children: [/* @__PURE__ */ jsx("h4", {
-					className: "text-xs font-semibold uppercase text-zinc-500",
-					children: "New meters to create & publish"
-				}), draft.newMeters.map((nm) => {
-					const nmScale = nm.pricePerUnits ?? 1;
-					const nmTerms = nm.pricingModel === PricingModelENUM.PACKAGE ? ` · $${nm.unitPriceUsd || "0.00"} / ${nm.packageSize || "?"}` : nm.pricingModel === PricingModelENUM.PER_UNIT ? ` · $${nm.unitPriceUsd || "0.00"}${nmScale > 1 ? ` / ${nmScale.toLocaleString("en-US")}` : ""}` : ` · ${nm.tiers.length} tier(s)`;
-					return /* @__PURE__ */ jsxs("div", {
-						className: "flex items-center justify-between rounded border border-zinc-200 p-2 text-sm",
-						children: [/* @__PURE__ */ jsxs("span", { children: [
-							/* @__PURE__ */ jsx("strong", { children: nm.displayName }),
-							" (",
-							nm.slug,
-							") · ",
-							pricingModelLabel(nm.pricingModel),
-							nmTerms
-						] }), /* @__PURE__ */ jsx(Button, {
-							type: "button",
-							size: "sm",
-							variant: "ghost",
-							onClick: () => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) }),
-							children: STRINGS.targets.remove
-						})]
-					}, nm.tempId);
-				})]
-			}),
 			showCreate && /* @__PURE__ */ jsxs("div", {
-				className: "mt-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3",
+				className: "mb-4 space-y-3 rounded-md border border-blue-200 bg-blue-50/40 p-3",
 				children: [
 					/* @__PURE__ */ jsxs("div", {
 						className: "grid grid-cols-1 gap-2 sm:grid-cols-4",
@@ -15511,6 +15447,70 @@ function Step2Meters({ draft, onChange, onBack, onNext }) {
 						children: "Add meter to setup"
 					})
 				]
+			}),
+			draft.newMeters.length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "mb-4 space-y-2 border-b border-zinc-200 pb-3",
+				children: [/* @__PURE__ */ jsx("h4", {
+					className: "text-xs font-semibold uppercase text-zinc-500",
+					children: "New meters to create & publish"
+				}), draft.newMeters.map((nm) => {
+					const nmScale = nm.pricePerUnits ?? 1;
+					const nmTerms = nm.pricingModel === PricingModelENUM.PACKAGE ? ` · $${nm.unitPriceUsd || "0.00"} / ${nm.packageSize || "?"}` : nm.pricingModel === PricingModelENUM.PER_UNIT ? ` · $${nm.unitPriceUsd || "0.00"}${nmScale > 1 ? ` / ${nmScale.toLocaleString("en-US")}` : ""}` : ` · ${nm.tiers.length} tier(s)`;
+					return /* @__PURE__ */ jsxs("div", {
+						className: "flex items-center justify-between rounded border border-zinc-200 p-2 text-sm",
+						children: [/* @__PURE__ */ jsxs("span", { children: [
+							/* @__PURE__ */ jsx("strong", { children: nm.displayName }),
+							" (",
+							nm.slug,
+							") · ",
+							pricingModelLabel(nm.pricingModel),
+							nmTerms
+						] }), /* @__PURE__ */ jsx(Button, {
+							type: "button",
+							size: "sm",
+							variant: "ghost",
+							onClick: () => onChange({ newMeters: draft.newMeters.filter((x) => x.tempId !== nm.tempId) }),
+							children: STRINGS.targets.remove
+						})]
+					}, nm.tempId);
+				})]
+			}),
+			meters.isPending && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-zinc-500",
+				children: STRINGS.state.loading
+			}),
+			!meters.isPending && meterRows.length === 0 && draft.newMeters.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "mb-3 text-sm text-zinc-500",
+				children: "No existing meters yet. Click “+ Create new meter” above or skip to Step 4."
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "space-y-2",
+				children: meterRows.map((m) => {
+					const checked = draft.selectedMeterSlugs.includes(m.slug);
+					return /* @__PURE__ */ jsxs("div", {
+						className: "rounded-md border border-zinc-200 p-3",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ jsxs("label", {
+								className: "inline-flex items-center gap-2 text-sm font-medium",
+								children: [/* @__PURE__ */ jsx("input", {
+									type: "checkbox",
+									checked,
+									onChange: () => toggleExisting(m.slug)
+								}), m.displayName]
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "text-xs text-zinc-500",
+								children: [
+									m.slug,
+									" · ",
+									m.unit,
+									" · ",
+									m.aggregation
+								]
+							})]
+						}), checked && /* @__PURE__ */ jsx(ExistingMeterSimulator, { meterId: m.id })]
+					}, m.id);
+				})
 			})
 		] }), /* @__PURE__ */ jsxs("div", {
 			className: "flex justify-between pr-24 pb-2",
