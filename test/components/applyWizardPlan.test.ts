@@ -952,4 +952,41 @@ describe('applyWizardPlan', () => {
       }),
     );
   });
+
+  it('rejects invalid pricePerUnits instead of silently falling back to 1 (1,000,000x risk)', async () => {
+    for (const bad of [0, 1.5, 2_000_000]) {
+      const draft = {
+        ...createEmptyDraft(),
+        newMeters: [
+          {
+            tempId: 'm-bad',
+            slug: 'api-calls',
+            displayName: 'API Calls',
+            unit: 'call',
+            aggregation: MeterAggregationENUM.SUM,
+            pricingModel: PricingModelENUM.PER_UNIT,
+            unitPriceUsd: '5.00',
+            pricePerUnits: bad,
+            packageSize: '',
+            includedQuantity: '',
+            minChargeUsd: '',
+            maxChargeUsd: '',
+            tiers: [],
+          },
+        ],
+        plan: { ...createEmptyDraft().plan, mode: 'skip' as const },
+      };
+      const { api } = makeMockApi();
+      const res = await applyWizardPlan({
+        draft,
+        execution: createEmptyExecutionState(),
+        activePegMicroCents: '1000000',
+        actorUserId: '00000000-0000-4000-8000-000000000001',
+        api,
+        onProgress: () => {},
+      });
+      expect(res.failedItem?.error).toMatch(/Invalid price-per-units/);
+      expect(api.createMeterRateCard).not.toHaveBeenCalled();
+    }
+  });
 });

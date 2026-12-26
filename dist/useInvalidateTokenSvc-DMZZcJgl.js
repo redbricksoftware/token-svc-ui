@@ -3893,7 +3893,7 @@ function computeLinearProjection(input) {
 	const totalMs = periodEnd.getTime() - periodStart.getTime();
 	const elapsedMs = Math.max(0, Math.min(totalMs, now.getTime() - periodStart.getTime()));
 	const elapsedDays = elapsedMs / MS_PER_DAY;
-	if (totalMs <= 0 || safeUsed === 0 || elapsedDays < minDaysForProjection) return {
+	if (!Number.isFinite(totalMs) || !Number.isFinite(elapsedMs) || totalMs <= 0 || safeUsed === 0 || elapsedDays < minDaysForProjection) return {
 		unlimited: false,
 		insufficientData: true,
 		actualPercent,
@@ -3912,7 +3912,8 @@ function computeLinearProjection(input) {
 	else if (projectedUsed > limit) {
 		const ratePerMs = safeUsed / elapsedMs;
 		const msToLimit = (limit - safeUsed) / ratePerMs;
-		hitDate = new Date(now.getTime() + msToLimit);
+		const candidate = new Date(now.getTime() + msToLimit);
+		hitDate = Number.isFinite(candidate.getTime()) ? candidate : null;
 	}
 	return {
 		unlimited: false,
@@ -3942,7 +3943,7 @@ function computeBarGeometry(input) {
 	const isHardStop = (input.capMode ?? "overage") === "hard_stop";
 	const actualClamped = isHardStop ? Math.min(actual, 100) : actual;
 	const reservedEnd = isHardStop ? Math.min(actualClamped + reserved, 100) : actualClamped + reserved;
-	const isPastLimit = showProj ? projected > 100 : actualClamped > 100 || reservedEnd > 100;
+	const isPastLimit = showProj ? projected > 100 : isHardStop ? actual >= 100 || actual + reserved >= 100 : actual > 100 || actual + reserved > 100;
 	const isHardStopClamped = isHardStop && showProj && projected > 100;
 	let scale = 100;
 	if (showProj && !isHardStop && projected > 100) scale = Math.max(125, Math.ceil(projected / 10) * 10 + 10);
@@ -4516,14 +4517,17 @@ var CSV_TIMEOUT_MS = 63e4;
 * authenticated http client before calling this.
 */
 function downloadBlob(blob, filename) {
+	const safeName = filename.split(/[/\\]/).pop()?.replace(/^[.\s]+/, "").trim() || "download";
 	const url = URL.createObjectURL(blob);
 	const link = document.createElement("a");
 	link.href = url;
-	link.download = filename;
+	link.download = safeName;
 	document.body.appendChild(link);
 	link.click();
 	document.body.removeChild(link);
-	URL.revokeObjectURL(url);
+	setTimeout(() => {
+		URL.revokeObjectURL(url);
+	}, 1e3);
 }
 // src/download/parseContentDispositionFilename.ts
 /**
@@ -4534,15 +4538,41 @@ function downloadBlob(blob, filename) {
 * header may also be invisible cross-origin if the server doesn't set
 * `Access-Control-Expose-Headers: Content-Disposition`).
 */
+var MAX_FILENAME_LENGTH = 200;
+function sanitizeDownloadFilename(raw) {
+	const base = raw.split(/[/\\]/).pop() ?? "";
+	let cleaned = "";
+	for (let i = 0; i < base.length; i += 1) {
+		const code = base.charCodeAt(i);
+		const ch = base.charAt(i);
+		if (code <= 31 || code === 127 || ":*?\"<>|".includes(ch)) cleaned += "_";
+		else cleaned += ch;
+	}
+	cleaned = cleaned.replace(/^[.\s]+/, "").trim();
+	if (!cleaned) return null;
+	if (cleaned.length > MAX_FILENAME_LENGTH) {
+		const dot = cleaned.lastIndexOf(".");
+		const ext = dot > 0 && cleaned.length - dot <= 16 ? cleaned.slice(dot) : "";
+		cleaned = cleaned.slice(0, MAX_FILENAME_LENGTH - ext.length) + ext;
+	}
+	return cleaned;
+}
+/**
+* Extract a sanitized filename from a `Content-Disposition` response header,
+* preferring the RFC 5987 `filename*=UTF-8''...` extended form over the plain
+* `filename="..."` form. Returns null if the header is absent, unparsable, or
+* empty after sanitization.
+*/
 function parseContentDispositionFilename(header) {
 	if (!header) return null;
 	const extended = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header);
 	if (extended?.[1]) try {
-		return decodeURIComponent(extended[1]);
+		return sanitizeDownloadFilename(decodeURIComponent(extended[1]));
 	} catch {
 		return null;
 	}
-	return /filename\s*=\s*"?([^";]+)"?/i.exec(header)?.[1] ?? null;
+	const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(header);
+	return plain?.[1] ? sanitizeDownloadFilename(plain[1]) : null;
 }
 // src/hooks/org/useDownloadUsageCsv.ts
 /**
@@ -5728,4 +5758,4 @@ function useInvalidateTokenSvc() {
 }
 export { useVoidMeterEvent as $, useOptionalTokenSvc as $t, useCreateModel as A, useCreatePlan as At, useModelPriceHistory as B, useOrgMeterUsageBreakdown as Bt, useCreditRateCardMarginReadout as C, useOrgApiKeys as Ct, useCreateCreditRateCard as D, useUpdateFeature as Dt, useDeleteCreditRateCard as E, useFeatures as Et, useMeters as F, useUpdatePlan as Ft, useTriggerBillingExport as G, usePublicCatalogModels as Gt, useCatalogModels as H, useOrgEntitlements as Ht, usePublishMeterRateCard as I, useUpdateOrg as It, useCrossOrgRatingSummary as J, useOrgCreditEstimate as Jt, useBillingExportRuns as K, usePublicCatalogLlms as Kt, useRetireMeterRateCard as L, useTokenSvcOrg as Lt, useCreateMeter as M, useOrgPlan as Mt, useCreateMeterRateCard as N, usePlans as Nt, useSetCreditPeg as O, useAdminOrgEntitlements as Ot, useMeterRateCards as P, useUnassignOrgPlan as Pt, useSubmitMeterEvent as Q, computeLinearProjection as Qt, useSimulateMeterRateCard as R, useCreateOrg as Rt, useCreditReconciliation as S, useCreateOrgApiKey as St, usePublishCreditRateCard as T, useDeleteFeature as Tt, useCatalogLlms as U, useDownloadUsageCsv as Ut, useCreditRateCards as V, useOrgMeterUsageSummary as Vt, useDownloadExportCsv as W, useOrgUsage as Wt, useOrgMeterEvents as X, parseTokenSvcError as Xt, useOrgMeterBreakdown as Y, cacheKeys as Yt, useOrgRatingSummary as Z, computeBarGeometry as Zt, useDownloadSubmissionCsv as _, useReplayOrgWebhookDelivery as _t, useCancelAiProposal as a, BFF_ROUTES as an, useDeleteOrgFeeSchedule as at, useSubmitBillingTarget as b, useOrgWebhooks as bt, useConsumeCreditReservation as c, useOrgMeterCaps as ct, useReserveCredit as d, useCreateOrgCreditGrant as dt, useWidgetStyling as en, useAdminUsageBreakdown as et, useBillingSubmissions as f, useOrgCreditGrants as ft, useDeleteBillingTarget as g, useOrgWebhookDeliveriesInfinite as gt, useCreateBillingTarget as h, useOrgCreditPolicy as ht, useAiStatus as i, useTokenSvc as in, useCreateOrgMeterCap as it, useCreateLlm as j, useDeletePlan as jt, useSetModelPrice as k, useAssignOrgPlan as kt, useExtendCreditReservation as l, useUpdateOrgMeterCap as lt, useBillingTargets as m, useUpdateOrgCreditPolicy as mt, useUpdateCreditRateCard as n, clsx as nn, useAdminUsage as nt, useConfirmAiProposal as o, DIRECT_ROUTES as on, useDeleteOrgMeterCap as ot, useBillingSubmissionsInfinite as p, useSetOrgCreditMetering as pt, useCrossOrgCostSummary as q, useOrgCreditBalance as qt, useAdminAiSettings as r, TokenSvcContext as rn, useCreateOrgFeeSchedule as rt, useUpdateAdminAiSettings as s, resolveTokenSvcRoutes as sn, useOrgFeeSchedules as st, useInvalidateTokenSvc as t, cn as tn, useAdminUsageRollups as tt, useReleaseCreditReservation as u, useCreditPeg as ut, usePreviewBillingTarget as v, useTestOrgWebhook as vt, useRetireCreditRateCard as w, useCreateFeature as wt, useUpdateBillingTarget as x, useRevokeOrgApiKey as xt, useReplayBillingSubmission as y, useUpdateOrgWebhooks as yt, useUpdateMeter as z, useTokenSvcOrgs as zt };
 
-//# sourceMappingURL=useInvalidateTokenSvc-BAEPQKY1.js.map
+//# sourceMappingURL=useInvalidateTokenSvc-DMZZcJgl.js.map

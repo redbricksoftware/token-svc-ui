@@ -563,10 +563,13 @@ export async function applyWizardPlan(args: {
         () => {
           const isTiered =
             m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
-          const pricePerUnits =
-            m.pricePerUnits && Number.isInteger(m.pricePerUnits) && m.pricePerUnits >= 1
-              ? m.pricePerUnits
-              : 1;
+          if (
+            m.pricePerUnits !== undefined &&
+            (!Number.isInteger(m.pricePerUnits) || m.pricePerUnits < 1 || m.pricePerUnits > 1_000_000)
+          ) {
+            throw new Error(`Invalid price-per-units value (${String(m.pricePerUnits)}) for meter ${slug}.`);
+          }
+          const pricePerUnits = m.pricePerUnits ?? 1;
           let unitPriceMicroCents = '0';
           if (!isTiered) {
             const unitCents = requireUsdCents(m.unitPriceUsd.trim() === '' ? '0' : m.unitPriceUsd, 'Unit price');

@@ -1,1 +1,1 @@
-{"version":3,"file":"parseContentDispositionFilename.d.ts","sourceRoot":"","sources":["../../src/download/parseContentDispositionFilename.ts"],"names":[],"mappings":"AAAA;;;;;;;GAOG;AACH,wBAAgB,+BAA+B,CAAC,MAAM,EAAE,MAAM,GAAG,IAAI,GAAG,SAAS,GAAG,MAAM,GAAG,IAAI,CAYhG"}
+{"version":3,"file":"parseContentDispositionFilename.d.ts","sourceRoot":"","sources":["../../src/download/parseContentDispositionFilename.ts"],"names":[],"mappings":"AAmCA;;;;;GAKG;AACH,wBAAgB,+BAA+B,CAAC,MAAM,EAAE,MAAM,GAAG,IAAI,GAAG,SAAS,GAAG,MAAM,GAAG,IAAI,CAYhG"}

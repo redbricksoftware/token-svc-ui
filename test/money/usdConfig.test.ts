@@ -252,4 +252,22 @@ describe('usdConfig', () => {
     expect(slugify('Claude Opus 5.6')).toBe('claude-opus-5-6');
     expect(slugify('  API Calls / Month  ')).toBe('api-calls-month');
   });
+
+  it('rejects tokensPerCredit colliding with UNBILLED sentinel and prevents decreasing prevCap on unsorted graduated tiers', () => {
+    // Huge peg (2_000_000_000n cents * 1n?) -> 20_000_000_000n micro-cents peg with $0.01/1M (1n cent) => 20B tokens/credit >= sentinel
+    expect(usdPer1MToTokensPerCredit('0.01', '2000000000')).toEqual({ error: 'EXCEEDS_PEG' });
+
+    // Unsorted tiers (1000 then 500 then unbounded): prevCap must never move backwards from 1000 to 500.
+    const total = estimateMeterUsdCents({
+      pricingModel: PricingModelENUM.GRADUATED,
+      quantity: '1500',
+      unitPriceUsd: '0.00',
+      tiers: [
+        { upToUnits: '1000', unitPriceUsd: '1.00' }, // 1000 * $1 = $1000
+        { upToUnits: '500', unitPriceUsd: '10.00' }, // bandWidth 0 (must not rewind prevCap!)
+        { upToUnits: '', unitPriceUsd: '2.00' }, // remaining 500 * $2 = $1000 -> total $2000
+      ],
+    });
+    expect(total).toBe(200_000n);
+  });
 });

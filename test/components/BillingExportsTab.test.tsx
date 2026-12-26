@@ -123,8 +123,8 @@ describe('BillingExportsTab — download action', () => {
     expect(seenAuth).toBe('Bearer test-token');
     expect(createObjectURLSpy).toHaveBeenCalledTimes(1);
     expect(createObjectURLSpy.mock.calls[0]?.[0]).toBeInstanceOf(Blob);
-    expect(revokeObjectURLSpy).toHaveBeenCalledTimes(1);
     expect(capturedFilename).toBe('billing-export-org-00000001-2026-04.csv');
+    await waitFor(() => expect(revokeObjectURLSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
 
     createObjectURLSpy.mockRestore();
     revokeObjectURLSpy.mockRestore();

@@ -56,7 +56,13 @@ export function computeLinearProjection(input: LinearProjectionInput): LinearPro
   const elapsedMs = Math.max(0, Math.min(totalMs, now.getTime() - periodStart.getTime()));
   const elapsedDays = elapsedMs / MS_PER_DAY;
 
-  if (totalMs <= 0 || safeUsed === 0 || elapsedDays < minDaysForProjection) {
+  if (
+    !Number.isFinite(totalMs) ||
+    !Number.isFinite(elapsedMs) ||
+    totalMs <= 0 ||
+    safeUsed === 0 ||
+    elapsedDays < minDaysForProjection
+  ) {
     return {
       unlimited: false,
       insufficientData: true,
@@ -81,7 +87,8 @@ export function computeLinearProjection(input: LinearProjectionInput): LinearPro
   } else if (projectedUsed > limit) {
     const ratePerMs = safeUsed / elapsedMs;
     const msToLimit = (limit - safeUsed) / ratePerMs;
-    hitDate = new Date(now.getTime() + msToLimit);
+    const candidate = new Date(now.getTime() + msToLimit);
+    hitDate = Number.isFinite(candidate.getTime()) ? candidate : null;
   }
 
   return {
@@ -145,7 +152,11 @@ export function computeBarGeometry(input: BarGeometryInput): BarGeometryResult {
 
   const actualClamped = isHardStop ? Math.min(actual, 100) : actual;
   const reservedEnd = isHardStop ? Math.min(actualClamped + reserved, 100) : actualClamped + reserved;
-  const isPastLimit = showProj ? projected > 100 : actualClamped > 100 || reservedEnd > 100;
+  const isPastLimit = showProj
+    ? projected > 100
+    : isHardStop
+      ? actual >= 100 || actual + reserved >= 100
+      : actual > 100 || actual + reserved > 100;
   const isHardStopClamped = isHardStop && showProj && projected > 100;
 
   let scale = 100;

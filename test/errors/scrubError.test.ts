@@ -50,10 +50,49 @@ describe('scrubError', () => {
     expect(original.config?.data).toEqual({ billingWebhookSecret: 'whsec_123' });
   });
 
-  it('returns non-Axios errors untouched', () => {
+  it('returns clean non-Axios errors untouched and scrubs credential patterns in message/stack', () => {
     const plain = new Error('boom');
     expect(scrubError(plain)).toBe(plain);
     expect(scrubError('str')).toBe('str');
     expect(scrubError(null)).toBeNull();
+
+    const leakyErr = new Error('Auth failed with Bearer secret.jwt.tok and tok_admin_xyz123');
+    const scrubbedErr = scrubError(leakyErr) as Error;
+    expect(scrubbedErr).not.toBe(leakyErr);
+    expect(scrubbedErr.message).toBe('Auth failed with Bearer [redacted] and [redacted]');
+    expect(scrubbedErr.stack).not.toContain('tok_admin_xyz123');
+    expect(leakyErr.message).toContain('tok_admin_xyz123');
+
+    expect(scrubError('leak sk-1234567890abcdef and ?apiKey=secret')).toBe(
+      'leak [redacted] and ?apiKey=[redacted]',
+    );
+  });
+
+  it('redacts config.params, config.baseURL query, and response.headers', () => {
+    const err = new AxiosError(
+      'Failed for tok_live_abc123',
+      'ERR_BAD_REQUEST',
+      {
+        baseURL: 'https://api.example.com?token=secret123',
+        url: '/v1/usage?api_key=xyz',
+        params: { secret: 'q-secret' },
+        headers: new AxiosHeaders({ 'X-Admin-Key': 'tok_admin_hdr' }),
+      } as never,
+      undefined,
+      {
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: { 'Set-Cookie': 'sid=sensitive', 'Content-Type': 'application/json' },
+        config: {} as never,
+        data: {},
+      },
+    );
+    const scrubbed = scrubError(err) as AxiosError;
+    expect(scrubbed.message).toBe('Failed for [redacted]');
+    expect(scrubbed.config?.baseURL).toBe('https://api.example.com?[redacted]');
+    expect(scrubbed.config?.url).toBe('/v1/usage?[redacted]');
+    expect(scrubbed.config?.params).toBe('[redacted]');
+    expect((scrubbed.response?.headers as Record<string, string>)['Set-Cookie']).toBe('[redacted]');
+    expect((scrubbed.response?.headers as Record<string, string>)['Content-Type']).toBe('application/json');
   });
 });

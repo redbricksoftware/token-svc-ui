@@ -18,8 +18,8 @@ const SAMPLE_PROPOSAL: AiProposalDTO = {
   targetOrgId: 'org-1',
   summary: 'Grant 500 promo credits to Acme Corp',
   dryRunDiff: { deltaCredits: { credits: '500', microCredits: '500000000' } },
-  createdAt: '2026-12-25T12:00:00.000Z',
-  expiresAt: '2026-12-25T12:10:00.000Z',
+  createdAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
   confirmEndpoint: '/v1/admin/ai/proposals/prop-123/confirm',
   cancelEndpoint: '/v1/admin/ai/proposals/prop-123',
 };

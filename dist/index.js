@@ -1,6 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { $ as useVoidMeterEvent, $t as useOptionalTokenSvc, A as useCreateModel, At as useCreatePlan, B as useModelPriceHistory, Bt as useOrgMeterUsageBreakdown, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useUpdateFeature, E as useDeleteCreditRateCard, Et as useFeatures, F as useMeters, Ft as useUpdatePlan, G as useTriggerBillingExport, Gt as usePublicCatalogModels, H as useCatalogModels, Ht as useOrgEntitlements, I as usePublishMeterRateCard, It as useUpdateOrg, J as useCrossOrgRatingSummary, Jt as useOrgCreditEstimate, K as useBillingExportRuns, Kt as usePublicCatalogLlms, L as useRetireMeterRateCard, Lt as useTokenSvcOrg, M as useCreateMeter, Mt as useOrgPlan, N as useCreateMeterRateCard, Nt as usePlans, O as useSetCreditPeg, Ot as useAdminOrgEntitlements, P as useMeterRateCards, Pt as useUnassignOrgPlan, Q as useSubmitMeterEvent, Qt as computeLinearProjection, R as useSimulateMeterRateCard, Rt as useCreateOrg, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useDeleteFeature, U as useCatalogLlms, Ut as useDownloadUsageCsv, V as useCreditRateCards, Vt as useOrgMeterUsageSummary, W as useDownloadExportCsv, Wt as useOrgUsage, X as useOrgMeterEvents, Xt as parseTokenSvcError, Y as useOrgMeterBreakdown, Yt as cacheKeys, Z as useOrgRatingSummary, Zt as computeBarGeometry, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, an as BFF_ROUTES, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useWidgetStyling, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, in as useTokenSvc, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useDeletePlan, k as useSetModelPrice, kt as useAssignOrgPlan, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as clsx, nt as useAdminUsage, o as useConfirmAiProposal, on as DIRECT_ROUTES, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as useOrgCreditBalance, r as useAdminAiSettings, rn as TokenSvcContext, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, sn as resolveTokenSvcRoutes, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as cn, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useCreateFeature, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-BAEPQKY1.js";
+import { $ as useVoidMeterEvent, $t as useOptionalTokenSvc, A as useCreateModel, At as useCreatePlan, B as useModelPriceHistory, Bt as useOrgMeterUsageBreakdown, C as useCreditRateCardMarginReadout, Ct as useOrgApiKeys, D as useCreateCreditRateCard, Dt as useUpdateFeature, E as useDeleteCreditRateCard, Et as useFeatures, F as useMeters, Ft as useUpdatePlan, G as useTriggerBillingExport, Gt as usePublicCatalogModels, H as useCatalogModels, Ht as useOrgEntitlements, I as usePublishMeterRateCard, It as useUpdateOrg, J as useCrossOrgRatingSummary, Jt as useOrgCreditEstimate, K as useBillingExportRuns, Kt as usePublicCatalogLlms, L as useRetireMeterRateCard, Lt as useTokenSvcOrg, M as useCreateMeter, Mt as useOrgPlan, N as useCreateMeterRateCard, Nt as usePlans, O as useSetCreditPeg, Ot as useAdminOrgEntitlements, P as useMeterRateCards, Pt as useUnassignOrgPlan, Q as useSubmitMeterEvent, Qt as computeLinearProjection, R as useSimulateMeterRateCard, Rt as useCreateOrg, S as useCreditReconciliation, St as useCreateOrgApiKey, T as usePublishCreditRateCard, Tt as useDeleteFeature, U as useCatalogLlms, Ut as useDownloadUsageCsv, V as useCreditRateCards, Vt as useOrgMeterUsageSummary, W as useDownloadExportCsv, Wt as useOrgUsage, X as useOrgMeterEvents, Xt as parseTokenSvcError, Y as useOrgMeterBreakdown, Yt as cacheKeys, Z as useOrgRatingSummary, Zt as computeBarGeometry, _ as useDownloadSubmissionCsv, _t as useReplayOrgWebhookDelivery, a as useCancelAiProposal, an as BFF_ROUTES, at as useDeleteOrgFeeSchedule, b as useSubmitBillingTarget, bt as useOrgWebhooks, c as useConsumeCreditReservation, ct as useOrgMeterCaps, d as useReserveCredit, dt as useCreateOrgCreditGrant, en as useWidgetStyling, et as useAdminUsageBreakdown, f as useBillingSubmissions, ft as useOrgCreditGrants, g as useDeleteBillingTarget, gt as useOrgWebhookDeliveriesInfinite, h as useCreateBillingTarget, ht as useOrgCreditPolicy, i as useAiStatus, in as useTokenSvc, it as useCreateOrgMeterCap, j as useCreateLlm, jt as useDeletePlan, k as useSetModelPrice, kt as useAssignOrgPlan, l as useExtendCreditReservation, lt as useUpdateOrgMeterCap, m as useBillingTargets, mt as useUpdateOrgCreditPolicy, n as useUpdateCreditRateCard, nn as clsx, nt as useAdminUsage, o as useConfirmAiProposal, on as DIRECT_ROUTES, ot as useDeleteOrgMeterCap, p as useBillingSubmissionsInfinite, pt as useSetOrgCreditMetering, q as useCrossOrgCostSummary, qt as useOrgCreditBalance, r as useAdminAiSettings, rn as TokenSvcContext, rt as useCreateOrgFeeSchedule, s as useUpdateAdminAiSettings, sn as resolveTokenSvcRoutes, st as useOrgFeeSchedules, t as useInvalidateTokenSvc, tn as cn, tt as useAdminUsageRollups, u as useReleaseCreditReservation, ut as useCreditPeg, v as usePreviewBillingTarget, vt as useTestOrgWebhook, w as useRetireCreditRateCard, wt as useCreateFeature, x as useUpdateBillingTarget, xt as useRevokeOrgApiKey, y as useReplayBillingSubmission, yt as useUpdateOrgWebhooks, z as useUpdateMeter, zt as useTokenSvcOrgs } from "./useInvalidateTokenSvc-DMZZcJgl.js";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Controller, useForm } from "react-hook-form";
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
@@ -49,14 +49,49 @@ var SENSITIVE_HEADERS = /* @__PURE__ */ new Set([
 	"x-api-key",
 	"x-auth-token"
 ]);
+var SECRET_TEXT_PATTERNS = [
+	{
+		pattern: /\bBearer\s+\S+/gi,
+		replacement: `Bearer ${REDACTED}`
+	},
+	{
+		pattern: /\btok_admin_[A-Za-z0-9_-]+/g,
+		replacement: REDACTED
+	},
+	{
+		pattern: /\btok_live_[A-Za-z0-9_-]+/g,
+		replacement: REDACTED
+	},
+	{
+		pattern: /\beval_mcp_[A-Za-z0-9_-]+/g,
+		replacement: REDACTED
+	},
+	{
+		pattern: /\bsk-[A-Za-z0-9_-]{8,}/g,
+		replacement: REDACTED
+	},
+	{
+		pattern: /([?&](?:api_?key|token|secret|auth|signature|password)=)[^&\s#]+/gi,
+		replacement: `$1${REDACTED}`
+	}
+];
+function scrubText(value) {
+	let out = value;
+	for (const { pattern, replacement } of SECRET_TEXT_PATTERNS) {
+		pattern.lastIndex = 0;
+		out = out.replace(pattern, replacement);
+	}
+	return out;
+}
 function stripQueryString(url) {
 	if (typeof url !== "string") return url;
 	const q = url.indexOf("?");
-	return q === -1 ? url : `${url.slice(0, q)}?[redacted]`;
+	return scrubText(q === -1 ? url : `${url.slice(0, q)}?${REDACTED}`);
 }
 function redactHeaders(headers) {
 	if (!headers || typeof headers !== "object") return headers;
-	const source = headers;
+	const maybeHeaders = headers;
+	const source = typeof maybeHeaders.toJSON === "function" ? maybeHeaders.toJSON() : headers;
 	const out = {};
 	for (const key of Object.keys(source)) out[key] = SENSITIVE_HEADERS.has(key.toLowerCase()) ? REDACTED : source[key];
 	return out;
@@ -66,7 +101,9 @@ function redactConfig(config) {
 	const c = config;
 	return {
 		...c,
+		baseURL: stripQueryString(c.baseURL),
 		url: stripQueryString(c.url),
+		params: c.params === void 0 ? void 0 : REDACTED,
 		headers: redactHeaders(c.headers),
 		data: c.data === void 0 ? void 0 : REDACTED,
 		auth: c.auth === void 0 ? void 0 : REDACTED
@@ -74,20 +111,34 @@ function redactConfig(config) {
 }
 /**
 * Return a structural clone of an error whose credential-bearing fields
-* (injected request headers, request body, HTTP basic-auth) are redacted, so it
-* is safe to hand to a host `onError` sink that may serialize it to logs or
-* telemetry (Sentry, Datadog, console). Non-axios rejections are returned
-* unchanged — they never carry credentials this library injected.
+* (injected request headers, request body, query params, HTTP basic-auth,
+* and token patterns in message/stack) are redacted, so it is safe to hand
+* to a host `onError` sink that may serialize it to logs or telemetry.
 *
 * The original error is NOT mutated: call sites still reject and read the raw
 * error via parseTokenSvcError; only the copy handed to `onError` is scrubbed.
 */
 function scrubError(err) {
-	if (!axios.isAxiosError(err)) return err;
+	if (typeof err === "string") return scrubText(err);
+	if (!axios.isAxiosError(err)) {
+		if (err instanceof Error) {
+			const nextMsg = scrubText(err.message);
+			const nextStack = typeof err.stack === "string" ? scrubText(err.stack) : err.stack;
+			if (nextMsg === err.message && nextStack === err.stack) return err;
+			const cloned = Object.assign(Object.create(Object.getPrototypeOf(err)), err);
+			cloned.message = nextMsg;
+			if (typeof nextStack === "string") cloned.stack = nextStack;
+			return cloned;
+		}
+		return err;
+	}
 	const scrubbed = Object.assign(Object.create(Object.getPrototypeOf(err)), err);
+	scrubbed.message = scrubText(err.message);
+	if (typeof err.stack === "string") scrubbed.stack = scrubText(err.stack);
 	scrubbed.config = redactConfig(err.config);
 	if (err.response) scrubbed.response = {
 		...err.response,
+		headers: redactHeaders(err.response.headers),
 		config: redactConfig(err.response.config),
 		request: void 0
 	};
@@ -1964,7 +2015,7 @@ function usdPer1MToTokensPerCredit(clientUsdPer1M, pegMicroCents, opts = {}) {
 	const peg = typeof pegMicroCents === "string" ? BigInt(pegMicroCents) : pegMicroCents;
 	if (peg <= 0n || parsed.cents > peg) return { error: "EXCEEDS_PEG" };
 	const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);
-	if (tokensPerCreditBig < 1n || tokensPerCreditBig > BigInt(Number.MAX_SAFE_INTEGER)) return { error: "EXCEEDS_PEG" };
+	if (tokensPerCreditBig < 1n || tokensPerCreditBig >= BigInt(2e9)) return { error: "EXCEEDS_PEG" };
 	return {
 		tokensPerCredit: Number(tokensPerCreditBig),
 		effectiveCentsPer1M: roundDivBigInt(peg, tokensPerCreditBig)
@@ -2065,7 +2116,7 @@ function estimateMeterUsdCents(input) {
 				totalMicroCents += roundDivBigInt(usedInTier * BigInt(tierUnitStr), MICROS_PER_UNIT) + BigInt(flatCentsStr) * MICROS_PER_CENT;
 				remaining -= usedInTier;
 			}
-			if (capMicro !== null) prevCap = capMicro;
+			if (capMicro !== null && capMicro > prevCap) prevCap = capMicro;
 		}
 	} else if (input.pricingModel === PricingModelENUM.VOLUME) {
 		const tiers = input.tiers ?? [];
@@ -5819,7 +5870,8 @@ async function applyWizardPlan(args) {
 		if (exec.items[rcKey]?.status !== "done" || !mrcId) {
 			const res = await runItem(rcKey, `Create meter rate card for ${slug}`, () => {
 				const isTiered = m.pricingModel === PricingModelENUM.GRADUATED || m.pricingModel === PricingModelENUM.VOLUME;
-				const pricePerUnits = m.pricePerUnits && Number.isInteger(m.pricePerUnits) && m.pricePerUnits >= 1 ? m.pricePerUnits : 1;
+				if (m.pricePerUnits !== void 0 && (!Number.isInteger(m.pricePerUnits) || m.pricePerUnits < 1 || m.pricePerUnits > 1e6)) throw new Error(`Invalid price-per-units value (${String(m.pricePerUnits)}) for meter ${slug}.`);
+				const pricePerUnits = m.pricePerUnits ?? 1;
 				let unitPriceMicroCents = "0";
 				if (!isTiered) {
 					const unitCents = requireUsdCents(m.unitPriceUsd.trim() === "" ? "0" : m.unitPriceUsd, "Unit price");
@@ -26343,29 +26395,58 @@ function useChat({ throttle, experimental_throttle, resume = false, ...options }
 }
 // src/components/ai/AiProposalCard.tsx
 function AiProposalCard({ proposal, onResolved, className }) {
-	const [status, setStatus] = useState(proposal.status);
+	const [resolved, setResolved] = useState(null);
 	const [error, setError] = useState(null);
+	const [nowMs, setNowMs] = useState(() => Date.now());
+	const inFlightRef = useRef(false);
 	const confirm = useConfirmAiProposal();
 	const cancel = useCancelAiProposal();
+	const status = resolved && resolved.id === proposal.id ? resolved.status : proposal.status;
+	const expiresAtMs = Date.parse(proposal.expiresAt);
+	useEffect(() => {
+		if (!Number.isFinite(expiresAtMs) || status !== "pending_confirmation") return;
+		const remaining = expiresAtMs - Date.now();
+		if (remaining <= 0) {
+			const immediate = setTimeout(() => setNowMs(Date.now()), 0);
+			return () => clearTimeout(immediate);
+		}
+		const timer = setTimeout(() => setNowMs(Date.now()), Math.min(remaining + 50, 0x7fffffff));
+		return () => clearTimeout(timer);
+	}, [expiresAtMs, status]);
+	const isExpired = Number.isFinite(expiresAtMs) && nowMs > expiresAtMs;
 	const busy = confirm.isPending || cancel.isPending;
 	async function handleConfirm() {
+		if (inFlightRef.current || status !== "pending_confirmation" || Date.now() > expiresAtMs) return;
+		inFlightRef.current = true;
 		setError(null);
 		try {
 			const res = await confirm.mutateAsync(proposal.id);
-			setStatus("executed");
+			setResolved({
+				id: proposal.id,
+				status: "executed"
+			});
 			onResolved?.("executed", res.result);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to execute proposal");
+		} finally {
+			inFlightRef.current = false;
 		}
 	}
 	async function handleCancel() {
+		if (inFlightRef.current || status !== "pending_confirmation") return;
+		inFlightRef.current = true;
 		setError(null);
 		try {
 			await cancel.mutateAsync(proposal.id);
-			setStatus("cancelled");
+			setResolved({
+				id: proposal.id,
+				status: "cancelled"
+			});
 			onResolved?.("cancelled");
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to cancel proposal");
+		} finally {
+			inFlightRef.current = false;
 		}
 	}
 	return /* @__PURE__ */ jsxs("div", {
@@ -26379,7 +26460,7 @@ function AiProposalCard({ proposal, onResolved, className }) {
 					children: ["Proposed action: ", proposal.action]
 				}), /* @__PURE__ */ jsx("span", {
 					className: "rounded bg-white px-2 py-0.5 text-xs font-medium uppercase tracking-wide",
-					children: status.replace(/_/g, " ")
+					children: isExpired && status === "pending_confirmation" ? "expired" : status.replace(/_/g, " ")
 				})]
 			}),
 			/* @__PURE__ */ jsx("p", {
@@ -26392,7 +26473,7 @@ function AiProposalCard({ proposal, onResolved, className }) {
 			}),
 			/* @__PURE__ */ jsxs("p", {
 				className: "mt-1 text-xs text-slate-600",
-				children: ["Expires: ", new Date(proposal.expiresAt).toLocaleString()]
+				children: [isExpired ? "Expired: " : "Expires: ", new Date(proposal.expiresAt).toLocaleString()]
 			}),
 			error && /* @__PURE__ */ jsx("p", {
 				className: "mt-2 text-xs text-red-700",
@@ -26402,7 +26483,7 @@ function AiProposalCard({ proposal, onResolved, className }) {
 				className: "mt-3 flex items-center gap-2",
 				children: [/* @__PURE__ */ jsx("button", {
 					type: "button",
-					disabled: busy,
+					disabled: busy || isExpired,
 					onClick: () => void handleConfirm(),
 					className: "rounded bg-emerald-700 px-3 py-1 text-xs font-medium text-white disabled:opacity-50",
 					children: confirm.isPending ? "Executing…" : "Confirm & Execute"

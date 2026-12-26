@@ -70,4 +70,33 @@ describe('computeBarGeometry', () => {
     expect(Math.round(g.actualWidth + g.projectedWithinWidth)).toBe(100);
     expect(g.ariaValueText).toContain('hard stop Dec 27');
   });
+
+  it('flags isPastLimit accurately in hard_stop mode when showProjection is false', () => {
+    const g = computeBarGeometry({
+      actualPercent: 100,
+      showProjection: false,
+      capMode: 'hard_stop',
+    });
+    expect(g.isPastLimit).toBe(true);
+    expect(g.actualClamped).toBe(100);
+
+    const under = computeBarGeometry({
+      actualPercent: 80,
+      showProjection: false,
+      capMode: 'hard_stop',
+    });
+    expect(under.isPastLimit).toBe(false);
+  });
+
+  it('handles Invalid Date inputs without propagating NaN', () => {
+    const bad = computeLinearProjection({
+      used: 100,
+      limit: 1000,
+      periodStart: new Date('invalid'),
+      periodEnd: new Date('2026-12-31T00:00:00Z'),
+    });
+    expect(bad.insufficientData).toBe(true);
+    expect(bad.projectedUsed).toBeNull();
+    expect(bad.hitDate).toBeNull();
+  });
 });

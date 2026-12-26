@@ -24,4 +24,17 @@ describe('parseContentDispositionFilename', () => {
   it('returns null for an unparsable header', () => {
     expect(parseContentDispositionFilename('attachment')).toBeNull();
   });
+
+  it('sanitizes traversal paths, backslashes, control chars, leading dots, and excessive lengths', () => {
+    expect(parseContentDispositionFilename('attachment; filename="../../etc/passwd"')).toBe('passwd');
+    expect(parseContentDispositionFilename('attachment; filename="C:\\temp\\report.csv"')).toBe('report.csv');
+    expect(parseContentDispositionFilename('attachment; filename=".htaccess"')).toBe('htaccess');
+    expect(parseContentDispositionFilename('attachment; filename="bad\r\nname:1*.csv"')).toBe('bad__name_1_.csv');
+    expect(parseContentDispositionFilename('attachment; filename=".."')).toBeNull();
+    const longName = `${'a'.repeat(250)}.csv`;
+    const parsedLong = parseContentDispositionFilename(`attachment; filename="${longName}"`);
+    expect(parsedLong).not.toBeNull();
+    expect(parsedLong!.length).toBeLessThanOrEqual(200);
+    expect(parsedLong!.endsWith('.csv')).toBe(true);
+  });
 });

@@ -161,7 +161,7 @@ export function usdPer1MToTokensPerCredit(
   const peg = typeof pegMicroCents === 'string' ? BigInt(pegMicroCents) : pegMicroCents;
   if (peg <= 0n || parsed.cents > peg) return { error: 'EXCEEDS_PEG' };
   const tokensPerCreditBig = roundDivBigInt(peg, parsed.cents);
-  if (tokensPerCreditBig < 1n || tokensPerCreditBig > BigInt(Number.MAX_SAFE_INTEGER)) {
+  if (tokensPerCreditBig < 1n || tokensPerCreditBig >= BigInt(UNBILLED_TOKENS_PER_CREDIT)) {
     return { error: 'EXCEEDS_PEG' };
   }
   const tokensPerCredit = Number(tokensPerCreditBig);
@@ -315,7 +315,7 @@ export function estimateMeterUsdCents(input: MeterEstimateInput): bigint | null 
           BigInt(flatCentsStr) * MICROS_PER_CENT;
         remaining -= usedInTier;
       }
-      if (capMicro !== null) prevCap = capMicro;
+      if (capMicro !== null && capMicro > prevCap) prevCap = capMicro;
     }
   } else if (input.pricingModel === PricingModelENUM.VOLUME) {
     const tiers = input.tiers ?? [];
