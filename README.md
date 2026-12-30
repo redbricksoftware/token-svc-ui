@@ -167,6 +167,10 @@ npm test
 npm run check:dist
 ```
 
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](./LICENSE)
